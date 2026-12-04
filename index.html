@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuraTeam</title>
+<meta name="description" content="Connect your AI coding apps to AuraTeam.">
+<style>
+  :root { --bg:#fbfaf7; --fg:#1d1b26; --muted:#6b6878; --card:#ffffff; --line:#e6e3ee; --accent:#6d3ff0; --code:#1d1b26; --codefg:#f4f2fb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f0e14; --fg:#ece9f5; --muted:#9a96aa; --card:#17151f; --line:#2a2735; --accent:#a78bfa; --code:#1f1c29; --codefg:#ece9f5; } }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding:24px 16px; }
+  main { width:100%; max-width:720px; }
+  h1 { font-size:clamp(32px,6vw,48px); margin:0 0 8px; letter-spacing:-.02em; }
+  h1 span { color:var(--accent); }
+  p { color:var(--muted); margin:0 0 28px; font-size:18px; }
+  .cmd { display:flex; align-items:center; gap:12px; background:var(--code); color:var(--codefg); border-radius:12px;
+         padding:14px 14px 14px 18px; border:1px solid var(--line); }
+  code { flex:1; font:15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x:auto; white-space:nowrap; }
+  button { border:0; border-radius:8px; padding:8px 14px; background:var(--accent); color:#fff; font:600 14px/1 inherit;
+           cursor:pointer; flex-shrink:0; }
+  small { display:block; color:var(--muted); margin-top:14px; font-size:14px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aura<span>Team</span></h1>
+  <p>Connect Claude Code, Codex, OpenCode and Antigravity to AuraTeam. Run this in Terminal on your Mac:</p>
+  <div class="cmd">
+    <code id="c">curl -fsSL https://aurateam.ai/install.sh | bash</code>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('c').textContent).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)})">Copy</button>
+  </div>
+  <small>Needs an AuraTeam account. <a href="https://github.com/ExaCall-LLC/aurateam-plugin">Source</a></small>
+</main>
+</body>
+</html>
