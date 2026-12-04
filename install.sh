@@ -16,7 +16,7 @@ main() {
     || { echo "AuraTeam: could not download the installer ($VERSION)." >&2; return 1; }
   local got; got=$(/usr/bin/shasum -a 256 "$work/install.sh" | /usr/bin/awk '{print $1}')
   [ "$got" = "$INSTALLER_SHA256" ] || { echo "AuraTeam: the installer's checksum does not match; nothing was run." >&2; return 1; }
-  if [ -r /dev/tty ]; then
+  if { : </dev/tty; } 2>/dev/null; then
     /bin/bash "$work/install.sh" "$@" </dev/tty
   else
     /bin/bash "$work/install.sh" "$@"
