@@ -5,8 +5,8 @@
 # Everything is inside main(), so a cut-off download runs nothing.
 main() {
   set -euo pipefail
-  local VERSION="0.2.1"
-  local INSTALLER_SHA256="781b5209e845a2541a07b4a5d42d0347b66d55996e66ec2838a378aa86dc3fcd"
+  local VERSION="0.3.0"
+  local INSTALLER_SHA256="0412e80a81d60e4c613a98f27e03c6af19d2775ddd7c31df269384f831b7803d"
   local url="https://raw.githubusercontent.com/ExaCall-LLC/aurateam-plugin/v${VERSION}/install.sh"
   [ "$(uname -s)" = "Darwin" ] || { echo "AuraTeam: macOS only for now." >&2; return 1; }
   [ "$(id -u)" != "0" ] || { echo "AuraTeam: run it as yourself, without sudo." >&2; return 1; }
