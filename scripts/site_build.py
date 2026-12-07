@@ -116,6 +116,13 @@ def ai_outputs(docs: Path, site: Path, openapi: Path = Path("exported/openapi.js
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(p, dest)
 
+    # Arabic pages the site shows from the English text (no translation yet) get a raw .md too, so every page has one
+    for rel in pages:
+        dest = site / "docs" / "ar" / rel
+        if not (docs / "ar" / rel).is_file():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(en / rel, dest)
+
     used: set[str] = set()
 
     def entry(rel: str) -> str:
@@ -166,6 +173,26 @@ def ai_outputs(docs: Path, site: Path, openapi: Path = Path("exported/openapi.js
         raise SystemExit(f"ai-outputs: {openapi} is missing (run the export first)")
 
 
+def verify(site: Path) -> list[str]:
+    """Every built docs page must have a raw .md next to it, and every link in llms.txt must resolve to a file."""
+    problems = []
+    docs = site / "docs"
+    for html in docs.rglob("index.html"):
+        rel = html.parent.relative_to(docs).as_posix()
+        if rel.startswith(("assets", "search")):
+            continue
+        if not ((docs / f"{rel}.md").is_file() or (docs / rel / "index.md").is_file()):
+            problems.append(f"no raw .md for /docs/{rel}/".replace("/./", "/"))
+    llms = (site / "llms.txt").read_text(encoding="utf-8")
+    for url in re.findall(r"\]\((" + re.escape(BASE) + r"[^)]*)\)", llms):
+        if url == f"{BASE}/install.sh":
+            continue  # added by the nginx stage of the Dockerfile
+        path = site / url[len(BASE) :].lstrip("/")
+        if not path.is_file():
+            problems.append(f"llms.txt links to a missing file: {url}")
+    return problems
+
+
 def _order_from(llms_lines: list[str]) -> list[str]:
     out = []
     for line in llms_lines:
@@ -183,9 +210,18 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("ai-outputs")
     b.add_argument("--docs", default="build/docs")
     b.add_argument("--site", required=True)
+    c = sub.add_parser("verify")
+    c.add_argument("--site", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "assemble":
         print(f"assembled {assemble(Path(args.out))} pages into {args.out}")
+    elif args.cmd == "verify":
+        problems = verify(Path(args.site))
+        for p in problems:
+            print(f"verify: {p}", file=sys.stderr)
+        if problems:
+            return 1
+        print("verify: every page has a raw .md and every llms.txt link resolves")
     else:
         ai_outputs(Path(args.docs), Path(args.site))
         print("wrote raw .md pages, llms.txt, llms-full.txt, openapi.json")

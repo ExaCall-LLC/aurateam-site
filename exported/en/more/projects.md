@@ -46,7 +46,7 @@ claude mcp add --transport http my-project "$AURATEAM_BASE_URL/mcp" --header "Au
 At session start the agent calls `project_open` (and `peer_register` once with a label such as
 `Claude Code · laptop`). It gets:
 
-- the memory index first — one line per memory: `- title — description`, pinned first, grouped by
+- the memory index first — one line per memory: `- [title](name) — description`, pinned first, grouped by
   `section` (it is never shortened to make room for docs),
 - the instruction docs (a doc that does not fit is cut, and `notes` says to read it with `doc_get`),
 - the bodies of **pinned** memories only.

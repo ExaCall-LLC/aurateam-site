@@ -10,7 +10,8 @@ COPY exported exported
 COPY pages pages
 RUN python scripts/site_build.py assemble --out build/docs \
  && mkdocs build --quiet --site-dir /out/docs \
- && python scripts/site_build.py ai-outputs --docs build/docs --site /out
+ && python scripts/site_build.py ai-outputs --docs build/docs --site /out \
+ && python scripts/site_build.py verify --site /out
 
 # Stage 2: nginx serves the landing page, install.sh and the docs.
 FROM nginx:1.27-alpine

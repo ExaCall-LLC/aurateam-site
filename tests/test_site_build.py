@@ -93,6 +93,19 @@ class SiteBuild(unittest.TestCase):
         self.assertNotIn("دليل البدء", text)
         self.assertLess(text.index("ai-agent-quickstart.md"), text.index("overview.md"))
 
+    def test_arabic_pages_without_a_translation_get_the_english_raw_md(self):
+        self.assertEqual((self.site / "docs/ar/overview.md").read_text(encoding="utf-8"), (self.docs / "en/overview.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.site / "docs/ar/sdk/index.md").is_file())
+
+    def test_verify_finds_a_page_without_a_raw_md(self):
+        (self.site / "docs/overview").mkdir(parents=True)
+        (self.site / "docs/overview/index.html").write_text("x")
+        (self.site / "docs/ghost").mkdir()
+        (self.site / "docs/ghost/index.html").write_text("x")
+        (self.site / "docs/sdk").mkdir(exist_ok=True)
+        (self.site / "docs/sdk/index.html").write_text("x")
+        self.assertEqual(sb.verify(self.site), ["no raw .md for /docs/ghost/"])
+
     def test_openapi_is_copied(self):
         self.assertEqual((self.site / "openapi.json").read_text(), '{"openapi": "3.1.0"}')
 
