@@ -1,0 +1,117 @@
+# Mode 2: bring your own voice runtime
+
+In mode 2 your own voice gateway runs the engine and carries all audio. AuraTeam prepares the session (instructions, voice, tools, opening, limits), answers tool calls with your agent, stores the call record and runs the analysis.
+
+Use mode 2 when you already operate a voice stack (for example a LiveKit agent or your own SIP service) and want AuraTeam to be the brain.
+
+## Access
+
+Use an API key with the `voice_gateway` scope (older keys with `*` also work). A key with only `voice_gateway` can call only `/v1/voice/sessions`. Keys with the default `all:all` scope are refused, because the session contains the agent's full instructions. Create a dedicated key:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "voice-gateway", "workspace_id": "'"$WORKSPACE_ID"'", "scopes": ["voice_gateway"]}'
+```
+
+## Lifecycle
+
+1. **Compose**: `POST /v1/voice/sessions`
+2. **Tools**: `POST /v1/voice/sessions/{session_id}/tools/{name}` whenever the engine calls a tool
+3. **Live saves**: `POST /v1/voice/sessions/{session_id}/events` at least every 10 seconds
+4. **Recording** (optional): `POST /v1/voice/sessions/{session_id}/recording`
+5. **Complete**: `POST /v1/voice/sessions/{session_id}/complete`
+
+A composed session holds one of your org's concurrent-call slots until you complete it.
+
+## 1. Compose the session
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions" \
+  -H "Authorization: Bearer $GATEWAY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "'"$AGENT_ID"'",
+    "engine": "openai_realtime",
+    "channel": "phone",
+    "call_id": "call-7",
+    "caller": {"number": "+966500000001", "name": "Sara"},
+    "variables": {"plan": "gold"},
+    "overrides": {"recording_notice": false}
+  }'
+```
+
+> **Engine names differ in mode 2.** Use `openai_live`, `openai_realtime`, `elevenlabs`, `cascade` or `turn`. OpenAI Realtime is `openai_realtime` here (not `openai`).
+
+`overrides` may set `style_id`, `style`, `dialect_policy`, `delegate_output`, `voice` and `recording_notice` for this call.
+
+The response (`201`) contains everything your gateway needs:
+
+- `session_id` (the call id), `agent_session_id`, `agent`, `engine`
+- `instructions`, `model`, `voice`, `language`, `opening`, and an engine-native `session` object
+- `tools` (JSON schemas) and `tool_names`
+- `waiting`, `conversation` (silence-timer policy), `recording`, `loudness`, `style`
+- `limits` (max call seconds, idle timeout, checkpoint interval, …)
+- `credentials`: either `sdk_ephemeral` (a short-lived secret with the session preloaded, for `elevenlabs` and `openai_realtime`) or `gateway_key` (your gateway uses its own vendor key, for `openai_live`, `cascade`, `turn`). Your org's stored provider keys are never returned.
+- `endpoints`: the tool, event and complete URLs
+
+## 2. Answer tool calls
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" \
+  -H "Authorization: Bearer $GATEWAY_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"arguments": {"question": "Where is my order?"}}'
+```
+
+| Tool | Arguments | Used by |
+|---|---|---|
+| `search_knowledge` | `query` | Realtime and turn engines |
+| `ask_agent` | `question` | Realtime and turn engines |
+| `calculate` | `expression` | When the agent enables the calculator |
+| `delegate` | `message` | GPT-Live: returns the agent's answer split into `parts` |
+| `agent_turn` | `text` | Pipeline: the agent stage |
+| `waiting_line` | — | A generated waiting line |
+| `end_call` | `reason`, `farewell` | When the agent ends the call |
+
+Send `"stream": true` to receive Server-Sent Events with `progress` lines (what to say while waiting), then `result` or `error`. A tool that is not offered returns `404 VOICE_TOOL_NOT_FOUND`. A failed lookup returns `ok: false` with a short apology line for the engine to say.
+
+## 3. Save progress
+
+```json
+{"events": [
+  {"type": "transcript", "role": "assistant", "text": "Ahlan.", "at": 0.4},
+  {"type": "transcript", "role": "user", "text": "Hi", "at": 1.2},
+  {"type": "barge_in", "at": 1.0},
+  {"type": "transcript", "role": "assistant", "text": "How can I help?", "at": 1.9, "response_ms": 640}
+]}
+```
+
+Event types: `transcript`, `barge_in`, `metrics`, `dtmf`, `call`. `at` is seconds since the call started. If no events arrive for 90 seconds, the call is marked `interrupted`.
+
+## 4. Upload the recording (optional)
+
+Multipart upload with field `file` (two channels: caller left, agent right; WAV, Ogg/Opus, MP3 or WebM) and optional `duration_seconds`. Upload before you complete. If recording is off for this call, you get `409 VOICE_RECORDING_DISABLED`.
+
+## 5. Complete
+
+```json
+{"ended_by": "hangup", "duration_seconds": 12.5}
+```
+
+Optional fields: `usage` (engine token usage, so realtime token cost can be priced), `error` (marks the call failed), `silence_actions` (`check_in`, `hold_check_in`, `end` counts), `conversation_stats` (`noise_turns_dropped`, `vad_counted`, `response_resets` counts, and `vad_failing`: 1 if transcription was failing at the end), `loudness`, `transcript`, `recording_url`. Completing stores the call and its cost, starts the analysis and frees the call slot.
+
+## Your gateway's responsibilities
+
+- Run the silence timers described in `conversation` and report what happened in `silence_actions`. See [Conversation behaviour](conversation.md).
+- Say platform lines the way the session tells you. `conversation.lines` has each line (`check_in`, `hold_check_in`, `end`); on realtime engines each has a `say` object with the engine events to send, in order. The `end_call` answer has `farewell_say`, and streamed `progress` events have `say` too.
+- **Eleven Realtime ignores `response.create` instructions.** For this engine `say.via` is `caller_note`: send the line as a user text item (a bracketed note), then `response.create` without tools. Never send it as `response.create` with `instructions`. OpenAI Realtime gets `response_instructions`.
+- When `conversation.drop_noise_turns` is true, drop caller turns transcribed without words: delete the item (`conversation.item.delete`), and send `response.cancel` (and clear the queued audio) only if the engine is answering that same turn (match the `item_id`), never an answer to a later turn.
+- Start the silence clock as `conversation.check_in_from` says, and apply `conversation.vad_fallback` if transcription fails. On the Pipeline, pick the fixed line from `conversation.lines` in the language of the caller's last turn.
+- Hang up when `end_call` answers `action: "hangup"`.
+- Apply the `loudness` settings to the agent's audio.
+
+## Custom voices in mode 2
+
+With `gateway_key` engines, your gateway needs the provider's voice id. AuraTeam returns it only to a gateway registered by your platform operator for that provider account (`gateway_id`). Otherwise you get `409 VOICE_NOT_SHAREABLE`; use an `sdk_ephemeral` engine instead.

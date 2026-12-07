@@ -1,0 +1,55 @@
+# https://aurateam.ai/docs/ — built in the Dockerfile from build/docs (scripts/site_build.py assemble):
+# exported/ (written by the platform repo's export, never edited by hand) + pages/ (hand-written pages).
+site_name: AuraTeam documentation
+site_url: https://aurateam.ai/docs/
+site_description: Build AI agents that chat, take phone calls, use your tools and remember your customers, through one API. Docs for people and AI agents.
+docs_dir: build/docs
+use_directory_urls: true
+strict: true
+validation:
+  omitted_files: warn
+  unrecognized_links: warn
+  anchors: warn
+
+theme:
+  name: material
+  font: false # no Google Fonts: the docs make no third-party requests
+  features:
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - scheme: slate
+      primary: indigo
+      toggle: { icon: material/weather-sunny, name: Light mode }
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: folder
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: ar
+          name: العربية
+          build: true
+          site_name: وثائق AuraTeam
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+      # keep Arabic letters in anchors (the default slug drops them: _2, _5, ...)
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.highlight
+  - pymdownx.superfences

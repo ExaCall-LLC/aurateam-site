@@ -1,0 +1,91 @@
+# الأدوات وخوادم MCP
+
+تمكّن الأدوات الوكيلَ من التنفيذ: البحث في الويب، واستدعاء أنظمتك، وقراءة الملفات. وللأدوات مصدران:
+
+1. **نُسخ الأدوات**: نسخة مُعدّة من أداة في فهرس أدوات AuraTeam، مزوّدة ببيانات اعتمادك.
+2. **خوادم MCP**: أي خادم بعيد يعمل ببروتوكول Model Context Protocol، سواء أكان خادمك أم خادمًا من فهرس MCP.
+
+ويُربط كلاهما بالوكيل بالطريقة نفسها.
+
+## تصفّح فهرس الأدوات
+
+- `GET /v1/tools`: عرض الأدوات (مع التصفية بـ `search` و`category` و`tool_type` و`provider` و`featured` و`tags`).
+- `GET /v1/tools/{tool_id}` و`GET /v1/tools/{tool_id}/functions`: تفاصيل الأداة والدوال التي توفرها.
+- `GET /v1/tools/categories`: الفئات مع عدد الأدوات في كل منها.
+
+يدير مشغّل المنصة فهرس الأدوات، وبعض الأدوات لا يراها إلا مشرفو المؤسسة.
+
+## إنشاء نسخة أداة
+
+يُعدّ المشرف أو المالك أداة لمساحة عمل:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/tool-instances" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool_id": "<tool id>",
+    "workspace_id": "'"$WORKSPACE_ID"'",
+    "display_name": "Web search",
+    "credential": "<the tool provider key>"
+  }'
+```
+
+- `credential` / `credentials`: بيانات سرية تُخزَّن مشفّرة ولا تُعاد أبدًا.
+- `params`: إعدادات الأداة، وتُتحقَّق وفق تعريف الأداة.
+- `enabled_functions`: لتفعيل بعض الدوال فقط. إذا تُرك فارغًا تُستخدم الدوال الافتراضية للأداة.
+- `instructions_override`: إرشادات إضافية للوكيل حول طريقة استخدام هذه الأداة.
+
+للتأكد من أن النسخة تُحمَّل بنجاح، استخدم `POST /v1/tool-instances/{instance_id}/probe`. يعيد الطلب `ok`، وعند الفشل يعيد `error_code` مثل `TOOL_DEP_MISSING` أو `TOOL_UNAVAILABLE`.
+
+> أدوات HTTP API المخصصة (`custom_api`) غير متاحة بعد، وتعيد `501 TOOL_CUSTOM_API_NOT_IMPLEMENTED`.
+
+## إضافة خادم MCP
+
+اربط خادم MCP الخاص بك (للمشرف أو المالك):
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "display_name": "Internal CRM",
+    "url": "https://mcp.example.com/mcp",
+    "transport": "streamable-http",
+    "workspace_id": "'"$WORKSPACE_ID"'",
+    "headers": {"Authorization": "Bearer <token>"}
+  }'
+```
+
+قيمة `transport` إما `sse` (القيمة الافتراضية) أو `streamable-http`. ويعرض `GET /v1/mcp-servers/{server_id}/tools` الأدوات التي يوفرها الخادم.
+
+### من فهرس MCP
+
+يعرض `GET /v1/mcp/catalog` خوادم MCP المنشورة (مع التصفية بـ `category` و`search` و`auth_type` و`featured`). ولربط أحدها بمساحة عمل:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/mcp/catalog/<slug>/connect" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"workspace_id": "'"$WORKSPACE_ID"'", "credentials": {"token": "<token>"}}'
+```
+
+## الربط بالوكيل
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tools" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"source_type": "tool_instance", "source_id": "<instance id>", "instructions_override": ["Search before answering pricing questions."]}'
+```
+
+- قيمة `source_type` إما `tool_instance` أو `mcp_server`.
+- يعرض `GET /v1/agents/{agent_id}/tools` الأدوات المربوطة، ولتعديل ربط أو إزالته استخدم `PATCH` أو `DELETE /v1/agents/{agent_id}/tools/{link_id}`.
+- لمعاينة الإرشادات بالضبط كما سيراها الوكيل، استخدم `POST /v1/tools/{tool_id}/guidance-preview`.
+- لجعل بعض الاستدعاءات تنتظر موافقة شخص، اضبط الحقل `approval` على الربط. راجع [موافقات الأدوات](tool-approvals.md).
+
+## سلوك ينبغي معرفته
+
+- إذا تعذّر تحميل أداة مربوطة، يفشل التشغيل بالخطأ `TOOL_LOAD_FAILED`؛ فالوكيل لا يعمل أبدًا دونها بصمت.
+- يحدد `config.settings.tool_call_limit` الحد الأقصى لاستدعاءات الأدوات في كل تشغيل (القيمة الافتراضية 25).
+- افتراضيًا لا تصل الأدوات إلا إلى عناوين الإنترنت العامة، ويتحكم مشغّل المنصة في ذلك.

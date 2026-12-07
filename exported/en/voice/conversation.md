@@ -1,0 +1,125 @@
+# Openings and conversation behaviour
+
+These settings decide how the agent starts a call, reacts to interruptions and silence, keeps the caller informed while it works, and ends the call. All of them live in the agent's `config.voice`. Empty fields use the platform defaults shown below.
+
+## Openings
+
+`config.voice.opening`:
+
+| Field | Values | Meaning |
+|---|---|---|
+| `speaks_first` | `true` (default) / `false` | Whether the agent speaks first or waits for the caller. |
+| `mode` | `fixed` / `generated` | `fixed`: say `message` word for word. `generated`: `message` is an instruction and the model writes the greeting. |
+| `message` | up to 1000 characters | The line or the instruction. |
+| `language` | `auto` or a language code | For generated openings: the language to greet in. `auto` = the call's language. |
+
+Out of the box the agent speaks first with a short generated greeting ("Greet the caller briefly in one short sentence and ask how you can help.").
+
+```json
+"opening": {"speaks_first": true, "mode": "fixed", "message": "Hello {{first_name}}, this is Noura from Acme. How can I help?"}
+```
+
+- Fixed openings can use [call variables](call-variables.md); the value is spoken as is.
+- If the call is recorded and the recording notice is on, the notice is said first, even when the agent does not speak first.
+- Your [initiation webhook](call-variables.md#initiation-webhook) can replace the opening for one call.
+- Openings work on every engine. On the turn-based engine, request it with `opening: true`.
+
+## Interruption
+
+`config.voice.conversation.interruption` sets how easily the caller can cut the agent off:
+
+| Level | Effect |
+|---|---|
+| `low` | The agent is harder to interrupt; it ignores short noises. |
+| `medium` (default) | The engine's own settings are used unchanged. |
+| `high` | The agent stops as soon as the caller speaks. |
+
+`low` and `high` override the agent's own `eagerness` or `vad_threshold` on OpenAI Realtime and Eleven Realtime.
+
+## Silence check-ins and the dead line
+
+`config.voice.conversation`:
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `check_in_enabled` | true/false | `true` | Say a short check-in when the line goes quiet. |
+| `check_in_after_seconds` | 2–60 | `4` | Silence before a check-in. |
+| `check_in_max` | 0–5 | `2` | Check-ins in a row before giving up. |
+| `hold_patience_seconds` | 5–300 | `30` | How long to wait after the caller says "hold on". |
+| `end_on_dead_line` | true/false | `true` | End the call when the line stays silent. |
+| `dead_line_seconds` | 3–120 | `8` | Extra silence after the last check-in before hanging up. |
+
+How it works:
+
+- The silence clock runs only while the agent is idle (not speaking, not looking something up) and the caller is quiet. Only the caller's words reset it.
+- After `check_in_after_seconds`, the agent says one short line in the caller's language ("Are you still there?"), up to `check_in_max` times.
+- **Hold on.** If the caller says a phrase such as "hold on", "one moment", "let me check" (or Arabic equivalents such as «لحظة» or «انتظر»), the first check-in waits `hold_patience_seconds` instead.
+- **Goodbye.** After the caller says goodbye, no check-ins follow. A goodbye alone never ends the call; the call ends if the line then stays quiet.
+- **Dead line.** After the last check-in, if `dead_line_seconds` more pass in silence, the agent says a short goodbye and hangs up. The call is stored with `ended_by: "no_response"`. If the caller speaks during that goodbye, the hang-up is cancelled.
+
+```json
+"conversation": {
+  "interruption": "low",
+  "check_in_after_seconds": 6,
+  "check_in_max": 2,
+  "hold_patience_seconds": 45,
+  "end_on_dead_line": true,
+  "dead_line_seconds": 10
+}
+```
+
+### Fine-tuning (advanced)
+
+These fields sit in the same `config.voice.conversation` object. The platform defaults apply when you leave them out.
+
+| Field | Values | Default | Meaning |
+|---|---|---|---|
+| `check_in_from` | `playout_end` / `last_word` | `playout_end` | When the silence clock starts after the agent spoke. `playout_end`: when the caller has heard the agent's last word. `last_word`: the earlier timing, a short quiet gap after the engine's last audio. |
+| `vad_fallback` | `auto` / `always` / `off` | `auto` | Normally only the caller's transcribed words reset the clock. If transcription fails, detected speech can count instead. `auto`: only after missed transcripts or a transcription error. `always`: for an engine without transcription. `off`: words only. |
+| `vad_fallback_min_ms` | 100–10000 | `700` | Detected speech shorter than this never counts. |
+| `vad_fallback_missed_turns` | 1–10 | `2` | How many speech turns in a row get no transcript before `auto` treats transcription as failing. |
+| `vad_fallback_transcript_wait_ms` | 300–15000 | `2500` | How long a transcript may take to arrive before it counts as missed. |
+| `vad_fallback_max_resets` | 1–20 | `3` | At most this many detected-speech resets between two turns with words, so a noisy line cannot keep a dead call open. |
+| `drop_noise_turn_engines` | list of engines | `["elevenlabs"]` | On these engines, a turn transcribed without words ("…", empty, punctuation only) is dropped before the model answers it. Eleven Realtime can hear silence on phone lines. |
+| `line_language` | `caller_turn` / `call` | `caller_turn` | The language of fixed lines (Pipeline check-ins and goodbyes). `caller_turn` follows the language of the caller's last turn, among the call's languages. |
+
+A turn transcribed without words never counts as the caller speaking. When a noise turn is dropped, the engine's answer is cancelled only if it is answering that turn, never a later real one, and it is not counted as an interruption. Eleven Realtime's turn detection on phone calls can be tuned with `config.voice.elevenlabs_phone_turn_detection` (for example `{"eagerness": "low"}`); the interruption level still applies on top.
+
+These behaviours run on stream calls ([mode 1](mode-1-stream.md)) on every engine. In [mode 2](mode-2-sessions.md) AuraTeam sends the policy and your gateway runs the timers. They are not available on direct browser sessions or turn-based calls.
+
+## Waiting speech
+
+When the agent needs time (a knowledge search, a long tool call), it can tell the caller. `config.voice.waiting`:
+
+| Field | Meaning |
+|---|---|
+| `enabled` | Turn waiting speech on or off (on by default). |
+| `mode` | `phrases`: use your messages. `generated`: create a line from what the agent is doing. |
+| `first_ms` | Wait before the first line (0–30000 ms; 4000 by default). |
+| `interval_ms` | Gap between lines (2000–60000 ms; 8000 by default). |
+| `max_messages` | Lines per wait (up to 5; 1 by default). |
+| `messages` | Up to 10 phrases, each up to 300 characters. |
+| `filler_before_tool` | Say a short filler before a tool starts (on by default). |
+
+Voice-model engines treat your phrases as instructions and say them in their own words; the Pipeline speaks them exactly. A line that has not been spoken yet is dropped once the answer is ready. The Pipeline uses quicker defaults (first line after 1.2 s, up to 2 lines).
+
+## Ending the call
+
+The agent can hang up with the `end_call` tool. It is **off by default**. `config.voice.end_call`:
+
+| Field | Meaning |
+|---|---|
+| `enabled` | Give the agent the tool. |
+| `min_call_seconds` | Refuse to end calls shorter than this (0–3600; 10 by default). |
+| `instruction` | When the agent may end the call (added to the tool's description). |
+| `farewell` | The goodbye line. |
+
+```json
+"end_call": {"enabled": true, "min_call_seconds": 20, "instruction": "Only after confirming the booking.", "farewell": "Thanks for calling, goodbye!"}
+```
+
+The tool is meant only for when the caller clearly asks to end the call, or your instruction allows it. A "goodbye" is not a request to hang up. The call record shows `ended_by: "agent"` and the agent's `end_reason`. In mode 2, the tool answers `action: "hangup"` and your gateway hangs up.
+
+## When the agent cannot answer
+
+If a turn fails (a tool failed to load, the model refused, or it timed out), the caller hears a short apology and the call continues. Failed turns are reported by [agent tests](../testing/agent-tests.md#reading-errors).

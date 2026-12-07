@@ -1,0 +1,338 @@
+# TypeScript guide
+
+The named TypeScript client: `new AuraTeam({...})` from `@aurateam.ai/sdk`. It covers every public operation, with
+errors, retries and pages handled for you. Method names follow the same naming scheme in camelCase:
+`aurateam.agents.knowledgeBases.attach(...)`. The user docs explain what each call does. A generated per-method
+reference comes later; until then, each method's doc comment names its route, its auth and its scope.
+
+## Install
+
+Install it from npm (Node 20.3 or newer):
+
+```bash
+npm install @aurateam.ai/sdk
+```
+
+The package was called `@qapps/aurateam-sdk` up to 0.4.11 (the raw client); the named client starts at
+`@aurateam.ai/sdk` 0.5.0.
+
+## Quickstart
+
+This is the SDK's quickstart example. It is run against a real API on every change to `main`, every night and on
+demand.
+
+```typescript
+// AuraTeam TypeScript SDK quickstart: create an agent, talk to it, list agents, handle an error, archive the agent.
+// Run it with AURATEAM_API_KEY (an all:all org key) and, for a local API, AURATEAM_BASE_URL. AURATEAM_MODEL_ID picks
+// the agent's model (optional).
+import { AuraTeam, NotFoundError } from "@aurateam.ai/sdk";
+
+async function main(): Promise<void> {
+  const aurateam = new AuraTeam(); // reads AURATEAM_API_KEY and AURATEAM_BASE_URL
+
+  // Agents live in a workspace: use the org's first one.
+  const workspaces = await aurateam.workspaces.list({ limit: 1 });
+  const workspace = workspaces.data[0]!;
+
+  const agent = await aurateam.agents.create({
+    name: "Quickstart assistant",
+    workspace_id: workspace.id,
+    config: {
+      instructions: "You are a friendly assistant. Answer in one sentence.",
+      model_id: process.env.AURATEAM_MODEL_ID ?? null,
+    },
+  });
+  console.log("created agent", agent.id);
+
+  const reply = await aurateam.agents.messages.send(agent.id, { message: "Hello! What can you do?" });
+  console.log("agent says:", reply.content);
+
+  // Lists come back a page at a time; `for await` walks every page.
+  const names: string[] = [];
+  for await (const a of await aurateam.agents.list({ limit: 20 })) names.push(a.name);
+  console.log("agents in the org:", names.length);
+
+  // Errors are exceptions with the API's status, code and request id.
+  try {
+    await aurateam.agents.get("agt_does_not_exist");
+  } catch (err) {
+    if (!(err instanceof NotFoundError)) throw err;
+    console.log("not found:", err.status, err.code);
+  }
+
+  await aurateam.agents.delete(agent.id); // archives the agent
+  console.log("archived agent", agent.id);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+```
+
+You see something like:
+
+```text
+created agent 3f6c...
+agent says: Hello! I can answer questions about ...
+agents in the org: 4
+not found: 404 RESOURCE_NOT_FOUND
+archived agent 3f6c...
+```
+
+## The client
+
+```typescript
+import { AuraTeam } from "@aurateam.ai/sdk";
+
+const aurateam = new AuraTeam({
+  apiKey: "at_...", // default: AURATEAM_API_KEY (Node)
+  baseUrl: "https://...", // default: AURATEAM_BASE_URL (Node), else https://api.aurateam.ai
+  endUser: "customer-123", // optional: your id for the person using your app
+  timeout: 60_000, // milliseconds, per request
+  maxRetries: 2,
+});
+```
+
+- **Arguments.** Path parameters come first, in path order. Body and query fields go in one `params` object, spelled
+  as the API spells them (`workspace_id`), and typed from the API's schema. Fields that have a server default are
+  optional. Per-call options come last.
+- **Leaving fields out.** A field you leave out (or set to `undefined`) is not sent. A body field set to `null` is
+  sent as `null`; a query parameter set to `null` is left out.
+- **Results** are the envelope's `data` as plain JSON (`agent.id`). Typed result models come later.
+- **Copies.** `aurateam.withOptions({ endUser: "customer-456", maxRetries: 0 })` returns a copy that shares the fetch
+  and middleware. Passing `apiKey` to a copy also replaces the parent's auth hook; `auth: null` drops the hook (the
+  key is used); `auth: () => ...` sets another one.
+
+Per-call options (the last argument of every method):
+
+| Option | What it does |
+|---|---|
+| `auth: "..."` | Use this credential for this call: another key, a user token, or a ticket |
+| `headers: {...}` | Add headers (for example your own `X-Request-ID`) |
+| `timeout: 10_000` | Override the timeout (ms) |
+| `maxRetries: 0` | Override the retries |
+| `signal` | An `AbortSignal` to cancel the call |
+
+### Auth hook, custom fetch and middleware
+
+```typescript
+import { AuraTeam, type Middleware } from "@aurateam.ai/sdk";
+
+const logRequests: Middleware = {
+  onRequest({ request }) {
+    console.log(request.method, request.url);
+    return request;
+  },
+};
+
+const aurateam = new AuraTeam({
+  baseUrl: process.env.AURATEAM_BASE_URL,
+  auth: async () => getSessionToken(), // runs on every request; wins over apiKey
+  fetch: (request) => fetch(request), // your own fetch (agents, proxies, test doubles)
+  middleware: [logRequests], // openapi-fetch middleware
+});
+
+declare function getSessionToken(): Promise<string>;
+```
+
+The auth hook, the custom fetch and the middleware apply to every named call and to `aurateam.raw`.
+
+### The raw client
+
+`aurateam.raw` is the typed openapi-fetch client (openapi-fetch 0.17.0, pinned) for any route. It returns
+`{ data, error, response }` with the whole envelope:
+
+```typescript
+const { data, error } = await aurateam.raw.GET("/v1/agents", { params: { query: { limit: 20 } } });
+```
+
+- **Same setup as the named calls.** Raw calls send the client's credential (the auth hook's token, else the API key)
+  and end user, unless the call sets those headers itself. They run the same fetch and middleware.
+- **Every route gets the credential.** Unlike the named methods, raw calls send the key or token to public routes
+  too (`/health`, `/v1/auth/token`), as 0.4 did. Pass your own `Authorization` header to override it.
+- **What they don't do.** Raw calls never follow redirects, and they don't retry or throw error classes.
+- **Copies.** Each `withOptions` copy has its own `raw` with its own credential.
+- **Types.** `PublicPaths` types the public routes; `paths` (all routes, admin included) is kept for 0.x code and is
+  deprecated.
+
+## Peer sessions and messages
+
+Sessions of different agents in one project see each other and exchange messages (user guide:
+[peer messaging](../more/peer-messaging.md)). A session is named by its token, sent as the `X-AuraTeam-Peer` header:
+
+```typescript
+const mine = await aurateam.projects.sessions.register("alpha", { label: "Codex laptop", app: "codex", role: "builder" });
+const asMe = { headers: { "X-AuraTeam-Peer": mine.session } };
+
+await aurateam.projects.messages.send("alpha", { to: "chief-sa", text: "Build is green", idempotency_key: "b-42" }, asMe);
+const inbox = await aurateam.projects.inbox.get("alpha", { wait: 30 }, asMe); // long-poll; peek: true marks nothing, newer_than: id waits for newer mail
+for (const m of inbox.messages) console.log(m.block); // the server-built, escaped block
+await aurateam.projects.inbox.ack("alpha", { ids: inbox.messages.map((m) => m.id), outcome: "done" }, asMe);
+```
+
+Name your app's conversation to get one session per conversation, and end it when it closes:
+
+```typescript
+const same = await aurateam.projects.sessions.register("alpha", { label: "Codex laptop", app: "codex", app_session_id: "01a23c8e" });
+await aurateam.projects.sessions.delete("alpha", {}, { headers: { "X-AuraTeam-Peer": same.session } });
+await aurateam.projects.sessions.list("alpha", { include_ended: true }); // the default leaves out ended and long-silent ones
+```
+
+`projects.roles.save` / `list` / `delete` manage roles (owner/admin), `projects.sessions.list` shows who is online, and
+`projects.messaging.save("alpha", { accept_from: [otherProjectId] })` lets another project of the same workspace write
+here (owner/admin), its project key included. Cross-workspace mail is parked. **Changed:** a send that is not accepted
+now answers 404 like an unknown address (it was 403 `MESSAGE_NOT_ACCEPTED`).
+
+### A person's own inbox (signed in; no session token)
+
+```typescript
+// aurateam = new AuraTeam(...) with a person's sign-in token; API keys are refused (403)
+await aurateam.me.messages.send({ project: "alpha", to: "builder", text: "Please rebase on main" });
+const box = await aurateam.me.inbox.get(); // undone mail across your projects; { peek: true } marks nothing seen
+await aurateam.me.messages.send({ project: "alpha", text: "thanks", reply_to: box.messages[0].id }); // no `to`: answers that agent
+await aurateam.me.inbox.ack({ ids: box.messages.map((m) => m.id), outcome: "done" });
+await aurateam.me.messages.list({ project: "alpha" }); // your conversations there, with text
+```
+
+`me.inbox.get` returns up to 200 messages and `next`; pass it back as `newer_than` for the next page. Agents address a person as `person:<user id>`, or `reply_to` a person's message with no `to`. `to` is now optional in
+`projects.messages.send` (only for such a reply, otherwise `422`): not a breaking change.
+
+## Errors
+
+Every HTTP error throws a subclass of `APIStatusError`, carrying the AuraTeam error envelope:
+
+```typescript
+import { ConflictError, NotFoundError, PermissionDeniedError, UnprocessableEntityError } from "@aurateam.ai/sdk";
+
+try {
+  await aurateam.projects.memories.save("my-project", "deploy-rules", { body: "...", expected_version: 3 });
+} catch (err) {
+  if (err instanceof ConflictError) {
+    // 409 VERSION_CONFLICT: the current version is in err.data
+  } else if (err instanceof UnprocessableEntityError) {
+    console.log(err.fields); // { body: ["is required"] }
+  } else if (err instanceof PermissionDeniedError) {
+    console.log(err.code, err.message); // INSUFFICIENT_SCOPE names the scope
+  } else if (!(err instanceof NotFoundError)) {
+    throw err;
+  }
+}
+```
+
+| Class | Status |
+|---|---|
+| `BadRequestError` | 400 |
+| `AuthenticationError` | 401 |
+| `PermissionDeniedError` | 403 |
+| `NotFoundError` | 404. Another workspace's or org's resource is also a 404. |
+| `ConflictError` | 409 |
+| `GoneError` | 410 |
+| `PayloadTooLargeError` | 413 |
+| `UnprocessableEntityError` | 422 |
+| `FailedDependencyError` | 424 |
+| `RateLimitError` | 429 |
+| `InternalServerError` | 5xx |
+| `APIStatusError` | any other status, 3xx included |
+
+- **Fields.** Each error has `status`, `code` (the API's error code, a string), `message`, `fields`, `data`,
+  `requestId`, `retryAfter` (seconds), `headers` and `body`.
+- **No answer.** A request that never got an answer throws `APIConnectionError`; a timeout throws `APITimeoutError`.
+- **Redirects.** The API never redirects. A 3xx (from a proxy or a wrong `baseUrl`) is not followed: it throws
+  `APIStatusError`.
+
+## Retries
+
+The client retries at most `maxRetries` times (default 2). It waits with exponential backoff, or for exactly
+`Retry-After` when the API sends that header. If `Retry-After` asks for more than 60 seconds, the client doesn't
+wait: it throws, and `err.retryAfter` says how long to wait.
+
+| Method | Retried on |
+|---|---|
+| GET, PUT, DELETE | Network failures and timeouts, and 408, 429, 502, 503 or 504 |
+| POST, PATCH | Only when the request certainly had no effect: a failure to connect (refused, DNS), or `429 RATE_LIMIT_EXCEEDED` with `Retry-After` |
+| Any, per route | The codes in the route's `retry_on`, for example `503 SANDBOX_STARTING` on `sandboxes.connection.get` |
+
+A POST is never sent twice after a timeout or a dropped connection, because the first one may have worked.
+
+## Pages
+
+A list that pages resolves to a `Page`:
+
+```typescript
+const page = await aurateam.agents.list({ limit: 50, status: "active" });
+page.data; // this page's items
+page.meta; // the envelope's pagination block
+page.hasNext;
+for await (const agent of page) console.log(agent.name); // walks every page, same filters and limit
+```
+
+- **Page-numbered lists** (`page`/`limit`) have `page.hasTotal` set to true, and `page.total` counts the whole list.
+- **Cursor lists** pass the previous page's `next_cursor` on for you. Audit and requests use the parameter `cursor`;
+  events use `after`. Their `hasTotal` is false.
+- **Cursor loops.** If the API hands back a cursor the walk has already used, iterating throws `PaginationError`
+  rather than looping forever.
+- **Moving by hand.** `await page.nextPage()` gets the next page; `for await (const p of page.iterPages())` yields
+  each page.
+- **Lists that don't page** resolve to a plain array.
+- **Bounds.** Every list takes `page` from 1 to 1,000,000 and `limit` from 1 to 1,000; a value outside that
+  answers `422 VALIDATION_ERROR` (field `query.page` or `query.limit`) instead of reaching the database. Many lists have
+  a smaller page size of their own (a route's maximum or a setting) and still apply it.
+
+## Auth per route
+
+- Most routes take the client's key, the auth hook's token, or the call's `auth`.
+- A few routes take no credential, for example `aurateam.health.get()` and `aurateam.auth.tokens.create(...)`. The
+  client sends neither the key nor the hook's token there.
+- **Ticket routes** take a short-lived ticket that another call minted, and never the key or the hook's token:
+
+  ```typescript
+  const session = await aurateam.agents.realtime.sessions.create(agentId, { provider: "openai_live" });
+  const answer = await aurateam.agents.realtime.live.start(agentId, { sdp: offerSdp }, { auth: session.client_secret });
+  ```
+
+- Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
+  `all:all` is not enough.
+
+## End users
+
+`endUser` is your own id for the person using your app. The client sends it as `X-AuraTeam-End-User` and checks it
+first: 1–255 printable ASCII characters after trimming. Encode non-ASCII ids, for example as a hash.
+
+## Raw responses
+
+`aurateam.withRawResponse` returns the same client, but every method resolves to a `RawResponse`, lists included (the
+first page's). A `RawResponse` carries `status`, `headers`, `body` (the whole envelope), `data`, `meta`,
+`pagination`, `requestId` and `response`. The methods' declared return types stay those of the normal client, so cast:
+
+```typescript
+import type { RawResponse } from "@aurateam.ai/sdk";
+
+const raw = (await aurateam.withRawResponse.runs.approvals.answer(runId, {
+  decisions: [{ tool_call_id: "c1", approved: true }],
+})) as RawResponse;
+if (raw.status === 202) console.log("queued on a worker:", raw.data.status);
+```
+
+## Not in the client yet
+
+These come in later releases:
+- **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
+  use `aurateam.raw` (`parseAs: "stream"`) for server-sent events.
+- **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, file downloads, and the second
+  step of `projects.files.createUploadUrl`.
+- **Typed results:** result types instead of plain JSON.
+
+## The 0.x client
+
+- `createAuraTeamClient({...})` and its raw calls (`client.GET("/v1/…")`) keep compiling and working; a test keeps a
+  file of 0.4 calls compiling.
+- `createAuraTeamClient` is deprecated: `new AuraTeam({...})` does the same, and `aurateam.raw` is the same kind of
+  client.
+- The operation ids are the method names since 0.5.0 (`operations["agents_messages_send"]`). The 0.x ids
+  (`operations["send_message_v1_agents__agent_id__messages_post"]`) and the 3 renamed multipart body schemas
+  (`components["schemas"]["Body_upload_file_v1_files_post"]`) stay as deprecated aliases of the same types.
+  - They are in `api.d.ts` itself, so 0.x code still compiles whether it imports the package root or
+    `@aurateam.ai/sdk/dist/api`.
+  - `paths` is unchanged.
+- The raw calls stay permanently. The deprecated names stay for all of 1.x: at least 180 days after 1.0.

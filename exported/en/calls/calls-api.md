@@ -1,0 +1,83 @@
+# Calls API
+
+Every voice call is stored as a **call record**: who called, which engine answered, the transcript, cost, recording and analysis. Calls appear in the list while they are still live.
+
+> AuraTeam does not dial phone numbers. Outbound calls are placed by your own phone gateway, which then streams the answered call to AuraTeam ([mode 1](../voice/mode-1-stream.md)) or runs it in [mode 2](../voice/mode-2-sessions.md). The `direction` field records what your gateway reports.
+
+## List calls
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/voice/calls?agent_id=$AGENT_ID&started_from=2026-11-01T00:00:00Z&sentiment=negative" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY"
+```
+
+| Filter | Values |
+|---|---|
+| `agent_id`, `workspace_id` | Limit to an agent or workspace. |
+| `started_from`, `started_to` | ISO times (from inclusive, to exclusive). |
+| `sentiment` | `positive`, `neutral`, `negative` |
+| `frustration` | `low`, `moderate`, `high` |
+| `success` | `true`, `false`, `unknown` |
+| `delegate_output`, `dialect`, `style_id` | Voice settings used. |
+| `page`, `limit`, `order` | `limit` up to 100 by default; newest first. |
+
+The sentiment, frustration and success filters match only calls whose analysis completed. A workspace key sees only its workspace's calls.
+
+List items include the call fields below (without transcript) and a short `analysis` summary.
+
+## Get one call
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AURATEAM_API_KEY"
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | The call id (used in webhooks as `call_id`). |
+| `agent_id`, `workspace_id`, `session_id`, `end_user_id` | Who and where. |
+| `state` | `in_progress`, `completed`, `failed` (the engine never started; see `error`), `interrupted` (the platform restarted mid-call; what was saved is kept). |
+| `engine`, `channel`, `direction`, `language`, `models` | How the call ran. `channel` is `voice_phone` or `voice_browser`. |
+| `started_at`, `ended_at`, `duration_seconds` | Timing. |
+| `ended_by` | Who or what ended it, for example `hangup`, `agent`, `no_response`, `max_duration`, `idle_timeout`, `engine_unavailable`. |
+| `end_reason` | The agent's reason when it ended the call. |
+| `turns`, `avg_response_ms` | Number of caller turns and average answer time. |
+| `transcript` | `[{role, text, at, response_ms}]`; `at` is seconds since the start, `response_ms` is the time from the caller's last word to the agent's first audio. |
+| `variables` | The public variable values and where each came from. |
+| `initiation` | The outcome of your initiation webhook. |
+| `call_actions` | What the agent did on the call: `transfers`, `messages` and `tickets` ([call actions](../voice/call-actions.md)). |
+| `style`, `dialect`, `delegate_output` | The speaking style snapshot used. |
+| `cost` | See [Call cost](call-cost.md). |
+| `recording` | Recording details; download it with `GET /v1/voice/calls/{call_id}/recording`. |
+| `analysis` | See [Recordings and analysis](../voice/recordings-and-analysis.md). |
+
+## Re-run the analysis
+
+`POST /v1/voice/calls/{call_id}/analyze`. See [Recordings and analysis](../voice/recordings-and-analysis.md#run-it-again).
+
+## Record a browser call
+
+Calls made with direct browser sessions or the turn-based engine do not pass through AuraTeam's audio path. To store them, post the finished call:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/calls" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "<session_id from the browser session>",
+    "engine": "elevenlabs",
+    "started_at": "2026-11-24T09:38:57Z",
+    "ended_by": "hangup",
+    "transcript": [
+      {"role": "assistant", "text": "Hello, how can I help?", "at": 0.5},
+      {"role": "user", "text": "What time do you close?", "at": 3.1}
+    ]
+  }'
+```
+
+- `session_id` and `started_at` are required. The duration is measured from `started_at` to the time of this request.
+- Up to 400 transcript rows.
+- The response (`201`) returns the run id, duration and cost. The analysis runs afterwards.
+
+## Get notified
+
+Instead of polling, subscribe to [call webhooks](webhooks.md).
