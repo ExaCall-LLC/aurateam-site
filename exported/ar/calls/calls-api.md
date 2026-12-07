@@ -1,0 +1,81 @@
+# واجهة المكالمات (Calls API)
+
+تُحفظ كل مكالمة صوتية في **سجل مكالمة** يضم: من اتصل، وأي محرّك أجاب، ونص المحادثة، والتكلفة، والتسجيل، والتحليل. وتظهر المكالمات في القائمة وهي ما تزال جارية.
+
+> لا تطلب AuraTeam أرقام الهواتف بنفسها. فالمكالمات الصادرة تجريها بوابة الهاتف الخاصة بك، ثم تبث المكالمة بعد الرد عليها إلى AuraTeam ([الوضع 1](../voice/mode-1-stream.md))، أو تديرها في [الوضع 2](../voice/mode-2-sessions.md). ويسجّل الحقل `direction` ما تبلّغ عنه بوابتك.
+
+## عرض قائمة المكالمات
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/voice/calls?agent_id=$AGENT_ID&started_from=2026-11-01T00:00:00Z&sentiment=negative" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY"
+```
+
+عوامل التصفية المتاحة:
+
+- `agent_id` و`workspace_id`: لحصر النتائج في وكيل أو مساحة عمل محددة.
+- `started_from` و`started_to`: أوقات بصيغة ISO (البداية مشمولة، والنهاية غير مشمولة).
+- `sentiment`: إحدى القيم `positive` أو `neutral` أو `negative`.
+- `frustration`: إحدى القيم `low` أو `moderate` أو `high`.
+- `success`: إحدى القيم `true` أو `false` أو `unknown`.
+- `delegate_output` و`dialect` و`style_id`: إعدادات الصوت التي استُخدمت في المكالمة.
+- `page` و`limit` و`order`: يصل `limit` إلى 100 افتراضيًا، وتأتي الأحدث أولًا.
+
+لا تطابق عوامل تصفية المشاعر والإحباط والنجاح إلا المكالمات التي اكتمل تحليلها. ومفتاح مساحة العمل لا يرى إلا مكالمات مساحته.
+
+يتضمن كل عنصر في القائمة حقول المكالمة الموضحة أدناه (دون نص المحادثة)، مع ملخص قصير في `analysis`.
+
+## جلب مكالمة واحدة
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AURATEAM_API_KEY"
+```
+
+- `id`: معرّف المكالمة (يظهر في خطافات الويب (webhooks) باسم `call_id`).
+- `agent_id` و`workspace_id` و`session_id` و`end_user_id`: الجهة المعنية بالمكالمة ومكانها.
+- `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، ويُحتفظ بما حُفظ منها).
+- `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_browser`.
+- `started_at` و`ended_at` و`duration_seconds`: التوقيت.
+- `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable`.
+- `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة.
+- `turns` و`avg_response_ms`: عدد أدوار المتصل، ومتوسط زمن الرد.
+- `transcript`: بالصيغة `[{role, text, at, response_ms}]`؛ حيث `at` عدد الثواني منذ بداية المكالمة، و`response_ms` الزمن بين آخر كلمة قالها المتصل وأول صوت صدر عن الوكيل.
+- `variables`: قيم المتغيرات العامة ومصدر كل منها.
+- `initiation`: نتيجة webhook البدء الخاص بك.
+- `call_actions`: ما فعله الوكيل أثناء المكالمة: `transfers` و`messages` و`tickets` ([إجراءات المكالمة](../voice/call-actions.md)).
+- `style` و`dialect` و`delegate_output`: لقطة من أسلوب التحدث الذي استُخدم.
+- `cost`: راجع [تكلفة المكالمة](call-cost.md).
+- `recording`: تفاصيل التسجيل، ويمكنك تنزيله عبر `GET /v1/voice/calls/{call_id}/recording`.
+- `analysis`: راجع [التسجيلات والتحليل](../voice/recordings-and-analysis.md).
+
+## إعادة تشغيل التحليل
+
+استخدم `POST /v1/voice/calls/{call_id}/analyze`. راجع [التسجيلات والتحليل](../voice/recordings-and-analysis.md#إعادة-التحليل).
+
+## حفظ مكالمة من المتصفح
+
+المكالمات التي تجري عبر جلسات المتصفح المباشرة أو عبر المحرّك بالأدوار (Turn-based) لا تمر بمسار الصوت في AuraTeam. ولحفظها، أرسل المكالمة بعد انتهائها:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/calls" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "<session_id from the browser session>",
+    "engine": "elevenlabs",
+    "started_at": "2026-11-24T09:38:57Z",
+    "ended_by": "hangup",
+    "transcript": [
+      {"role": "assistant", "text": "Hello, how can I help?", "at": 0.5},
+      {"role": "user", "text": "What time do you close?", "at": 3.1}
+    ]
+  }'
+```
+
+- الحقلان `session_id` و`started_at` إلزاميان. وتُحسب المدة من `started_at` حتى وقت إرسال هذا الطلب.
+- يقبل نص المحادثة ما يصل إلى 400 سطر.
+- تعيد الاستجابة (`201`) معرّف التشغيل والمدة والتكلفة، ثم يُجرى التحليل بعد ذلك.
+
+## تلقّي الإشعارات
+
+بدلًا من الاستعلام المتكرر، اشترك في [webhooks الخاصة بالمكالمات](webhooks.md).

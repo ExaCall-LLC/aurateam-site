@@ -1,0 +1,109 @@
+# Configure an agent
+
+An agent is a stored configuration: its instructions, model, settings and the resources it may use. Manage agents with:
+
+- `POST /v1/agents`: create (`name` and `workspace_id` are required)
+- `GET /v1/agents`, `GET /v1/agents/{agent_id}`: read (filter by `status`, `workspace_id`, `search`)
+- `PATCH /v1/agents/{agent_id}`: update `name`, `description`, `status` (`active`, `paused`, `archived`) or `config`
+- `DELETE /v1/agents/{agent_id}`: archive the agent (admin or owner). Its live sandboxes are destroyed.
+
+Agent names must be unique (`409 AGENT_NAME_EXISTS`).
+
+## The `config` object
+
+| Field | What it does | Details |
+|---|---|---|
+| `instructions` | The agent's system prompt. | May contain `{{variables}}`. |
+| `model_id` | The model id from `GET /v1/models`. | Empty = the platform default model. [Models and providers](models-and-providers.md) |
+| `backup_models` | Models to try when the main one fails. | [Backup models](backup-models.md) |
+| `output_schema` | Always answer with JSON in this shape. | [Structured output](structured-output.md) |
+| `settings` | Run behaviour. | [See below](#settings) |
+| `memory_spaces` | Memory the agent reads and writes. | [Memory](memory.md) |
+| `skills` | Skill ids (also attachable separately). | [Skills](skills.md) |
+| `sandbox` | An isolated computer for the agent. | [Sandboxes](sandboxes.md) |
+| `voice` | Everything about calls. | [Voice overview](../voice/overview.md) |
+| `variables`, `variables_unknown` | Placeholders and how to treat missing values. | [See below](#variables) |
+| `timezone` | IANA time zone, e.g. `Asia/Riyadh`. | Empty = org `preferences.timezone`, else UTC. |
+
+Tools and knowledge bases are attached with their own endpoints, not through `config`. See [Tools](tools.md) and [Knowledge](knowledge.md).
+
+## Updating an agent
+
+> **Important:** `PATCH /v1/agents/{agent_id}` **replaces** the whole `config`. Fields you leave out go back to their defaults (for example `memory_spaces` becomes empty and `instructions` is cleared). The only exception is `sandbox`, which is kept when you leave it out.
+
+Safe update pattern:
+
+```bash
+# 1. Read the current config
+curl "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" -H "Authorization: Bearer $AURATEAM_API_KEY" > agent.json
+
+# 2. Edit data.config in agent.json, then send the complete config back
+curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "{\"config\": $(jq '.data.config' agent.json)}"
+```
+
+Tools, skills and knowledge bases attached through their own endpoints are not affected by a config replace. Memory spaces live inside `config`, so they are.
+
+Short examples in these docs show only the fields that matter for the topic. In real updates, send the full config.
+
+Each saved change becomes a new version of the agent, and the next run uses it (unless the agent's publish mode is `manual`). To go back to an earlier version, see [Versions, aliases and rollback](versions.md).
+
+## Settings
+
+`config.settings` controls how each run behaves:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `add_history_to_context` | `true` | Include earlier turns of the session. |
+| `num_history_runs` | `5` | How many earlier runs to include. |
+| `markdown` | `true` | Allow Markdown formatting in replies. |
+| `add_datetime_to_context` | `true` | Tell the agent the current date and time. |
+| `enable_agentic_memory` | `true` | Give the agent memory tools when memory spaces are attached. |
+| `search_knowledge` | `true` | Give the agent a knowledge search tool when knowledge bases are attached. |
+| `expose_thinking` | `false` | Stream the model's reasoning as `thinking_delta` events. |
+| `trace_runs` | `false` | Store a trace of every run ([Tracing](../more/observability.md#tracing)). |
+| `inspect_requests` | `false` | Record the exact model requests of every run ([Request inspector](../more/observability.md#request-inspector)). |
+| `tool_call_limit` | `25` | Max tool calls in one run (1–200). |
+| `max_tool_calls_from_history` | `5` | Earlier tool calls kept in context (0–100). |
+
+There is no agent-level `temperature` or `max_tokens` for chat.
+
+## Variables
+
+Use `{{name}}` placeholders in instructions and other agent text. Declare them in `config.variables`:
+
+```json
+"variables": [
+  {"name": "company", "default": "Acme", "description": "Company name"},
+  {"name": "plan", "default": null}
+]
+```
+
+- Up to 100 variables; names match `^[A-Za-z_][A-Za-z0-9_]{0,63}$` and must be unique.
+- Send values per message in `variables`, or per call (see [Call variables](../voice/call-variables.md)).
+- Values are inserted as data, not as instructions.
+- Variables whose names start with `secret__` never reach the model. Use them for tool credentials in URLs or headers.
+- `variables_unknown` decides what happens to a placeholder with no value: `empty` (remove it; the default), `keep` (leave the `{{name}}` text), or `refuse` (refuse the call).
+
+## Pausing an agent
+
+Set `status` to `paused`. Messages then fail with `AGENT_PAUSED` until you set it back to `active`.
+
+## Sharing an agent with another workspace
+
+An org-wide caller can make an agent available in another workspace:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/workspaces/$OTHER_WORKSPACE_ID/agents" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"agent_id": "'"$AGENT_ID"'"}'
+```
+
+`GET /v1/workspaces/{workspace_id}/agents` lists shared agents and `DELETE /v1/workspaces/{workspace_id}/agents/{agent_id}` removes a share.
+
+## Start from a template
+
+You can create agents from [blueprints](../more/blueprints-rules-inbox.md#blueprints) (shown as Templates in the Studio).

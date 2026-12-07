@@ -1,0 +1,84 @@
+# AuraTeam documentation
+
+AuraTeam lets you build AI agents that chat, take phone calls, use your tools and remember your customers, and reach them through one API.
+
+[العربية](../ar/index.md)
+
+## Getting started
+
+- [Platform overview](getting-started/overview.md)
+- [Authentication and access](getting-started/authentication.md)
+- [Quickstart: your first agent](getting-started/quickstart.md)
+- [Send a message](getting-started/send-a-message.md)
+- [API conventions](getting-started/api-conventions.md)
+- [The Studio](getting-started/studio.md)
+
+## Agents
+
+- [Configure an agent](agents/configure-an-agent.md)
+- [Models and providers](agents/models-and-providers.md)
+- [Backup models](agents/backup-models.md)
+- [Structured output](agents/structured-output.md)
+- [Guardrails](agents/guardrails.md)
+- [Tools and MCP servers](agents/tools.md)
+- [Tool approvals and paused runs](agents/tool-approvals.md)
+- [Skills](agents/skills.md)
+- [Knowledge bases and files](agents/knowledge.md)
+- [Websites as knowledge](agents/websites.md)
+- [Memory](agents/memory.md)
+- [Sandboxes](agents/sandboxes.md)
+- [Versions, aliases and rollback](agents/versions.md)
+
+## Voice
+
+- [Voice overview](voice/overview.md)
+- [Mode 1: stream audio to AuraTeam](voice/mode-1-stream.md)
+- [Mode 2: bring your own voice runtime](voice/mode-2-sessions.md)
+- [Openings and conversation behaviour](voice/conversation.md)
+- [Languages and language switching](voice/languages.md)
+- [Speaking styles and starter templates](voice/speaking-styles.md)
+- [Custom voices](voice/custom-voices.md)
+- [Call variables and the initiation webhook](voice/call-variables.md)
+- [Voice turn speed and audio level](voice/turn-speed.md)
+- [Recordings and call analysis](voice/recordings-and-analysis.md)
+- [Call actions: transfer, take a message, open a ticket](voice/call-actions.md)
+
+## Calls
+
+- [Calls API](calls/calls-api.md)
+- [Call cost](calls/call-cost.md)
+- [Webhooks](calls/webhooks.md)
+
+## Automation and events
+
+- [Schedules](more/schedules.md)
+- [Inbound triggers](more/triggers.md)
+- [Subscriptions: when an event happens, start a run](more/subscriptions.md)
+- [Event log](more/event-log.md)
+
+## Quality
+
+- [Agent tests](testing/agent-tests.md)
+
+## More features
+
+- [Observability and debugging (runs, background runs, tracing, request inspector)](more/observability.md)
+- [Workflows](more/workflows.md)
+- [Use AuraTeam from MCP clients](more/mcp-server.md)
+- [Projects: a shared home for agent sessions](more/projects.md)
+- [Artifacts: project pages with shared data](more/artifacts.md)
+- [Project files and project knowledge](more/project-files.md)
+- [Peer messaging: who is working and messages between agents](more/peer-messaging.md)
+- [The AuraTeam plugin for coding apps](more/coding-apps-plugin.md)
+- [Blueprints, rules and inbox](more/blueprints-rules-inbox.md)
+- [Audit log](more/audit-log.md)
+- [Nodes and developer node keys](more/nodes.md)
+- [Companies: group workspaces per customer](more/companies.md)
+
+## Reference
+
+- [Settings: platform, organization and agent](settings.md)
+- [Limits and quotas](limits.md)
+- [Troubleshooting](troubleshooting.md)
+- [Glossary](glossary.md)
+- [SDK guide (Python and TypeScript)](sdk/index.md)

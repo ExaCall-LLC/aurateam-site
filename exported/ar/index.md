@@ -1,0 +1,84 @@
+[English](../en/index.md)
+
+# توثيق AuraTeam
+
+تتيح لك AuraTeam بناء وكلاء ذكاء اصطناعي يجرون المحادثات، ويردّون على المكالمات الهاتفية، ويستخدمون أدواتك، ويتذكّرون عملاءك، وتصل إليهم جميعًا عبر واجهة API واحدة.
+
+## البدء
+
+- [نظرة عامة على المنصة](getting-started/overview.md)
+- [المصادقة والوصول](getting-started/authentication.md)
+- [البدء السريع: وكيلك الأول](getting-started/quickstart.md)
+- [إرسال رسالة](getting-started/send-a-message.md)
+- [أعراف واجهة API](getting-started/api-conventions.md)
+- [الاستوديو (Studio)](getting-started/studio.md)
+
+## الوكلاء
+
+- [إعداد الوكيل](agents/configure-an-agent.md)
+- [النماذج والمزوّدون](agents/models-and-providers.md)
+- [النماذج الاحتياطية](agents/backup-models.md)
+- [المخرجات المنظَّمة](agents/structured-output.md)
+- [ضوابط الحماية](agents/guardrails.md)
+- [الأدوات وخوادم MCP](agents/tools.md)
+- [موافقات الأدوات وعمليات التشغيل المعلّقة](agents/tool-approvals.md)
+- [المهارات](agents/skills.md)
+- [قواعد المعرفة والملفات](agents/knowledge.md)
+- [المواقع الإلكترونية مصدرًا للمعرفة](agents/websites.md)
+- [الذاكرة](agents/memory.md)
+- [البيئات المعزولة](agents/sandboxes.md)
+- [الإصدارات والأسماء المستعارة والرجوع إلى إصدار سابق](agents/versions.md)
+
+## الصوت
+
+- [نظرة عامة على الصوت](voice/overview.md)
+- [الوضع 1: بث الصوت إلى AuraTeam](voice/mode-1-stream.md)
+- [الوضع 2: استخدام بيئة الصوت الخاصة بك](voice/mode-2-sessions.md)
+- [الافتتاحيات وسلوك المحادثة](voice/conversation.md)
+- [اللغات والتبديل بينها](voice/languages.md)
+- [أساليب التحدث وقوالب البداية](voice/speaking-styles.md)
+- [الأصوات المخصصة](voice/custom-voices.md)
+- [متغيرات المكالمة وwebhook البدء](voice/call-variables.md)
+- [سرعة الأدوار الصوتية ومستوى الصوت](voice/turn-speed.md)
+- [التسجيلات وتحليل المكالمات](voice/recordings-and-analysis.md)
+- [إجراءات المكالمة: التحويل، وأخذ رسالة، وفتح تذكرة](voice/call-actions.md)
+
+## المكالمات
+
+- [واجهة API للمكالمات](calls/calls-api.md)
+- [تكلفة المكالمة](calls/call-cost.md)
+- [خطافات الويب (Webhooks)](calls/webhooks.md)
+
+## الأتمتة والأحداث
+
+- [الجداول الزمنية](more/schedules.md)
+- [المشغّلات الواردة](more/triggers.md)
+- [الاشتراكات: إذا وقع حدث، ابدأ تشغيلًا](more/subscriptions.md)
+- [سجل الأحداث](more/event-log.md)
+
+## الجودة
+
+- [اختبارات الوكيل](testing/agent-tests.md)
+
+## ميزات أخرى
+
+- [المراقبة وتتبّع الأخطاء (عمليات التشغيل، والتشغيل في الخلفية، والتتبّع، وفاحص الطلبات)](more/observability.md)
+- [سير العمل](more/workflows.md)
+- [استخدام AuraTeam من عملاء MCP](more/mcp-server.md)
+- [المشاريع: مقرّ مشترك لجلسات الوكلاء](more/projects.md)
+- [المستندات التفاعلية: صفحات المشروع وبياناتها](more/artifacts.md)
+- [ملفات المشروع ومعرفة المشروع](more/project-files.md)
+- [المراسلة بين الوكلاء: من يعمل الآن ورسائل بين الجلسات](more/peer-messaging.md)
+- [إضافة AuraTeam لتطبيقات البرمجة](more/coding-apps-plugin.md)
+- [المخططات الأساسية والقواعد وصندوق المهام](more/blueprints-rules-inbox.md)
+- [سجل التدقيق](more/audit-log.md)
+- [العُقد ومفاتيح المطوّرين](more/nodes.md)
+- [الشركات: تجميع مساحات العمل لكل عميل](more/companies.md)
+
+## المراجع
+
+- [الإعدادات: المنصة والمؤسسة والوكيل](settings.md)
+- [الحدود والحصص](limits.md)
+- [حل المشكلات](troubleshooting.md)
+- [المسرد](glossary.md)
+- [دليل حزم SDK (Python وTypeScript، بالإنجليزية)](../en/sdk/index.md)
