@@ -42,7 +42,7 @@ Every method also takes these per-call options:
 ## Peer sessions and messages
 
 Sessions of different agents in one project see each other and exchange messages (user guide:
-`docs/user/en/more/peer-messaging.md`). A session is named by its token, which you send as the `X-AuraTeam-Peer` header:
+[peer messaging](../more/peer-messaging.md)). A session is named by its token, which you send as the `X-AuraTeam-Peer` header:
 
 ```python
 mine = aurateam.projects.sessions.register("alpha", label="Codex · laptop", app="codex", role="builder")
@@ -155,7 +155,7 @@ for agent in page:  # walks every page, with the same filters and limit
   (`aurateam.requests.list`) use the parameter `cursor`; events (`aurateam.events.list`) use `after`. Their `has_total` is False.
 - `page.next_page()` gets the next page and `page.iter_pages()` yields each page.
 - Lists that don't page return a plain Python list.
-- **Bounds (EXA-557).** Every list takes `page` from 1 to 1,000,000 and `limit` from 1 to 1,000; a value outside that
+- **Bounds.** Every list takes `page` from 1 to 1,000,000 and `limit` from 1 to 1,000; a value outside that
   answers `422 VALIDATION_ERROR` (field `query.page` or `query.limit`) instead of reaching the database. Many lists have
   a smaller page size of their own (a route's maximum or a setting) and still apply it.
 
@@ -218,7 +218,7 @@ asyncio.run(main())
 
 ## Not in the client yet
 
-These are coming in later slices of EXA-259:
+These are coming in later releases:
 - **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
   use the 0.x modules or plain HTTP for server-sent events.
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, `files.download` (fetching the

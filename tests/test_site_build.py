@@ -38,7 +38,7 @@ class SiteBuild(unittest.TestCase):
         self.docs = self.tmp / "build/docs"
         self.site = self.tmp / "out"
         sb.assemble(self.docs, self.tmp / "exported", self.tmp / "pages")
-        sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json")
+        sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json", self.tmp / "pages/descriptions.json")
 
     def test_assemble_merges_exported_and_hand_written_pages(self):
         for rel in ("en/index.md", "en/ai-agent-quickstart.md", "ar/ai-agent-quickstart.md", "ar/index.md"):
@@ -110,8 +110,37 @@ class SiteBuild(unittest.TestCase):
         self.assertEqual((self.site / "openapi.json").read_text(), '{"openapi": "3.1.0"}')
 
     def test_summary_of(self):
-        self.assertEqual(sb.summary_of("# T\n\n```\ncode\n```\n\n- list\n\n[Link text](x.md) is a very **bold** page. More."), "Link text is a very bold page.")
+        long = "[Link text](x.md) is a very **bold** page that explains something."
+        self.assertEqual(sb.summary_of(f"# T\n\n```\ncode\n```\n\n- list\n\n{long} More."), "Link text is a very bold page that explains something.")
         self.assertEqual(sb.summary_of("# T\n"), "")
+
+    def test_a_short_opening_sentence_is_joined_with_the_next(self):
+        self.assertEqual(sb.summary_of("# T\n\nBoth need no authentication. They answer with JSON."), "Both need no authentication. They answer with JSON.")
+
+    def test_descriptions_json_wins(self):
+        write(self.tmp / "pages", {"descriptions.json": '{"overview.md": "Hand written."}'})
+        sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json", self.tmp / "pages/descriptions.json")
+        self.assertIn("(https://aurateam.ai/docs/overview.md): Hand written.", (self.site / "llms.txt").read_text(encoding="utf-8"))
+
+    def test_arabic_fallback_page_links_to_english_pages_and_says_so(self):
+        write(self.tmp / "exported", {"en/sdk/typescript.md": "# TS\n\nSee [send](../getting-started/send.md#run) and [home](index.md) and [x](https://e.com/a.md).\n```\n[k](a.md)\n```\n"})
+        sb.assemble(self.docs, self.tmp / "exported", self.tmp / "pages")
+        text = (self.docs / "ar/sdk/typescript.md").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# TS\n\n!!! note"))
+        self.assertIn("[send](/docs/getting-started/send/#run)", text)
+        self.assertIn("[home](/docs/sdk/)", text)
+        self.assertIn("[x](https://e.com/a.md)", text)
+        self.assertIn("[k](a.md)", text)
+        self.assertIn("sdk/typescript.md", (self.docs.parent / "fallback-pages.txt").read_text())
+
+    def test_llms_full_links_are_absolute(self):
+        write(self.tmp / "exported", {"en/sdk/index.md": "# SDK\n\nSee [overview](../overview.md#a) and [spec](https://aurateam.ai/openapi.json) and [ar](/docs/ar/).\n"})
+        sb.assemble(self.docs, self.tmp / "exported", self.tmp / "pages")
+        sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json", self.tmp / "pages/descriptions.json")
+        text = (self.site / "llms-full.txt").read_text(encoding="utf-8")
+        self.assertIn("[overview](https://aurateam.ai/docs/overview.md#a)", text)
+        self.assertIn("[ar](https://aurateam.ai/docs/ar/)", text)
+        self.assertNotIn("](../", text)
 
 
 if __name__ == "__main__":

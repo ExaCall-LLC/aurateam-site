@@ -1,0 +1,49 @@
+name: CI
+
+# Every pull request here (hand edits and the automatic "Sync public docs" PRs from the platform repository):
+# unit tests, the generic public leak scan on exported/ and pages/, a full Docker build (which builds the docs and
+# fails on a page without a raw .md or a broken link in llms.txt) and a check of the running site.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Public leak scan (exported/ and pages/)
+        run: python3 scripts/public_scan.py exported pages
+
+      - name: Build the image (MkDocs strict, raw .md and llms.txt checks)
+        run: docker build -t aurateam-site-ci .
+
+      - name: Serve it and check the URLs
+        run: |
+          set -euo pipefail
+          docker run -d --rm --name site -p 8080:80 aurateam-site-ci
+          for i in 1 2 3 4 5 6 7 8 9 10; do curl -fs -o /dev/null localhost:8080/ && break; sleep 1; done
+          for path in / /install.sh /docs/ /docs/ar/ /docs/ai-agent-quickstart/ /llms.txt /llms-full.txt /openapi.json /docs/ai-agent-quickstart.md; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "localhost:8080$path")"
+            [ "$code" = 200 ] || { echo "$path -> $code"; exit 1; }
+          done
+          curl -sI localhost:8080/docs/ai-agent-quickstart.md | grep -qi 'content-type: text/markdown'
+          curl -sI localhost:8080/llms.txt | grep -qi 'content-type: text/plain; charset=utf-8'
+          # every link in llms.txt resolves on the running site
+          curl -s localhost:8080/llms.txt | grep -oE '\]\(https://aurateam\.ai[^)]*\)' | sed -E 's#\]\(https://aurateam\.ai(.*)\)#\1#' | while read -r path; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "localhost:8080$path")"
+            [ "$code" = 200 ] || { echo "llms.txt link $path -> $code"; exit 1; }
+          done
+          docker rm -f site

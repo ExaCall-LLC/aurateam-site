@@ -5,7 +5,11 @@ site_url: https://aurateam.ai/docs/
 site_description: Build AI agents that chat, take phone calls, use your tools and remember your customers, through one API. Docs for people and AI agents.
 docs_dir: build/docs
 use_directory_urls: true
-strict: false
+strict: true
+validation:
+  omitted_files: warn
+  unrecognized_links: warn
+  anchors: warn
 
 theme:
   name: material
@@ -45,5 +49,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      # keep Arabic letters in anchors (the default slug drops them: _2, _5, ...)
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
   - pymdownx.highlight
   - pymdownx.superfences

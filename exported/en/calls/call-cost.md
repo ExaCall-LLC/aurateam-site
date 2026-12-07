@@ -31,7 +31,7 @@ On `GET /v1/voice/calls/{call_id}`:
 | `components.other` | Present only if the engine reported cost not covered above. |
 | `breakdown` | The engine's own detail: per stage on the Pipeline; realtime token usage on realtime engines. |
 
-## What changed in EXA-306 (November 2026)
+## What changed (November 2026)
 
 - **New, additive:** `components.waiting`; in webhooks `schema_version`, `engine_total`; the browser call record accepts `usage.responses`.
 - **Changed meaning:** on the Pipeline, `components.agent` no longer includes generated waiting lines; they are in `components.waiting`. On realtime calls with generated waiting lines, `components.voice` excludes them too. `components` are computed when you read the call, so older calls show the new split as well. Their sum, `total` (Calls API) and `call_total` (webhooks), does not change.

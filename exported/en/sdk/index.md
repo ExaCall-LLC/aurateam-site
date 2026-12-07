@@ -7,7 +7,7 @@ AuraTeam ships two SDKs, generated from the API's OpenAPI spec:
 | Python | `aurateam_sdk` (not on PyPI yet) | **Named methods:** `AuraTeam` / `AsyncAuraTeam` (`aurateam.agents.create(...)`), with errors, retries and pages handled for you. Start with the [quickstart](quickstart.md); everything else is in the [Python guide](python.md). The 0.x per-route modules (`sync_detailed`, ...) still work; the examples below use them. |
 | TypeScript | `@aurateam.ai/sdk` (on npm) | **Named methods:** `new AuraTeam({...})` (`aurateam.agents.create({...})`), with errors, retries and pages handled for you; see the [TypeScript guide](typescript.md). The typed raw client (`aurateam.raw.GET("/v1/…")`, or the 0.x `createAuraTeamClient`) still works; the examples below use it. |
 
-## Method names (EXA-259)
+## Method names
 
 Today's SDKs mirror the routes one to one (`create_schedule_v1_schedules_post`, `client.POST("/v1/schedules")`).
 Every operation now also has a **method name**, kept as data on the platform and written into the
@@ -116,7 +116,7 @@ const { data: hits } = await client.POST("/v1/projects/{project}/knowledge/searc
 });
 ```
 
-## Websites as knowledge (EXA-536)
+## Websites as knowledge
 
 User docs: [Websites as knowledge](../agents/websites.md). Adding a website and "sync now" return `202`; the
 sync runs in the background, so poll the source's `status`. The pages are documents with `source_id` and `url`.
@@ -256,7 +256,7 @@ const { data: acmeKeys } = await client.GET("/v1/api-keys", { params: { query: {
 AuraTeam's API refuses qAuth credentials: a qAuth API key or personal access token (`qak_…`) answers
 `401 QAUTH_CREDENTIAL_REFUSED`.
 
-## Browser sign-in for a program on someone's computer (`auth.device`, EXA-917)
+## Browser sign-in for a program on someone's computer (`auth.device`)
 
 A command-line program can get a person's own API key without anyone copying one. It starts a sign-in (no credential),
 shows the code, sends the person to the approval page, and collects the key once they approve.
@@ -337,7 +337,7 @@ const { error } = await client.DELETE("/v1/workflows/{workflow_id}", {
 });
 ```
 
-## Agent versions, aliases and rollback (M3 S8)
+## Agent versions, aliases and rollback
 
 Every saved change to an agent is a new version in `auto` publish mode (the default), and runs use the version the
 `live` alias points to. User guide: [Versions, aliases and rollback](../agents/versions.md).
@@ -370,7 +370,7 @@ running any version but `live` (a number, `draft`, a non-live alias, the `AuraTe
 `agents:test`, else 403 `INSUFFICIENT_SCOPE`. In manual mode, a safety save's answer carries `publish_warning`.
 Not breaking: existing calls run `live`, which is the agent as last saved.
 
-## Nodes and developer node keys (M3 S9)
+## Nodes and developer node keys
 
 A node runs agents outside the platform and talks to it over the node protocol; in this release the only kind is a
 developer's laptop. User guide: [Nodes and developer node keys](../more/nodes.md). New operations, all new
@@ -397,8 +397,7 @@ with its node key, and user tokens and API keys are refused there. Errors: `403 
 
 ## Background messages
 
-User docs: [Run in the background](../getting-started/send-a-message.md#run-in-the-background). Added in M3 S6;
-nothing changes for existing calls (`background` defaults to `false`).
+User docs: [Run in the background](../getting-started/send-a-message.md#run-in-the-background). Nothing changes for existing calls (`background` defaults to `false`).
 
 ```python
 import time
@@ -593,8 +592,8 @@ The workflow step routes (`…/steps/{step_id}/confirm|reject|input`, then `…/
 
 ## Stream a background run (from any server)
 
-User docs: [Watch a background run live](../more/observability.md#watch-a-background-run-live). Added in
-M3 S6 (`GET /v1/runs/{run_id}/stream`, Server-Sent Events). The generated Python client buffers responses, so read the
+User docs: [Watch a background run live](../more/observability.md#watch-a-background-run-live). The route is
+`GET /v1/runs/{run_id}/stream` (Server-Sent Events). The generated Python client buffers responses, so read the
 stream with `httpx` directly; keep the last `id` to resume.
 
 ```python
@@ -665,7 +664,7 @@ await client.PATCH("/v1/webhooks/{webhook_id}", {
 
 ## Inbox tasks: runs, delegation, questions for people
 
-User docs: [Inbox](../more/blueprints-rules-inbox.md#inbox). Added in M3 S6 (EXA-267). With the
+User docs: [Inbox](../more/blueprints-rules-inbox.md#inbox). With the
 platform master switch `inbox.run_tasks` and `settings.inbox_run_tasks` on the agent both on, creating a task starts
 its run (with an API key, only one that has `agents:run`); the response has `status: "picked_up"` and
 `run_id`. New item fields: `run_id`, `error`, `parent_item_id`, `depth`, `assignee_user_id`; `agent_id` is `null` for a
@@ -796,10 +795,10 @@ trigger = data(create_trigger.sync_detailed(client=client, body=TriggerCreate(
 secret = trigger["secret"]  # shown once: store it for the sending system
 ```
 
-Read what the trigger's runs answered (EXA-513): `triggers.runs.list` (newest first, with the start of each run's
+Read what the trigger's runs answered: `triggers.runs.list` (newest first, with the start of each run's
 input and answer) and `triggers.runs.messages.list` (one run's whole conversation, read-only). These conversations
 belong to the trigger, so they are not in `agents.sessions.list`. (A conversation an inbox task's run started is
-there, with `title` and `task` (`id`, `title`) naming the task, EXA-589; other sessions have both null.) A key needs `triggers:read` in the trigger's
+there, with `title` and `task` (`id`, `title`) naming the task; other sessions have both null.) A key needs `triggers:read` in the trigger's
 workspace. A failed run's `error` and `include=tool_calls` are returned only to owner and admin keys (and people);
 member keys see the status and the messages.
 
@@ -839,10 +838,10 @@ const { data: trigger } = await client.POST("/v1/triggers", {
 
 ## Workflow runs in the background
 
-User docs: [Workflows](../more/workflows.md#run-it). Changed in M3 S6: a run started without `stream` answers
+User docs: [Workflows](../more/workflows.md#run-it). Changed: a run started without `stream` answers
 `201` with `status: "queued"` (it used to say `running`) and a worker runs it; it survives restarts and deploys
 without re-running finished steps. Cancel answers `cancelling` for a running run until its step has stopped; a run
-that completes first keeps `completed`. Team steps may repeat after a restart until EXA-382.
+that completes first keeps `completed`. Team steps may repeat after a restart.
 
 ```python
 import time
@@ -909,7 +908,7 @@ exception and changed the following in place:
 - `GET /health` answers `503` when a dependency is unhealthy (it used to always answer `200`).
 - Webhook `v1` bodies are unchanged; the dated format is opt-in per endpoint.
 
-**M3 S6 (workflow runs as jobs): new statuses clients must accept.** Workflow run `status` has two new values,
+**Workflow runs as jobs: new statuses clients must accept.** Workflow run `status` has two new values,
 shipped in place (new values of an existing field, no dated version): `queued` (waiting for a worker:
 `POST /v1/workflows/{workflow_id}/run` without `stream` now answers it, where it used to answer `running`) and
 `cancelling` (a running run that was cancelled, until its step has stopped). Treat any unknown status as "not

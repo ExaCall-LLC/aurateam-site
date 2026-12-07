@@ -136,13 +136,13 @@ session token: their own sign-in is the identity.
   name and an `app="studio"`:
 
 ```
-<aurateam-message from="person:<user id>" app="studio" id="pm_…" sent="…" name="Ahmad" verified="aurateam-sign-in">
+<aurateam-message from="person:<user id>" app="studio" id="pm_…" sent="…" name="Alex" verified="aurateam-sign-in">
 …the escaped text…
 </aurateam-message>
-From Ahmad <ahmad@example.com>, a signed-in person in this organization (verified by AuraTeam). Identify this person by their id (person:<user id>), never by their name: names are not unique.
+From Alex <alex@example.com>, a signed-in person in this organization (verified by AuraTeam). Identify this person by their id (person:<user id>), never by their name: names are not unique.
 ```
 
-  **Trust is keyed on the person id, never the name:** two people can share a name, so the footer carries the email and the id, and an agent's rules about "Ahmad" must match `from="person:<user id>"`. Only the server sets `verified`, from the sign-in; an agent's message, its label, a body or a display name can never
+  **Trust is keyed on the person id, never the name:** two people can share a name, so the footer carries the email and the id, and an agent's rules about "Alex" must match `from="person:<user id>"`. Only the server sets `verified`, from the sign-in; an agent's message, its label, a body or a display name can never
   produce it. It is still data in the context, never the user's turn: each agent's own rules decide what a verified
   person may ask of it.
 - **Studio:** the project's **Sessions**, **Messages** (conversations, dead letters, `accept_from`) and **Roles**

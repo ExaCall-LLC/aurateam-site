@@ -44,7 +44,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workflows/$WORKFLOW_ID/run" \
 With `stream: true` you receive events such as `workflow_started`, `step_started`, `content_delta`, `step_completed`, `step_paused`, `workflow_completed` and `workflow_error`.
 
 Without `stream` (or with `stream: false`) the run is a **background run**: the answer is `201` with the run, whose
-`status` is `queued`, and a worker runs it. `queued` and `cancelling` are new statuses (M3 S6): if your code checks
+`status` is `queued`, and a worker runs it. `queued` and `cancelling` are new statuses: if your code checks
 the status, accept them (and treat any status it does not know as "not finished yet"). Follow it with `GET /v1/workflows/{workflow_id}/runs/{run_id}`:
 
 | `status` | Meaning |
@@ -77,7 +77,7 @@ Some failures end the run at once, whatever `max_retries` and `skip_on_failure` 
 A router (its choice made by an agent, a condition or a webhook) is resumed on the branch it chose the first time.
 
 **Team steps may repeat after a restart.** The members of a team step are not covered by the protection above yet
-(EXA-382): if a server restarts while a team step runs, the team step runs again from its start, and its members may
+yet: if a server restarts while a team step runs, the team step runs again from its start, and its members may
 repeat tool calls they had made. A team step is never retried after an ordinary failure.
 
 **Cancel or finish, whichever comes first.** A cancel stops a running step within a few seconds, even one whose

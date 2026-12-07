@@ -27,7 +27,7 @@ demand.
 """AuraTeam Python SDK quickstart: create an agent, talk to it, list agents, handle an error, archive the agent.
 
 Run it with AURATEAM_API_KEY (an all:all org key) and, for a local API, AURATEAM_BASE_URL. AURATEAM_MODEL_ID picks
-the agent's model (optional). docs/sdk/quickstart.md shows this file; CI runs it against a real API.
+the agent's model (optional).
 """
 
 import os

@@ -63,7 +63,7 @@ console.log(reply.content);
 
 No agent yet? A person creates one in the Studio, or you create one with `aurateam.agents.create({ name,
 workspace_id, config: { instructions } })` (needs `agents:write`). The
-[SDK quickstart](sdk/typescript.md) shows the full create, talk, list and archive flow.
+[TypeScript guide's quickstart](sdk/typescript.md#quickstart) shows the full create, talk, list and archive flow.
 
 ## Errors
 
@@ -90,7 +90,10 @@ try {
 | `PermissionDeniedError` | 403 |
 | `NotFoundError` | 404 (another organization's resource is also a 404) |
 | `ConflictError` | 409 |
+| `GoneError` | 410 |
+| `PayloadTooLargeError` | 413 |
 | `UnprocessableEntityError` | 422 (`err.fields` lists the invalid fields) |
+| `FailedDependencyError` | 424 |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |
 
@@ -105,6 +108,8 @@ how long to wait.
 - GET, PUT and DELETE are retried on network failures, timeouts and 408, 429, 502, 503, 504.
 - POST and PATCH are retried only when the request certainly had no effect (a failure to connect, or a `429` with
   `Retry-After`). A POST is never sent twice after a timeout.
+- A POST route that is marked idempotent (accepts an `Idempotency-Key`) is retried like a GET. None is marked that way
+  yet, so treat every POST as sent at most once and add your own idempotency where it matters.
 
 ```typescript
 const patient = new AuraTeam({ maxRetries: 4, timeout: 120_000 });

@@ -24,7 +24,7 @@ demand.
 ```typescript
 // AuraTeam TypeScript SDK quickstart: create an agent, talk to it, list agents, handle an error, archive the agent.
 // Run it with AURATEAM_API_KEY (an all:all org key) and, for a local API, AURATEAM_BASE_URL. AURATEAM_MODEL_ID picks
-// the agent's model (optional). docs/sdk/typescript.md shows this file; CI runs it against a real API.
+// the agent's model (optional).
 import { AuraTeam, NotFoundError } from "@aurateam.ai/sdk";
 
 async function main(): Promise<void> {
@@ -159,7 +159,7 @@ const { data, error } = await aurateam.raw.GET("/v1/agents", { params: { query: 
 ## Peer sessions and messages
 
 Sessions of different agents in one project see each other and exchange messages (user guide:
-`docs/user/en/more/peer-messaging.md`). A session is named by its token, sent as the `X-AuraTeam-Peer` header:
+[peer messaging](../more/peer-messaging.md)). A session is named by its token, sent as the `X-AuraTeam-Peer` header:
 
 ```typescript
 const mine = await aurateam.projects.sessions.register("alpha", { label: "Codex laptop", app: "codex", role: "builder" });
@@ -275,7 +275,7 @@ for await (const agent of page) console.log(agent.name); // walks every page, sa
 - **Moving by hand.** `await page.nextPage()` gets the next page; `for await (const p of page.iterPages())` yields
   each page.
 - **Lists that don't page** resolve to a plain array.
-- **Bounds (EXA-557).** Every list takes `page` from 1 to 1,000,000 and `limit` from 1 to 1,000; a value outside that
+- **Bounds.** Every list takes `page` from 1 to 1,000,000 and `limit` from 1 to 1,000; a value outside that
   answers `422 VALIDATION_ERROR` (field `query.page` or `query.limit`) instead of reaching the database. Many lists have
   a smaller page size of their own (a route's maximum or a setting) and still apply it.
 
@@ -316,7 +316,7 @@ if (raw.status === 202) console.log("queued on a worker:", raw.data.status);
 
 ## Not in the client yet
 
-These come in later slices of EXA-259:
+These come in later releases:
 - **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
   use `aurateam.raw` (`parseAs: "stream"`) for server-sent events.
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, file downloads, and the second

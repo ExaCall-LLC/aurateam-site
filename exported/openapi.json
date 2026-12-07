@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AuraTeam Platform API",
-    "description": "AuraTeam Platform API: agents, memory, knowledge, voice, teams, tools, workflows and more, every response in the ApiResponse envelope.\n\n**MCP server.** AuraTeam is also a remote MCP server at `POST /mcp` (Streamable HTTP, stateless, JSON-RPC bodies, not the envelope). Connect any MCP client, e.g. Claude Code: `claude mcp add --transport http aurateam https://api.aurateam.ai/mcp --header \"Authorization: Bearer at_...\"`. It offers the memory, knowledge, agents and runs of the key's org (and workspace, for a workspace key) as tools; see docs/mcp-server.md.",
+    "description": "AuraTeam Platform API: agents, memory, knowledge, voice, teams, tools, workflows and more, every response in the ApiResponse envelope.\n\n**MCP server.** AuraTeam is also a remote MCP server at `POST /mcp` (Streamable HTTP, stateless, JSON-RPC bodies, not the envelope). Connect any MCP client, e.g. Claude Code: `claude mcp add --transport http aurateam https://api.aurateam.ai/mcp --header \"Authorization: Bearer at_...\"`. It offers the memory, knowledge, agents and runs of the key's org (and workspace, for a workspace key) as tools.",
     "version": "0.4.12"
   },
   "paths": {
@@ -9955,7 +9955,7 @@
           "observe"
         ],
         "summary": "Stream Run",
-        "description": "Attach to a background run's live stream (M3 S6), from any server: ``run_start`` (or ``run.resumed`` when a\nnew attempt took over after a restart: drop the partial answer shown so far), ``content_delta``,\n``tool_call_start``, ``tool_call_end``, ``error``, then ``run_end`` ``{status}``. Every chunk's last event carries\nan ``id``; reconnect with ``Last-Event-ID`` (or ``after_seq``) to go on without loss or repeats, within\n``runtime.stream_retention_seconds``. A paused run's stream ends with ``run_end`` ``status: paused``; attach again\nafter it is answered. Who may: as ``GET /v1/runs/{run_id}`` (another org or workspace, or another person's run\nfor a member, is a 404). API keys need ``runs:read``.",
+        "description": "Attach to a background run's live stream, from any server: ``run_start`` (or ``run.resumed`` when a\nnew attempt took over after a restart: drop the partial answer shown so far), ``content_delta``,\n``tool_call_start``, ``tool_call_end``, ``error``, then ``run_end`` ``{status}``. Every chunk's last event carries\nan ``id``; reconnect with ``Last-Event-ID`` (or ``after_seq``) to go on without loss or repeats, within\n``runtime.stream_retention_seconds``. A paused run's stream ends with ``run_end`` ``status: paused``; attach again\nafter it is answered. Who may: as ``GET /v1/runs/{run_id}`` (another org or workspace, or another person's run\nfor a member, is a 404). API keys need ``runs:read``.",
         "operationId": "runs_stream",
         "security": [
           {
@@ -29526,7 +29526,7 @@
               }
             ],
             "title": "Publish Mode",
-            "description": "This agent's publish mode (M3 S8): auto publishes every saved change as a new version and moves live; manual keeps changes in the draft until POST /v1/agents/{agent_id}/versions. None = the workspace's settings.versions.publish_mode, else the platform setting versions.publish_mode (default auto). Not part of the versioned definition."
+            "description": "This agent's publish mode: auto publishes every saved change as a new version and moves live; manual keeps changes in the draft until POST /v1/agents/{agent_id}/versions. None = the workspace's settings.versions.publish_mode, else the platform setting versions.publish_mode (default auto). Not part of the versioned definition."
           },
           "model_id": {
             "anyOf": [
@@ -36518,7 +36518,7 @@
             "maxLength": 255,
             "minLength": 1,
             "title": "Label",
-            "description": "e.g. 'Claude Code \u00b7 Ahmad's Mac'",
+            "description": "e.g. 'Claude Code \u00b7 Alex's Mac'",
             "example": "example_label"
           },
           "role": {
@@ -39567,7 +39567,7 @@
             "maxLength": 255,
             "minLength": 1,
             "title": "Label",
-            "description": "Who you are, e.g. 'Claude Code \u00b7 Ahmad's Mac'",
+            "description": "Who you are, e.g. 'Claude Code \u00b7 Alex's Mac'",
             "example": "example_label"
           },
           "role": {
@@ -43636,7 +43636,7 @@
             "type": "object",
             "maxProperties": 4,
             "title": "Conversation Stats",
-            "description": "What the gateway's conversation rules did (the session's `conversation`, EXA-296): {noise_turns_dropped, vad_counted, response_resets} counts and vad_failing (1 = transcription was failing at the end)",
+            "description": "What the gateway's conversation rules did (the session's `conversation`): {noise_turns_dropped, vad_counted, response_resets} counts and vad_failing (1 = transcription was failing at the end)",
             "example": {}
           },
           "loudness": {

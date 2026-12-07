@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import posixpath
 import re
 import shutil
 import sys
@@ -31,6 +33,10 @@ NOTES = (
     f"{BASE}/openapi.json ."
 )
 QUICKSTART = "ai-agent-quickstart.md"
+_MD_LINK = re.compile(r"(\]\()(?!https?:|mailto:|#|/)([^)\s#]+?)\.md(#[^)\s]*)?(\))")
+_FENCE = re.compile(r"^\s*(```|~~~)")
+AR_NOTE = '!!! note "الترجمة"\n    هذه الصفحة غير مترجمة بعد، وتُعرض بالإنجليزية.\n\n'
+FALLBACK_LIST = "fallback-pages.txt"
 _LANG_LINK = re.compile(r"\]\((?:\.\./)+(ar|en)/index\.md\)")
 
 
@@ -39,6 +45,23 @@ def md_files(root: Path) -> list[Path]:
 
 
 # ---------------------------------------------------------------- assemble
+
+
+def en_links(rel: str, text: str) -> str:
+    """Point the relative .md links of an English page at the English HTML pages (for its Arabic fallback copy)."""
+    import posixpath
+
+    def one(m: re.Match[str]) -> str:
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(2) + ".md"))
+        page = target[: -len("index.md")] if target.endswith("index.md") else target[:-3] + "/"
+        return f"{m.group(1)}/docs/{page.lstrip('/')}{m.group(3) or ''}{m.group(4)}"
+
+    out, fence = [], False
+    for line in text.split("\n"):
+        if _FENCE.match(line):
+            fence = not fence
+        out.append(line if fence else _MD_LINK.sub(one, line))
+    return "\n".join(out)
 
 
 def assemble(out: Path, exported: Path = Path("exported"), pages: Path = Path("pages")) -> int:
@@ -53,6 +76,21 @@ def assemble(out: Path, exported: Path = Path("exported"), pages: Path = Path("p
                 text = _LANG_LINK.sub(lambda m: "](/docs/ar/)" if m.group(1) == "ar" else "](/docs/)", text)
                 dest.write_text(text, encoding="utf-8")
                 n += 1
+    # Arabic pages without a translation: a visible copy of the English page whose links go to the English pages
+    # (the plugin's own fallback would point them at Arabic pages whose anchors do not exist)
+    fallback = []
+    for p in md_files(out / "en"):
+        rel = p.relative_to(out / "en").as_posix()
+        if not (out / "ar" / rel).exists():
+            dest = out / "ar" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            text = p.read_text(encoding="utf-8")
+            text = en_links(rel, text)
+            head, sep, rest = text.partition("\n")
+            text = head + "\n\n" + AR_NOTE.rstrip("\n") + "\n" + rest if head.startswith("# ") else AR_NOTE + text
+            dest.write_text(text, encoding="utf-8")
+            fallback.append(rel)
+    (out.parent / FALLBACK_LIST).write_text("\n".join(fallback) + "\n", encoding="utf-8")
     if not (out / "en" / "index.md").is_file() or not (out / "ar" / "index.md").is_file():
         raise SystemExit("assemble: en/index.md or ar/index.md is missing (run the export first)")
     return n
@@ -79,9 +117,12 @@ def summary_of(text: str, limit: int = 160) -> str:
             continue
         s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
         s = re.sub(r"[`*]", "", s).strip()
-        first = re.match(r"(.+?[.!?])(\s|$)", s)
-        if first and len(first.group(1)) >= 20:
-            s = first.group(1)
+        sentences = re.findall(r".+?[.!?](?:\s|$)", s) or [s]
+        first = sentences[0].strip()
+        for nxt in sentences[1:2]:
+            if len(first) < 45:  # a short opener ("Both need no authentication.") says nothing: add the next one
+                first = f"{first} {nxt.strip()}"
+        s = first
         if len(s) > limit:
             s = s[: limit - 1].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
         return s
@@ -105,30 +146,32 @@ def index_sections(index_text: str) -> list[tuple[str, list[str]]]:
     return [s for s in sections if s[1]]
 
 
-def ai_outputs(docs: Path, site: Path, openapi: Path = Path("exported/openapi.json")) -> None:
+def ai_outputs(
+    docs: Path,
+    site: Path,
+    openapi: Path = Path("exported/openapi.json"),
+    descriptions: Path = Path("pages/descriptions.json"),
+) -> None:
     en = docs / "en"
+    described = json.loads(descriptions.read_text(encoding="utf-8")) if descriptions.is_file() else {}
     pages = {p.relative_to(en).as_posix(): p.read_text(encoding="utf-8") for p in md_files(en)}
-    # raw .md next to every page (English at /docs/<path>.md, Arabic at /docs/ar/<path>.md)
+    # raw .md next to every page (English at /docs/<path>.md, Arabic at /docs/ar/<path>.md). An Arabic page that is
+    # an untranslated copy gets the original English raw file.
+    fb_file = docs.parent / FALLBACK_LIST
+    fallback = set(fb_file.read_text(encoding="utf-8").split()) if fb_file.is_file() else set()
     for lang in ("en", "ar"):
         for p in md_files(docs / lang):
             rel = p.relative_to(docs / lang).as_posix()
             dest = site / "docs" / rel if lang == "en" else site / "docs" / "ar" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(p, dest)
-
-    # Arabic pages the site shows from the English text (no translation yet) get a raw .md too, so every page has one
-    for rel in pages:
-        dest = site / "docs" / "ar" / rel
-        if not (docs / "ar" / rel).is_file():
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(en / rel, dest)
+            shutil.copyfile(en / rel if lang == "ar" and rel in fallback else p, dest)
 
     used: set[str] = set()
 
     def entry(rel: str) -> str:
         used.add(rel)
         t = pages[rel]
-        d = summary_of(t)
+        d = described.get(rel) or summary_of(t)
         return f"- [{title_of(t, rel)}]({raw_url(rel, 'en')})" + (f": {d}" if d else "")
 
     lines = [f"# {TITLE}", "", f"> {SUMMARY}", "", NOTES, ""]
@@ -164,7 +207,7 @@ def ai_outputs(docs: Path, site: Path, openapi: Path = Path("exported/openapi.js
     order += [r for r in pages if r not in order]
     parts = [f"# {TITLE}\n\n> {SUMMARY}\n"]
     for rel in order:
-        parts.append(f"\n---\n\nSource: {raw_url(rel, 'en')}\n\n{pages[rel].strip()}\n")
+        parts.append(f"\n---\n\nSource: {raw_url(rel, 'en')}\n\n{absolute_links(rel, pages[rel]).strip()}\n")
     (site / "llms-full.txt").write_text("".join(parts), encoding="utf-8")
 
     if openapi.is_file():
@@ -191,6 +234,27 @@ def verify(site: Path) -> list[str]:
         if not path.is_file():
             problems.append(f"llms.txt links to a missing file: {url}")
     return problems
+
+
+def absolute_links(rel: str, text: str) -> str:
+    """Make a page's relative links absolute (for llms-full.txt, where the page is no longer next to its links)."""
+
+    def one(m: re.Match[str]) -> str:
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(rel), m.group(2) + ".md"))
+        return f"{m.group(1)}{DOCS_URL}/{target}{m.group(3) or ''}{m.group(4)}"
+
+    def root(m: re.Match[str]) -> str:
+        return f"]({BASE}{m.group(1)})"
+
+    out, fence = [], False
+    for line in text.split("\n"):
+        if _FENCE.match(line):
+            fence = not fence
+        if not fence:
+            line = _MD_LINK.sub(one, line)
+            line = re.sub(r"\]\((/docs/[^)\s]*)\)", root, line)
+        out.append(line)
+    return "\n".join(out)
 
 
 def _order_from(llms_lines: list[str]) -> list[str]:

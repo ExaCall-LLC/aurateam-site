@@ -62,7 +62,7 @@ console.log(reply.content);
 ```
 
 لا يوجد وكيل بعد؟ ينشئ شخصٌ وكيلًا في Studio، أو أنشئه بـ `aurateam.agents.create({ name, workspace_id, config: {
-instructions } })` (يحتاج `agents:write`). يعرض [دليل TypeScript](sdk/typescript.md) المسار الكامل: إنشاء وحوار وعرض
+instructions } })` (يحتاج `agents:write`). يعرض [قسم البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار الكامل: إنشاء وحوار وعرض
 وأرشفة.
 
 ## الأخطاء
@@ -90,7 +90,10 @@ try {
 | `PermissionDeniedError` | 403 |
 | `NotFoundError` | 404 (مورد مؤسسة أخرى يُجاب عنه أيضًا بـ 404) |
 | `ConflictError` | 409 |
+| `GoneError` | 410 |
+| `PayloadTooLargeError` | 413 |
 | `UnprocessableEntityError` | 422 (`err.fields` يسرد الحقول غير الصالحة) |
+| `FailedDependencyError` | 424 |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |
 
@@ -105,6 +108,8 @@ try {
 - تُعاد طلبات GET وPUT وDELETE عند أعطال الشبكة وانتهاء المهلة والرموز 408 و429 و502 و503 و504.
 - تُعاد طلبات POST وPATCH فقط حين يكون مؤكدًا أن الطلب لم يُنفَّذ (فشل الاتصال، أو `429` مع `Retry-After`). ولا يُرسَل
   طلب POST مرتين بعد انتهاء المهلة.
+- مسار POST المُعلَّم بأنه idempotent (يقبل `Idempotency-Key`) يُعاد كما يُعاد GET. لا مسار معلَّم هكذا حتى الآن، فاعتبر كل
+  طلب POST يُرسَل مرة واحدة على الأكثر، وأضف idempotency من جانبك حيث يهم ذلك.
 
 ```typescript
 const patient = new AuraTeam({ maxRetries: 4, timeout: 120_000 });
