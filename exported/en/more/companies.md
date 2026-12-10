@@ -4,52 +4,74 @@ A **company** is an optional level inside your organization: organization → co
 build a product on AuraTeam for your own customers and want each customer's workspaces grouped together. AuraTeam
 gives a company no commercial meaning: it is a name, your own reference for it, a status and your metadata.
 
-Every organization has one **default company**. All your existing workspaces and data are in it, and a workspace you
-create without naming a company goes there too. If you never use companies, nothing changes for you.
+Every organization has one **default company**, the organization's own company: it is created with the organization and
+cannot be deleted. It is a company like any other. The organization (the tenant) only governs; **the work happens
+inside a company**, the default one included.
 
 > **What this release does, and what it does not.** Companies are now **separated in the database**: a call that acts
 > in one company reads and changes only that company's data, and any other company's id answers `404`. API keys can
-> be **limited to one company** ([Company API keys](#company-api-keys)). Sign-in for a company's own people, offering
-> your resources to companies, suspending, exporting and deleting a company come in later releases. If you have only
-> the default company, nothing changes.
+> be **limited to one company** ([Company API keys](#company-api-keys)). Offering
+> your resources to companies, suspending, exporting and deleting a company come in later releases.
 
-## Which company a call acts in
+## The tenant governs, companies work
 
-Every call acts either in **one company** or, for tenant-level management, in **the whole organization**:
+The organization level (the tenant) **only governs**. Work (workspaces, agents, sessions, memory, knowledge, runs,
+calls, artifacts, tools, models) happens inside a company.
 
-- **Organization-wide management** by an `owner` or `admin` (a person, or an `admin` key not limited to a
-  workspace) sees every company: companies, API keys, organization settings and providers, people, the audit log,
-  the workspace list, and the lists of agents, runs, knowledge bases, events, calls and requests when you name no
-  workspace.
-- **Everything else acts in one company:**
-  - a company key: its company, always;
-  - a workspace key: its workspace's company, always;
-  - an `owner` or `admin`: the company you name in the `X-AuraTeam-Context` header (a company id), else the
-    company of what the call names (the agent, workspace, session, run, knowledge base … in the path, or the
-    `workspace_id` you pass), else the default company;
-  - a `member` (person or key): the default company.
+- **What the tenant level does** (a tenant admin signed in, or a tenant-wide API key): create, suspend and delete
+  companies and see their status and usage; manage the companies' members ([Company members](company-members.md));
+  manage the tenant's own administrators and keys; manage model and voice providers; organization settings and
+  sign-in; the [audit log](audit-log.md). These are the routes `/v1/orgs`, `/v1/settings`, `/v1/companies`,
+  `/v1/api-keys`, `/v1/audit`, `/v1/providers` and your own profile `/v1/auth/me`.
+- **What it does not do.** Every other route answers `403 TENANT_GOVERNS_ONLY` to a tenant-level caller: no agents, no
+  workspaces, no sessions, no company data at all. `/v1/workspaces` is work, so it belongs to a company too. The model
+  catalogue `/v1/models` needs `agents:read` (a company scope), not `providers:read`.
+- **Company access comes only from a membership.** A person works in a company only when they are a member of it
+  (role `admin`, `builder` or `member`; see [Company members](company-members.md)). There is no default-company
+  fallback and no tenant-wide access to company data: being a tenant admin or owner gives none.
+- **Signing in with a password.** The person names the company in the `X-AuraTeam-Context` header (a company id).
+  Naming a company they are not a member of answers `404 Company not found`: the header never grants access.
+- **Signing in with single sign-on (qAuth).** The company's own linked qAuth organization answers, and AuraTeam
+  records the person as a member with the role from that organization.
+- **What a role may do.** An `admin` has every company scope; a `builder` everything except administration (and passes
+  the builder routes: skills, tools, webhooks, memory and the like); a `member` reads and runs agents, without API keys
+  and nodes. Each is also limited by the allow-list of scopes a company may ever hold.
+- **A person can be both**, for example tenant admin and admin of the company ExaCall. They switch between the tenant
+  view and the company.
+- **The default company can use the tenant's own sign-in organization.** Your tenant's default company (for example
+  ExaCall) may work in the same qAuth organization as the tenant, which then holds both levels. Which view you get
+  depends on the permissions you hold there, not on the organization alone: **Tenant** permissions open the tenant view
+  (governance only) and **Company** permissions open the company. Someone with Company permissions only (a company admin
+  such as Hesham) sees only the company in the switcher, and the tenant view answers `403 TENANT_GOVERNS_ONLY`. Someone
+  with Tenant permissions only has no access to the company's data until an administrator gives them a company role.
+  Someone with both (a tenant admin who is also a company admin) sees both in the switcher. Only the default company can
+  share the tenant's organization; every other company has an organization of its own.
+
+Every call therefore acts in **one company** (or is governance):
+
+- a company key: its company, always;
+- a workspace or project key: its workspace's company, always;
+- a person: the company they name in `X-AuraTeam-Context` and belong to; with no company named, a person with no
+  company gets `403 TENANT_GOVERNS_ONLY` on work routes.
 - Running an agent (messages, voice, workflows, tests, approvals, schedules, triggers, the MCP server) always acts in
   the agent's company, never across companies. A schedule or trigger made by an admin keeps running in its company,
   also after that admin's role changes.
 - **Voice follows the same rule**, in both ways of running a call (AuraTeam's own voice agent and your own voice
-  gateway on `/v1/voice/sessions`): a call can only start on an agent of a company the caller reaches, and every
+  gateway on `/v1/voice/sessions`): a call can only start on an agent of the company the caller works in, and every
   later step of the call (its tools, events, recording, the end of the call) checks it again. An agent, session,
-  call or recording of another company answers `404` and names only what you asked for. A `member` reaches the
-  default company's agents only; an `owner` or `admin` key that names a company in `X-AuraTeam-Context` reaches that
-  company's only. The same holds for sandbox screens (VS Code, VNC, terminal, preview).
+  call or recording of another company answers `404` and names only what you asked for. The same holds for sandbox
+  screens (VS Code, VNC, terminal, preview).
 - While a company is **suspended**, the webhooks of endpoints it created wait (nothing is lost, no attempt is used)
   and are sent once it is active again; endpoints the organization created keep receiving. A company being
   **deleted** gets no more webhooks.
 
-Naming a company in `X-AuraTeam-Context` narrows any call to it, a list too. A company of another organization, an
-unknown id, or (for a workspace key) another company answers `404`. A row of another company named in the path
-also answers `404`.
+A company of another organization, an unknown id, or (for a workspace key) another company answers `404`. A row of
+another company named in the path also answers `404`.
 
-**Tenant-level rows.** A skill, knowledge base, rule, speaking style or voice can be created for the whole
-organization rather than for a company: send `"company_id": null` in the create body. Only an `owner` or `admin` in
-organization context may (anyone else gets `403 TENANT_LEVEL_ONLY`); no company sees such a row until you offer it
-to companies (a later release). Such rows, and tenant-created webhook endpoints, are changed by an `owner` or `admin`
-only (`403 TENANT_LEVEL_ONLY` otherwise).
+**Tenant-level rows.** A skill, knowledge base, rule, speaking style or voice with `"company_id": null` belongs to the
+whole organization, and no company sees it until it is offered to companies (a later release). Because the tenant
+level only governs, nobody creates such a row through the work routes today: a company caller gets
+`403 TENANT_LEVEL_ONLY` and a tenant-level caller `403 TENANT_GOVERNS_ONLY`.
 
 ## Links stay inside a company
 
@@ -72,9 +94,10 @@ that no existing link crosses companies.
 
 Companies are managed at the organization level:
 
-- people with the role `owner` or `admin`;
-- API keys with the role `admin` and the scope `companies:write` (to create and change) or `companies:read` (to list
-  and read). `all:all` includes both.
+- people with the role `owner` or `admin`, acting in the organization;
+- tenant-wide API keys with the scope `companies:write` (to create and change, and to add or change a company's
+  members) or `companies:read` (to list and read). Tenant keys hold governance scopes only, so `all:all` on one means
+  the governance scopes.
 
 A key pinned to a workspace or limited to a company, and a `member` key or person, get `403`. A company key may read
 its own company only (`GET /v1/companies/{its company}`); any other company answers `404`.
@@ -84,21 +107,35 @@ its own company only (`GET /v1/companies/{its company}`); any other company answ
 An API key can be limited to one company. Give your customer's backend (or your own service that acts for that
 customer) a **company key**, and it can reach that company's data and nothing else.
 
+**Tenant keys govern only.** A key with no company, workspace or project (a **tenant-wide key**) holds governance
+scopes only (`org`, `companies`, `api_keys`, `providers`, `audit`), enforced when the key authenticates. Creating one
+with a work scope such as `agents:run` is `422 INVALID_SCOPES`. A tenant-level caller that names a `company_id`,
+`workspace_id` or `project_id` in the key body gets `403 TENANT_GOVERNS_ONLY`: work keys are made inside the company.
+The org admin key a platform operator creates with a new organization is governance-only too, and the new
+organization starts with no people: the customer's first step is adding people. Create them, then make the first one
+`admin` of the default company with `POST /v1/companies/{company_id}/members` (a tenant-wide key may add exactly that:
+the first admin of a company that has no admin). See [Company members](company-members.md).
+
+**A company admin makes keys for their company**, from inside it:
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
-  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
-  -d '{"name": "Acme backend", "role": "admin", "company_id": "<company id>"}'
+  -H "Authorization: Bearer $COMPANY_ADMIN_TOKEN" -H "X-AuraTeam-Context: <company id>" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Acme backend", "role": "admin"}'
 ```
 
-- **Which company the new key gets.** The `company_id` you send. Without it: the company you name in
-  `X-AuraTeam-Context`, else the company of the `workspace_id` or `project_id` you send, else none (a **tenant key**,
-  as before). Every key now shows its `company_id` (`null` for a tenant key).
+- **In Studio.** A company admin makes one under **Settings → API keys → New key** while working in the company. Each
+  key in the list shows the company it is limited to.
+- **Which company the new key gets.** The company the caller works in (a company admin's, or a company key's own),
+  else the company of the `workspace_id` or `project_id` you send. Every key shows its `company_id` (`null` for a
+  tenant key).
 - **What a company key reaches.** Only its company: every call acts in it, and any other company's id answers `404`,
   on every route. Lists show its company's rows only. The voice, sandbox and page tickets it makes are limited to its
   company too.
-- **No wider key.** A company key creates keys for its own company only: a key with `"company_id": null` is `403`,
-  another company's id is `404`, and a workspace or project of another company is `404`. As for any key, it can't
-  give a new key a scope or a role it doesn't hold.
+- **No wider key.** A company key creates keys for its own company only: a tenant key is `403`, another company's id
+  is `404`, and a workspace or project of another company is `404`. As for any key, it can't give a new key a scope
+  or a role it doesn't hold.
 - **Its own keys only.** A company key lists and revokes its company's keys only; tenant keys and other companies'
   keys are not shown, and revoking one answers `404`.
 - **No tenant-level changes.** A company key can't change the organization, its people, settings, providers or
@@ -160,7 +197,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workspaces" \
   -d '{"name": "Acme support", "slug": "acme-support", "company_id": "<company id>"}'
 ```
 
-- Without `company_id`, the workspace goes into your default company, as before.
+- A workspace is work, so it is created inside a company: send `company_id` (it must be the company the caller works
+  in), or let a company caller's own company apply. A tenant-level caller gets `403 TENANT_GOVERNS_ONLY`.
 - A company of another organization, or an unknown id: `422 COMPANY_NOT_FOUND`.
 - A company that is not `active`: `409 COMPANY_NOT_ACTIVE`.
 - Every workspace now shows its `company_id`. A workspace cannot move to another company yet.
@@ -169,7 +207,7 @@ Everything created inside the workspace belongs to the workspace's company.
 
 ## Companies screen in Studio
 
-Owners and admins can do all of this from AuraTeam Studio instead of the API: **Settings → Companies** at the bottom
+Owners and admins can do the governance part of this from AuraTeam Studio instead of the API: **Settings → Companies** at the bottom
 of the sidebar.
 
 - **Who sees it.** Owners and admins, while they work in the whole organization. Members don't see it. If you signed in
@@ -179,8 +217,9 @@ of the sidebar.
   deleted), how many workspaces it has and when it was created. The **Default** badge marks the default company: your
   existing workspaces are in it.
 - **New company.** Give a name and, if you like, your reference for the customer. If a company already has that
-  reference with the same name, Studio opens that company and says **it already exists**: nothing new is created. The
-  same reference with a different name is refused, and Studio says which.
+  reference and the same name (Studio sends no metadata, so a company that has metadata never matches), Studio opens
+  that company and says **it already exists**: nothing new is created. The same reference with anything else
+  different, such as another name, is refused, and Studio explains why.
 - **A company's page.** Click a company to rename it or change its reference (empty the field to remove the
   reference), to see its workspaces, and to create a workspace in it with **New workspace** (name, slug, optional
   description). The slug follows the name until you change it, and can't be changed later. Creating a workspace here
@@ -207,5 +246,12 @@ of the sidebar.
 | `409 COMPANY_NOT_ACTIVE` | Create key: the company is not active. |
 | `409 COMPANY_KEYS_DISABLED` | Create key: company keys are not switched on yet on this platform. |
 | `401 QAUTH_CREDENTIAL_REFUSED` | A qAuth API key or personal access token (`qak_…`) sent to AuraTeam. |
-| `403 TENANT_LEVEL_ONLY` | A tenant-level row asked for (`"company_id": null`) or changed by someone who is not an `owner` or `admin` in organization context. |
+| `403 TENANT_GOVERNS_ONLY` | A tenant-level caller (a tenant admin acting in the organization, or a tenant-wide key) called a work route, or named a company, workspace or project when creating a key. Work inside a company you are a member of. |
+| `422 INVALID_SCOPES` | Creating a tenant-wide key with a scope that is not a governance scope. |
+| `409 MEMBER_EXISTS` | Add member: the person is already a member of the company (also when two calls race). |
+| `403 SELF_ADD_REFUSED` | A tenant admin tried to add themselves to a company. Only the first admin of a company with no admin may be added this way. |
+| `403 FIRST_ADMIN_ONLY` | A tenant-wide key added someone other than the first admin of a company that has no admin. |
+| `409 COMPANY_MEMBERS_IN_QAUTH` | Add a member to a company that signs in through its own qAuth organization: manage its people in qAuth. |
+| `409 LAST_COMPANY_ADMIN` | Remove or demote the last admin of a company. |
+| `403 TENANT_LEVEL_ONLY` | A tenant-level row asked for (`"company_id": null`) by a company caller, or a tenant-level row or tenant-created webhook endpoint changed by one. |
 | `404` | A row of another company than the one the call acts in (a company key's included), an `X-AuraTeam-Context` naming a company that is not yours, or an attachment that would link two companies. |

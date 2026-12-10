@@ -24,8 +24,9 @@ aurateam = AuraTeam(
 - Path parameters come first and may be passed by position or by name. Every other field is a keyword argument.
 - A field you leave out is not sent. A body field you pass as `None` is sent as `null`; a query parameter set to
   `None` is left out.
-- Results are the envelope's `data` as plain dicts and lists, for example `agent["id"]`. Typed result models come
-  later.
+- A route whose response is typed returns a model: use attributes, for example `agent.id`, `company.name`. A route
+  not typed yet still returns the envelope's `data` as a plain dict or list, for example `reply["content"]`.
+  `docs/openapi.json` shows which: a typed route names its `data` schema.
 - `aurateam.with_options(end_user="customer-456", max_retries=0)` returns a copy that shares the connection pool.
 - `with AuraTeam() as aurateam:` closes the pool at the end. You can also call `aurateam.close()`.
 - Pass `http_client=httpx.Client(...)` to use your own proxies or transport.
@@ -46,20 +47,20 @@ Sessions of different agents in one project see each other and exchange messages
 
 ```python
 mine = aurateam.projects.sessions.register("alpha", label="Codex · laptop", app="codex", role="builder")
-as_me = {"X-AuraTeam-Peer": mine["session"]}
+as_me = {"X-AuraTeam-Peer": mine.session}
 
 aurateam.projects.messages.send("alpha", to="chief-sa", text="Build is green", idempotency_key="b-42", extra_headers=as_me)
 inbox = aurateam.projects.inbox.get("alpha", wait=30, extra_headers=as_me)   # long-poll; peek=True marks nothing, newer_than=<id> waits for newer mail
-for message in inbox["messages"]:
-    print(message["block"])                                                           # the server-built, escaped block
-aurateam.projects.inbox.ack("alpha", ids=[m["id"] for m in inbox["messages"]], outcome="done", extra_headers=as_me)
+for message in inbox.messages:
+    print(message.block)                                                           # the server-built, escaped block
+aurateam.projects.inbox.ack("alpha", ids=[m.id for m in inbox.messages], outcome="done", extra_headers=as_me)
 ```
 
 Name your app's conversation to get one session per conversation, and end it when it closes:
 
 ```python
 same = aurateam.projects.sessions.register("alpha", label="Codex · laptop", app="codex", app_session_id="01a23c8e")
-aurateam.projects.sessions.delete("alpha", extra_headers={"X-AuraTeam-Peer": same["session"]})
+aurateam.projects.sessions.delete("alpha", extra_headers={"X-AuraTeam-Peer": same.session})
 aurateam.projects.sessions.list("alpha", include_ended=True)   # the default leaves out ended and long-silent ones
 ```
 
@@ -74,8 +75,8 @@ now answers 404 like an unknown address (it was 403 `MESSAGE_NOT_ACCEPTED`).
 # aurateam = AuraTeam(...) with a person's sign-in token; API keys are refused (403)
 aurateam.me.messages.send(project="alpha", to="builder", text="Please rebase on main")
 box = aurateam.me.inbox.get()                      # undone mail across your projects; peek=True marks nothing seen
-aurateam.me.messages.send(project="alpha", text="thanks", reply_to=box["messages"][0]["id"])   # no `to`: answers that agent
-aurateam.me.inbox.ack(ids=[m["id"] for m in box["messages"]], outcome="done")
+aurateam.me.messages.send(project="alpha", text="thanks", reply_to=box.messages[0].id)   # no `to`: answers that agent
+aurateam.me.inbox.ack(ids=[m.id for m in box.messages], outcome="done")
 aurateam.me.messages.list(project="alpha")         # your conversations there, with text
 ```
 
@@ -146,7 +147,7 @@ page.data          # this page's items
 page.meta          # the envelope's pagination block
 page.has_next
 for agent in page:  # walks every page, with the same filters and limit
-    print(agent["name"])
+    print(agent.name)
 ```
 
 - Page-numbered lists (`page`/`limit`) have `page.has_total` set to True, and `page.total` counts the whole list.
@@ -167,7 +168,7 @@ for agent in page:  # walks every page, with the same filters and limit
 
   ```python
   session = aurateam.agents.realtime.sessions.create(agent_id, provider="openai_live")
-  answer = aurateam.agents.realtime.live.start(agent_id, sdp=offer_sdp, auth=session["client_secret"])
+  answer = aurateam.agents.realtime.live.start(agent_id, sdp=offer_sdp, auth=session.client_secret)
   ```
 
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
@@ -210,7 +211,7 @@ async def main() -> None:
     async with AsyncAuraTeam() as aurateam:
         agents = await aurateam.agents.list(limit=20)
         async for agent in agents:
-            print(agent["name"])
+            print(agent.name)
 
 
 asyncio.run(main())
