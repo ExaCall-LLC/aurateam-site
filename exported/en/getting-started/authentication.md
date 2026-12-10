@@ -50,8 +50,10 @@ links only when:
 | `403 IDENTITY_LINK_PENDING` | Your account can't be linked yet | Verify your email at the sign-in service, or ask your administrator for the same role as before |
 | `403 IDENTITY_LINK_CONFLICT` | Another sign-in already uses that account, or two accounts share the email | Your administrator has been alerted; ask them to sort it out |
 
-Sign-ins through a **company's** own sign-in (a customer company of your organization) never link to the
-organization's accounts: they are people of that company only.
+A sign-in through a **company's** own sign-in organization never links by email. If the same person (the same sign-in
+identity) already has an account in your organization, they get that same account, so their history stays together;
+otherwise they are a person of that company only. A company sign-in never gives access to another company or to
+organization-level governance.
 
 ### Turning passwords off
 
@@ -85,7 +87,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
 | Field | Meaning |
 |---|---|
 | `name` | Required. A label for the key. |
-| `workspace_id` | Set it for a **workspace key**. Leave it empty for an **org-wide key**. |
+| `workspace_id` | Set it for a **workspace key**. Leave it empty for a **tenant-wide key**, which holds governance scopes only (see below). |
 | `company_id` | Set it for a **company key**: the key reaches that company only. See [Company API keys](../more/companies.md#company-api-keys). |
 | `role` | `member` (default) or `admin`. |
 | `scopes` | Default `["all:all"]`. See [Scopes](#scopes). |
@@ -97,6 +99,7 @@ The response contains the full key in `data.key`. **It is shown only once.** Sto
 - You cannot create a key with a higher role than your own.
 - A workspace key can only create keys for its own workspace, and a company key for its own company.
 - qAuth API keys and personal access tokens (`qak_…`) are not accepted: `401 QAUTH_CREDENTIAL_REFUSED`.
+- A **tenant-wide key** (no company, workspace or project) governs only: its scopes are limited to `org`, `companies`, `api_keys`, `providers` and `audit`. Creating one with a work scope is `422 INVALID_SCOPES`, and a tenant-level caller naming a company, workspace or project in the body gets `403 TENANT_GOVERNS_ONLY`. Work keys (company, workspace, project) are made inside a company: a company admin makes keys for their company ([Company API keys](../more/companies.md#company-api-keys)).
 - A key never has the `owner` role. Owner-only actions need a signed-in owner.
 
 ### Scopes
@@ -111,7 +114,8 @@ A scope is `<resource>:<action>`. List the whole catalogue with `GET /v1/api-key
 |---|---|---|
 | `org` | `read`, `admin` | the organization, its users and org settings |
 | `workspaces` | `read`, `write` | workspaces |
-| `companies` | `read`, `write` | [companies](../more/companies.md) (admin keys not pinned to a workspace) |
+| `companies` | `read`, `write` | [companies](../more/companies.md) and, for a tenant admin, their members (tenant-wide keys) |
+| `members` | `read`, `admin` | [company members](../more/company-members.md) of the caller's own company |
 | `api_keys` | `read`, `admin` | API keys and the scope catalogue |
 | `audit` | `read` | the [audit log](../more/audit-log.md) |
 | `agents` | `read`, `write`, `run`, `test` | agents, blueprints, sessions and what is attached to an agent; `run` sends messages (`POST /v1/agents/{id}/messages`); `test` creates and runs agent tests |
@@ -145,6 +149,7 @@ How scopes combine:
 - `admin` includes `write` and `read`; `write` includes `read`. `agents:run` and `agents:test` are separate: `agents:write` doesn't include them.
 - **Explicit scopes** are granted only by name, never by `all:all` or a wildcard:
   - `secrets:read`: a member key or a project key needs it to read a project secret's value. An admin key needs it too, unless the key may also change the project (`projects:write`, `mcp:projects` or `all:all`).
+  - `secrets:write`: lets a key set and delete project secrets in any project it can reach, whatever its role (a project key only in its own project). Without it, a key follows the role rule (owners and admins by default). It does not let the key read values; that is `secrets:read`. To add it to a key that already exists, an operator runs `python -m aurateam.manage api-key-scopes add <key_prefix> secrets:write`.
   - `voice_gateway`: [bring-your-own voice gateways](../voice/mode-2-sessions.md) (`/v1/voice/sessions`) need it, because these calls return the agent's full instructions.
 - Older keys may carry `*`. It still works like `all:all` and also grants `voice_gateway`. New keys can't use it.
 

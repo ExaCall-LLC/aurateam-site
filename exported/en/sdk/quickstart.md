@@ -41,19 +41,19 @@ workspace = aurateam.workspaces.list(limit=1).data[0]
 
 agent = aurateam.agents.create(
     name="Quickstart assistant",
-    workspace_id=workspace["id"],
+    workspace_id=workspace.id,
     config={
         "instructions": "You are a friendly assistant. Answer in one sentence.",
         "model_id": os.environ.get("AURATEAM_MODEL_ID"),
     },
 )
-print("created agent", agent["id"])
+print("created agent", agent.id)
 
-reply = aurateam.agents.messages.send(agent["id"], message="Hello! What can you do?")
+reply = aurateam.agents.messages.send(agent.id, message="Hello! What can you do?")
 print("agent says:", reply["content"])
 
 # Lists come back a page at a time; iterating walks every page.
-names = [a["name"] for a in aurateam.agents.list(limit=20)]
+names = [a.name for a in aurateam.agents.list(limit=20)]
 print("agents in the org:", len(names))
 
 # Errors are exceptions with the API's status, code and request id.
@@ -62,8 +62,8 @@ try:
 except NotFoundError as err:
     print("not found:", err.status, err.code)
 
-aurateam.agents.delete(agent["id"])  # archives the agent
-print("archived agent", agent["id"])
+aurateam.agents.delete(agent.id)  # archives the agent
+print("archived agent", agent.id)
 ```
 
 Save it as `quickstart.py` and run it with `python quickstart.py`.

@@ -79,6 +79,9 @@ Exceptions: the streaming reply of `POST /v1/agents/{agent_id}/messages` (Server
 |---|---|---|
 | 401 | `INVALID_CREDENTIALS` | Missing, unknown or expired token or key. |
 | 403 | `FORBIDDEN` | Your role or workspace does not allow this. |
+| 403 | `TENANT_GOVERNS_ONLY` | A tenant-level caller (a tenant admin, or a tenant-wide key) called a route that is work. Work inside a company you belong to: name it in `X-AuraTeam-Context`, or use a key of that company. See [Companies](../more/companies.md). |
+| 403 | `SELF_ADD_REFUSED` | A tenant admin tried to make themselves a member of a company. See [Company members](../more/company-members.md). |
+| 403 | `FIRST_ADMIN_ONLY` | A tenant-wide key may only add the first admin of a company that has no admin. |
 | 404 | `RESOURCE_NOT_FOUND` | Not found, or in a workspace you cannot see. |
 | 409 | `CONFLICT` or a specific code | Duplicate name, limit reached, wrong state. `VERSION_CONFLICT` adds `data` (see below). |
 | 422 | `VALIDATION_ERROR` | The request body or query is invalid. `fields` maps each field path to its messages. |

@@ -74,6 +74,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Audit log](more/audit-log.md)
 - [Nodes and developer node keys](more/nodes.md)
 - [Companies: group workspaces per customer](more/companies.md)
+- [Company members: who works in a company, and with which role](more/company-members.md)
 
 ## Reference
 

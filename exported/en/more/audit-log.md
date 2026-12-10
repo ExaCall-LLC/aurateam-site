@@ -74,6 +74,9 @@ with `secrets:read`, or an admin key that may also change the project). `details
 `secret` (the name, never the value), `via` (`rest`, which Studio also uses, or `mcp`) and `peer_label` (the
 session's label, or `null` without one). Each reveal in Studio is a new read and a new entry.
 
+Setting or deleting a secret also writes one entry (`secret_set` or `secret_delete`) with the same `resource_type` and
+`details`. The actor is the person, or the API key by its id (for example a key that holds `secrets:write`).
+
 ```bash
 curl "$AURATEAM_BASE_URL/v1/audit?action=secret_read&resource_type=project_secret" \
   -H "Authorization: Bearer $AURATEAM_API_KEY"
