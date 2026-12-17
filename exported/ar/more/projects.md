@@ -69,7 +69,7 @@ curl -X PUT "$AURATEAM_BASE_URL/v1/projects/my-project/memories/deploy-rules" \
 
 ## الأسرار
 
-- التعيين: `PUT /v1/projects/{project}/secrets/{name}` مع `{"value": "..."}` (للمالكين والمسؤولين افتراضيًا).
+- التعيين: `PUT /v1/projects/{project}/secrets/{name}` مع `{"value": "..."}`، والحذف: `DELETE` على المسار نفسه. يتطلب مالكًا أو مسؤولًا سجّل دخوله (إعداد `projects.secret_write_roles`)، أو مفتاح API يحمل نطاق الصلاحية **`secrets:write`** (ولا يشمله `all:all`) أيًّا كان دور المفتاح. ومفتاح المشروع يعمل في مشروعه فقط. ويُسجَّل كل تعيين وحذف في سجل التدقيق باسم المفتاح. وكتابة السرّ لا تتيح للمفتاح قراءته.
 - القائمة: `GET /v1/projects/{project}/secrets`، وتعيد الأسماء والأوصاف فقط.
 - قراءة قيمة: `GET /v1/projects/{project}/secrets/{name}` أو أداة MCP `secret_get`. تتطلب مالكًا أو مسؤولًا سجّل دخوله، أو مفتاح API يحمل نطاق الصلاحية **`secrets:read`** (ولا يشمله `all:all`)، أو مفتاحًا بدور `admin` يستطيع تغيير المشروع أيضًا (`projects:write` أو `mcp:projects` أو `all:all`). وتُسجَّل كل قراءة في سجل التدقيق.
 

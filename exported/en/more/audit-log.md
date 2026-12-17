@@ -1,6 +1,6 @@
 # Audit log
 
-AuraTeam records security-relevant actions in an audit log: sign-ins, API keys created and revoked, users added and removed, project secrets read and changed, project files, artifacts, MCP writes, webhook endpoints switched off, and API-key requests refused for a missing scope. Read it with `GET /v1/audit`.
+AuraTeam records security-relevant actions in an audit log: sign-ins, API keys created and revoked, users added and removed, project secrets read and changed, project files, artifacts, MCP writes, webhook endpoints switched off, voice addresses (phone numbers and SIP addresses) created, changed, turned on or off and deleted, and API-key requests refused for a missing scope. Read it with `GET /v1/audit`.
 
 ## Who can read it
 
@@ -74,10 +74,17 @@ with `secrets:read`, or an admin key that may also change the project). `details
 `secret` (the name, never the value), `via` (`rest`, which Studio also uses, or `mcp`) and `peer_label` (the
 session's label, or `null` without one). Each reveal in Studio is a new read and a new entry.
 
+Setting or deleting a secret also writes one entry (`secret_set` or `secret_delete`) with the same `resource_type` and
+`details`. The actor is the person, or the API key by its id (for example a key that holds `secrets:write`).
+
 ```bash
 curl "$AURATEAM_BASE_URL/v1/audit?action=secret_read&resource_type=project_secret" \
   -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
+
+## Voice addresses
+
+`resource_type` is `voice_address`; `action` is `voice_address.created`, `voice_address.updated`, `voice_address.enabled`, `voice_address.disabled` or `voice_address.deleted`. `details` holds `kind`, `value`, `agent_id`, `enabled` and, for a change, `changed` (the fields). When a change of the agent does it, `details.reason` is `agent_archived`, `agent_restored` or `agent_deleted` (`voice_address.disabled` for an address that was on; `voice_address.deleted` for the SIP address a deleted agent loses), and `agent_id` is that agent.
 
 ## Notes
 

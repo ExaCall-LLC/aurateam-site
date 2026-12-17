@@ -17,7 +17,7 @@ How the draft becomes a version depends on the **publish mode**:
 
 The mode is chosen in this order: the agent's `config.publish_mode`, then the workspace setting `settings.versions.publish_mode`, then the platform setting `versions.publish_mode`.
 
-Changing the publish mode, on the agent or on the workspace, needs an org **owner or admin**. A settings form that sends `config` without `publish_mode` keeps the agent's mode.
+Changing the publish mode, on the agent or on the workspace, needs an org **owner or admin**. When you create an agent, you may ask for `manual`, or for the mode the agent would get anyway; asking for `auto` where the effective mode is `manual` needs an owner or admin. Only an owner or admin can fix an agent to `auto`: for anyone else, including an agent created from a blueprint, it follows the workspace, so a later switch to `manual` applies to it too. A settings form that sends `config` without `publish_mode` keeps the agent's mode.
 
 In `manual` mode, a save that changes a safety setting (guardrails, run traces or request recording, a tool's approval, a skill, or a detached tool) answers with a `publish_warning` field: the change is in the draft, and `live`, what runs, is unchanged until someone publishes.
 

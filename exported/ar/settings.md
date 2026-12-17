@@ -39,7 +39,7 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 - `providers.key_source`: يغيّره المشرف (`admin`). القيمة `managed` أو `own` أو `mixed`. راجع [النماذج والمزوّدون](agents/models-and-providers.md#استخدام-مفتاحك-الخاص).
 - `providers.own_keys_allowed`: يغيّره مشغّل المنصة. يسمح لمؤسستك بإضافة مفاتيح المزوّدين الخاصة بها.
 - `features.sandbox_enabled`: يغيّره مشغّل المنصة. يفعّل [البيئات المعزولة (sandbox)](agents/sandboxes.md).
-- `tools.egress_policy` و`tools.egress_allow_hosts` و`tools.egress_allow_cidrs`: يغيّرها مشغّل المنصة. تحدد العناوين التي يمكن للأدوات و[مصادر المواقع الإلكترونية](agents/websites.md) الوصول إليها.
+- `tools.egress_policy` و`tools.egress_allow_hosts` و`tools.egress_allow_cidrs`: يغيّرها مشغّل المنصة. تحدد العناوين التي يمكن للأدوات و[مصادر المواقع الإلكترونية](agents/websites.md) وعناوين خوادم مزوّدي النماذج الخاصين بك الوصول إليها.
 - `events.retention_days`: يغيّره المشرف (`admin`). مدة احتفاظ [سجل الأحداث](more/event-log.md) بأحداثك. `0` = قيمة المنصة (30 يومًا)، ولا يمكنه إلا تقصيرها.
 - `limits.message_rate_limit_per_minute`: يغيّره مشغّل المنصة. حد رسائل الوكيل في الدقيقة لمؤسستك. القيمة الفارغة = قيمة المنصة (60).
 - `approvals.default_mode` و`approvals.expire_minutes` و`approvals.voice_policy`: يغيّرها المشرف (`admin`). القيم الافتراضية لـ[موافقات الأدوات](agents/tool-approvals.md) حين لا يضبط الربط قيمه الخاصة.

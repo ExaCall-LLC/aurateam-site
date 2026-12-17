@@ -36,7 +36,9 @@ curl "$AURATEAM_BASE_URL/v1/models?search=sonnet" -H "Authorization: Bearer $AUR
 
 ## استخدام مفتاحك الخاص
 
-إذا فعّل مشغّل المنصة المفاتيح الخاصة لمؤسستك (إعداد المؤسسة `providers.own_keys_allowed`)، يستطيع المشرف أو المالك إضافة مفتاح:
+إذا فعّل مشغّل المنصة المفاتيح الخاصة لمؤسستك (إعداد المؤسسة `providers.own_keys_allowed`)، يستطيع المشرف أو المالك إضافة مفتاح. ففي الاستوديو استخدم **المزوّدون ← إضافة مزوّد نماذج**، حيث يقابل `base_url` في واجهة API حقل **عنوان الخادم** لخادم متوافق مع OpenAI (راجع [مزوّدو النماذج الخاصون بك](../getting-started/studio.md#مزوّدو-النماذج-الخاصون-بك)).
+
+ولإضافة مفتاح عبر واجهة API:
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
@@ -48,7 +50,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
 - `type`: واحد مما يلي: `anthropic` أو `openai` أو `google` أو `deepseek` أو `xai` أو `perplexity` أو `openrouter` أو `fireworks` أو `together` أو `deepinfra` (نماذج لغوية)، أو `elevenlabs` أو `deepgram` (صوت).
 - `display_name`: اسم وصفي.
 - `api_key`: يُخزَّن مشفّرًا ولا يُعاد أبدًا.
-- `base_url`: اختياري، وهو عنوان `https` عام. إذا تُرك فارغًا يُستخدم العنوان الافتراضي للمزوّد.
+- `base_url`: اختياري، وهو عنوان `https` عام. إذا تُرك فارغًا يُستخدم العنوان الافتراضي للمزوّد. ومع خادم متوافق مع OpenAI استخدم النوع `openai` وعنوان ذلك الخادم (**عنوان الخادم** في الاستوديو).
 - `is_active`: القيمة الافتراضية `true`.
 
 لتدوير المفتاح أو تعطيله استخدم `PATCH /v1/providers/{provider_id}`، ولحذفه استخدم `DELETE`.
@@ -58,6 +60,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
 - `managed` (القيمة الافتراضية): نماذج AuraTeam ومفاتيحها فقط.
 - `own`: مفاتيحك فقط، وتعيد معرّفات النماذج `aurateam/…` الخطأ `422 MODEL_NOT_AVAILABLE`.
 - `mixed`: بادئة معرّف النموذج هي التي تحدد المصدر: `aurateam/…` أو `<type>/…`.
+
+لاستخدام نموذج من مزوّد خاص بك، اضبط `config.model_id` للوكيل على `<provider type>/<model id>`، مثل `openai/gpt-4o`: يُمرَّر معرّف النموذج إلى المزوّد كما كتبته تمامًا. ولا يُستخدم إلا مزوّد خاص واحد مفعّل لكل نوع (الأقدم). ولا يُستخدم المفتاح الذي أضفته إلا إذا كانت قيمة `providers.key_source` هي `own` أو `mixed`. وإذا لم يكن لدى مؤسستك مفتاح فعّال من هذا النوع، يفشل التشغيل بالخطأ `503 PROVIDER_NOT_CONFIGURED`.
 
 إذا لم تكن مؤسستك مخوّلة باستخدام المفاتيح الخاصة، تحصل على `403 PROVIDER_OWN_KEYS_NOT_ALLOWED`.
 

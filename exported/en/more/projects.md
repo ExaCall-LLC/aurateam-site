@@ -7,7 +7,7 @@ A **project** keeps what your agent sessions need, in AuraTeam instead of on one
   **index** of memories and fetch only the ones they need (like `MEMORY.md`). Versioned, searchable.
 - **Secrets**: values your sessions may need (tokens, passwords). Stored encrypted. A value is shown only through an
   audited read: by an owner or admin (in Studio, over the API or through MCP), by an API key with the `secrets:read`
-  scope, or by an admin key that may also change the project (see [Secrets](#secrets)).
+  scope (setting one needs an owner, an admin or a key with `secrets:write`), or by an admin key that may also change the project (see [Secrets](#secrets)).
 - **Agents**: the sessions working in the project (Claude Code, Codex, any MCP client — "peers") and AuraTeam agents
   you **hire** into it. Every change records who made it.
 
@@ -86,7 +86,10 @@ every session start, lowest `position` first. Versions and restore work like mem
 
 ## Secrets
 
-- Set: `PUT /v1/projects/{project}/secrets/{name}` with `{"value": "..."}` (owners and admins by default).
+- Set: `PUT /v1/projects/{project}/secrets/{name}` with `{"value": "..."}`, and delete: `DELETE` on the same path. Needs a
+  signed-in owner or admin (the `projects.secret_write_roles` setting), or an API key with the **`secrets:write`** scope
+  (`all:all` does not include it), whatever the key's role. A project key works only in its own project. Every set and
+  delete is recorded in the audit log with the key. Writing a secret does not let a key read it back.
 - List: `GET /v1/projects/{project}/secrets` — names and descriptions only.
 - Read a value: `GET /v1/projects/{project}/secrets/{name}` or MCP `secret_get`. Needs a signed-in owner/admin, an
   API key with the **`secrets:read`** scope (`all:all` does not include it), or an admin key that may also change the

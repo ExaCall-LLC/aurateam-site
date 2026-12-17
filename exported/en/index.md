@@ -41,6 +41,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Call variables and the initiation webhook](voice/call-variables.md)
 - [Voice turn speed and audio level](voice/turn-speed.md)
 - [Recordings and call analysis](voice/recordings-and-analysis.md)
+- [Phone numbers and SIP addresses: call an agent](voice/phone-and-sip.md)
 - [Call actions: transfer, take a message, open a ticket](voice/call-actions.md)
 
 ## Calls
@@ -55,6 +56,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Inbound triggers](more/triggers.md)
 - [Subscriptions: when an event happens, start a run](more/subscriptions.md)
 - [Event log](more/event-log.md)
+- [Transcriptions: recordings to transcripts](more/transcriptions.md)
 
 ## Quality
 
@@ -74,6 +76,8 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Audit log](more/audit-log.md)
 - [Nodes and developer node keys](more/nodes.md)
 - [Companies: group workspaces per customer](more/companies.md)
+- [Company members: who works in a company, and with which role](more/company-members.md)
+- [Sign-in org links: link a customer's sign-in org to a company](more/company-sign-in-links.md)
 
 ## Reference
 

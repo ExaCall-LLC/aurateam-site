@@ -41,6 +41,7 @@
 - [متغيرات المكالمة وwebhook البدء](voice/call-variables.md)
 - [سرعة الأدوار الصوتية ومستوى الصوت](voice/turn-speed.md)
 - [التسجيلات وتحليل المكالمات](voice/recordings-and-analysis.md)
+- [أرقام الهاتف وعناوين SIP: الاتصال بوكيل](voice/phone-and-sip.md)
 - [إجراءات المكالمة: التحويل، وأخذ رسالة، وفتح تذكرة](voice/call-actions.md)
 
 ## المكالمات
@@ -54,6 +55,7 @@
 - [الجداول الزمنية](more/schedules.md)
 - [المشغّلات الواردة](more/triggers.md)
 - [الاشتراكات: إذا وقع حدث، ابدأ تشغيلًا](more/subscriptions.md)
+- [التفريغ الصوتي: من التسجيلات إلى نصوص](more/transcriptions.md)
 - [سجل الأحداث](more/event-log.md)
 
 ## الجودة
@@ -74,6 +76,8 @@
 - [سجل التدقيق](more/audit-log.md)
 - [العُقد ومفاتيح المطوّرين](more/nodes.md)
 - [الشركات: تجميع مساحات العمل لكل عميل](more/companies.md)
+- [أفراد الشركة: من يعمل في الشركة وبأي دور](more/company-members.md)
+- [روابط مؤسسات الدخول بالشركة: ربط مؤسسة عميل في مستأجِر الدخول بشركته](more/company-sign-in-links.md)
 
 ## المراجع
 

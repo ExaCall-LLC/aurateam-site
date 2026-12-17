@@ -314,6 +314,25 @@ const raw = (await aurateam.withRawResponse.runs.approvals.answer(runId, {
 if (raw.status === 202) console.log("queued on a worker:", raw.data.status);
 ```
 
+## Voice addresses: phone numbers and SIP addresses
+
+Every agent has a SIP address (`agent.sip_uri`, for example `sip:support@sip.aurateam.ai`, once the platform's <!-- leak-scan: ok -->
+`voice.sip_domain` is set). `aurateam.voice.addresses` manages them and the phone numbers routed to agents. The call
+webhook of your phone gateway is `voice.telephony.calls.answer` (normally the gateway calls it, not your code).
+
+```ts
+const agent = await aurateam.agents.get(agentId);
+console.log(agent.sip_uri); // sip:support-desk@sip.aurateam.ai, or null while no SIP domain is set  // leak-scan: ok
+
+// Change the agent's address
+for await (const address of await aurateam.voice.addresses.list({ agent_id: agentId, kind: "sip" })) {
+  await aurateam.voice.addresses.update(address.id, { value: "support", enabled: true }); // calls are off until enabled
+}
+
+// Route a phone number to the agent (409 VOICE_ADDRESS_TAKEN when the address isn't available)
+await aurateam.voice.addresses.create({ kind: "number", value: "+966 11 510 2635", agent_id: agentId, label: "Riyadh support", enabled: true });
+```
+
 ## Not in the client yet
 
 These come in later releases:
