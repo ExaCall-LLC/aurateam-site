@@ -235,6 +235,17 @@ for address in aurateam.voice.addresses.list(agent_id=agent_id, kind="sip"):
 aurateam.voice.addresses.create(kind="number", value="+966 11 510 2635", agent_id=agent_id, label="Riyadh support", enabled=True)
 ```
 
+### SIP trunks: the port to enter
+
+A trunk's `connection` block has the SIP domain, `transport` and `port` to enter in the phone system. The port depends
+on the transport: the router listens on a different port for each one (for example TLS on 5061, TCP and UDP on 5060),
+so read `connection.port` and never assume 5060. `connection.encrypted` is `True` only for `tls`.
+
+```python
+trunk = aurateam.voice.trunks.get(trunk_id)
+print(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted)  # tls 5061 True
+```
+
 ## Not in the client yet
 
 These are coming in later releases:

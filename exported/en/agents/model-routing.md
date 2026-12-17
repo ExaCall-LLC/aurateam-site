@@ -1,0 +1,83 @@
+# Model routing
+
+One model can be served by more than one **source**: AuraTeam's account, your own key at a vendor, or your own server. **Model routing** decides which source serves a model, in what order, and what happens when one of them fails. An agent picks a *model*; routing decides *who serves it*.
+
+Routing is separate from an agent's [backup models](backup-models.md). A backup model is a *different* model the agent falls back to. Routing is about the *same* model on another source. Order of a run: the agent's model through its sources, then its first backup model through that model's sources, and so on.
+
+You see routing only when a model has two or more sources. With one provider there is nothing to set.
+
+## The preference order
+
+The simple layer is one short list of your sources, for example *My Anthropic key, then AuraTeam*. It covers every model: a model served by several sources is tried in that order, and a source that does not offer the model is skipped. A source you add later joins at the end.
+
+```bash
+curl -X PUT "$AURATEAM_BASE_URL/v1/providers/routing/preference" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{"source_order": ["own:<provider id>", "aurateam"]}'
+```
+
+Sources are named `aurateam` (AuraTeam's account) and `own:<provider id>` (one of your own providers, from `GET /v1/providers`). `GET /v1/providers/routing/overview` lists them with their health and says whether routing has anything to show (`has_choice`).
+
+### AuraTeam as a backup
+
+AuraTeam's account is billed to your organization, so it joins your order only when you switch on the org setting `providers.allow_aurateam_backup` ("Allow AuraTeam as backup"). Until then a model that your own key serves never falls over to AuraTeam, and a preference or rule that names `aurateam` is refused with `409 ROUTING_BACKUP_NEEDS_CONSENT`. It needs `providers.key_source` to be `mixed`; with `own` (your keys only) AuraTeam can never be a source (`409 ROUTING_BACKUP_NOT_ALLOWED`), and the key source cannot become `own` while the consent is on. With `managed` AuraTeam is the only source.
+
+## Custom rules
+
+A custom rule gives its own order to one model, a hand-picked set of models, or a family (Claude, GPT, Gemini, ...). Everything else follows the preference order. The most specific rule wins: **model, then set, then family, then the preference order**.
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/providers/routing/rules" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{"name": "Claude on my key first", "target_kind": "family", "target": "Claude",
+       "sources": ["own:<provider id>", "aurateam"], "failure_classes": ["timeout", "server_error", "rate_limit"]}'
+```
+
+| Field | Meaning |
+|---|---|
+| `target_kind` / `target` | `model` and a model id; `set` and a list of model ids; `family` and a family name. One rule per model and per family; sets may overlap (the one named first wins). |
+| `sources` | The only sources used for these models, in order. A source a rule does not list is not used, so **a rule with one source means "only this source"**: no failover. |
+| `failure_classes` | Optional. What moves a request to the next source (below). Default: the platform setting. |
+| `is_enabled` | Switch a rule off without deleting it. |
+
+A source that no longer exists is ignored when a model runs; deleting a provider removes it from your order and rules.
+
+## What counts as a failure
+
+A request moves to the next source only on a real failure of the source: no answer in time (`timeout`), a server error (`server_error`, 5xx), a rate limit (`rate_limit`, 429), the source rejecting your key (`auth`, 401/403), or a request too long for that source (`context_length`). It never moves on the request's own fault (400, a content policy): every source would refuse it too, and it would multiply the cost.
+
+**Health memory.** After a few failures in a row a source is skipped for a cool-down, so the next requests do not wait for a dead provider; then one trial request tests it and, if it answers, re-opens it. A source is `closed` (serving), `open` (skipped) or `half_open` (one trial). A source that cannot serve a request (the model access lists forbid it, its context window is too small, it lacks tools or vision that the request needs) is left out of that request's order.
+
+**Streaming and voice.** A request fails over only *before the first token*. Once an answer has started, nothing switches (it would show two answers); the run ends with the error. A voice call picks its source when the turn starts, with a much shorter time limit than text.
+
+**Time budget.** One budget covers a request across the sources of the model and its backup models, so three sources times three backup models never keeps a caller waiting. When it is spent the run stops with the last error. The limits are platform settings (category `routing`, in the admin portal), not fixed numbers.
+
+## See what happens
+
+- `GET /v1/providers/routing/models` lists each model with the order of its sources and why (`Follows the preference order` or `Custom rule: <name>`); `?only_choice=true` shows models with more than one source, `?search=` filters. `GET /v1/providers/routing/models/{model_id}` shows one.
+- Every run records which source served it and each failover in its metadata: `runs.metadata.routing` = `{served_by, failovers: [{source, class, status, ms, at}]}`. `GET /v1/providers/routing/failovers` lists your latest runs that failed over. AuraTeam's own accounts always appear as `aurateam`.
+- `GET /v1/providers/routing/health` shows each source's health and last failure.
+- **Test** (`POST /v1/providers/routing/test`, body `{"model": "...", "confirm_billed": false}`) sends a tiny request through each source and shows the result per source. AuraTeam's account is billed, so it is called only with `"confirm_billed": true`; otherwise it is listed as `needs_confirmation`. A source that answers a test is open again (an organization's Test never changes the shared health of AuraTeam's accounts). A Test is limited per organization (platform setting `routing.test_rate_limit_per_minute`, default 6 a minute), caps the answer length, and is recorded as a run of your organization, because AuraTeam's account is billed to it. Errors of AuraTeam's accounts are reported by class only (`error_class`, `error_status`).
+- **Simulate outage** (`POST /v1/providers/routing/simulate`, body `{"down": ["own:<provider id>"]}`) shows what would serve each model if those sources were down. Nothing is called.
+
+## Your own servers
+
+Your own server can serve a model that the catalogue does not know, or under another name. Tell routing what it is called there with a model source: `POST /v1/providers/routing/sources` with `{"model_key": "medgemma-27b", "provider_id": "<your provider id>", "native_model_id": "med-27b", "context_window": 8000}`. Two servers of one model (two regions) are two sources in one rule.
+
+## Errors
+
+| Error | Meaning |
+|---|---|
+| `409 ROUTING_BACKUP_NEEDS_CONSENT` | Switch on `providers.allow_aurateam_backup` first. |
+| `409 ROUTING_BACKUP_NOT_ALLOWED` | The key source is `own`. |
+| `409 ROUTING_RULE_NAME_TAKEN`, `ROUTING_RULE_TARGET_TAKEN` | A rule with that name, or for that model or family, exists. |
+| `409 ROUTING_TEST_NOT_METERED` | A Test of AuraTeam's account is recorded as a run, and your organization has no workspace to record it in. |
+| `503 ROUTING_TEST_UNAVAILABLE` | Tests are limited per minute and the counter cannot be read: no Test is made (it never calls a billed source unchecked). |
+| `422` | A source (a Test, or a simulated outage, names only `aurateam` and your own `own:<provider id>`) that is not one of your providers, an unknown failure class, or a rule without a target. |
+
+The model access lists still gate everything: a source the lists do not allow is never tried. See [Models and providers](models-and-providers.md).
+
+## Related
+
+- [Models and providers](models-and-providers.md)
+- [Backup models](backup-models.md)

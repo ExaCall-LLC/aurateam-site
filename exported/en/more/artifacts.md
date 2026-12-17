@@ -36,6 +36,19 @@ Add the helper and use `aura.data`:
 setting); read-only viewers get `403` on writes. The same records are available over the API
 (`/v1/projects/{project}/artifacts/{artifact}/data/{collection}/…`) and MCP (`artifact_data_*`).
 
+## Open a page full screen, in a new window, or share a link
+
+On a page's screen in Studio, **Open full screen** shows the page alone, without the side menu. **Open in new window**
+does the same in another browser window, and **Copy link** copies the address. The address looks like
+`https://studio.aurateam.ai/pages/chief-sa/ledger` (project, then page); add `?v=2` to open version 2 instead of the
+newest. Anyone who opens the link must be signed in to Studio and be allowed to see the project; the link itself
+contains no password or key.
+
+Agents get the same address: `artifact_publish`, `artifact_read` and `artifact_list` return it as `studio_url`, and
+the view-ticket call returns it too. Administrators can change its shape in the `artifacts.studio_page_url_template`
+setting; it must be an `https` address on Studio's own site (one of `artifacts.frame_origins`) with `{project}` and
+`{artifact}` in the path, and no `?` or `#`.
+
 ## How pages are shown (security)
 
 Pages are untrusted content, so they never run on the Studio or API address. Studio asks for a one-time ticket
@@ -47,7 +60,7 @@ libraries from the CDNs in `artifacts.extra_sources` and may only send data to A
 
 `artifact_list`, `artifact_publish`, `artifact_read`, `artifact_data_get`, `artifact_data_set`,
 `artifact_data_update`, `artifact_data_delete`, `artifact_data_query`, `artifact_data_batch` (tool group
-`artifacts`; project keys may use it).
+`artifacts`; project keys may use it). The first three return `studio_url`, the link to open the page in Studio.
 
 ## Limits
 

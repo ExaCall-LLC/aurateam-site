@@ -38,6 +38,10 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 - `preferences.timezone`: يغيّره المشرف (`admin`). المنطقة الزمنية الافتراضية لوكلاء المؤسسة (اسم IANA).
 - `providers.key_source`: يغيّره المشرف (`admin`). القيمة `managed` أو `own` أو `mixed`. راجع [النماذج والمزوّدون](agents/models-and-providers.md#استخدام-مفتاحك-الخاص).
 - `providers.own_keys_allowed`: يغيّره مشغّل المنصة. يسمح لمؤسستك بإضافة مفاتيح المزوّدين الخاصة بها.
+- `providers.allow_aurateam_backup`: يغيّره المشرف (`admin`). يسمح لحساب AuraTeam بخدمة نموذج يخدمه مفتاحك أيضًا (ويُحتسب عليك). مغلق افتراضيًا. راجع [توجيه النماذج](agents/model-routing.md#aurateam-كاحتياطي).
+- `providers.aurateam_models_allowed`: يغيّره مشغّل المنصة. نماذج AuraTeam التي يجوز لمؤسستك استخدامها، والفارغ = كلها. راجع [النماذج والمزوّدون](agents/models-and-providers.md#النماذج-التي-يمكنك-استخدامها-وإظهارها).
+- `providers.model_lists`: يغيّره المشرف (`admin`). النماذج التي يُظهرها كل مزوّد لوكلائك، والفارغ = كلها. والمزوّد الذي له قائمة لا يشغّل إلا المعرّفات الواردة فيها.
+- `providers.custom_model_ids_allowed`: يغيّره المشرف (`admin`). هل يقبل المزوّد الذي ليست له قائمة معرّفات نماذج تُكتب يدويًا (مفعّل افتراضيًا).
 - `features.sandbox_enabled`: يغيّره مشغّل المنصة. يفعّل [البيئات المعزولة (sandbox)](agents/sandboxes.md).
 - `tools.egress_policy` و`tools.egress_allow_hosts` و`tools.egress_allow_cidrs`: يغيّرها مشغّل المنصة. تحدد العناوين التي يمكن للأدوات و[مصادر المواقع الإلكترونية](agents/websites.md) وعناوين خوادم مزوّدي النماذج الخاصين بك الوصول إليها.
 - `events.retention_days`: يغيّره المشرف (`admin`). مدة احتفاظ [سجل الأحداث](more/event-log.md) بأحداثك. `0` = قيمة المنصة (30 يومًا)، ولا يمكنه إلا تقصيرها.

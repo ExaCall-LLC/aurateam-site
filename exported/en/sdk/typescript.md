@@ -333,6 +333,17 @@ for await (const address of await aurateam.voice.addresses.list({ agent_id: agen
 await aurateam.voice.addresses.create({ kind: "number", value: "+966 11 510 2635", agent_id: agentId, label: "Riyadh support", enabled: true });
 ```
 
+### SIP trunks: the port to enter
+
+A trunk's `connection` has the SIP domain, `transport` and `port` for the phone system. The port depends on the
+transport (the router listens on a separate port for each, for example TLS on 5061, TCP and UDP on 5060): use
+`connection.port`, never a fixed 5060. `connection.encrypted` is `true` only for `tls`.
+
+```ts
+const trunk = await aurateam.voice.trunks.get(trunkId);
+console.log(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted); // tls 5061 true
+```
+
 ## Not in the client yet
 
 These come in later releases:

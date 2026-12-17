@@ -18629,6 +18629,25 @@
               ],
               "title": "Workspace Id"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Open this version instead of the newest",
+              "title": "Version"
+            },
+            "description": "Open this version instead of the newest"
           }
         ],
         "responses": {
@@ -24400,6 +24419,1018 @@
         }
       }
     },
+    "/v1/providers/routing/overview": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Overview",
+        "description": "The organization's sources (its own providers and AuraTeam, each with its health), its preference order, how many\ncustom rules it has, and whether AuraTeam may be a backup. `has_choice` is false while there is one source: the\nscreen then has nothing to show.",
+        "operationId": "providers_routing_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingOverview_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.overview.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingOverview"
+        }
+      }
+    },
+    "/v1/providers/routing/preference": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Get Preference",
+        "operationId": "providers_routing_preference_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingPreferenceView_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "description": "Routing Get Preference",
+        "x-aura-sdk": {
+          "name": "providers.routing.preference.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingPreferenceView"
+        }
+      },
+      "put": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Put Preference",
+        "description": "Set the preference order. `aurateam` needs `providers.allow_aurateam_backup` (409\n`ROUTING_BACKUP_NEEDS_CONSENT`). A source not listed joins at the end.",
+        "operationId": "providers_routing_preference_save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingPreferenceView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.preference.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingPreferenceView"
+        }
+      }
+    },
+    "/v1/providers/routing/rules": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing List Rules",
+        "operationId": "providers_routing_rules_list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_RoutingRuleView_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "description": "Routing List Rules",
+        "x-aura-sdk": {
+          "name": "providers.routing.rules.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingRuleView",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Create Rule",
+        "description": "A custom rule: its own ordered sources for one model, a set of models, or a family.",
+        "operationId": "providers_routing_rules_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingRuleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingRuleView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.rules.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingRuleView"
+        }
+      }
+    },
+    "/v1/providers/routing/rules/{rule_id}": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Get Rule",
+        "operationId": "providers_routing_rules_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingRuleView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Get Rule",
+        "x-aura-sdk": {
+          "name": "providers.routing.rules.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingRuleView"
+        }
+      },
+      "patch": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Update Rule",
+        "operationId": "providers_routing_rules_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingRuleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingRuleView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Update Rule",
+        "x-aura-sdk": {
+          "name": "providers.routing.rules.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingRuleView"
+        }
+      },
+      "delete": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Delete Rule",
+        "operationId": "providers_routing_rules_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingDeleted_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Delete Rule",
+        "x-aura-sdk": {
+          "name": "providers.routing.rules.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingDeleted"
+        }
+      }
+    },
+    "/v1/providers/routing/models": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing List Models",
+        "description": "Each model with the order its sources serve it in, and why (\"Follows the preference order\" or \"Custom rule:\n...\"). AuraTeam's upstream accounts appear as the one source `aurateam`.",
+        "operationId": "providers_routing_models_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of a model id",
+              "title": "Search"
+            },
+            "description": "Part of a model id"
+          },
+          {
+            "name": "only_choice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only models with more than one source",
+              "default": false,
+              "title": "Only Choice"
+            },
+            "description": "Only models with more than one source"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_RoutingModelView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.routing.models.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingModelView",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/providers/routing/models/{model_id}": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Get Model",
+        "operationId": "providers_routing_models_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingModelView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Get Model",
+        "x-aura-sdk": {
+          "name": "providers.routing.models.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingModelView"
+        }
+      }
+    },
+    "/v1/providers/routing/sources": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing List Sources",
+        "description": "The organization's own model source rows: what its own provider calls a model (a customer's own server serving\nMedGemma, or an own key that names a model differently).",
+        "operationId": "providers_routing_sources_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "model_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Model Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_ModelSourceView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.routing.sources.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "ModelSourceView",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Create Source",
+        "operationId": "providers_routing_sources_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelSourceWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ModelSourceView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Create Source",
+        "x-aura-sdk": {
+          "name": "providers.routing.sources.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "ModelSourceView"
+        }
+      }
+    },
+    "/v1/providers/routing/sources/{source_id}": {
+      "patch": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Update Source",
+        "operationId": "providers_routing_sources_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelSourceWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ModelSourceView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Update Source",
+        "x-aura-sdk": {
+          "name": "providers.routing.sources.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "ModelSourceView"
+        }
+      },
+      "delete": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Delete Source",
+        "operationId": "providers_routing_sources_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingDeleted_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Routing Delete Source",
+        "x-aura-sdk": {
+          "name": "providers.routing.sources.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingDeleted"
+        }
+      }
+    },
+    "/v1/providers/routing/health": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Health",
+        "description": "Each source's health: `closed` (serving), `open` (skipped until its cool-down is over), `half_open` (one trial\nrequest is let through), with the last failure.",
+        "operationId": "providers_routing_health_list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_RoutingSourceView_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.health.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingSourceView",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/providers/routing/failovers": {
+      "get": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Recent Failovers",
+        "description": "The organization's latest runs that failed over: which source served, and each failover (source, reason).",
+        "operationId": "providers_routing_failovers_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_RoutingFailoverRun_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.routing.failovers.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingFailoverRun",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/providers/routing/test": {
+      "post": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Test",
+        "description": "A tiny request through each source of a model, with the result per source. AuraTeam's account is billed to the\norganization: it is called only with `confirm_billed: true` (otherwise `needs_confirmation` lists it).",
+        "operationId": "providers_routing_test",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RoutingTestResult_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.test",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingTestResult"
+        }
+      }
+    },
+    "/v1/providers/routing/simulate": {
+      "post": {
+        "tags": [
+          "model-routing"
+        ],
+        "summary": "Routing Simulate",
+        "description": "What would serve each model if the `down` sources were failing. Nothing is called.",
+        "operationId": "providers_routing_simulate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingSimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_RoutingSimulated_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.routing.simulate",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "RoutingSimulated",
+          "data_list": true
+        }
+      }
+    },
     "/v1/providers": {
       "get": {
         "tags": [
@@ -24562,6 +25593,99 @@
           "idempotent": false,
           "data_schema": "ProviderAccountTypeView",
           "data_list": true
+        }
+      }
+    },
+    "/v1/providers/model-access": {
+      "get": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Get Model Access",
+        "description": "What the organization's Providers screen needs to edit ``providers.model_lists``: for AuraTeam and each own\nprovider, every model the organization may pick from (AuraTeam: those the platform allows it), and whether its\nlist ``shown`` it. ``list_mode``: ``all`` (no entry), ``closed`` (a list of ids; ``restricted`` is true) or\n``all_plus`` (every catalog model plus extra names). A typed id an own provider's list names that is not in the\ncatalog comes back as a model with ``custom: true`` (always shown), so saving back what the screen shows keeps\nit. Change the lists with ``PATCH /v1/settings/providers/model_lists`` (check a change first with\n``POST /v1/providers/model-access/preview``); ``custom_model_ids_allowed`` is\n``providers.custom_model_ids_allowed``.",
+        "operationId": "providers_model_access_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ModelAccessView_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.model_access.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "ModelAccessView"
+        }
+      }
+    },
+    "/v1/providers/model-access/preview": {
+      "post": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Preview Model Access",
+        "description": "What the settings in the body (``model_lists``, ``custom_model_ids_allowed``; a field left out stays as it is)\nwould stop allowing, without saving anything: the models that stop being allowed and, for each, the agents that\nuse it, as a number of agents per company (no agent or workspace is named: the tenant level governs and reaches\nno company data). Advisory: not atomic with a later save. The answer is capped (see the schema).",
+        "operationId": "providers_preview_model_access",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelAccessPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ModelAccessPreview_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "providers.preview_model_access",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "ModelAccessPreview"
         }
       }
     },
@@ -24749,7 +25873,7 @@
           "providers"
         ],
         "summary": "List Models",
-        "description": "Models this organization can choose: AuraTeam models (``aurateam/<id>``) and, with own keys, the catalog\nmodels of each provider type it has an active key for (``<type>/<id>``). ``provider_id``: ``aurateam`` or\none of the organization's own provider ids.",
+        "description": "Models this organization can choose: AuraTeam models (``aurateam/<id>``) and, with own keys, the catalog\nmodels of each provider type it has an active key for (``<type>/<id>``). ``provider_id``: ``aurateam`` or\none of the organization's own provider ids. Only models the organization's access lists allow are listed\n(``providers.aurateam_models_allowed`` set by a platform admin, ``providers.model_lists`` by the organization);\na model outside them is refused when an agent runs it (422 ``MODEL_NOT_ALLOWED``).",
         "operationId": "models_list",
         "security": [
           {
@@ -39088,6 +40212,60 @@
         ],
         "title": "ApiListResponse[ModelPublicView]"
       },
+      "ApiListResponse_ModelSourceView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSourceView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[ModelSourceView]"
+      },
       "ApiListResponse_NodeResponse_": {
         "properties": {
           "success": {
@@ -39573,6 +40751,276 @@
           "meta"
         ],
         "title": "ApiListResponse[ProviderPublicResponse]"
+      },
+      "ApiListResponse_RoutingFailoverRun_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingFailoverRun"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[RoutingFailoverRun]"
+      },
+      "ApiListResponse_RoutingModelView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingModelView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[RoutingModelView]"
+      },
+      "ApiListResponse_RoutingRuleView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingRuleView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[RoutingRuleView]"
+      },
+      "ApiListResponse_RoutingSimulated_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingSimulated"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[RoutingSimulated]"
+      },
+      "ApiListResponse_RoutingSourceView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingSourceView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[RoutingSourceView]"
       },
       "ApiListResponse_RuleResponse_": {
         "properties": {
@@ -43054,6 +44502,84 @@
         ],
         "title": "ApiResponse[MemorySpaceResponse]"
       },
+      "ApiResponse_ModelAccessPreview_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ModelAccessPreview",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[ModelAccessPreview]"
+      },
+      "ApiResponse_ModelAccessView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ModelAccessView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[ModelAccessView]"
+      },
       "ApiResponse_ModelPublicView_": {
         "properties": {
           "success": {
@@ -43092,6 +44618,45 @@
           "meta"
         ],
         "title": "ApiResponse[ModelPublicView]"
+      },
+      "ApiResponse_ModelSourceView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ModelSourceView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[ModelSourceView]"
       },
       "ApiResponse_MoveAliasResponse_": {
         "properties": {
@@ -44535,6 +46100,240 @@
           "meta"
         ],
         "title": "ApiResponse[RealtimeSessionCreated]"
+      },
+      "ApiResponse_RoutingDeleted_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingDeleted",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingDeleted]"
+      },
+      "ApiResponse_RoutingModelView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingModelView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingModelView]"
+      },
+      "ApiResponse_RoutingOverview_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingOverview",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingOverview]"
+      },
+      "ApiResponse_RoutingPreferenceView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingPreferenceView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingPreferenceView]"
+      },
+      "ApiResponse_RoutingRuleView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingRuleView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingRuleView]"
+      },
+      "ApiResponse_RoutingTestResult_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingTestResult",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[RoutingTestResult]"
       },
       "ApiResponse_RuleResponse_": {
         "properties": {
@@ -56799,6 +58598,367 @@
         "type": "object",
         "title": "MessagingSettings"
       },
+      "ModelAccessModel": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id",
+            "description": "The id GET /v1/models shows: aurateam/<id> or <provider type>/<id>",
+            "example": "claude-sonnet-4-6"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Display name",
+            "example": "My Display Name"
+          },
+          "shown": {
+            "type": "boolean",
+            "title": "Shown",
+            "description": "Whether the organization's list shows it to its agents",
+            "example": true
+          },
+          "custom": {
+            "type": "boolean",
+            "title": "Custom",
+            "description": "A typed id the provider's list names that is not in the catalog (for example openai/medgemma-27b). It is returned so that a screen that saves back what it shows keeps it; it is always shown. Only own providers have them.",
+            "default": false,
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "display_name",
+          "shown"
+        ],
+        "title": "ModelAccessModel"
+      },
+      "ModelAccessPreview": {
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "Org id",
+            "example": "org_abc123def456"
+          },
+          "models_total": {
+            "type": "integer",
+            "title": "Models Total",
+            "description": "Models that would stop being allowed",
+            "example": 1
+          },
+          "agents_total": {
+            "type": "integer",
+            "title": "Agents Total",
+            "description": "Agents, counted once, that use one of them",
+            "example": 1
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "models lists only the first 200 (most used first); models_total is exact",
+            "example": true
+          },
+          "scan_truncated": {
+            "type": "boolean",
+            "title": "Scan Truncated",
+            "description": "More than 10 000 agents matched: the counts cover the first 10 000",
+            "example": true
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelAccessPreviewModel"
+            },
+            "type": "array",
+            "title": "Models",
+            "description": "Models",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "models_total",
+          "agents_total",
+          "truncated",
+          "scan_truncated",
+          "models"
+        ],
+        "title": "ModelAccessPreview",
+        "description": "What a proposed change would stop allowing (``POST /v1/providers/model-access/preview``)."
+      },
+      "ModelAccessPreviewCompany": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "title": "Company Id",
+            "description": "Company id",
+            "example": "abc123def456"
+          },
+          "company_name": {
+            "type": "string",
+            "title": "Company Name",
+            "description": "Company name",
+            "example": "example_company_name"
+          },
+          "agent_count": {
+            "type": "integer",
+            "title": "Agent Count",
+            "description": "Agents of this company that use the model (as model or backup model)",
+            "example": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "company_name",
+          "agent_count"
+        ],
+        "title": "ModelAccessPreviewCompany"
+      },
+      "ModelAccessPreviewModel": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id",
+            "description": "aurateam/<id> or <provider type>/<id>, as GET /v1/models shows it",
+            "example": "claude-sonnet-4-6"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Display name",
+            "example": "My Display Name"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "organization",
+              "custom"
+            ],
+            "title": "Reason",
+            "description": "platform = not in providers.aurateam_models_allowed; organization = not in the organization's list; custom = a typed id the organization no longer allows",
+            "example": "example_reason"
+          },
+          "custom": {
+            "type": "boolean",
+            "title": "Custom",
+            "description": "A typed id that is not in the catalog",
+            "example": true
+          },
+          "agent_count": {
+            "type": "integer",
+            "title": "Agent Count",
+            "description": "Agents that use it (as model or backup model), counted once each",
+            "example": 1
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/ModelAccessPreviewCompany"
+            },
+            "type": "array",
+            "title": "Companies",
+            "description": "Counts per company, most agents first; at most 200. The tenant level governs and reaches no company data: no agent or workspace is named.",
+            "example": []
+          },
+          "companies_truncated": {
+            "type": "boolean",
+            "title": "Companies Truncated",
+            "description": "There are more companies than companies lists",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "display_name",
+          "reason",
+          "custom",
+          "agent_count",
+          "companies",
+          "companies_truncated"
+        ],
+        "title": "ModelAccessPreviewModel"
+      },
+      "ModelAccessPreviewRequest": {
+        "properties": {
+          "model_lists": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ModelListOpen"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Lists",
+            "description": "Proposed providers.model_lists: provider key -> a list of ids (closed) or {\"mode\": \"all_plus\", \"extra\": [...]} (own providers). null: no lists."
+          },
+          "custom_model_ids_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Model Ids Allowed",
+            "description": "Proposed providers.custom_model_ids_allowed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ModelAccessPreviewRequest",
+        "description": "The settings the organization proposes. A field left out is unchanged; ``null`` is the default (no lists, typed\nids allowed)."
+      },
+      "ModelAccessProvider": {
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "title": "Provider Id",
+            "description": "aurateam, or the organization's own provider id",
+            "example": "abc123def456"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name",
+            "description": "Display name",
+            "example": "My Display Name"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "aurateam",
+              "org"
+            ],
+            "title": "Owner",
+            "description": "Owner",
+            "example": "example_owner"
+          },
+          "restricted": {
+            "type": "boolean",
+            "title": "Restricted",
+            "description": "The provider has a closed list (providers.model_lists: a plain list of ids); false for list_mode all and all_plus, which hide nothing",
+            "example": true
+          },
+          "list_mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "closed",
+              "all_plus"
+            ],
+            "title": "List Mode",
+            "description": "all = no entry; closed = a list of ids, only those work; all_plus = every catalog model plus extra names ({\"mode\": \"all_plus\", \"extra\": [...]})",
+            "example": "example_list_mode"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelAccessModel"
+            },
+            "type": "array",
+            "title": "Models",
+            "description": "Models",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider_id",
+          "type",
+          "display_name",
+          "owner",
+          "restricted",
+          "list_mode",
+          "models"
+        ],
+        "title": "ModelAccessProvider"
+      },
+      "ModelAccessView": {
+        "properties": {
+          "custom_model_ids_allowed": {
+            "type": "boolean",
+            "title": "Custom Model Ids Allowed",
+            "description": "providers.custom_model_ids_allowed",
+            "example": true
+          },
+          "lists_version": {
+            "type": "string",
+            "title": "Lists Version",
+            "description": "The version of the stored providers.model_lists. Send it as expected_version with the PATCH (with merge true for a partial update); the PATCH answers 409 MODEL_LISTS_CHANGED if the lists changed since",
+            "example": "example_lists_version"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ModelAccessProvider"
+            },
+            "type": "array",
+            "title": "Providers",
+            "description": "Providers",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "custom_model_ids_allowed",
+          "lists_version",
+          "providers"
+        ],
+        "title": "ModelAccessView",
+        "description": "The models an organization can show or hide, per provider (``GET /v1/providers/model-access``)."
+      },
+      "ModelListOpen": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "all_plus",
+            "title": "Mode",
+            "description": "Mode",
+            "example": "example_mode"
+          },
+          "extra": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Extra",
+            "description": "Typed model ids that work in addition to the catalog (<provider type>/<id>; a bare id gets the prefix); at most 500",
+            "example": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "ModelListOpen",
+        "description": "An open model list: every catalog model of the provider, also those added later, plus the extra names."
+      },
       "ModelPublicView": {
         "properties": {
           "id": {
@@ -57102,6 +59262,200 @@
         ],
         "title": "ModelRequestsResponse",
         "description": "A plain list of ModelRequestResponse (not paged)."
+      },
+      "ModelSourceView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "model_key": {
+            "type": "string",
+            "title": "Model Key",
+            "description": "Model key",
+            "example": "example_model_key"
+          },
+          "native_model_id": {
+            "type": "string",
+            "title": "Native Model Id",
+            "description": "Native model id",
+            "example": "abc123def456"
+          },
+          "provider_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Type",
+            "description": "Provider type"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id",
+            "description": "Provider id"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Display name",
+            "example": "My Display Name"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window",
+            "description": "Context window"
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capabilities",
+            "description": "Capabilities"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Is active",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "model_key",
+          "native_model_id",
+          "is_active"
+        ],
+        "title": "ModelSourceView"
+      },
+      "ModelSourceWrite": {
+        "properties": {
+          "model_key": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Model Key",
+            "description": "The model this source serves",
+            "example": "example_model_key"
+          },
+          "native_model_id": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Native Model Id",
+            "description": "What that provider calls the model",
+            "example": "abc123def456"
+          },
+          "provider_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Type",
+            "description": "Platform only: the provider type this applies to"
+          },
+          "provider_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Id",
+            "description": "Organization only: one of its own providers"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name",
+            "description": "Display name",
+            "example": "My Display Name"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window",
+            "description": "Context window"
+          },
+          "capabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capabilities",
+            "description": "e.g. {\"tool_use\": false, \"vision\": true}"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true,
+            "description": "Is active",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_key",
+          "native_model_id"
+        ],
+        "title": "ModelSourceWrite"
       },
       "ModerationGuardrail": {
         "properties": {
@@ -57595,6 +59949,19 @@
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
           },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "providers.model_lists only: the version of the stored lists (see expected_version)",
+            "example": "1.0.0"
+          },
           "ui": {
             "$ref": "#/components/schemas/OrgSettingUi",
             "description": "Ui"
@@ -57948,6 +60315,25 @@
             "title": "Description",
             "description": "Description",
             "example": "A helpful description"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version",
+            "description": "Only for providers.model_lists: the lists_version (GET /v1/providers/model-access) or version (this response) you read. The write answers 409 MODEL_LISTS_CHANGED when the stored lists have changed since. Absent: no check."
+          },
+          "merge": {
+            "type": "boolean",
+            "title": "Merge",
+            "description": "Only for providers.model_lists: true = a partial update, the providers in value replace their entries (null removes one) and the others are kept; false (default) = value replaces all the lists.",
+            "default": false,
+            "example": true
           }
         },
         "type": "object",
@@ -58037,6 +60423,19 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "providers.model_lists only: the version of the stored lists (see expected_version)",
+            "example": "1.0.0"
           }
         },
         "type": "object",
@@ -60047,6 +62446,24 @@
         "type": "object",
         "title": "Placement",
         "description": "Where a message runs when not on a worker: on the person's own device."
+      },
+      "PreferenceUpdate": {
+        "properties": {
+          "source_order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Order",
+            "description": "The scope's sources, first served first: `aurateam`, `own:<provider id>` (an organization) or `platform:<provider id>` (the platform). A source not listed joins at the end.",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_order"
+        ],
+        "title": "PreferenceUpdate"
       },
       "ProfileUpdate": {
         "properties": {
@@ -66235,6 +68652,60 @@
         "type": "object",
         "title": "RotateNodeKeyRequest"
       },
+      "RoutedSource": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Ref",
+            "example": "example_ref"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "provider_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Type",
+            "description": "Provider type"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Model",
+            "example": "example_model"
+          },
+          "billed": {
+            "type": "boolean",
+            "title": "Billed",
+            "description": "Billed",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "model",
+          "billed"
+        ],
+        "title": "RoutedSource"
+      },
       "RouterChoice": {
         "properties": {
           "name": {
@@ -66257,6 +68728,907 @@
         ],
         "title": "RouterChoice",
         "description": "Named route for Router nodes."
+      },
+      "RoutingDeleted": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "description": "Deleted",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "deleted"
+        ],
+        "title": "RoutingDeleted"
+      },
+      "RoutingFailoverRun": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id",
+            "description": "Run id",
+            "example": "abc123def456"
+          },
+          "agent_id": {
+            "type": "string",
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "Started at"
+          },
+          "served_by": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served By",
+            "description": "Served by"
+          },
+          "failovers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Failovers",
+            "description": "Failovers",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "agent_id",
+          "failovers"
+        ],
+        "title": "RoutingFailoverRun"
+      },
+      "RoutingHealth": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "closed (serving), open (skipped for the cool-down), half_open (one trial request)",
+            "example": "example_state"
+          },
+          "failures": {
+            "type": "integer",
+            "title": "Failures",
+            "default": 0,
+            "description": "Failures",
+            "example": 1
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Failure class of the last failure"
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status",
+            "description": "Last status"
+          },
+          "last_failure_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Failure At",
+            "description": "Last failure at"
+          },
+          "cool_down_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cool Down Until",
+            "description": "Cool down until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "RoutingHealth"
+      },
+      "RoutingModelView": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Model",
+            "example": "example_model"
+          },
+          "model_key": {
+            "type": "string",
+            "title": "Model Key",
+            "description": "Model key",
+            "example": "example_model_key"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "\"Follows the preference order\" or \"Custom rule: <name>\"",
+            "example": "example_reason"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule",
+            "description": "Rule"
+          },
+          "has_choice": {
+            "type": "boolean",
+            "title": "Has Choice",
+            "description": "Has choice",
+            "example": true
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RoutedSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources",
+            "example": []
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedSource"
+            },
+            "type": "array",
+            "title": "Skipped",
+            "description": "Skipped",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "model_key",
+          "reason",
+          "has_choice",
+          "sources",
+          "skipped"
+        ],
+        "title": "RoutingModelView"
+      },
+      "RoutingOverview": {
+        "properties": {
+          "preference": {
+            "$ref": "#/components/schemas/RoutingPreferenceBrief",
+            "description": "Preference"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingSourceView"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources",
+            "example": []
+          },
+          "rules_count": {
+            "type": "integer",
+            "title": "Rules Count",
+            "description": "Rules count",
+            "example": 1
+          },
+          "has_choice": {
+            "type": "boolean",
+            "title": "Has Choice",
+            "description": "False while there is one source: routing has nothing to show",
+            "example": true
+          },
+          "allow_aurateam_backup": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Aurateam Backup",
+            "description": "Organizations only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preference",
+          "sources",
+          "rules_count",
+          "has_choice"
+        ],
+        "title": "RoutingOverview"
+      },
+      "RoutingPreferenceBrief": {
+        "properties": {
+          "source_order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Order",
+            "description": "Source order",
+            "example": []
+          },
+          "is_set": {
+            "type": "boolean",
+            "title": "Is Set",
+            "description": "Is set",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_order",
+          "is_set"
+        ],
+        "title": "RoutingPreferenceBrief"
+      },
+      "RoutingPreferenceView": {
+        "properties": {
+          "source_order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Order",
+            "description": "Source order",
+            "example": []
+          },
+          "is_set": {
+            "type": "boolean",
+            "title": "Is Set",
+            "description": "Is set",
+            "example": true
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By",
+            "description": "Updated by"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_order",
+          "is_set"
+        ],
+        "title": "RoutingPreferenceView"
+      },
+      "RoutingRuleCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "target_kind": {
+            "type": "string",
+            "enum": [
+              "model",
+              "set",
+              "family"
+            ],
+            "title": "Target Kind",
+            "description": "`model`: one model; `set`: a hand-picked set of models; `family`: a model family (Claude, GPT).",
+            "example": "example_target_kind"
+          },
+          "target": {
+            "title": "Target",
+            "description": "`model`: the model id (a string, or `{\"model\": id}`); `family`: the family name; `set`: a list of model ids (or `{\"models\": [...]}`)."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Only these sources serve the matching models, in this order. One source means no failover.",
+            "example": []
+          },
+          "failure_classes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Classes",
+            "description": "What moves a request to the next source: timeout, server_error, rate_limit, auth, context_length. Default: the platform setting `routing.failure_classes`."
+          },
+          "is_enabled": {
+            "type": "boolean",
+            "title": "Is Enabled",
+            "default": true,
+            "description": "Is enabled",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "target_kind",
+          "target",
+          "sources"
+        ],
+        "title": "RoutingRuleCreate"
+      },
+      "RoutingRuleUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "target_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "set",
+                  "family"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Kind",
+            "description": "Target kind"
+          },
+          "target": {
+            "title": "Target",
+            "description": "Target"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources",
+            "description": "Sources"
+          },
+          "failure_classes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Classes",
+            "description": "Failure classes"
+          },
+          "is_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Enabled",
+            "description": "Is enabled"
+          }
+        },
+        "type": "object",
+        "title": "RoutingRuleUpdate"
+      },
+      "RoutingRuleView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "target_kind": {
+            "type": "string",
+            "title": "Target Kind",
+            "description": "Target kind",
+            "example": "example_target_kind"
+          },
+          "target": {
+            "title": "Target",
+            "description": "Target"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources",
+            "example": []
+          },
+          "failure_classes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Classes",
+            "description": "Failure classes"
+          },
+          "is_enabled": {
+            "type": "boolean",
+            "title": "Is Enabled",
+            "description": "Is enabled",
+            "example": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "target_kind",
+          "target",
+          "sources",
+          "is_enabled"
+        ],
+        "title": "RoutingRuleView"
+      },
+      "RoutingSimulateRequest": {
+        "properties": {
+          "down": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Down",
+            "description": "Sources to treat as failing",
+            "example": []
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models",
+            "description": "Models to check (default: the first 100 of the catalogue)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "down"
+        ],
+        "title": "RoutingSimulateRequest"
+      },
+      "RoutingSimulated": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Model",
+            "example": "example_model"
+          },
+          "serves": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutedSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What serves it now; null: no source is left"
+          },
+          "normally": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutedSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Normally"
+          },
+          "changes": {
+            "type": "boolean",
+            "title": "Changes",
+            "description": "Changes",
+            "example": true
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/RoutedSource"
+            },
+            "type": "array",
+            "title": "Order",
+            "default": [],
+            "description": "Order",
+            "example": []
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "changes"
+        ],
+        "title": "RoutingSimulated"
+      },
+      "RoutingSourceView": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "`aurateam`, `own:<provider id>` or (platform) `platform:<provider id>`",
+            "example": "example_ref"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "provider_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Type",
+            "description": "Provider type"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "description": "Is active",
+            "example": true
+          },
+          "billed": {
+            "type": "boolean",
+            "title": "Billed",
+            "description": "Billed",
+            "example": true
+          },
+          "health": {
+            "$ref": "#/components/schemas/RoutingHealth",
+            "description": "Health"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "kind",
+          "name",
+          "is_active",
+          "billed",
+          "health"
+        ],
+        "title": "RoutingSourceView"
+      },
+      "RoutingTestRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "The model to test (as the model picker shows it)",
+            "example": "example_model"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources",
+            "description": "Only these sources (default: all of its sources)"
+          },
+          "confirm_billed": {
+            "type": "boolean",
+            "title": "Confirm Billed",
+            "description": "AuraTeam's accounts are billed. Without this they are listed (`needs_confirmation`), not called.",
+            "default": false,
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "RoutingTestRequest"
+      },
+      "RoutingTestResult": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Model",
+            "example": "example_model"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingTestSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources",
+            "example": []
+          },
+          "needs_confirmation": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs Confirmation",
+            "description": "Needs confirmation",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "sources",
+          "needs_confirmation"
+        ],
+        "title": "RoutingTestResult"
+      },
+      "RoutingTestSource": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Source",
+            "example": "example_source"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Model",
+            "example": "example_model"
+          },
+          "billed": {
+            "type": "boolean",
+            "title": "Billed",
+            "description": "Billed",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "ok, failed, needs_confirmation",
+            "example": "active"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms",
+            "description": "Latency ms",
+            "example": 1250.5
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class",
+            "description": "Error class"
+          },
+          "error_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Status",
+            "description": "Error status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "model",
+          "billed",
+          "status"
+        ],
+        "title": "RoutingTestSource"
       },
       "RuleCreate": {
         "properties": {
@@ -69328,6 +72700,28 @@
         },
         "type": "object",
         "title": "SkillUpdate"
+      },
+      "SkippedSource": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Ref",
+            "example": "example_ref"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "health, access, context_window, capability, consent",
+            "example": "example_reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "reason"
+        ],
+        "title": "SkippedSource"
       },
       "SpaceGrant": {
         "properties": {
@@ -75372,6 +78766,24 @@
             "title": "Mode",
             "description": "read or write: what the page's data token may do",
             "example": "example_mode"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "The version this ticket opens: the requested one, else the newest at this moment",
+            "example": "1.0.0"
+          },
+          "studio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studio Url",
+            "description": "Stable link that opens this page full screen in Studio (sign-in required); null when artifacts.studio_page_url_template is not a valid address"
           }
         },
         "type": "object",
@@ -75380,7 +78792,8 @@
           "expires_in",
           "url",
           "origin",
-          "mode"
+          "mode",
+          "version"
         ],
         "title": "ViewTicketResponse"
       },

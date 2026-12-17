@@ -18,6 +18,7 @@
 - [إعداد الوكيل](agents/configure-an-agent.md)
 - [النماذج والمزوّدون](agents/models-and-providers.md)
 - [النماذج الاحتياطية](agents/backup-models.md)
+- [توجيه النماذج](agents/model-routing.md)
 - [المخرجات المنظَّمة](agents/structured-output.md)
 - [ضوابط الحماية](agents/guardrails.md)
 - [الأدوات وخوادم MCP](agents/tools.md)

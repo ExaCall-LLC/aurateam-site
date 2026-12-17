@@ -24,6 +24,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | `409 TOOL_LOAD_FAILED` | An attached tool could not load (missing credential, provider down). | Probe the tool instance (`POST /v1/tool-instances/{instance_id}/probe`); fix or detach it. |
 | `424 AGENT_RUN_FAILED` | The model failed. | Add [backup models](agents/backup-models.md); check the model id. |
 | `400 MODEL_NOT_FOUND` | The model id is wrong or not available to your org. | Pick an id from `GET /v1/models`. |
+| `422 MODEL_NOT_ALLOWED` | The agent's model is outside your org's model lists (the platform's list for your org, or your own `providers.model_lists`), or typed ids are off. | Pick a model from `GET /v1/models`; see [Models and providers](agents/models-and-providers.md#which-models-you-may-use-and-show). |
 | A backup model never seems to answer | Its id is misspelled; unknown backups are skipped silently. | Compare each id with `GET /v1/models`. |
 | `content` is a string although you set `output_schema` | The model did not return valid JSON for that run. | Check `content_type`; simplify the schema; describe the fields in the instructions. |
 | Stream returned `200` but no answer | The run failed after the stream started. | Read the `error` event in the stream. |

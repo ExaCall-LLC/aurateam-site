@@ -35,6 +35,19 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/chief-sa/artifacts" \
 يملك القراءة فقط يحصل على `403` عند الكتابة. والسجلات نفسها متاحة عبر الواجهة البرمجية
 (`/v1/projects/{project}/artifacts/{artifact}/data/{collection}/…`) وعبر أدوات MCP (`artifact_data_*`).
 
+## فتح الصفحة بملء الشاشة أو في نافذة جديدة أو مشاركة رابطها
+
+في شاشة الصفحة داخل Studio، يعرض الزر **فتح بملء الشاشة** الصفحةَ وحدها دون القائمة الجانبية، ويفتحها الزر
+**فتح في نافذة جديدة** في نافذة متصفح أخرى، وينسخ الزر **نسخ الرابط** عنوانها. شكل العنوان
+`https://studio.aurateam.ai/pages/chief-sa/ledger` (المشروع ثم الصفحة)، وبإضافة `?v=2` تُفتح النسخة الثانية بدل
+الأحدث. على من يفتح الرابط أن يكون مسجّلًا الدخول إلى Studio ومخوّلًا برؤية المشروع، والرابط نفسه لا يحتوي كلمة
+مرور ولا مفتاحًا.
+
+ويحصل الوكلاء على العنوان نفسه: تعيده الأدوات `artifact_publish` و`artifact_read` و`artifact_list` في الحقل
+`studio_url`، كما يعيده استدعاء تذكرة العرض. ويستطيع المسؤول تغيير شكله من الإعداد
+`artifacts.studio_page_url_template`، بشرط أن يكون عنوان `https` على موقع Studio نفسه (أحد قيم `artifacts.frame_origins`)
+وأن يحتوي المسار على `{project}` و`{artifact}`، وألا يحتوي على `?` أو `#`.
+
 ## كيف تُعرض الصفحات (الأمان)
 
 الصفحات محتوى غير موثوق، لذلك لا تعمل أبدًا على عنوان Studio ولا على عنوان الواجهة البرمجية. يطلب Studio تذكرة
@@ -46,7 +59,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/chief-sa/artifacts" \
 
 `artifact_list`، `artifact_publish`، `artifact_read`، `artifact_data_get`، `artifact_data_set`،
 `artifact_data_update`، `artifact_data_delete`، `artifact_data_query`، `artifact_data_batch` (مجموعة الأدوات
-`artifacts`، ويمكن لمفاتيح المشاريع استخدامها).
+`artifacts`، ويمكن لمفاتيح المشاريع استخدامها). وتعيد الأدوات الثلاث الأولى الحقل `studio_url`، وهو رابط فتح الصفحة في Studio.
 
 ## الحدود
 
