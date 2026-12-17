@@ -43,7 +43,7 @@ Values are type-checked (`422` on a mismatch). Settings cannot be created or del
 | `providers.key_source` | admin | `managed`, `own` or `mixed`. See [Models and providers](agents/models-and-providers.md#bring-your-own-provider-key). |
 | `providers.own_keys_allowed` | platform operator | Allows your org to add its own provider keys. |
 | `features.sandbox_enabled` | platform operator | Turns on [sandboxes](agents/sandboxes.md). |
-| `tools.egress_policy`, `tools.egress_allow_hosts`, `tools.egress_allow_cidrs` | platform operator | Which addresses tools and [website sources](agents/websites.md) may reach. |
+| `tools.egress_policy`, `tools.egress_allow_hosts`, `tools.egress_allow_cidrs` | platform operator | Which addresses tools, [website sources](agents/websites.md) and your own model providers' server addresses may reach. |
 | `events.retention_days` | admin | How long the [event log](more/event-log.md) keeps your events. `0` = the platform's value (30 days); it can only shorten it. |
 | `limits.message_rate_limit_per_minute` | platform operator | Your org's agent message limit per minute. Empty = the platform's value (60). |
 | `approvals.default_mode`, `approvals.expire_minutes`, `approvals.voice_policy` | admin | Defaults for [tool approvals](agents/tool-approvals.md) when an attachment does not set its own. |

@@ -22,7 +22,9 @@
 
 **Check-in** — A short line the agent says when the call goes quiet ("Are you still there?").
 
-**Company** — An optional level inside an org that groups workspaces, usually one per customer of yours. Every org has a default company. See [Companies](more/companies.md).
+**Company** — An optional level inside an org that groups workspaces, usually one per customer of yours. Every org has a default company. The org only governs; the work happens inside a company. See [Companies](more/companies.md).
+
+**Company member** — A person who works in a company, with the role `admin`, `builder` or `member`. Company access comes only from a membership. See [Company members](more/company-members.md).
 
 **Custom voice** — A voice designed for your org from a description. Each provider gets its own version.
 

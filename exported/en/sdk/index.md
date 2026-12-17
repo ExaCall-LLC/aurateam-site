@@ -126,10 +126,10 @@ from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam()
 source = aurateam.knowledge_bases.sources.create(kb_id, url="https://docs.example.com/", max_pages=25)
-state = aurateam.knowledge_bases.sources.get(kb_id, source["id"])          # status, page_count, last_sync
-pages = aurateam.knowledge_bases.documents.list(kb_id, source_id=source["id"])
-aurateam.knowledge_bases.sources.sync(kb_id, source["id"])                 # Sync now
-aurateam.knowledge_bases.sources.delete(kb_id, source["id"])               # pages and chunks go with it
+state = aurateam.knowledge_bases.sources.get(kb_id, source.id)          # status, page_count, last_sync
+pages = aurateam.knowledge_bases.documents.list(kb_id, source_id=source.id)
+aurateam.knowledge_bases.sources.sync(kb_id, source.id)                 # Sync now
+aurateam.knowledge_bases.sources.delete(kb_id, source.id)               # pages and chunks go with it
 
 # A project's knowledge base: the same calls under projects.knowledge.sources (plus .pages.list).
 aurateam.projects.knowledge.sources.create("my-project", url="https://docs.example.com/")
@@ -213,14 +213,14 @@ import os
 
 from aurateam_sdk import AuraTeam
 
-aurateam = AuraTeam()  # AURATEAM_API_KEY: an org owner/admin key not pinned to a workspace
+aurateam = AuraTeam()  # AURATEAM_API_KEY: a tenant key (governance scopes only: it manages companies, not their data)
 
 company = aurateam.companies.create(name="Acme Clinic", external_ref="cust-1042", metadata={"region": "riyadh"})
 again = aurateam.companies.create(name="Acme Clinic", external_ref="cust-1042", metadata={"region": "riyadh"})
-assert again["id"] == company["id"] and again["created"] is False
+assert again.id == company.id and again.created is False  # results are typed models
 found = aurateam.companies.list(external_ref="cust-1042")
-aurateam.companies.update(company["id"], name="Acme Clinic KSA")
-ws = aurateam.workspaces.create(name="Acme support", slug="acme-support", company_id=company["id"])
+aurateam.companies.update(company.id, name="Acme Clinic KSA")
+ws = aurateam.workspaces.create(name="Acme support", slug="acme-support", company_id=company.id)
 ```
 
 ```typescript
@@ -238,12 +238,16 @@ User docs: [Company API keys](../more/companies.md#company-api-keys). `api_keys.
 (new, optional) and every key carries `company_id` (`null` for a tenant key); `api_keys.list` filters by `company_id`.
 A company key reaches its company only (any other company's id is `404`), creates keys for its company only (a tenant
 key is `403`), and answers `403 COMPANY_SUSPENDED` / `409 COMPANY_NOT_READY` while its company is not active. Not a
-breaking change: a key created without `company_id` and without a company context is a tenant key, as before.
+breaking change for company, workspace and project keys. A tenant-wide key (no company, workspace or project) holds
+governance scopes only (org, companies, api_keys, providers, audit); creating one with a work scope is `422
+INVALID_SCOPES`, and a tenant caller naming a company, workspace or project in the key body is `403
+TENANT_GOVERNS_ONLY`. Work uses a company key, which a company admin makes for their own company (the platform
+setting `companies.company_keys_enabled` must be on).
 
 ```python
-acme_key = aurateam.api_keys.create(name="Acme backend", role="admin", company_id=company["id"])
-acme = AuraTeam(api_key=acme_key["key"])  # acts in Acme only
-acme_keys = aurateam.api_keys.list(company_id=company["id"])
+acme_key = aurateam.api_keys.create(name="Acme backend", role="admin", company_id=company.id)
+acme = AuraTeam(api_key=acme_key.key)  # acts in Acme only
+acme_keys = aurateam.api_keys.list(company_id=company.id)
 ```
 
 ```typescript
@@ -253,8 +257,68 @@ const { data: acmeKey } = await client.POST("/v1/api-keys", {
 const { data: acmeKeys } = await client.GET("/v1/api-keys", { params: { query: { company_id: company.data.id } } });
 ```
 
+### Company members
+
+User docs: [Company members](../more/company-members.md). A person reaches a company only through a membership
+(role `admin`, `builder` or `member`). A company admin manages their own company with `aurateam.company.members`
+(`.list`, `.add`, `.update`, `.delete`; scopes `members:read` / `members:admin`; every role may list). A tenant admin
+manages who may work in any company with `aurateam.companies.members` (same four methods, taking the company id first;
+scopes `companies:read` / `companies:write`): a governance act that gives no access to the company's data. The tenant
+admin's `.add` takes exactly one of `user_id` or `email`; a company admin's `.add` takes the exact `email` only (no
+`user_id`) and returns the membership without the person's name or email; both take a `role` (default `member`). Errors:
+`409 MEMBER_EXISTS`, `409 LAST_COMPANY_ADMIN` (the last admin cannot be removed or demoted), `403 SELF_ADD_REFUSED` (a tenant admin adding themselves, except as
+the first admin of a company with none) and `403 FIRST_ADMIN_ONLY` (a tenant-wide key adding anyone but that first
+admin).
+
+```python
+# The tenant admin gives a new company its first admin.
+aurateam.companies.members.add(company.id, email="sara@acme.example", role="admin")
+
+# A company admin (a person or a company key) manages their own company.
+acme = AuraTeam(api_key=acme_key.key)
+acme.company.members.add(email="omar@acme.example", role="builder")
+for member in acme.company.members.list():
+    print(member.email, member.role)
+acme.company.members.update(member.user_id, role="member")
+acme.company.members.delete(member.user_id)
+```
+
+```typescript
+await aurateam.companies.members.add(company.data.id, { email: "sara@acme.example", role: "admin" });
+
+const acme = new AuraTeam({ apiKey: acmeKey.key });
+await acme.company.members.add({ email: "omar@acme.example", role: "builder" });
+const members = await acme.company.members.list();
+await acme.company.members.update(userId, { role: "member" });
+await acme.company.members.delete(userId);
+```
+
+### Sign-in org links of a company
+
+User docs: [Sign-in org links](../more/company-sign-in-links.md). When your product has its own sign-in tenant (a
+second identity provider **bound to your tenant**, set up by the operator), link each customer's org to that customer's
+company: `aurateam.companies.idp_links` (`.list`, `.create`, `.revoke`; scopes `companies:read` / `companies:write`;
+tenant admin or tenant-wide key). People of that org then sign in to exactly that company. Errors:
+`404` for a company that is not yours or a provider that is not bound to your tenant (one answer), `409 PROVIDER_NOT_ACTIVE`,
+`409 IDP_ORG_ALREADY_LINKED`, `409 COMPANY_ALREADY_LINKED`, `409 COMPANY_HAS_MEMBERS` (linking removes the company's local members for good: pass `remove_local_members=True` to confirm); `revoke` (retires the link) answers `409 LINK_NOT_ACTIVE` / `409 SHARED_LINK`.
+
+```python
+link = aurateam.companies.idp_links.create(
+    company.id, provider_id=provider_id, idp_org_id=customer_org_id, remove_local_members=False
+)
+for item in aurateam.companies.idp_links.list(company.id, status="active"):
+    print(item.idp_org_id, item.status)
+aurateam.companies.idp_links.revoke(company.id, link.id, reason="customer left")
+```
+
+```typescript
+const link = await aurateam.companies.idpLinks.create(company.data.id, { provider_id, idp_org_id: customerOrgId });
+await aurateam.companies.idpLinks.list(company.data.id, { status: "active" });
+await aurateam.companies.idpLinks.revoke(company.data.id, link.data.id, { reason: "customer left" });
+```
+
 AuraTeam's API refuses qAuth credentials: a qAuth API key or personal access token (`qak_…`) answers
-`401 QAUTH_CREDENTIAL_REFUSED`.
+`401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
 
 ## Browser sign-in for a program on someone's computer (`auth.device`)
 
@@ -273,9 +337,9 @@ shows the code, sends the person to the approval page, and collects the key once
 
 ```python
 started = aurateam.auth.device.codes.create(host_name="build-box")
-print(started["user_code"], started["verification_uri"])  # the person types the code there; never print device_code
-# every started["interval"] seconds, until it stops answering AUTHORIZATION_PENDING / SLOW_DOWN:
-made = aurateam.auth.device.tokens.create(device_code=started["device_code"])  # made["key"], once
+print(started.user_code, started.verification_uri)  # the person types the code there; never print device_code
+# every started.interval seconds, until it stops answering AUTHORIZATION_PENDING / SLOW_DOWN:
+made = aurateam.auth.device.tokens.create(device_code=started.device_code)  # made.key, once
 ```
 
 ```ts
@@ -313,11 +377,12 @@ from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=person_access_token)  # sent as the bearer token
 for context in aurateam.auth.contexts.list():
-    print(context["kind"], context["id"], context["name"])  # platform | tenant | company
+    print(context.kind, context.id, context.name)  # platform | tenant | company
+    print(context.idp_org_id)  # the qAuth organization it is linked to; None for AuraTeam's own sign-in
 ```
 
 ```ts
-const contexts = await aurateam.auth.contexts.list(); // [{ kind, id, name, tenant_id, default_company_id }]
+const contexts = await aurateam.auth.contexts.list(); // [{ kind, id, name, tenant_id, default_company_id, idp_org_id, qauth_api_url, qauth_app_id }]
 ```
 
 ## Delete a workflow
@@ -378,7 +443,7 @@ developer's laptop. User guide: [Nodes and developer node keys](../more/nodes.md
 
 ```python
 created = aurateam.nodes.create(name="My laptop", workspace_id=ws_id, expires_in_days=7)  # a signed-in person only
-node_key = created["key"]                                       # shown once: keep it in the keychain
+node_key = created.key                                       # shown once: keep it in the keychain
 aurateam.nodes.list(include_revoked=False)
 aurateam.nodes.get(node_id)
 aurateam.nodes.rotate_secret(node_id, reason="routine")         # or "compromise": old key and tokens stop at once
@@ -394,6 +459,31 @@ await aurateam.nodes.revoke(nodeId, { reason: "compromise" });
 with its node key, and user tokens and API keys are refused there. Errors: `403 DEV_KEYS_REFUSED_IN_PRODUCTION`
 (always in production), `403 DEV_KEYS_DISABLED`, `403 NODE_OWNER_MUST_BE_PERSON` (an API key cannot create one),
 `404` for another workspace's or org's node. Scopes: `nodes:read`, `nodes:admin`.
+
+### Device nodes (the desktop app)
+
+The desktop app enrols its install as the person's own **device node**: owner-only, one per install, allowed in
+production. All new operations (nothing breaks). Callable by the signed-in person, or by the person's own login key
+(`aurateam login`; it needs the `nodes:device` scope); any other API key gets `403 DEVICE_OWNER_MUST_BE_PERSON`.
+
+```python
+enrolled = aurateam.nodes.devices.create(
+    name="Salma's MacBook", install_id=install_id, os="macOS 15.2", app_version="0.1.0"
+)
+device_key = enrolled.key                  # shown once: keep it in the OS keychain
+aurateam.nodes.devices.list()              # MY devices only: name, online, last_seen_at
+aurateam.nodes.devices.revoke(device_id)   # key and tokens stop at once, the socket closes, its runs end
+```
+
+```typescript
+const { key } = await aurateam.nodes.devices.create({ name: "Salma's MacBook", install_id: installId });
+await aurateam.nodes.devices.revoke(deviceId);
+```
+
+Enrolling an install that already has a live device node revokes the old one. Errors: `403 DEVICE_NODES_DISABLED`,
+`403 DEVICE_NODES_NOT_ENABLED_FOR_ORG`,
+`403 NODE_LOGIN_KEY_REVOKED` / `NODE_OWNER_NOT_MEMBER` / `COMPANY_SUSPENDED` (token exchange), `409 DEVICE_LIMIT_REACHED`, `429` (enrolment rate limit), `404` for a device
+that is not yours. Users guide: [Nodes](../more/nodes.md#device-nodes-the-desktop-app).
 
 ## Background messages
 
@@ -494,15 +584,15 @@ with `runs.approvals.answer` (every pending call of the run).
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])
-by_run: dict[str, list[dict]] = {}
-for req in aurateam.requests.list(status="open", kind=["approval", "input", "choice"]):
-    if req["run_id"]:  # an agent's tool call; gates have workflow_run_id instead
-        by_run.setdefault(req["run_id"], []).append(req)
+by_run: dict[str, list] = {}
+for req in aurateam.requests.list(status="open", kind=["approval", "input", "choice"]):  # typed models
+    if req.run_id:  # an agent's tool call; gates have workflow_run_id instead
+        by_run.setdefault(req.run_id, []).append(req)
 for run_id, calls in by_run.items():
-    print(calls[0]["sender"]["name"], [(c["subject"]["tool"], c["subject"]["arguments"]) for c in calls])
+    print(calls[0].sender.name, [(c.subject.tool, c.subject.arguments) for c in calls])
     waiting = aurateam.runs.approvals.list(run_id)  # the run's full pending list: decide every call at once
     aurateam.runs.approvals.answer(
-        run_id, decisions=[{"tool_call_id": p["tool_call_id"], "approved": True} for p in waiting["pending"]]
+        run_id, decisions=[{"tool_call_id": p.tool_call_id, "approved": True} for p in waiting.pending]
     )
 ```
 
@@ -524,9 +614,9 @@ status; a request the caller may not see is a 404 that names only the request. S
 
 ```python
 for req in aurateam.requests.list(status="answered", run_id=run_id):
-    print(req["subject"]["tool"], req["outcome"], req["answered_by"]["id"], req["answered_at"])
+    print(req.subject.tool, req.outcome, req.answered_by.id, req.answered_at)
 one = aurateam.requests.get(request_id)
-print(one["status"], one["outcome"])
+print(one.status, one.outcome)
 ```
 
 ```typescript
@@ -546,8 +636,8 @@ the request (`200`, `run.result`). A second answer is `409 REQUEST_NOT_OPEN`. Ke
 
 ```python
 for req in aurateam.requests.list(status="open", kind=["approval"]):
-    out = aurateam.requests.answer(req["id"], outcome="approved")
-    print(out["request"]["status"], out["run"]["status"], out["run"]["continued"])
+    out = aurateam.requests.answer(req.id, outcome="approved")
+    print(out.request.status, out.run.status, out.run.continued)
 aurateam.requests.answer(input_request_id, outcome="answered", response={"values": {"to": "a@b.c"}})
 aurateam.requests.answer(other_id, outcome="rejected", note="Not this customer")
 ```
@@ -569,8 +659,8 @@ Keys need `requests:answer` (`runs:write` is not enough for a gate). User docs:
 
 ```python
 for req in aurateam.requests.list(status="open", workflow_run_id=run_id):
-    out = aurateam.requests.answer(req["id"], outcome="approved")
-    print(out["workflow_run"]["status"])  # queued: a worker continues the run
+    out = aurateam.requests.answer(req.id, outcome="approved")
+    print(out.workflow_run.status)  # queued: a worker continues the run
 ```
 
 ```typescript
@@ -680,9 +770,9 @@ from aurateam_sdk import AuraTeam
 aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])
 
 task = aurateam.agents.inbox_items.create(agent_id, title="Refund", instruction="Refund order 7")
-# task["status"] == "picked_up" and task["run_id"] when the agent works on its tasks; read it later for result / error
+# task.status == "picked_up" and task.run_id when the agent works on its tasks; read it later for result / error
 for question in aurateam.inbox_items.list():
-    aurateam.inbox_items.answer(question["id"], status="completed", result="Yes")
+    aurateam.inbox_items.answer(question.id, status="completed", result="Yes")
 ```
 
 ```typescript
@@ -749,10 +839,10 @@ sub = aurateam.subscriptions.create(
     },
     mode="every",
 )
-aurateam.subscriptions.update(sub["id"], status="paused")  # whoever changes it is who it acts for from now on
+aurateam.subscriptions.update(sub.id, status="paused")  # whoever changes it is who it acts for from now on
 for row in aurateam.subscriptions.list(status="active"):
-    print(row["id"], row["event_types"], row["fire_count"], row["last_error"])
-aurateam.subscriptions.cancel(sub["id"])
+    print(row.id, row.event_types, row.fire_count, row.last_error)
+aurateam.subscriptions.cancel(sub.id)
 # A timer instead of events: fire once at a time.
 aurateam.subscriptions.create(fire_at="2026-12-01T08:00:00Z", action={"type": "start_run", "target": {"type": "agent", "agent_id": reviewer_agent_id}})
 ```
@@ -777,6 +867,95 @@ await aurateam.subscriptions.cancel(sub.id);
 Errors: `422 VALIDATION_ERROR` (an unknown event, a field you may not set such as `source_kind` or a `resume_run`
 action), `422 EVENT_RESERVED`, `403 INSUFFICIENT_SCOPE`, `409 SUBSCRIPTION_LIMIT`, `409 SUBSCRIPTION_NOT_LIVE` and
 `409 SUBSCRIPTION_NOT_EDITABLE` (a subscription the platform made, such as an agent's wait).
+
+## Transcriptions
+
+User docs: [Transcriptions](../more/transcriptions.md). New in this release: `transcriptions.create`,
+`.upload` and `.get`. Nothing changed for existing methods. A job runs on the server, so poll `.get` until it ends (or
+subscribe a webhook to `transcription.completed`). The key needs `transcriptions:write` to send and
+`transcriptions:read` to read.
+
+```python
+import os
+import time
+
+from aurateam_sdk import AuraTeam
+
+aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])  # a key with transcriptions:write and transcriptions:read
+job = aurateam.transcriptions.create(  # from a link (https; a presigned link is fine, it is fetched once)
+    audio_url="https://recordings.example.com/call-1234.wav?X-Amz-Signature=...",
+    language_hints=["ar", "en"],
+    diarize=True,
+    channels="auto",  # auto | mono | stereo-split
+    workspace_id=workspace_id,  # not needed with a workspace key
+)
+# or from a file (language_hints is a comma-separated string and metadata a JSON string in a multipart body):
+# aurateam.transcriptions.upload(file=open("call-1234.wav", "rb"), language_hints="ar,en", diarize=True)
+while job.status in ("queued", "processing"):
+    time.sleep(3)
+    job = aurateam.transcriptions.get(job.id)
+if job.status == "completed":
+    for s in job.segments:
+        print(s.speaker, s.start_ms, s.end_ms, s.text)
+    print(job.usage.audio_seconds, job.usage.provider, job.usage.model, job.usage.cost)  # cost in USD
+else:
+    print(job.error.code, job.error.message)
+```
+
+```typescript
+let job = await aurateam.transcriptions.create({
+  audio_url: "https://recordings.example.com/call-1234.wav?X-Amz-Signature=...",
+  language_hints: ["ar", "en"],
+  diarize: true,
+  channels: "auto",
+  workspace_id: workspaceId,
+});
+while (job.status === "queued" || job.status === "processing") {
+  await new Promise((r) => setTimeout(r, 3000));
+  job = await aurateam.transcriptions.get(job.id);
+}
+if (job.status === "completed") {
+  for (const s of job.segments ?? []) console.log(s.speaker, s.start_ms, s.end_ms, s.text);
+  console.log(job.usage?.cost);
+}
+```
+
+**Speaker roles.** New: `transcriptions.speaker_roles.create` and the `speaker_roles` field on `create` and `upload`
+(JSON string on upload), and `speaker_roles` on the job. Nothing else changed. A cheap model labels each diarized speaker
+with one of your roles; read `job.speaker_roles` (`status` `pending`, `completed` or `failed`, `items`, `model`, `usage`,
+`error`) or subscribe to `transcription.speaker_roles.completed` / `.failed`. Needs `transcriptions:write`.
+Errors: `409 TRANSCRIPTION_NOT_LABELLABLE` (not completed, or segments gone), `409 SPEAKER_ROLES_PENDING` (one is
+already running), `429 SPEAKER_ROLES_QUEUE_FULL`, `422 SPEAKER_ROLES_DISABLED`, `422 SPEAKER_ROLES_MODEL_NOT_AVAILABLE`.
+
+```python
+# at creation:
+job = aurateam.transcriptions.create(
+    audio_url=url, diarize=True, speaker_roles={"roles": ["agent", "customer"], "hints": {"agent": "greets first"}}
+)
+# or for a job that is already completed (no second transcription):
+job = aurateam.transcriptions.speaker_roles.create(job_id, roles=["agent", "customer"], hints={"agent": "greets first"})
+while job.speaker_roles and job.speaker_roles.status == "pending":
+    time.sleep(2)
+    job = aurateam.transcriptions.get(job.id)
+for item in job.speaker_roles.items:
+    print(item.speaker, item.role, item.confidence)
+print(job.speaker_roles.usage.cost)  # USD, apart from job.usage (speech-to-text)
+```
+
+```typescript
+let job = await aurateam.transcriptions.speakerRoles.create(jobId, { roles: ["agent", "customer"] });
+while (job.speaker_roles?.status === "pending") {
+  await new Promise((r) => setTimeout(r, 2000));
+  job = await aurateam.transcriptions.get(job.id);
+}
+console.log(job.speaker_roles?.items, job.speaker_roles?.usage?.cost);
+```
+
+Pass `extra_headers={"Idempotency-Key": "rec-1234"}` (Python) or the header in the call options (TypeScript) with a retried
+create to get the job you already made. Errors: `422 VALIDATION_ERROR`
+(a bad option, an unknown model, `diarize` on a model without it, a link that is not allowed), `422 AUDIO_TOO_LONG`,
+`413 AUDIO_TOO_LARGE`, `429 TRANSCRIPTION_QUEUE_FULL`, `503 PROVIDER_NOT_CONFIGURED`, `403 INSUFFICIENT_SCOPE` and
+`404 RESOURCE_NOT_FOUND` (also for a job of another organization or workspace).
 
 ## Inbound triggers
 
@@ -807,15 +986,15 @@ from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=api_key)
 for run in aurateam.triggers.runs.list(trigger_id, limit=20):
-    print(run["started_at"], run["status"], run["input"], "->", run["output"])
-    if run["status"] == "completed":
-        for message in aurateam.triggers.runs.messages.list(trigger_id, run["id"]):
-            print(message["role"], message["content"])
+    print(run.started_at, run.status, run.input_, "->", run.output)
+    if run.status == "completed":
+        for message in aurateam.triggers.runs.messages.list(trigger_id, run.id):
+            print(message.role, message.content)
 ```
 
 ```typescript
 for await (const run of await aurateam.triggers.runs.list(triggerId, { limit: 20 })) {
-  console.log(run.started_at, run.status, run.input, "->", run.output);
+  console.log(run.started_at, run.status, run.input_, "->", run.output);
   if (run.status === "completed") {
     for await (const message of await aurateam.triggers.runs.messages.list(triggerId, run.id as string)) {
       console.log(message.role, message.content);

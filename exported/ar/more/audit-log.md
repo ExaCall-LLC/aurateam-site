@@ -69,10 +69,16 @@ curl "$AURATEAM_BASE_URL/v1/audit?action=create&resource_type=api_key&limit=50" 
 
 كل قراءة لقيمة سرّ في مشروع تكتب إدخالًا واحدًا قبل أن تُعاد القيمة: `action` قيمته `secret_read`، و`resource_type` قيمته `project_secret`، و`resource_id` هو معرّف المشروع، والقارئ في `actor_type`/`actor_id` (`user` لمالك أو مسؤول سجّل دخوله، كمن يكشف القيمة في Studio؛ و`api_key` لمفتاح يحق له قراءة القيم: مفتاح يحمل `secrets:read`، أو مفتاح بدور `admin` يستطيع تغيير المشروع أيضًا). ويحمل `details` دائمًا الحقل `project` (المعرّف النصي للمشروع)، و`secret` (اسم السرّ، لا قيمته أبدًا)، و`via` (`rest`، وهو ما يستخدمه Studio أيضًا، أو `mcp`)، و`peer_label` (تسمية الجلسة، أو `null` إن لم تكن هناك جلسة). وكل كشف في Studio قراءةٌ جديدة وإدخال جديد.
 
+ويكتب تعيين السرّ أو حذفه إدخالًا واحدًا كذلك (`secret_set` أو `secret_delete`، بنفس `resource_type` وبنفس حقول `details`)، والفاعل هو الشخص أو مفتاح API، فيظهر المفتاح الذي يحمل `secrets:write` بمعرّفه.
+
 ```bash
 curl "$AURATEAM_BASE_URL/v1/audit?action=secret_read&resource_type=project_secret" \
   -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
+
+## عناوين الاتصال الصوتي
+
+قيمة `resource_type` هي `voice_address`، وقيمة `action` إحدى: `voice_address.created` أو `voice_address.updated` أو `voice_address.enabled` أو `voice_address.disabled` أو `voice_address.deleted`. يحمل `details` الحقول `kind` و`value` و`agent_id` و`enabled`، وعند التغيير `changed` (الحقول التي تغيّرت). وعندما يكون السبب تغيّرًا في الوكيل، تكون قيمة `details.reason` هي `agent_archived` أو `agent_restored` أو `agent_deleted` (ويُسجَّل `voice_address.disabled` للعنوان الذي كان مفعّلًا، و`voice_address.deleted` لعنوان SIP الذي يفقده الوكيل المحذوف)، وتكون `agent_id` هي ذلك الوكيل.
 
 ## ملاحظات
 

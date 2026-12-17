@@ -23,6 +23,8 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 | Concurrent voice calls | 5 per org | `429 VOICE_CALL_LIMIT` (GPT-Live browser calls: `429 VOICE_CALL_CAP`); stream close code `4429` |
 | Call length | the agent's `max_duration_seconds`, else 10 min; never more than 15 min | The call ends with `ended_by: "max_duration"` |
 | Live sandboxes | 10 per org | `429 SANDBOX_LIMIT_REACHED` |
+| Transcriptions: recording length, file size | 2 hours, 100 MB (platform settings, per-org overrides) | `422 AUDIO_TOO_LONG`, `413 AUDIO_TOO_LARGE` |
+| Transcriptions: running at once, waiting | 5 running, 1000 waiting per org | extra jobs wait; `429 TRANSCRIPTION_QUEUE_FULL` when the waiting limit is reached |
 | Sandbox size | 4 CPU, 8 GB | Larger requests are lowered |
 | Speaking styles | 200 per org | `409 STYLE_LIMIT` |
 | Custom voices | 50 per org; 3 extra takes per provider | `409 VOICE_LIMIT`, `409 VOICE_CANDIDATE_LIMIT` |

@@ -4,8 +4,22 @@ Create an agent, talk to it, list agents, handle an error and archive the agent,
 
 ## Install
 
-The package is not on PyPI yet, so `pip install aurateam-sdk` does not work today; use the TypeScript SDK
-(`npm install @aurateam.ai/sdk`) until it is published. The Python SDK needs Python 3.10 or newer.
+The TypeScript SDK is published on npm (Node 20.3 or newer); see the [TypeScript guide](typescript.md):
+
+```bash
+npm install @aurateam.ai/sdk
+```
+
+**The Python SDK is not published yet**, so `pip install aurateam-sdk` does not work today. Until it is, call the REST
+API directly: send your API key as a bearer token to your API's base address. For example, to list your workspaces:
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/workspaces" -H "Authorization: Bearer $AURATEAM_API_KEY"
+```
+
+The [user quickstart](../getting-started/quickstart.md) walks through creating an agent and sending it a message
+this way. The rest of this page shows the same steps with the Python client, so you can see what it will look like
+when it is published. It needs Python 3.10 or newer.
 
 ## Configure
 
@@ -41,19 +55,19 @@ workspace = aurateam.workspaces.list(limit=1).data[0]
 
 agent = aurateam.agents.create(
     name="Quickstart assistant",
-    workspace_id=workspace["id"],
+    workspace_id=workspace.id,
     config={
         "instructions": "You are a friendly assistant. Answer in one sentence.",
         "model_id": os.environ.get("AURATEAM_MODEL_ID"),
     },
 )
-print("created agent", agent["id"])
+print("created agent", agent.id)
 
-reply = aurateam.agents.messages.send(agent["id"], message="Hello! What can you do?")
+reply = aurateam.agents.messages.send(agent.id, message="Hello! What can you do?")
 print("agent says:", reply["content"])
 
 # Lists come back a page at a time; iterating walks every page.
-names = [a["name"] for a in aurateam.agents.list(limit=20)]
+names = [a.name for a in aurateam.agents.list(limit=20)]
 print("agents in the org:", len(names))
 
 # Errors are exceptions with the API's status, code and request id.
@@ -62,8 +76,8 @@ try:
 except NotFoundError as err:
     print("not found:", err.status, err.code)
 
-aurateam.agents.delete(agent["id"])  # archives the agent
-print("archived agent", agent["id"])
+aurateam.agents.delete(agent.id)  # archives the agent
+print("archived agent", agent.id)
 ```
 
 Save it as `quickstart.py` and run it with `python quickstart.py`.
