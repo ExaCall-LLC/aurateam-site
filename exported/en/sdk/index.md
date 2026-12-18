@@ -402,6 +402,90 @@ const { error } = await client.DELETE("/v1/workflows/{workflow_id}", {
 });
 ```
 
+## Model access lists
+
+User docs: [Models and providers](../agents/models-and-providers.md#which-models-you-may-use-and-show).
+
+A platform admin chooses which AuraTeam models a tenant may use; the tenant's admins choose which models each provider shows. `GET /v1/models` lists only allowed models, and an agent whose model is outside the lists is refused when it runs (`422 MODEL_NOT_ALLOWED`).
+
+```python
+# The organization (owner or admin): what can be shown or hidden, then set its lists (org setting providers.model_lists).
+access = aurateam.providers.model_access.get()
+for provider in access.providers:
+    print(provider.provider_id, provider.restricted, [m.model_id for m in provider.models if m.shown])
+# Set the list with PATCH /v1/settings/providers/model_lists, e.g. {"value": {"aurateam": ["aurateam/gpt-4.1"]}};
+# {"value": null} removes it. A provider with a list only runs the ids it lists, typed ids included;
+# providers.custom_model_ids_allowed (default true) lets a provider with no list take typed ids.
+# An own provider can instead keep every catalog model and add names: {"openai": {"mode": "all_plus", "extra": ["openai/medgemma-27b"]}}
+# (provider.list_mode is "all", "closed" or "all_plus"; a typed id the list names comes back with custom=True).
+
+# Save safely: access.lists_version is the version of the stored lists. PATCH /v1/settings/providers/model_lists also takes
+# "expected_version": access.lists_version (409 MODEL_LISTS_CHANGED if the lists changed since you read them; the answer's
+# "version" is the new one) and "merge": true (only the providers in value change, null removes one; absent = full replace,
+# no check, as before). Both are for providers.model_lists only.
+
+# Check a change before saving it (tenant level): how many agents, per company, use a model the change would stop allowing.
+preview = aurateam.providers.preview_model_access(model_lists={"openai": ["openai/gpt-4o"]})
+for model in preview.models:
+    print(model.model_id, model.reason, model.agent_count, [(c.company_name, c.agent_count) for c in model.companies])
+```
+
+Platform admins (the admin API, not part of the public SDK) read and set a tenant's AuraTeam list:
+
+```bash
+curl "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN"
+curl -X PUT "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'
+# null = every exposed model (default), [] = none. The response lists every exposed model as allowed or not,
+# and unknown_ids for listed ids that match no exposed model.
+# Preview a change for one organization (nothing is saved); the body may also carry aurateam_models_allowed:
+curl -X POST "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access/preview" -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'
+```
+
+## Model routing
+
+User docs: [Model routing](../agents/model-routing.md).
+
+One model can have several sources (AuraTeam's account, your own keys or servers). A preference order and custom rules (model > set > family > preference) say who serves it first; a request fails over only on a real failure of a source (timeout, 5xx, 429, rejected key, context too long), never on its own fault, and only before the first token. AuraTeam joins an organization's order only after `providers.allow_aurateam_backup`. Needs the org's admin or owner.
+
+```python
+overview = aurateam.providers.routing.overview.get()
+print(overview.has_choice, [(s.ref, s.health.state) for s in overview.sources])
+
+# The preference order: own key first, AuraTeam as backup (needs providers.allow_aurateam_backup).
+aurateam.providers.routing.preference.save(source_order=[f"own:{provider_id}", "aurateam"])
+
+# A custom rule: for one model, a set of models or a family. One source = no failover.
+rule = aurateam.providers.routing.rules.create(
+    name="Claude on my key first", target_kind="family", target="Claude",
+    sources=[f"own:{provider_id}", "aurateam"], failure_classes=["timeout", "server_error", "rate_limit"],
+)
+
+# What serves a model, and why; which runs failed over.
+view = aurateam.providers.routing.models.get("aurateam/claude-sonnet-5-5")
+print(view.reason, [s.ref for s in view.sources])
+for run in aurateam.providers.routing.failovers.list():
+    print(run.run_id, run.served_by, run.failovers)
+
+# Test a model's sources (AuraTeam's account is billed: confirm it) and simulate an outage (calls nothing).
+result = aurateam.providers.routing.test(model="aurateam/claude-sonnet-5-5", confirm_billed=True)
+what_if = aurateam.providers.routing.simulate(down=[f"own:{provider_id}"])
+```
+
+```typescript
+const overview = await client.providers.routing.overview.get();
+await client.providers.routing.preference.save({ source_order: [`own:${providerId}`, "aurateam"] });
+const rule = await client.providers.routing.rules.create({
+  name: "Claude on my key first", target_kind: "family", target: "Claude", sources: [`own:${providerId}`, "aurateam"],
+});
+const sim = await client.providers.routing.simulate({ down: [`own:${providerId}`] });
+```
+
+Routes: `GET/PUT /v1/providers/routing/preference`, `GET/POST /v1/providers/routing/rules`, `GET/PATCH/DELETE /v1/providers/routing/rules/{rule_id}`, `GET /v1/providers/routing/models[/{model_id}]`, `GET/POST /v1/providers/routing/sources` (+ `PATCH`/`DELETE` by id: what your own server calls a model), `GET /v1/providers/routing/health`, `GET /v1/providers/routing/failovers`, `POST /v1/providers/routing/test`, `POST /v1/providers/routing/simulate`. Errors: `409 ROUTING_BACKUP_NEEDS_CONSENT`, `409 ROUTING_BACKUP_NOT_ALLOWED`, `409 ROUTING_RULE_NAME_TAKEN`, `409 ROUTING_RULE_TARGET_TAKEN`. Each run records `runs.metadata.routing` (`served_by`, `failovers`).
+
+Platform admins (admin API, not part of the public SDK) order AuraTeam's own accounts with the same routes under `/admin/routing` (sources are `platform:<provider id>`), and map what each provider type calls a model with `/admin/routing/sources`. Limits (failure classes, cool-down, time budgets, families) are platform settings in category `routing`.
+
 ## Agent versions, aliases and rollback
 
 Every saved change to an agent is a new version in `auto` publish mode (the default), and runs use the version the

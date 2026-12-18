@@ -18,6 +18,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Configure an agent](agents/configure-an-agent.md)
 - [Models and providers](agents/models-and-providers.md)
 - [Backup models](agents/backup-models.md)
+- [Model routing](agents/model-routing.md)
 - [Structured output](agents/structured-output.md)
 - [Guardrails](agents/guardrails.md)
 - [Tools and MCP servers](agents/tools.md)

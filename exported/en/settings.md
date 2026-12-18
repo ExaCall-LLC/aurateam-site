@@ -42,6 +42,10 @@ Values are type-checked (`422` on a mismatch). Settings cannot be created or del
 | `preferences.timezone` | admin | Default time zone for agents in the org (IANA name). |
 | `providers.key_source` | admin | `managed`, `own` or `mixed`. See [Models and providers](agents/models-and-providers.md#bring-your-own-provider-key). |
 | `providers.own_keys_allowed` | platform operator | Allows your org to add its own provider keys. |
+| `providers.allow_aurateam_backup` | admin | Lets AuraTeam's account serve a model your own key also serves (billed to you). Off by default. See [Model routing](agents/model-routing.md#aurateam-as-a-backup). |
+| `providers.aurateam_models_allowed` | platform operator | Which AuraTeam models your org may use. Empty = all. See [Models and providers](agents/models-and-providers.md#which-models-you-may-use-and-show). |
+| `providers.model_lists` | admin | Which models each provider shows to your agents. Empty = all. A provider with a list only runs the ids it lists. |
+| `providers.custom_model_ids_allowed` | admin | Whether a provider with no list takes model ids typed by hand (default on). |
 | `features.sandbox_enabled` | platform operator | Turns on [sandboxes](agents/sandboxes.md). |
 | `tools.egress_policy`, `tools.egress_allow_hosts`, `tools.egress_allow_cidrs` | platform operator | Which addresses tools, [website sources](agents/websites.md) and your own model providers' server addresses may reach. |
 | `events.retention_days` | admin | How long the [event log](more/event-log.md) keeps your events. `0` = the platform's value (30 days); it can only shorten it. |
