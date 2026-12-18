@@ -437,7 +437,11 @@ curl "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bea
 curl -X PUT "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'
 # null = every exposed model (default), [] = none. The response lists every exposed model as allowed or not,
-# and unknown_ids for listed ids that match no exposed model.
+# and unknown_ids for listed ids that match no exposed model, and `version`. Send that back as `expected_version` to make
+# the write a compare-and-set: 409 MODEL_ACCESS_CHANGED (data: current_version) if the list changed since. Optional;
+# without it the write is unchecked, as before. (An empty list and null are different versions.)
+curl -X PUT "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": [], "expected_version": "<version>"}'
 # Preview a change for one organization (nothing is saved); the body may also carry aurateam_models_allowed:
 curl -X POST "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access/preview" -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'

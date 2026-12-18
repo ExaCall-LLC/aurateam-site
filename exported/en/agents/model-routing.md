@@ -48,7 +48,7 @@ A request moves to the next source only on a real failure of the source: no answ
 
 **Health memory.** After a few failures in a row a source is skipped for a cool-down, so the next requests do not wait for a dead provider; then one trial request tests it and, if it answers, re-opens it. A source is `closed` (serving), `open` (skipped) or `half_open` (one trial). A source that cannot serve a request (the model access lists forbid it, its context window is too small, it lacks tools or vision that the request needs) is left out of that request's order.
 
-**Streaming and voice.** A request fails over only *before the first token*. Once an answer has started, nothing switches (it would show two answers); the run ends with the error. A voice call picks its source when the turn starts, with a much shorter time limit than text.
+**Streaming and voice.** A request fails over only *before the first token*. Once an answer has started, nothing switches (it would show two answers); the run ends with the error. A voice call picks its source when the turn starts, with a much shorter time limit than text. Realtime speech-to-speech engines (OpenAI Realtime, GPT-Live, Eleven Realtime) follow the same sources and order; see [Routing for realtime voice](../voice/routing.md).
 
 **Time budget.** One budget covers a request across the sources of the model and its backup models, so three sources times three backup models never keeps a caller waiting. When it is spent the run stops with the last error. The limits are platform settings (category `routing`, in the admin portal), not fixed numbers.
 
@@ -59,6 +59,25 @@ A request moves to the next source only on a real failure of the source: no answ
 - `GET /v1/providers/routing/health` shows each source's health and last failure.
 - **Test** (`POST /v1/providers/routing/test`, body `{"model": "...", "confirm_billed": false}`) sends a tiny request through each source and shows the result per source. AuraTeam's account is billed, so it is called only with `"confirm_billed": true`; otherwise it is listed as `needs_confirmation`. A source that answers a test is open again (an organization's Test never changes the shared health of AuraTeam's accounts). A Test is limited per organization (platform setting `routing.test_rate_limit_per_minute`, default 6 a minute), caps the answer length, and is recorded as a run of your organization, because AuraTeam's account is billed to it. Errors of AuraTeam's accounts are reported by class only (`error_class`, `error_status`).
 - **Simulate outage** (`POST /v1/providers/routing/simulate`, body `{"down": ["own:<provider id>"]}`) shows what would serve each model if those sources were down. Nothing is called.
+
+## Reason codes (for your own screens)
+
+Every model view (`GET /v1/providers/routing/models`, `.../models/{model_id}`, and the platform's `/admin/routing/...`) says why its sources are in their order twice: `reason`, an English sentence for SDK users, and `reason_code` with `reason_params`, for a client that shows its own text (Arabic included). Translate the code and fill in the params.
+
+| `reason_code` | Params | Meaning |
+|---|---|---|
+| `preference_order` | none | The sources follow the preference order |
+| `custom_rule` | `rule`: the rule's name | A custom rule decided the order |
+| `one_source` | none | The model has one source; routing decided nothing |
+| `no_source_up` | none | Every source is down (shown by Simulate outage) |
+
+A source left out of the order (`skipped[].reason`) is also a code: `health` (cool-down), `access` (the model access lists forbid it), `context_window`, `capability` (tools or vision missing), `consent` (AuraTeam is not allowed as a backup), `inactive`.
+
+`GET /v1/providers/routing/overview` also returns `key_source` (`managed`, `own` or `mixed`) and `families` (the family names a custom rule can target). A source in a model view carries `price`: AuraTeam's catalogue price of the model (the figures your model catalogue shows: `input_per_mtok`, `output_per_mtok` and, when the model has one, `reasoning_per_mtok`) on the `aurateam` source, and `null` on your own sources, which your vendor bills directly.
+
+## Two people editing at once
+
+The preference and every rule carry a `version` (also `overview.preference.version` and `overview.rules_version`, which changes whenever a rule is added, changed or removed). Send the version you read back as `expected_version`: in the body of `PUT /v1/providers/routing/preference` and `PATCH .../rules/{id}`, as a query parameter on `DELETE .../rules/{id}`. If someone changed the same thing meanwhile, the write is refused with `409 ROUTING_CHANGED` and the answer's `data.current_version` says what it is now: reload, look, apply your change again. Leave `expected_version` out to overwrite, as before. The platform's `/admin/routing/...` routes work the same way.
 
 ## Your own servers
 

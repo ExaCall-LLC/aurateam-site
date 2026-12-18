@@ -24495,7 +24495,7 @@
           "model-routing"
         ],
         "summary": "Routing Put Preference",
-        "description": "Set the preference order. `aurateam` needs `providers.allow_aurateam_backup` (409\n`ROUTING_BACKUP_NEEDS_CONSENT`). A source not listed joins at the end.",
+        "description": "Set the preference order. `aurateam` needs `providers.allow_aurateam_backup` (409\n`ROUTING_BACKUP_NEEDS_CONSENT`). A source not listed joins at the end. With `expected_version` (the `version` you\nread), a change made meanwhile by someone else is refused: 409 `ROUTING_CHANGED`.",
         "operationId": "providers_routing_preference_save",
         "requestBody": {
           "content": {
@@ -24780,6 +24780,24 @@
               "type": "string",
               "title": "Rule Id"
             }
+          },
+          {
+            "name": "expected_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The rule's `version`; 409 ROUTING_CHANGED if stale",
+              "title": "Expected Version"
+            },
+            "description": "The rule's `version`; 409 ROUTING_CHANGED if stale"
           }
         ],
         "responses": {
@@ -62457,6 +62475,18 @@
             "title": "Source Order",
             "description": "The scope's sources, first served first: `aurateam`, `own:<provider id>` (an organization) or `platform:<provider id>` (the platform). A source not listed joins at the end.",
             "example": []
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version",
+            "description": "The `version` you read. When it is no longer current the write is refused with 409 `ROUTING_CHANGED` (the answer's data has `current_version`). Omit it to overwrite, as before."
           }
         },
         "type": "object",
@@ -68696,6 +68726,19 @@
             "title": "Billed",
             "description": "Billed",
             "example": true
+          },
+          "price": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price",
+            "description": "AuraTeam's catalogue price of the model (`aurateam` only); null for your own"
           }
         },
         "type": "object",
@@ -68896,8 +68939,21 @@
           "reason": {
             "type": "string",
             "title": "Reason",
-            "description": "\"Follows the preference order\" or \"Custom rule: <name>\"",
+            "description": "English text, for SDK users: \"Follows the preference order\", \"Custom rule: <name>\"",
             "example": "example_reason"
+          },
+          "reason_code": {
+            "type": "string",
+            "title": "Reason Code",
+            "description": "Why the sources are in this order, as a code a client translates: preference_order, custom_rule (params: rule), one_source, no_source_up",
+            "example": "example_reason_code"
+          },
+          "reason_params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Reason Params",
+            "description": "Values for the code's text (custom_rule: rule)",
+            "example": {}
           },
           "rule": {
             "anyOf": [
@@ -68941,6 +68997,7 @@
           "model",
           "model_key",
           "reason",
+          "reason_code",
           "has_choice",
           "sources",
           "skipped"
@@ -68968,6 +69025,12 @@
             "description": "Rules count",
             "example": 1
           },
+          "rules_version": {
+            "type": "string",
+            "title": "Rules Version",
+            "description": "Changes whenever a rule is added, changed or removed",
+            "example": "example_rules_version"
+          },
           "has_choice": {
             "type": "boolean",
             "title": "Has Choice",
@@ -68985,6 +69048,27 @@
             ],
             "title": "Allow Aurateam Backup",
             "description": "Organizations only"
+          },
+          "key_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Source",
+            "description": "Organizations only: managed, own or mixed (`providers.key_source`)"
+          },
+          "families": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Families",
+            "description": "Names of the model families a custom rule can target (`routing.families`)",
+            "example": []
           }
         },
         "type": "object",
@@ -68992,6 +69076,7 @@
           "preference",
           "sources",
           "rules_count",
+          "rules_version",
           "has_choice"
         ],
         "title": "RoutingOverview"
@@ -69012,12 +69097,19 @@
             "title": "Is Set",
             "description": "Is set",
             "example": true
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Version",
+            "example": "1.0.0"
           }
         },
         "type": "object",
         "required": [
           "source_order",
-          "is_set"
+          "is_set",
+          "version"
         ],
         "title": "RoutingPreferenceBrief"
       },
@@ -69037,6 +69129,12 @@
             "title": "Is Set",
             "description": "Is set",
             "example": true
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Send it back as `expected_version` to refuse a write over someone else's",
+            "example": "1.0.0"
           },
           "updated_at": {
             "anyOf": [
@@ -69067,7 +69165,8 @@
         "type": "object",
         "required": [
           "source_order",
-          "is_set"
+          "is_set",
+          "version"
         ],
         "title": "RoutingPreferenceView"
       },
@@ -69216,6 +69315,18 @@
             ],
             "title": "Is Enabled",
             "description": "Is enabled"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version",
+            "description": "The `version` you read. When it is no longer current the write is refused with 409 `ROUTING_CHANGED` (the answer's data has `current_version`). Omit it to overwrite, as before."
           }
         },
         "type": "object",
@@ -69228,6 +69339,12 @@
             "title": "Id",
             "description": "Id",
             "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "Send it back as `expected_version` on PATCH or DELETE",
+            "example": "1.0.0"
           },
           "name": {
             "type": "string",
@@ -69305,6 +69422,7 @@
         "type": "object",
         "required": [
           "id",
+          "version",
           "name",
           "target_kind",
           "target",
@@ -72712,7 +72830,7 @@
           "reason": {
             "type": "string",
             "title": "Reason",
-            "description": "health, access, context_window, capability, consent",
+            "description": "A code: health, access, context_window, capability, consent, inactive",
             "example": "example_reason"
           }
         },
@@ -87278,6 +87396,17 @@
             ],
             "title": "Initiation",
             "description": "The initiation webhook's outcome"
+          },
+          "routing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRouting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Realtime engines with routing: the source this call was minted for"
           }
         },
         "type": "object",
@@ -87421,6 +87550,33 @@
             ],
             "title": "Gateway Id",
             "description": "The voice_gateway provider row this gateway is (needed to receive custom voices' provider ids on engines run with the gateway's own key)"
+          },
+          "failed_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(aurateam|own:[A-Za-z0-9_-]{1,60})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Source",
+            "description": "Ask again after the gateway could not open the engine: the `routing.source` it was given (`aurateam`, or `own:<provider id>` of the organization's own source), with `failed_session_id`. The answer is the next source. Never a `platform:<id>`."
+          },
+          "failed_session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Session Id",
+            "description": "With `failed_source`: the `session_id` of the call whose engine the gateway could not open. It is ended as a failed call and its call slot released, and the answer skips every source already given out for it. Required with `failed_source`."
           }
         },
         "type": "object",
@@ -87723,6 +87879,43 @@
         "type": "object",
         "title": "VoiceSessionOverrides",
         "description": "The per-call choices a stream start message carries (same names, same precedence)."
+      },
+      "VoiceSessionRouting": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "`aurateam` or `own:<provider id>`: send it back as `failed_source`",
+            "example": "example_source"
+          },
+          "failed_attempts_so_far": {
+            "type": "integer",
+            "title": "Failed Attempts So Far",
+            "description": "Sources of the chain that already failed on this call",
+            "example": 1
+          },
+          "price_per_minute": {
+            "type": "number",
+            "title": "Price Per Minute",
+            "description": "The source's catalogue price per connected minute (USD)",
+            "example": 0.5
+          },
+          "budget_seconds": {
+            "type": "number",
+            "title": "Budget Seconds",
+            "description": "Time the gateway has to open the engine over all its attempts",
+            "example": 0.5
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "failed_attempts_so_far",
+          "price_per_minute",
+          "budget_seconds"
+        ],
+        "title": "VoiceSessionRouting",
+        "description": "Which source this call was minted for. AuraTeam's accounts are only ever ``aurateam``."
       },
       "VoiceStageCost": {
         "properties": {

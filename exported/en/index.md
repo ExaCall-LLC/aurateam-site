@@ -35,6 +35,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Voice overview](voice/overview.md)
 - [Mode 1: stream audio to AuraTeam](voice/mode-1-stream.md)
 - [Mode 2: bring your own voice runtime](voice/mode-2-sessions.md)
+- [Routing for realtime voice](voice/routing.md)
 - [Openings and conversation behaviour](voice/conversation.md)
 - [Languages and language switching](voice/languages.md)
 - [Speaking styles and starter templates](voice/speaking-styles.md)

@@ -174,6 +174,19 @@ for agent in page:  # walks every page, with the same filters and limit
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
   `all:all` is not enough.
 
+- **Realtime voice routing.** `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
+  its answer has `routing` (`source`, `price_per_minute`, `budget_seconds`). If your gateway cannot open the engine with
+  the credentials it got, ask again for the next source (the failed session is ended and its slot released):
+
+  ```python
+  first = aurateam.voice.sessions.create(agent_id=agent_id, engine="openai_realtime")
+  # ... the gateway could not connect with first.credentials ...
+  second = aurateam.voice.sessions.create(
+      agent_id=agent_id, engine="openai_realtime",
+      failed_source=first.routing.source, failed_session_id=first.session_id,
+  )  # 503 VOICE_NO_SOURCE_LEFT when no source is left
+  ```
+
 ## End users
 
 `end_user` is your own id for the person using your app. The API records it on sessions and runs, and never resolves

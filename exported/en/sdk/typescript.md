@@ -294,6 +294,19 @@ for await (const agent of page) console.log(agent.name); // walks every page, sa
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
   `all:all` is not enough.
 
+- **Realtime voice routing.** `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
+  its answer has `routing` (`source`, `price_per_minute`, `budget_seconds`). If your gateway cannot open the engine with
+  the credentials it got, ask again for the next source (the failed session is ended and its slot released):
+
+  ```ts
+  const first = await aurateam.voice.sessions.create({ agent_id: agentId, engine: "openai_realtime" });
+  // ... the gateway could not connect with first.credentials ...
+  const second = await aurateam.voice.sessions.create({
+    agent_id: agentId, engine: "openai_realtime",
+    failed_source: first.routing.source, failed_session_id: first.session_id,
+  }); // 503 VOICE_NO_SOURCE_LEFT when no source is left
+  ```
+
 ## End users
 
 `endUser` is your own id for the person using your app. The client sends it as `X-AuraTeam-End-User` and checks it

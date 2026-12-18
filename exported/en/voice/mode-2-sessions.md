@@ -115,3 +115,7 @@ Optional fields: `usage` (engine token usage, so realtime token cost can be pric
 ## Custom voices in mode 2
 
 With `gateway_key` engines, your gateway needs the provider's voice id. AuraTeam returns it only to a gateway registered by your platform operator for that provider account (`gateway_id`). Otherwise you get `409 VOICE_NOT_SHAREABLE`; use an `sdk_ephemeral` engine instead.
+
+## When the engine cannot be opened
+
+Routing chooses the source when the session is composed. If your gateway cannot open the engine with the credentials it got, call `POST /v1/voice/sessions` again with `failed_source` (the `routing.source` of the answer: `aurateam` or `own:<provider id>`, never an AuraTeam account) and `failed_session_id` (the `session_id` you could not open; it is ended as a failed call and its slot released). You get the next source not given out yet, or `503 VOICE_NO_SOURCE_LEFT` when none is left; a `failed_source` the call was not given is `422`. The answer's `routing.price_per_minute` is the catalogue price of the source; the call's run records it with the minutes served. See [Routing for realtime voice](routing.md).

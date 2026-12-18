@@ -35,6 +35,7 @@
 - [نظرة عامة على الصوت](voice/overview.md)
 - [الوضع 1: بث الصوت إلى AuraTeam](voice/mode-1-stream.md)
 - [الوضع 2: استخدام بيئة الصوت الخاصة بك](voice/mode-2-sessions.md)
+- [التوجيه في الصوت الفوري](voice/routing.md)
 - [الافتتاحيات وسلوك المحادثة](voice/conversation.md)
 - [اللغات والتبديل بينها](voice/languages.md)
 - [أساليب التحدث وقوالب البداية](voice/speaking-styles.md)
