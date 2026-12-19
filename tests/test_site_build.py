@@ -30,6 +30,26 @@ PAGES = {
 }
 
 
+class HostAndTheme(unittest.TestCase):
+    def test_old_host_links_to_files_of_this_site_are_rewritten(self):
+        text = "[spec](https://aurateam.ai/openapi.json) [d](https://aurateam.ai/docs/x/) [home](https://aurateam.ai)"
+        out = sb.to_new_host(text)
+        self.assertIn("(https://platform.aurateam.ai/openapi.json)", out)
+        self.assertIn("(https://platform.aurateam.ai/docs/x/)", out)
+        self.assertIn("[home](https://aurateam.ai)", out)  # the marketing site keeps its host
+
+    def test_dark_tokens_are_rekeyed_for_material(self):
+        css = ':root { --a: 1; }\n:root[data-theme="dark"] {\n  --a: 2;\n}\n'
+        out = sb.dark_for_material(css)
+        self.assertIn('body[data-md-color-scheme="slate"] {\n  --a: 2;\n}', out)
+        with self.assertRaises(SystemExit):
+            sb.dark_for_material(":root { --a: 1; }")
+
+    def test_the_real_tokens_have_a_dark_block(self):
+        root = Path(__file__).resolve().parent.parent
+        self.assertIn("slate", sb.dark_for_material((root / "static/tokens.css").read_text(encoding="utf-8")))
+
+
 class SiteBuild(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -69,15 +89,15 @@ class SiteBuild(unittest.TestCase):
         self.assertTrue(lines[2].startswith("> "))
         text = "\n".join(lines)
         self.assertIn("## Start here", text)
-        self.assertIn("- [AI agent quickstart](https://aurateam.ai/docs/ai-agent-quickstart.md): Install the SDK.", text)
+        self.assertIn("- [AI agent quickstart](https://platform.aurateam.ai/docs/ai-agent-quickstart.md): Install the SDK.", text)
         self.assertIn("## Getting started", text)
-        self.assertIn("- [Overview](https://aurateam.ai/docs/overview.md): AuraTeam is a platform for agents.", text)
+        self.assertIn("- [Overview](https://platform.aurateam.ai/docs/overview.md): AuraTeam is a platform for agents.", text)
         self.assertIn("## More", text)  # pages the index does not list
-        self.assertIn("(https://aurateam.ai/docs/extra.md)", text)
+        self.assertIn("(https://platform.aurateam.ai/docs/extra.md)", text)
         self.assertIn("## Optional", text)
-        self.assertIn("(https://aurateam.ai/docs/ar/index.md)", text)
-        self.assertIn("(https://aurateam.ai/openapi.json)", text)
-        self.assertNotIn("](https://aurateam.ai/docs/index.md)\n\n## Getting", text)
+        self.assertIn("(https://platform.aurateam.ai/docs/ar/index.md)", text)
+        self.assertIn("(https://platform.aurateam.ai/openapi.json)", text)
+        self.assertNotIn("](https://platform.aurateam.ai/docs/index.md)\n\n## Getting", text)
 
     def test_every_llms_link_has_a_raw_file(self):
         import re
@@ -89,7 +109,7 @@ class SiteBuild(unittest.TestCase):
     def test_llms_full_has_every_english_page_and_no_arabic(self):
         text = (self.site / "llms-full.txt").read_text(encoding="utf-8")
         for rel in ("ai-agent-quickstart.md", "overview.md", "sdk/index.md", "extra.md", "index.md"):
-            self.assertIn(f"Source: https://aurateam.ai/docs/{rel}\n", text)
+            self.assertIn(f"Source: https://platform.aurateam.ai/docs/{rel}\n", text)
         self.assertNotIn("دليل البدء", text)
         self.assertLess(text.index("ai-agent-quickstart.md"), text.index("overview.md"))
 
@@ -120,7 +140,7 @@ class SiteBuild(unittest.TestCase):
     def test_descriptions_json_wins(self):
         write(self.tmp / "pages", {"descriptions.json": '{"overview.md": "Hand written."}'})
         sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json", self.tmp / "pages/descriptions.json")
-        self.assertIn("(https://aurateam.ai/docs/overview.md): Hand written.", (self.site / "llms.txt").read_text(encoding="utf-8"))
+        self.assertIn("(https://platform.aurateam.ai/docs/overview.md): Hand written.", (self.site / "llms.txt").read_text(encoding="utf-8"))
 
     def test_arabic_fallback_page_links_to_english_pages_and_says_so(self):
         write(self.tmp / "exported", {"en/sdk/typescript.md": "# TS\n\nSee [send](../getting-started/send.md#run) and [home](index.md) and [x](https://e.com/a.md).\n```\n[k](a.md)\n```\n"})
@@ -134,12 +154,12 @@ class SiteBuild(unittest.TestCase):
         self.assertIn("sdk/typescript.md", (self.docs.parent / "fallback-pages.txt").read_text())
 
     def test_llms_full_links_are_absolute(self):
-        write(self.tmp / "exported", {"en/sdk/index.md": "# SDK\n\nSee [overview](../overview.md#a) and [spec](https://aurateam.ai/openapi.json) and [ar](/docs/ar/).\n"})
+        write(self.tmp / "exported", {"en/sdk/index.md": "# SDK\n\nSee [overview](../overview.md#a) and [spec](https://platform.aurateam.ai/openapi.json) and [ar](/docs/ar/).\n"})
         sb.assemble(self.docs, self.tmp / "exported", self.tmp / "pages")
         sb.ai_outputs(self.docs, self.site, self.tmp / "exported/openapi.json", self.tmp / "pages/descriptions.json")
         text = (self.site / "llms-full.txt").read_text(encoding="utf-8")
-        self.assertIn("[overview](https://aurateam.ai/docs/overview.md#a)", text)
-        self.assertIn("[ar](https://aurateam.ai/docs/ar/)", text)
+        self.assertIn("[overview](https://platform.aurateam.ai/docs/overview.md#a)", text)
+        self.assertIn("[ar](https://platform.aurateam.ai/docs/ar/)", text)
         self.assertNotIn("](../", text)
 
 

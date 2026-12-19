@@ -7,7 +7,7 @@
 - **حزمة Python:** `aurateam-sdk` **غير منشورة على PyPI بعد**، فالأمر `pip install aurateam-sdk` لا يعمل اليوم. إلى أن
   تُنشر، استخدم حزمة TypeScript أو استدعِ واجهة REST مباشرة.
 - **واجهة REST:** `https://api.aurateam.ai`، وكل المسارات تحت `/v1`. المواصفة المقروءة آليًا:
-  [https://aurateam.ai/openapi.json](https://aurateam.ai/openapi.json) (المسارات العامة فقط).
+  [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (المسارات العامة فقط).
 
 ## ١. التثبيت
 
@@ -135,6 +135,6 @@ for await (const agent of page) console.log(agent.name); // كل الوكلاء�
   النهائيون، والاستجابات الخام. (هذه الصفحات بالإنجليزية.)
 - [المصادقة والوصول](getting-started/authentication.md): رموز المستخدمين، ومفاتيح API، والنطاقات، والأدوار.
 - [اتفاقيات API](getting-started/api-conventions.md): غلاف الاستجابة، ورموز الأخطاء، والترقيم.
-- [مواصفة OpenAPI](https://aurateam.ai/openapi.json): كل مسار عام وكل مخطط طلب واستجابة.
-- يسرد [llms.txt](https://aurateam.ai/llms.txt) كل الصفحات بصيغة Markdown خام، و
-  [llms-full.txt](https://aurateam.ai/llms-full.txt) كل الوثائق الإنجليزية في ملف واحد.
+- [مواصفة OpenAPI](https://platform.aurateam.ai/openapi.json): كل مسار عام وكل مخطط طلب واستجابة.
+- يسرد [llms.txt](https://platform.aurateam.ai/llms.txt) كل الصفحات بصيغة Markdown خام، و
+  [llms-full.txt](https://platform.aurateam.ai/llms-full.txt) كل الوثائق الإنجليزية في ملف واحد.
