@@ -109,6 +109,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Symptom | Fix |
 |---|---|
 | `GET /health` answers `503 SERVICE_UNHEALTHY` | A dependency (database or Redis) is down; `data.dependencies` says which. |
+| `GET /ready` answers `503 DB_ROLES_STRIPPED` | The database roles of the platform lost rights they need (`data.checks.db_roles.missing` names them). Tell your operator: they re-run the runtime roles step (`apply-runtime-roles`). Requests would fail with "permission denied" until then. |
 | `GET /ready` answers `503 MIGRATIONS_PENDING` | The database has not been updated for this version yet. Your operator runs the migration step. |
 | A response has `Deprecation` and `Sunset` headers | The route will be removed on the `Sunset` date. Follow the `Link` header. |
 

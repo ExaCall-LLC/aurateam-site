@@ -294,6 +294,12 @@ for await (const agent of page) console.log(agent.name); // walks every page, sa
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
   `all:all` is not enough.
 
+- **Call actions.** `aurateam.voice.call_actions.capabilities.get()` returns what the platform allows an agent to do on a call (number and SIP transfer prefixes and hosts, extension and queue transfers on or off, keypad and sound limits); any company member may read it.
+- **Agent list.** `aurateam.agents.list({ tags, has_errors, sort: "last_active_at" })` takes the server-side filters; `aurateam.agents.activity.list({ agent_ids })` returns last activity, runs, calls and errors over the activity window (7 days by default) for a page of agents; `aurateam.me.preferences.get/save/delete(key)` keeps a person's saved views (a key is not a person: `403`); `aurateam.agents.update(id, { workspace_id })` moves an agent inside its company. **No lost updates:** `aurateam.agents.update(id, { description, expected_updated_at: agent.updated_at })` saves only if the agent has not changed since you read it; otherwise it throws the `409 AGENT_CHANGED` error and the current agent is in the error's `data.agent` (reload, reapply, retry); the check covers the agent row only (not its attachments, sandbox or memory settings). Changing `status` needs the owner, admin or builder role (`403` for a member).
+- **Voice catalog.** The voice catalog (`GET /v1/voice/catalog`) carries, for every engine under `providers`, `provider_types`, `languages`, `arabic_note`, `price_per_minute` (null when the engine is billed by tokens or by stages) and `billing`.
+
+- **Arabic text from the API.** Every API error has a stable `error.code`; `error.params` (the values of the message, by name) and `error.i18n.ar` (the message in Arabic) and, for a 422, `error.field_errors` (each field error with its `type`, `params` and `i18n.ar`) come with it when the message has a template, and a setting's `ui.i18n.ar` carries its label, help and group in Arabic. Read them from the thrown `APIStatusError`'s `body`: `(err.body as any).error.params` and `.error.i18n?.ar`; `err.code` and the English `message` are unchanged. The codes are listed in [Error codes](../more/error-codes.md).
+
 - **Realtime voice routing.** `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
   its answer has `routing` (`source`, `price_per_minute`, `budget_seconds`). If your gateway cannot open the engine with
   the credentials it got, ask again for the next source (the failed session is ended and its slot released):
@@ -356,6 +362,31 @@ transport (the router listens on a separate port for each, for example TLS on 50
 const trunk = await aurateam.voice.trunks.get(trunkId);
 console.log(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted); // tls 5061 true
 ```
+
+### Transfer targets
+
+A company's named transfer targets are data; agents use them by name (`config.voice.transfer.use_company_targets`).
+
+```ts
+await aurateam.voice.transferTargets.create({ name: "Billing", kind: "queue", destination: "billing", when: "invoice questions" });
+for (const target of await aurateam.voice.transferTargets.list()) console.log(target.name, target.kind, target.enabled);
+```
+
+### Outbound calls
+
+```ts
+const call = await aurateam.voice.outboundCalls.create({
+  agent_id: agentId, to: "+966 50 123 4567", caller_id: "+966 11 555 0000",
+  variables: { customer_name: "Sara" }, idempotency_key: "order-7781",
+});
+console.log(call.status); // dialling; then answered / completed, or not_answered / busy / failed
+await aurateam.voice.outboundCalls.cancel(call.id);
+await aurateam.voice.doNotCall.add({ numbers: ["+966 50 111 2222"], reason: "asked us to stop" });
+```
+
+The caller ID must be one the organization registered for the company (`aurateam.companies.callerIds.create(companyId, { number })`,
+organization admin). Refusals carry a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
+`OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).
 
 ## Not in the client yet
 

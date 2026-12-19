@@ -103,3 +103,5 @@ For calls placed from a web page there are three options:
 3. **Turn-based** (`POST /v1/agents/{agent_id}/voice/turn`): send one recorded utterance (`audio_b64`, WAV) and receive the spoken answer as Server-Sent Events (`user_transcript`, `audio`, `transcript`, `done`, …). Send `opening: true` to get the call opening.
 
 Silence check-ins, the dead-line hang-up, the end-call tool and recordings are available on stream calls and mode 2, not on direct browser sessions or turn-based calls.
+
+Browser pages and other clients get the same actions as events: see [Call actions in a browser](browser-actions.md) (declare what the page supports in `call_control`; hold, an on-screen keypad, transfer and sound events).

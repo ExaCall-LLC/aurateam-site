@@ -206,7 +206,7 @@ const { data: audit } = await client.GET("/v1/audit", { params: { query: { actio
 
 User docs: [Companies](../more/companies.md). Named methods: `aurateam.companies.create`, `.list`, `.get`,
 `.update`. Create is idempotent on `external_ref`: the same body again answers `200` with `created: false`; another
-body with the same reference is `409 EXTERNAL_REF_CONFLICT`. Results are the envelope's `data` ([Python guide](python.md)).
+body with the same reference is `409 EXTERNAL_REF_CONFLICT`. Besides `name`, `external_ref` and `metadata`, a company takes `name_ar`, `name_en`, `default_language` (`ar` or `en`) and `time_zone` (an IANA name), all optional; left out they stay empty and follow the organization, and `effective` shows what the company uses. Results are the envelope's `data` ([Python guide](python.md)).
 
 ```python
 import os
@@ -401,6 +401,21 @@ const { error } = await client.DELETE("/v1/workflows/{workflow_id}", {
   params: { path: { workflow_id: workflowId } },
 });
 ```
+
+## Credit: balance and ledger
+
+User docs: [Credit](../more/credit.md).
+
+Amounts are decimal **strings** in SAR (exact, never floats). Owners and admins read; ExaCall's billing system tops up through the platform-admin API (`POST /admin/credit/{org_id}/top-ups`, not part of the public SDK).
+
+```python
+credit = aurateam.credit.get()                      # balance, level (0 fine .. 3 zero), thresholds, at_zero
+print(credit.balance, credit.currency, credit.level)
+for entry in aurateam.credit.ledger.list(kind="deduction", limit=20):   # newest first
+    print(entry.amount, entry.balance_after, entry.ref_kind, entry.ref_id)
+```
+
+At a zero balance, AuraTeam-served work is refused with `402 CREDIT_EXHAUSTED` (or an own key serves it, when the platform's `credit.at_zero` is `fall_back_to_own_keys`).
 
 ## Model access lists
 
@@ -1181,3 +1196,7 @@ shipped in place (new values of an existing field, no dated version): `queued` (
 `cancelling` (a running run that was cancelled, until its step has stopped). Treat any unknown status as "not
 finished yet"; code that waits while `status == "running"` should wait while it is `queued`, `running` or
 `cancelling`.
+
+## Response timing (`Server-Timing`)
+
+Responses to signed-in admins have a `Server-Timing` header (setting `observability.server_timing`; never anonymous, never on errors or sign-in routes) (`app;dur=…, db;dur=…, dbq;desc="n statements"`), and browsers may read it (it is in `Access-Control-Expose-Headers`). The SDKs expose response headers as the HTTP client does; no SDK method changed. The platform-admin reports `GET /admin/perf/routes`, `POST /admin/perf/reset` and `GET /admin/perf/queries` are admin-portal operations and are not part of the SDKs.
