@@ -42,9 +42,10 @@
 
   // Sign-up request form: collects details only (no account is created); posts JSON to the public API.
   var dlg = document.getElementById('signup');
-  if (dlg && dlg.showModal) {
+  var form = document.getElementById('signup-form');
+  if (form) {
     var cfg = JSON.parse(document.getElementById('signup-config').textContent);
-    var form = document.getElementById('signup-form'), sel = document.getElementById('su-country');
+    var sel = document.getElementById('su-country');
     var CODES = 'AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
     try {
       var names = new Intl.DisplayNames([cfg.lang], { type: 'region' });
@@ -55,9 +56,17 @@
     var formView = document.getElementById('signup-form-view'), thanks = document.getElementById('signup-thanks');
     var errBox = document.getElementById('signup-error'), submit = document.getElementById('su-submit');
     function reset() { formView.hidden = false; thanks.hidden = true; errBox.hidden = true; }
-    document.querySelectorAll('[data-signup]').forEach(function (b) { b.addEventListener('click', function () { reset(); dlg.showModal(); }); });
-    dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    // The Sign up buttons are real links to /signup/ (plain page). Where <dialog> works, the dialog takes over.
+    if (dlg && dlg.showModal) {
+      document.querySelectorAll('a[data-signup]').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+          e.preventDefault(); reset(); dlg.showModal();
+        });
+      });
+      dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
     function fail(id, msg) { var f = document.getElementById(id), e = document.getElementById(id + '-err'); e.textContent = msg; e.hidden = false; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', id + '-err'); return f; }
     function clear() { form.querySelectorAll('[aria-invalid]').forEach(function (f) { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }); form.querySelectorAll('.at-error-text').forEach(function (e) { e.hidden = true; }); }
     var FIELD = { name: 'su-name', email: 'su-email', company: 'su-company', country: 'su-country', phone: 'su-phone', goal: 'su-build', use_case: 'su-build' };

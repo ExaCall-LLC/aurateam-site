@@ -50,6 +50,18 @@ class HostAndTheme(unittest.TestCase):
         self.assertIn("slate", sb.dark_for_material((root / "static/tokens.css").read_text(encoding="utf-8")))
 
 
+class Sitemap(unittest.TestCase):
+    def test_sitemap_lists_landing_and_docs_pages_on_the_public_host(self):
+        site = Path(tempfile.mkdtemp())
+        write(site, {"docs/index.html": "", "docs/sdk/typescript/index.html": "", "docs/ar/index.html": "", "docs/assets/x/index.html": "", "docs/search/index.html": ""})
+        xml = sb.sitemap(site)
+        for u in ("/", "/ar/", "/signup/", "/ar/signup/", "/docs/", "/docs/sdk/typescript/", "/docs/ar/"):
+            self.assertIn(f"<loc>https://platform.aurateam.ai{u}</loc>", xml)
+        self.assertNotIn("/docs/assets/", xml)
+        self.assertNotIn("/docs/search/", xml)
+        self.assertNotIn("<loc>https://aurateam.ai", xml)
+
+
 class SiteBuild(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

@@ -15,6 +15,7 @@ RUN python scripts/landing_build.py --out /out \
  && python scripts/site_build.py assemble --out build/docs \
  && mkdocs build --quiet --site-dir /out/docs \
  && python scripts/site_build.py ai-outputs --docs build/docs --site /out \
+ && python scripts/site_build.py sitemap --site /out \
  && python scripts/site_build.py verify --site /out
 
 # Stage 2: nginx serves the landing pages (EN at /, AR at /ar/, their assets under /static/), install.sh and the docs.

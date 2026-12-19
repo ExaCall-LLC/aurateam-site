@@ -73,6 +73,7 @@ CONTENT = {
         "f_submit": "Send request", "f_sending": "Sending…", "f_close": "Close", "f_required": "This field is required.", "f_email_bad": "Enter a valid email address.", "f_consent_bad": "Please agree to continue.",
         "f_thanks": "Thank you", "f_thanks_p": "We have received your request. This did not create an account.",
         "f_err": "We could not send your request", "f_err_p": "Check your connection and try again. Your details are still in the form.",
+        "f_home": "Back to the home page", "f_nojs": "This form needs JavaScript to send your request. Please turn it on and reload.",
         "f_range": "Enter {min} to {max} characters.", "f_phone_bad": "Use the international format: + and 7 to 15 digits.",
         "f_422": "Please check the form", "f_422_p": "Some details were not accepted. Fix the fields marked below and send it again.",
         "f_429": "Too many attempts", "f_429_p": "Please wait {s} seconds and try again.", "f_429_p0": "Please wait a moment and try again.",
@@ -143,6 +144,7 @@ CONTENT = {
         "f_submit": "أرسل الطلب", "f_sending": "جارٍ الإرسال…", "f_close": "إغلاق", "f_required": "هذا الحقل مطلوب.", "f_email_bad": "أدخل عنوان بريد إلكتروني صالحاً.", "f_consent_bad": "وافق للمتابعة.",
         "f_thanks": "شكراً لك", "f_thanks_p": "استلمنا طلبك. هذا لم ينشئ حساباً.",
         "f_err": "تعذّر إرسال طلبك", "f_err_p": "تحقّق من اتصالك وحاول مرة أخرى. بياناتك ما زالت في النموذج.",
+        "f_home": "العودة إلى الصفحة الرئيسية", "f_nojs": "يحتاج هذا النموذج إلى JavaScript لإرسال طلبك. فعّله ثم أعد تحميل الصفحة.",
         "f_range": "أدخل من {min} إلى {max} حرفاً.", "f_phone_bad": "استخدم الصيغة الدولية: + ثم من 7 إلى 15 رقماً.",
         "f_422": "راجع النموذج", "f_422_p": "لم تُقبل بعض البيانات. صحّح الحقول المعلَّمة أدناه وأرسل مرة أخرى.",
         "f_429": "محاولات كثيرة", "f_429_p": "انتظر {s} ثانية ثم حاول مرة أخرى.", "f_429_p0": "انتظر قليلاً ثم حاول مرة أخرى.",
@@ -220,14 +222,20 @@ def copy_block(text: str, d: dict, label: str, ident: str) -> str:
     )
 
 
-def dialog(d: dict, lang: str) -> str:
+def signup_form(d: dict, lang: str, in_dialog: bool) -> str:
+    """The sign-up request form with its error and thank-you states (inside the dialog, or on the plain /signup/ page)."""
     def field(ident, label, ctl):
         return f'<div class="at-field"><label class="at-label" for="{ident}">{E(label)}</label>{ctl}<p class="at-error-text" id="{ident}-err" hidden></p></div>'
 
     cfg = json.dumps({"api": SIGNUP_API, "lang": lang, "sending": d["f_sending"], "submit": d["f_submit"], "required": d["f_required"], "email": d["f_email_bad"], "consent": d["f_consent_bad"], "range": d["f_range"], "phone": d["f_phone_bad"], "e422": [d["f_422"], d["f_422_p"]], "e429": [d["f_429"], d["f_429_p"], d["f_429_p0"]], "e503": [d["f_503"], d["f_503_p"]], "e0": [d["f_err"], d["f_err_p"]]}, ensure_ascii=False).replace("<", "\\u003c")
+    done = (
+        f'<button type="button" class="at-btn at-btn--primary" data-close>{E(d["f_close"])}</button>'
+        if in_dialog
+        else f'<a class="at-btn at-btn--primary" href="{d["base"]}">{E(d["f_home"])}</a>'
+    )
     return (
-        f'<dialog id="signup" class="at-dialog signup" aria-labelledby="signup-title"><button type="button" class="dialog-close at-btn at-btn--ghost at-btn--icon" data-close aria-label="{E(d["f_close"])}">&times;</button>'
         f'<div id="signup-form-view"><h2 id="signup-title">{E(d["f_title"])}</h2><p class="at-muted">{E(d["f_intro"])}</p>'
+        f'<noscript><div class="at-alert at-alert--warning"><div>{E(d["f_nojs"])}</div></div></noscript>'
         f'<div class="at-alert at-alert--danger" id="signup-error" role="alert" hidden><div><strong id="signup-error-title">{E(d["f_err"])}</strong><p id="signup-error-text">{E(d["f_err_p"])}</p></div></div>'
         f'<form id="signup-form" class="at-stack" novalidate>'
         + field("su-name", d["f_name"], '<input class="at-input" id="su-name" name="name" autocomplete="name" maxlength="120" required dir="auto">')
@@ -239,8 +247,85 @@ def dialog(d: dict, lang: str) -> str:
         + '<div class="hp" aria-hidden="true"><label>Website<input id="su-hp" name="website" tabindex="-1" autocomplete="off"></label></div>'
         + f'<div class="at-field"><label class="at-check"><input type="checkbox" id="su-consent" name="consent" required><span>{E(d["f_consent"])}</span></label><p class="at-error-text" id="su-consent-err" hidden></p></div>'
         + f'<button type="submit" class="at-btn at-btn--primary" id="su-submit">{E(d["f_submit"])}</button></form></div>'
-        f'<div id="signup-thanks" hidden tabindex="-1"><h2>{E(d["f_thanks"])}</h2><p>{E(d["f_thanks_p"])}</p><button type="button" class="at-btn at-btn--primary" data-close>{E(d["f_close"])}</button></div>'
-        f'<script type="application/json" id="signup-config">{cfg}</script></dialog>'
+        f'<div id="signup-thanks" hidden tabindex="-1"><h2>{E(d["f_thanks"])}</h2><p>{E(d["f_thanks_p"])}</p>{done}</div>'
+        f'<script type="application/json" id="signup-config">{cfg}</script>'
+    )
+
+
+def dialog(d: dict, lang: str) -> str:
+    return (
+        f'<dialog id="signup" class="at-dialog signup" aria-labelledby="signup-title"><button type="button" class="dialog-close at-btn at-btn--ghost at-btn--icon" data-close aria-label="{E(d["f_close"])}">&times;</button>'
+        + signup_form(d, lang, True)
+        + "</dialog>"
+    )
+
+
+def head_html(d: dict, lang: str, title: str, desc: str, path: str, alt_en: str = "/", alt_ar: str = "/ar/") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="{lang}" dir="{d['dir']}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<meta name="theme-color" content="#071E50">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<link rel="canonical" href="{HOST}{path}">
+<link rel="alternate" hreflang="en" href="{HOST}{alt_en}">
+<link rel="alternate" hreflang="ar" href="{HOST}{alt_ar}">
+<link rel="alternate" hreflang="x-default" href="{HOST}{alt_en}">
+<link rel="icon" href="/static/brand/aurateam-app-icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/components.css">
+<link rel="stylesheet" href="/static/site.css">
+<script src="/static/boot.js"></script>
+</head>"""
+
+
+def header_html(d: dict, lang: str, anchors: str, cta_on: bool) -> str:
+    """The sticky header. anchors is the page the #section links point at ("" on the landing page itself)."""
+    docs = d["docs"]
+    nav = "".join(f'<a href="{anchors}#{i}">{E(t)}</a>' for i, t in d["nav"])
+    cta = f'<a class="at-btn header-cta" href="{d["base"]}signup/" data-signup>{E(d["sign_up"])}</a>' if cta_on else ""
+    return f"""<a class="skip-link" href="#main">{E(d['skip'])}</a>
+<header class="topbar"><div class="container nav-row">
+<a class="brand-link" href="{d['base']}" aria-label="Aurateam"><img class="logo-light" src="/static/brand/aurateam-wordmark-light.svg" alt="" width="150" height="31"><img class="logo-dark" src="/static/brand/aurateam-wordmark-dark.svg" alt="" width="150" height="31"></a>
+<nav class="main-nav" id="main-nav" aria-label="{E(d['nav_label'])}">{nav}<a href="{docs}">{E(d['foot_docs'])}</a></nav>
+<div class="nav-actions">
+<a class="lang" href="{d['other']}" lang="{d['other_lang']}" hreflang="{d['other_lang']}" data-lang="{d['other_lang']}">{icon('globe')}<span>{E(d['other_label'])}</span></a>
+<button class="theme-button" type="button" id="theme" aria-label="{E(d['theme'])}">{icon('moon', 'moon')}{icon('sun', 'sun')}</button>
+<a class="signin" href="{STUDIO}">{E(d['sign_in'])}</a>
+{cta}
+<button class="menu-button" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{E(d['menu'])}">{icon('menu')}</button>
+</div></div></header>
+"""
+
+
+def footer_html(d: dict, lang: str) -> str:
+    docs = d["docs"]
+    ar = lang == "ar"
+    en_docs = "/docs/"
+    return f"""<footer class="footer"><div class="container footer-grid">
+<div><a class="brand-link" href="{d['base']}" aria-label="Aurateam"><img class="logo-light" src="/static/brand/aurateam-wordmark-light.svg" alt="" width="150" height="31"><img class="logo-dark" src="/static/brand/aurateam-wordmark-dark.svg" alt="" width="150" height="31"></a><p>{E(d['foot_desc'])}</p></div>
+<div><strong>{E(d['foot_dev'])}</strong><a href="{docs}">{E(d['foot_docs'])}</a><a href="{en_docs if ar else '/docs/ar/'}">{E(d['foot_ar'])}</a><a href="/llms.txt" dir="ltr">llms.txt</a><a href="/openapi.json" dir="ltr">openapi.json</a><a href="{PLUGIN_REPO}">{E(d['foot_plugin'])}</a></div>
+<div><strong>{E(d['foot_more'])}</strong><a href="{STUDIO}">{E(d['foot_studio'])}</a><a href="{MARKETING}">{E(d['foot_ready'])}</a><a href="{d['other']}" lang="{d['other_lang']}" data-lang="{d['other_lang']}">{E(d['other_label'])}</a></div>
+</div><div class="container footer-bottom"><span>{E(d['rights'])}</span></div></footer>"""
+
+
+def signup_page(lang: str) -> str:
+    """/signup/ and /ar/signup/: the same request form as a plain page, for browsers without dialog support or without JS."""
+    d = CONTENT[lang]
+    other = d["other"] + "signup/"
+    en, ar = "/signup/", "/ar/signup/"
+    d2 = dict(d, other=other)
+    return (
+        head_html(d2, lang, d["f_title"] + " | AuraTeam", d["f_intro"], d["base"] + "signup/", en, ar)
+        + f'\n<body>\n{header_html(d2, lang, d["base"], False)}\n<main id="main" class="signup-page"><div class="container"><div class="at-card signup-card">'
+        + signup_form(d, lang, False)
+        + f'</div></div></main>\n{footer_html(d2, lang)}\n<script src="/static/site.js" defer></script>\n</body></html>\n'
     )
 
 
@@ -253,7 +338,6 @@ def make(lang: str) -> str:
     def doc(path: str) -> str:
         return f"{docs}{path}"
 
-    nav = "".join(f'<a href="#{i}">{E(t)}</a>' for i, t in d["nav"])
     caps = "".join(
         f'<article class="cap"><div class="cap-icon">{icon(ic)}</div><h3>{E(t)}</h3><p>{E(p)}</p>'
         f'<a class="more" href="{doc(link)}">{E(d["learn"])}<span class="visually-hidden"> — {E(t)}</span>'
@@ -288,50 +372,15 @@ def make(lang: str) -> str:
         f'<button type="button" class="at-btn at-btn--secondary at-btn--sm copy" data-copy-active="1" data-done="{E(d["copied"])}">'
         f'{icon("copy")}<span>{E(d["copy"])}</span></button></div></div>'
     )
-    bootstrap = (
-        "try{var h=document.documentElement,t=localStorage.getItem('aurateam.theme');"
-        "if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';h.dataset.theme=t;"
-        + ("" if ar else "if(localStorage.getItem('aurateam.lang')==='ar'&&!location.hash)location.replace('/ar/');")
-        + "}catch(e){}"
-    )
-    return f"""<!DOCTYPE html>
-<html lang="{lang}" dir="{d['dir']}" data-theme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{E(d['title'])}</title>
-<meta name="description" content="{E(d['description'])}">
-<meta name="theme-color" content="#071E50">
-<meta property="og:title" content="{E(d['title'])}">
-<meta property="og:description" content="{E(d['description'])}">
-<link rel="canonical" href="{HOST}{d['base']}">
-<link rel="alternate" hreflang="en" href="{HOST}/">
-<link rel="alternate" hreflang="ar" href="{HOST}/ar/">
-<link rel="icon" href="/static/brand/aurateam-app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/tokens.css">
-<link rel="stylesheet" href="/static/fonts.css">
-<link rel="stylesheet" href="/static/components.css">
-<link rel="stylesheet" href="/static/site.css">
-<script>{bootstrap}</script>
-</head>
+    return f"""{head_html(d, lang, d['title'], d['description'], d['base'])}
 <body>
-<a class="skip-link" href="#main">{E(d['skip'])}</a>
-<header class="topbar"><div class="container nav-row">
-<a class="brand-link" href="{d['base']}" aria-label="Aurateam"><img class="logo-light" src="/static/brand/aurateam-wordmark-light.svg" alt="" width="150" height="31"><img class="logo-dark" src="/static/brand/aurateam-wordmark-dark.svg" alt="" width="150" height="31"></a>
-<nav class="main-nav" id="main-nav" aria-label="{E(d['nav_label'])}">{nav}<a href="{docs}">{E(d['foot_docs'])}</a></nav>
-<div class="nav-actions">
-<a class="lang" href="{d['other']}" lang="{d['other_lang']}" hreflang="{d['other_lang']}" data-lang="{d['other_lang']}">{icon('globe')}<span>{E(d['other_label'])}</span></a>
-<button class="theme-button" type="button" id="theme" aria-label="{E(d['theme'])}">{icon('moon', 'moon')}{icon('sun', 'sun')}</button>
-<a class="signin" href="{STUDIO}">{E(d['sign_in'])}</a>
-<button type="button" class="at-btn header-cta" data-signup>{E(d['sign_up'])}</button>
-<button class="menu-button" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{E(d['menu'])}">{icon('menu')}</button>
-</div></div></header>
+{header_html(d, lang, "", True)}
 <main id="main">
 <section class="hero"><div class="hero-glow"></div><div class="container hero-grid">
 <div class="hero-copy"><p class="hero-kicker"><span></span>{E(d['kicker'])}</p>
 <h1>{E(d['h1'])} <span>{E(d['h1_accent'])}</span></h1>
 <p class="hero-desc">{E(d['lead'])}</p>
-<div class="hero-buttons"><button type="button" class="at-btn hero-cta" data-signup>{E(d['sign_up'])}</button><a class="at-btn hero-secondary" href="{STUDIO}">{E(d['sign_in'])}</a><a class="at-btn hero-secondary" href="{docs}">{E(d['cta_docs'])}</a></div>
+<div class="hero-buttons"><a class="at-btn hero-cta" href="{d['base']}signup/" data-signup>{E(d['sign_up'])}</a><a class="at-btn hero-secondary" href="{STUDIO}">{E(d['sign_in'])}</a><a class="at-btn hero-secondary" href="{docs}">{E(d['cta_docs'])}</a></div>
 <p class="hero-note">{E(d['note'])}</p></div>
 <div class="hero-visual">{code}</div>
 </div></section>
@@ -352,7 +401,7 @@ def make(lang: str) -> str:
 </div></div></section>
 <section class="section alt" id="studio"><div class="container studio-grid">
 <div><p class="eyebrow">{E(d['studio_label'])}</p><h2>{E(d['studio_title'])}</h2><p class="lead">{E(d['studio_desc'])}</p>
-<div class="hero-actions"><a class="at-btn at-btn--primary" href="{STUDIO}">{E(d['sign_in'])}</a><button type="button" class="at-btn at-btn--secondary" data-signup>{E(d['sign_up'])}</button><a class="at-btn at-btn--secondary" href="{doc(d['studio_doc'])}">{E(d['studio_doc_label'])}</a></div></div>
+<div class="hero-actions"><a class="at-btn at-btn--primary" href="{STUDIO}">{E(d['sign_in'])}</a><a class="at-btn at-btn--secondary" href="{d['base']}signup/" data-signup>{E(d['sign_up'])}</a><a class="at-btn at-btn--secondary" href="{doc(d['studio_doc'])}">{E(d['studio_doc_label'])}</a></div></div>
 <ul class="checks at-card">{points}</ul></div></section>
 <section class="section" id="security"><div class="container">
 <div class="section-heading"><p class="eyebrow">{E(d['sec_label'])}</p><h2>{E(d['sec_title'])}</h2><p>{E(d['sec_desc'])}</p></div>
@@ -362,11 +411,7 @@ def make(lang: str) -> str:
 <ol class="steps">{steps}</ol></div></section>
 <section class="ready"><div class="container ready-inner"><div><h2>{E(d['ready_title'])}</h2><p>{E(d['ready_desc'])}</p></div><a class="at-btn hero-cta" href="{MARKETING}">{E(d['ready_cta'])}</a></div></section>
 </main>
-<footer class="footer"><div class="container footer-grid">
-<div><a class="brand-link" href="{d['base']}" aria-label="Aurateam"><img class="logo-light" src="/static/brand/aurateam-wordmark-light.svg" alt="" width="150" height="31"><img class="logo-dark" src="/static/brand/aurateam-wordmark-dark.svg" alt="" width="150" height="31"></a><p>{E(d['foot_desc'])}</p></div>
-<div><strong>{E(d['foot_dev'])}</strong><a href="{docs}">{E(d['foot_docs'])}</a><a href="{en_docs if ar else '/docs/ar/'}">{E(d['foot_ar'])}</a><a href="/llms.txt" dir="ltr">llms.txt</a><a href="/openapi.json" dir="ltr">openapi.json</a><a href="{PLUGIN_REPO}">{E(d['foot_plugin'])}</a></div>
-<div><strong>{E(d['foot_more'])}</strong><a href="{STUDIO}">{E(d['foot_studio'])}</a><a href="{MARKETING}">{E(d['foot_ready'])}</a><a href="{d['other']}" lang="{d['other_lang']}" data-lang="{d['other_lang']}">{E(d['other_label'])}</a></div>
-</div><div class="container footer-bottom"><span>{E(d['rights'])}</span></div></footer>
+{footer_html(d, lang)}
 {dialog(d, lang)}
 <script src="/static/site.js" defer></script>
 </body></html>
@@ -378,10 +423,16 @@ def build(out: Path, root: Path = ROOT) -> list[str]:
     (out / "ar").mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(make("en"), encoding="utf-8")
     (out / "ar" / "index.html").write_text(make("ar"), encoding="utf-8")
+    (out / "signup").mkdir(exist_ok=True)
+    (out / "ar" / "signup").mkdir(exist_ok=True)
+    (out / "signup" / "index.html").write_text(signup_page("en"), encoding="utf-8")
+    (out / "ar" / "signup" / "index.html").write_text(signup_page("ar"), encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {HOST}/sitemap.xml\n", encoding="utf-8")
+    shutil.copyfile(root / "static" / "favicon.ico", out / "favicon.ico")
     static = out / "static"
     shutil.rmtree(static, ignore_errors=True)
     shutil.copytree(root / "static", static)
-    for name in ("site.css", "site.js"):
+    for name in ("site.css", "site.js", "boot.js"):
         shutil.copyfile(root / "landing" / name, static / name)
     return sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 

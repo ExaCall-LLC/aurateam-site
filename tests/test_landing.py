@@ -52,7 +52,7 @@ class Landing(unittest.TestCase):
         cls.out = Path(tempfile.mkdtemp())
         cls.files = set(lb.build(cls.out))
         cls.pages = {}
-        for lang, rel in (("en", "index.html"), ("ar", "ar/index.html")):
+        for lang, rel in (("en", "index.html"), ("ar", "ar/index.html"), ("signup-en", "signup/index.html"), ("signup-ar", "ar/signup/index.html")):
             p = Refs()
             p.feed((cls.out / rel).read_text(encoding="utf-8"))
             cls.pages[lang] = p
@@ -60,6 +60,7 @@ class Landing(unittest.TestCase):
     def test_both_languages_are_built_with_the_right_direction(self):
         self.assertEqual((self.pages["en"].html_attrs["lang"], self.pages["en"].html_attrs["dir"]), ("en", "ltr"))
         self.assertEqual((self.pages["ar"].html_attrs["lang"], self.pages["ar"].html_attrs["dir"]), ("ar", "rtl"))
+        self.assertEqual(self.pages["signup-ar"].html_attrs["dir"], "rtl")
 
     def test_every_local_reference_resolves(self):
         for lang, page in self.pages.items():
@@ -67,6 +68,13 @@ class Landing(unittest.TestCase):
                 with self.subTest(lang=lang, ref=ref):
                     if ref.startswith("#"):
                         self.assertIn(ref[1:], page.ids, "anchor without a target")
+                    elif re.match(r"^(/ar)?/#", ref):  # a section of the landing page, linked from the sign-up page
+                        landing = self.pages["ar" if ref.startswith("/ar/") else "en"]
+                        self.assertIn(ref.split("#", 1)[1], landing.ids)
+                    elif ref in ("/signup/", "/ar/signup/"):
+                        self.assertIn(ref.strip("/") + "/index.html", self.files)
+                    elif ref == "/favicon.ico":
+                        self.assertIn("favicon.ico", self.files)
                     elif ref.startswith("https://"):
                         self.assertTrue(any(ref.startswith(h) for h in ALLOWED_EXTERNAL | {lb.HOST + "/"}), f"unexpected host: {ref}")
                     elif ref.startswith("/docs/"):
@@ -98,7 +106,7 @@ class Landing(unittest.TestCase):
 
     def test_the_two_languages_have_the_same_structure(self):
         def shape(lang):
-            skip = ("/docs/", lb.HOST, "/ar/")
+            skip = ("/docs/", lb.HOST, "/ar/", "/signup/")
             return sorted(r for _, r in self.pages[lang].refs if r != "/" and not r.startswith(skip))
         self.assertEqual(shape("en"), shape("ar"))
         self.assertEqual(self.pages["en"].ids, self.pages["ar"].ids)
@@ -107,6 +115,35 @@ class Landing(unittest.TestCase):
         for en, ar in zip(lb.CONTENT["en"]["caps"], lb.CONTENT["ar"]["caps"]):
             self.assertEqual(en[3], ar[3])
 
+    def test_no_inline_scripts_so_the_csp_needs_no_unsafe_inline(self):
+        for rel in ("index.html", "ar/index.html", "signup/index.html", "ar/signup/index.html"):
+            text = (self.out / rel).read_text(encoding="utf-8")
+            for attrs in re.findall(r"<script([^>]*)>", text):
+                self.assertTrue("src=" in attrs or "application/json" in attrs, f"{rel}: inline script <script{attrs}>")
+            self.assertIn('<script src="/static/boot.js"></script>', text)  # blocking, in <head>: no theme flash
+            self.assertLess(text.index("boot.js"), text.index("<body"))
+            self.assertNotRegex(text, r"\son(click|load|error)=")
+        nginx = (ROOT / "nginx.conf").read_text(encoding="utf-8")
+        self.assertNotIn("script-src 'self' 'unsafe-inline'", nginx.split("location")[0])
+
+    def test_sign_up_is_a_real_link_to_a_plain_page_with_the_same_form(self):
+        for rel, signup in (("index.html", "/signup/"), ("ar/index.html", "/ar/signup/")):
+            text = (self.out / rel).read_text(encoding="utf-8")
+            self.assertEqual(len(re.findall(r'<button[^>]*data-signup', text)), 0)
+            self.assertIn(f'href="{signup}" data-signup', text)
+            page = (self.out / signup.strip("/") / "index.html").read_text(encoding="utf-8")
+            for field in ('name="name"', 'name="email"', 'name="goal"', 'name="consent"', 'name="website"', 'id="signup-thanks"', 'id="signup-error"'):
+                self.assertIn(field, page)
+            self.assertNotIn("<dialog", page)
+            self.assertIn("<noscript>", page)
+
+    def test_root_files(self):
+        self.assertTrue((self.out / "favicon.ico").read_bytes().startswith(b"\x00\x00\x01\x00"))
+        robots = (self.out / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Allow: /", robots)
+        self.assertIn(f"Sitemap: {lb.HOST}/sitemap.xml", robots)
+        self.assertIn("static/boot.js", self.files)
+
     def test_language_switch_and_canonical_urls(self):
         en = (self.out / "index.html").read_text(encoding="utf-8")
         ar = (self.out / "ar/index.html").read_text(encoding="utf-8")
@@ -114,6 +151,8 @@ class Landing(unittest.TestCase):
         self.assertIn('href="/"', ar)
         self.assertIn(f'rel="canonical" href="{lb.HOST}/"', en)
         self.assertIn(f'rel="canonical" href="{lb.HOST}/ar/"', ar)
+        for text in (en, ar):
+            self.assertIn(f'hreflang="x-default" href="{lb.HOST}/"', text)
 
     def test_install_line_uses_the_platform_host_and_matches_install_sh(self):
         self.assertIn("https://platform.aurateam.ai/install.sh", lb.INSTALL_LINE)

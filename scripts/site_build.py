@@ -276,6 +276,22 @@ def verify(site: Path) -> list[str]:
     return problems
 
 
+LANDING_PATHS = ("/", "/ar/", "/signup/", "/ar/signup/")
+
+
+def sitemap(site: Path) -> str:
+    """/sitemap.xml: the landing pages and every built docs page (English and Arabic), on the public host."""
+    urls = list(LANDING_PATHS)
+    docs = site / "docs"
+    for html in sorted(docs.rglob("index.html")):
+        rel = html.parent.relative_to(docs).as_posix()
+        if rel.startswith(("assets", "search")):
+            continue
+        urls.append("/docs/" if rel == "." else f"/docs/{rel}/")
+    body = "".join(f"  <url><loc>{BASE}{u}</loc></url>\n" for u in dict.fromkeys(urls))
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n"
+
+
 def absolute_links(rel: str, text: str) -> str:
     """Make a page's relative links absolute (for llms-full.txt, where the page is no longer next to its links)."""
 
@@ -314,11 +330,16 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("ai-outputs")
     b.add_argument("--docs", default="build/docs")
     b.add_argument("--site", required=True)
+    m = sub.add_parser("sitemap")
+    m.add_argument("--site", required=True)
     c = sub.add_parser("verify")
     c.add_argument("--site", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "assemble":
         print(f"assembled {assemble(Path(args.out))} pages into {args.out}")
+    elif args.cmd == "sitemap":
+        (Path(args.site) / "sitemap.xml").write_text(sitemap(Path(args.site)), encoding="utf-8")
+        print("wrote sitemap.xml")
     elif args.cmd == "verify":
         problems = verify(Path(args.site))
         for p in problems:
