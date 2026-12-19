@@ -7,7 +7,7 @@ command or a few lines you can run as they are. Read the other pages only when a
 - **Python SDK:** `aurateam-sdk` is **not on PyPI yet**, so `pip install aurateam-sdk` does not work today. Until it is
   published, use the TypeScript SDK or call the REST API directly.
 - **REST API:** `https://api.aurateam.ai`, every route under `/v1`. The machine-readable spec is
-  [https://aurateam.ai/openapi.json](https://aurateam.ai/openapi.json) (public routes only).
+  [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (public routes only).
 
 ## 1. Install
 
@@ -133,6 +133,6 @@ for await (const agent of page) console.log(agent.name); // every agent, page af
   users, raw responses.
 - [Authentication and access](getting-started/authentication.md): user tokens, API keys, scopes, roles.
 - [API conventions](getting-started/api-conventions.md): the response envelope, error codes, paging.
-- [OpenAPI spec](https://aurateam.ai/openapi.json): every public route, request and response schema.
-- [llms.txt](https://aurateam.ai/llms.txt) lists every page as raw Markdown;
-  [llms-full.txt](https://aurateam.ai/llms-full.txt) is all English docs in one file.
+- [OpenAPI spec](https://platform.aurateam.ai/openapi.json): every public route, request and response schema.
+- [llms.txt](https://platform.aurateam.ai/llms.txt) lists every page as raw Markdown;
+  [llms-full.txt](https://platform.aurateam.ai/llms-full.txt) is all English docs in one file.

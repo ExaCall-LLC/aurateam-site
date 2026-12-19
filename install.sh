@@ -1,6 +1,6 @@
 #!/bin/bash
-# AuraTeam plugin for coding apps — macOS installer starter. https://aurateam.ai
-#   curl -fsSL https://aurateam.ai/install.sh | bash
+# AuraTeam plugin for coding apps — macOS installer starter. https://platform.aurateam.ai
+#   curl -fsSL https://platform.aurateam.ai/install.sh | bash
 # Fetches the pinned release installer from github.com/ExaCall-LLC/aurateam-plugin, checks its SHA-256, and runs it.
 # Everything is inside main(), so a cut-off download runs nothing.
 main() {
