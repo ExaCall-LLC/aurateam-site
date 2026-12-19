@@ -15,7 +15,8 @@ Both need no authentication.
 - `GET /ready` says whether this server can take traffic: `200` with `data.status: "ready"` only when the database
   (and Redis, when used) answer, the database is up to date for this version and, in production, the API runs with
   its tenant-isolated database role. Otherwise `503` with
-  `MIGRATIONS_PENDING` or `NOT_READY`; `data.checks` says which check failed.
+  `MIGRATIONS_PENDING`, `DB_ROLES_STRIPPED` (the platform's database roles lost rights: the operator re-runs the runtime
+  roles step) or `NOT_READY`; `data.checks` says which check failed.
 
 Use `/ready` for load balancers and deploy checks, and `/health` for liveness.
 
@@ -89,6 +90,15 @@ Exceptions: the streaming reply of `POST /v1/agents/{agent_id}/messages` (Server
 | 500 | `INTERNAL_ERROR` | Something went wrong on our side. |
 
 Build your error handling on `error.code`, not on the message text.
+
+Two more fields help a screen show the error in the user's own language, so it never has to read the English:
+
+- `error.params`: the values the message was built from, by stable name. `Agent 'abc' not found` has `{"agent_id": "abc"}`.
+- `error.i18n.ar`: the same message in Arabic, with the values filled in. A message built at run time has no `params` and no `i18n`; its `error.code` is still stable.
+
+- `error.field_errors`: a validation answer (`422`) lists each field error again, one by one, next to the unchanged `error.fields`: `{"field", "message", "type", "params", "i18n": {"ar": "..."}}`. `type` is the stable kind of the error (`missing`, `string_too_short`, ... for the request's types and bounds); `params` has its values (`{"min_length": "2"}`); `i18n.ar` is the message in Arabic. A message nobody templated has `field` and `message` only. At most 100 field errors are listed.
+
+Every code and its messages, in English and Arabic, are in [Error codes](../more/error-codes.md).
 
 ## Safe concurrent edits
 

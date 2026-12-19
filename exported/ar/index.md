@@ -16,6 +16,7 @@
 ## الوكلاء
 
 - [إعداد الوكيل](agents/configure-an-agent.md)
+- [نظّم وكلاءك وابحث عنهم](agents/organize-and-find-agents.md)
 - [النماذج والمزوّدون](agents/models-and-providers.md)
 - [النماذج الاحتياطية](agents/backup-models.md)
 - [توجيه النماذج](agents/model-routing.md)
@@ -45,6 +46,8 @@
 - [التسجيلات وتحليل المكالمات](voice/recordings-and-analysis.md)
 - [أرقام الهاتف وعناوين SIP: الاتصال بوكيل](voice/phone-and-sip.md)
 - [إجراءات المكالمة: التحويل، وأخذ رسالة، وفتح تذكرة](voice/call-actions.md)
+- [إجراءات المكالمة في المتصفح: الإنهاء ولوحة المفاتيح والانتظار والتحويل والأصوات](voice/browser-actions.md)
+- [المكالمات الصادرة: ابدأ مكالمة من تطبيقك](voice/outbound-calls.md)
 
 ## المكالمات
 
@@ -54,11 +57,13 @@
 
 ## الأتمتة والأحداث
 
+- [الرصيد: رصيدك المدفوع مسبقًا](more/credit.md)
 - [الجداول الزمنية](more/schedules.md)
 - [المشغّلات الواردة](more/triggers.md)
 - [الاشتراكات: إذا وقع حدث، ابدأ تشغيلًا](more/subscriptions.md)
 - [التفريغ الصوتي: من التسجيلات إلى نصوص](more/transcriptions.md)
 - [سجل الأحداث](more/event-log.md)
+- [رموز الأخطاء](more/error-codes.md)
 
 ## الجودة
 
@@ -79,6 +84,7 @@
 - [العُقد ومفاتيح المطوّرين](more/nodes.md)
 - [الشركات: تجميع مساحات العمل لكل عميل](more/companies.md)
 - [أفراد الشركة: من يعمل في الشركة وبأي دور](more/company-members.md)
+- [إعداد مؤسسة جديدة: المستأجِر والشركة والوكيل التجريبي ومؤسسة qAuth ودعوة المدير الأول بإجراء واحد](more/tenant-onboarding.md)
 - [روابط مؤسسات الدخول بالشركة: ربط مؤسسة عميل في مستأجِر الدخول بشركته](more/company-sign-in-links.md)
 
 ## المراجع

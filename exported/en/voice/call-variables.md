@@ -25,8 +25,9 @@ Later sources win:
 | `now` | Current time, ISO 8601. |
 | `date`, `time`, `day_of_week` | For example `2026-11-24`, `14:05`, `Tuesday`. |
 | `timezone` | The time zone used for the values above. |
+| `company_name`, `company_language` | The agent's company: its display name (in the company's default language) and that language (`ar` or `en`). |
 
-Times use the agent's `timezone`, else your org's `preferences.timezone`, else UTC. Empty variables are left out.
+Times use the agent's `timezone`, else the company's `time_zone`, else your org's `preferences.timezone`, else UTC. Empty variables are left out.
 
 ## How values are inserted
 

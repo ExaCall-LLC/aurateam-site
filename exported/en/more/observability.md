@@ -176,3 +176,17 @@ A workspace key sees only its workspace's records. A run with no records returns
 - **Compressed responses** are stored decoded, so you can read them.
 - **Not recorded:** workflow steps. Models whose provider library does not allow inspection are also not recorded; the run itself is not affected.
 - Records hold your prompts and your users' messages. Turn inspection on while you debug and off afterwards.
+
+## Response timing
+
+Responses to signed-in administrators carry a `Server-Timing` header (platform setting **Server-Timing header**: admins by default, every signed-in caller, or nobody; never on errors or sign-in) that shows where the server spent the time:
+
+```
+Server-Timing: app;dur=18.4, db;dur=6.1, dbq;desc="4 statements"
+```
+
+- `app`: milliseconds until the first byte of the answer was ready.
+- `db`: milliseconds of that spent in the database.
+- `dbq`: how many database statements the request ran.
+
+If your own measurement is much higher than `app`, the rest is the network between you and AuraTeam. A platform admin can also see the slowest routes and the slowest database statements in the admin portal. Requests slower than the platform setting **Slow request threshold** (default 300 ms) are logged once, without ids or content.

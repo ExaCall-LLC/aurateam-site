@@ -8,6 +8,7 @@ A voice agent can transfer a phone call to a person or team, take a message for 
 
 | Field | Meaning |
 |---|---|
+| `use_company_targets`, `company_target_names` | Also offer the company's named targets (see below), all or only those names. |
 | `enabled` | `true` to offer `transfer_call`. |
 | `targets` | The people or teams the agent may transfer to (names in any language, e.g. Arabic: letters, digits, spaces, `_ . -`; up to 64 characters; `number` is reserved): `[{name, kind, destination, description, when, mode?, hours?}]`. `kind`: `extension`, `number`, `queue` or `sip`. The agent picks a target **by its name** and never sees anything else. |
 | `allow_numbers` | Let the agent dial a number the caller gives. Needs `number_prefixes`. |
@@ -36,7 +37,36 @@ Browser calls have no phone line, so `transfer_call` is never offered on them.
 - **Your phone system (call-control webhook).** Add a `call_control_webhook` account in Providers: an https URL, a signing secret and the actions it performs (`transfer`). AuraTeam sends a signed JSON request (`X-AuraTeam-Signature`, the same scheme as event webhooks) with the call ids, the target and the mode. Your system answers `{"accepted": true}` or `{"accepted": false, "message": "..."}`.
 - **Your gateway.** Mode 1: declare `"call_control": ["transfer"]` in the start message; AuraTeam sends `{"event": "transfer", ...}` on the call's socket after the agent's announcement, and you may answer `{"event": "transfer_result", "request_id", "accepted", "message"}`. Mode 2: set `call_control: transfer` on the gateway account; the tool result carries `{"action": "transfer", "target", "mode", "control_event"}` for you to act on.
 
+**Calls on AuraTeam's own phone network .** Nothing to set up on your side: when a call comes in through AuraTeam's SIP network, `transfer_call` works with the same targets, hours and number rules as above. The agent says its line, the call is handed to the network, and the network dials the target:
+
+- **Transfers to a phone number** go out through the platform's carrier (`voice.transfer_carrier_trunk`, else the outbound carrier); the platform operator sets it once and AuraTeam makes the carrier connection on every company's phone network account.
+- **Blind** (default): the new party is dialled and bridged straight away. The platform setting `transfer_blind_method` picks how: `dial` (default; works with every carrier, AuraTeam stays in the call and counts its seconds) or `refer` (the carrier takes the call over completely; it must accept SIP REFER).
+- **Warm**: the caller hears hold music (`transfer_dial_music_url`) while the target rings; when they pick up they hear a short briefing from the agent (the transfer's reason), then the two are connected.
+- A target of kind `extension` rings a registered extension, `queue` joins a queue, `number` and `sip` dial out.
+
+Safety: the network dials only what the agent's own targets allow. The agent names a target, never a destination; the destination is read again from your current settings when the network asks for it, so changing or removing a target takes effect at once. The platform setting `transfer_destination_prefixes` is an extra ceiling for numbers (empty = none). A transferred call is cut after `transfer_max_duration_seconds`, and its seconds are recorded on the call (`transfer_leg_seconds`) for billing. Calls are recorded by AuraTeam itself; a transferred call is not recorded after the hand-over.
+
+The platform operator switches this on for the network (a platform setting) once the network is ready to ask AuraTeam what to do when a call's audio connection ends. Until then a transfer is refused and the agent offers to take a message.
+
 When a transfer cannot be made (nothing configured, refused, closed, timed out) the agent offers to take a message if `take_message` is on.
+
+
+## Company transfer targets
+
+Instead of repeating the same targets on every agent, a company can keep them once: `POST /v1/voice/transfer-targets` (`name`, `kind`, `destination`, `description`, `when`, `mode`, `hours`, `enabled`; an admin or owner). An agent uses them when its transfer settings say `"use_company_targets": true`; `"company_target_names": ["Billing"]` limits it to some. An agent's own target of the same name wins. The destination is checked for its kind (digits with an optional `+` for a number, a `sip:` address, a short code for an extension or queue) and is the only thing that is ever dialled: the agent sends a name, never a destination. Removing or disabling a target stops transfers to it at once, even one the agent already asked for. Each company sees only its own targets; 409 `TRANSFER_TARGET_EXISTS` for a name already used (any case). Company targets reach calls on AuraTeam's streams (mode 1) and phone network; a mode 2 gateway session still uses the agent's own targets.
+
+## Press keypad digits and play sounds (phone network calls)
+
+Two more tools, both off until you turn them on in the agent's `config.voice`:
+
+- `"dtmf": {"enabled": true, "instruction": "..."}` gives the agent `send_dtmf`: it presses digits (`0-9`, `*`, `#`, up to `voice.dtmf_max_digits`) on the call, for example to answer an automatic phone menu. Digits are counted on the call record, never stored.
+- `"play": {"enabled": true, "items": [{"name": "hold", "url": "https://...", "description": "Hold music", "loop": 3}]}` gives the agent `play_audio`: it plays one of **your** sounds by name (an `https://` address; `voice.play_allowed_hosts` can limit the hosts). The agent never sends an address.
+
+For both the call pauses on the phone network, which presses the digits or plays the sound and then connects the same conversation again: the agent remembers what was said and does not greet again. The call record shows the first part as `ended_by: resumed` and the next part with `resumed_from`. Limits per call: `voice.dtmf_max_per_call`, `voice.play_max_per_call`; a sound stops after `voice.play_max_seconds`. These tools need a call on AuraTeam's own phone network.
+
+**Limits that keep transfers from costing money you did not intend.** These are platform settings (group "Call actions"): `voice.transfer_destination_prefixes` is the list of country codes a transfer to a **number** or a **SIP address** may dial: **while it is empty, number and SIP transfers are switched off**. A SIP address must also be on a host in `voice.transfer_allowed_sip_hosts` (empty = none; private, loopback and metadata addresses are never allowed) and has the form `sip:user@host` with nothing else in it (no `?`, `;`, `&` or `%`). Numbers are ASCII digits. The same rules apply when a target is saved (agent or company), when the agent asks, and when the phone network asks: a target that breaks them is refused with a clear error on save, and the agent answers with what to offer instead (never a hang-up). `voice.transfer_daily_minutes_cap` limits the minutes a company's transferred calls may use per day. A transfer that does not connect (busy, no answer, rejected) gives the call back to the agent, which tells the caller. **Extension and queue transfers are off** until the platform operator sets how their names are written on the shared phone network (`voice.transfer_extension_scope`, which must contain `{company_host}` so a name never reaches another company's user or queue; for example `{company_host}-{extension}`). The seconds of a bridged transfer leg, counted from when the other side answers, are recorded as `transfer_leg_seconds` and in the company's daily minutes cap for information; they are not what is billed. A transfer handed over with SIP REFER is not counted (the call has left AuraTeam).
+
+Keypad digits, a sound and a failed transfer all pause the call on the phone network and bring it back. **The conversation carries over**: the agent is reminded of the last turns and what just happened (not greeted again), its per-call limits keep counting across the parts, and `call_actions` on the call record covers the whole call. Platform settings limit how many parts one call may be split into and how long it may last in total. A sound plays only from a host named in `voice.play_allowed_hosts` (empty: AuraTeam's own storage host), on a plain `https://` address that resolves to a public address.
 
 ## Take a message
 
@@ -51,6 +81,21 @@ When a transfer cannot be made (nothing configured, refused, closed, timed out) 
 
 - Add a **Zoho Desk** account in Providers: Desk API URL and accounts URL (your data centre), OAuth client ID and secret, refresh token (scope `Desk.tickets.CREATE`), Desk organization ID, department ID and optional priority names.
 - An email the caller says on the call is **not verified**, so it is written into the ticket's description and never used as the ticket's contact. Otherwise anyone could file a ticket under a real customer's record.
+
+## What this platform allows
+
+`GET /v1/voice/call-actions/capabilities` tells you, before you set anything up, what the platform lets an agent do on a call. Any member of a company may read it (the tenant level does not: it governs, it does not work with calls). It is the same for every company and holds nothing secret.
+
+| Field | Meaning |
+|---|---|
+| `transfers.numbers` | `enabled` and the `prefixes` a number must start with. Off while no prefix is listed. The prefixes are shown on purpose: they limit what an agent may dial, and you need them to fill in a target that will work. |
+| `transfers.sip` | `enabled` (a prefix and a host are listed), the allowed `hosts` and the `prefixes`. |
+| `transfers.extensions`, `transfers.queues` | `enabled`: whether extension and queue transfers are on. How their names are written on the shared phone network is not shown. |
+| `transfers.default_mode`, `max_per_call`, `max_duration_seconds` | Blind or warm by default, transfers one call may request, and the longest a transferred leg may last. |
+| `dtmf` | `max_per_call`, `max_digits`, `tone_ms` for keypad presses. |
+| `sounds` | `enabled`, the allowed `hosts`, `own_storage_only` (no host is listed: only files you upload to AuraTeam can be played), `max_per_call`, `max_seconds`. |
+
+Use it to show "not available on this platform" honestly instead of letting a target fail on save. SDK: `aurateam.voice.call_actions.capabilities.get()`.
 
 ## Your accounts
 

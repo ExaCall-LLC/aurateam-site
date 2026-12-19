@@ -174,6 +174,12 @@ for agent in page:  # walks every page, with the same filters and limit
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
   `all:all` is not enough.
 
+- **Call actions.** `aurateam.voice.call_actions.capabilities.get()` returns what the platform allows an agent to do on a call (number and SIP transfer prefixes and hosts, extension and queue transfers on or off, keypad and sound limits); any company member may read it.
+- **Agent list.** `aurateam.agents.list(tags=..., has_errors=..., sort="last_active_at")` takes the server-side filters; `aurateam.agents.activity.list(agent_ids=[...])` returns last activity, runs, calls and errors over the activity window (7 days by default) for a page of agents; `aurateam.me.preferences.get/save/delete(key)` keeps a person's saved views (a key is not a person: `403`); `aurateam.agents.update(id, workspace_id=...)` moves an agent inside its company. **No lost updates:** `aurateam.agents.update(id, description=..., expected_updated_at=agent.updated_at)` saves only if the agent has not changed since you read it; otherwise the call raises the `409 AGENT_CHANGED` error and `error.data["agent"]` is the current agent (reload, reapply, retry); `expected_updated_at` takes the `updated_at` string or a `datetime`, and the check covers the agent row only (not its attachments, sandbox or memory settings). Changing `status` needs the owner, admin or builder role (`403` for a member).
+- **Voice catalog.** The voice catalog (`GET /v1/voice/catalog`) carries, for every engine under `providers`, `provider_types`, `languages`, `arabic_note`, `price_per_minute` (null when the engine is billed by tokens or by stages) and `billing`.
+
+- **Arabic text from the API.** Every API error has a stable `error.code`; `error.params` (the values of the message, by name) and `error.i18n.ar` (the message in Arabic) and, for a 422, `error.field_errors` (each field error with its `type`, `params` and `i18n.ar`) come with it when the message has a template, and a setting's `ui.i18n.ar` carries its label, help and group in Arabic. Read them from the error's `body`: `err.body["error"]["params"]` and `err.body["error"]["i18n"]["ar"]` on an `APIStatusError`; `err.code` and the English `message` are unchanged. The codes are listed in [Error codes](../more/error-codes.md).
+
 - **Realtime voice routing.** `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
   its answer has `routing` (`source`, `price_per_minute`, `budget_seconds`). If your gateway cannot open the engine with
   the credentials it got, ask again for the next source (the failed session is ended and its slot released):
@@ -258,6 +264,30 @@ so read `connection.port` and never assume 5060. `connection.encrypted` is `True
 trunk = aurateam.voice.trunks.get(trunk_id)
 print(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted)  # tls 5061 True
 ```
+
+### Transfer targets
+
+A company's named transfer targets are data; agents use them by name (`config.voice.transfer.use_company_targets`).
+
+```python
+aurateam.voice.transfer_targets.create(name="Billing", kind="queue", destination="billing", when="invoice questions")
+for target in aurateam.voice.transfer_targets.list():
+    print(target.name, target.kind, target.enabled)  # the destination is only ever dialled by the phone network
+```
+
+### Outbound calls
+
+```python
+call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", caller_id="+966 11 555 0000",
+                                            variables={"customer_name": "Sara"}, idempotency_key="order-7781")
+print(call.status)  # dialling; then answered / completed, or not_answered / busy / failed
+aurateam.voice.outbound_calls.cancel(call.id)
+aurateam.voice.do_not_call.add(numbers=["+966 50 111 2222"], reason="asked us to stop")
+```
+
+The caller ID must be one the organization registered for the company (`aurateam.companies.caller_ids.create(company_id, number=...)`,
+organization admin). Refusals are `AuraTeamError`s with a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
+`OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).
 
 ## Not in the client yet
 

@@ -16,6 +16,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 ## Agents
 
 - [Configure an agent](agents/configure-an-agent.md)
+- [Organize and find your agents](agents/organize-and-find-agents.md)
 - [Models and providers](agents/models-and-providers.md)
 - [Backup models](agents/backup-models.md)
 - [Model routing](agents/model-routing.md)
@@ -45,6 +46,8 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Recordings and call analysis](voice/recordings-and-analysis.md)
 - [Phone numbers and SIP addresses: call an agent](voice/phone-and-sip.md)
 - [Call actions: transfer, take a message, open a ticket](voice/call-actions.md)
+- [Call actions in a browser: end call, keypad, hold, transfer, sounds](voice/browser-actions.md)
+- [Outbound calls: start a call from your app](voice/outbound-calls.md)
 
 ## Calls
 
@@ -58,6 +61,8 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Inbound triggers](more/triggers.md)
 - [Subscriptions: when an event happens, start a run](more/subscriptions.md)
 - [Event log](more/event-log.md)
+- [Credit: your prepaid balance](more/credit.md)
+- [Error codes](more/error-codes.md)
 - [Transcriptions: recordings to transcripts](more/transcriptions.md)
 
 ## Quality
@@ -79,6 +84,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Nodes and developer node keys](more/nodes.md)
 - [Companies: group workspaces per customer](more/companies.md)
 - [Company members: who works in a company, and with which role](more/company-members.md)
+- [Onboarding a new organization: tenant, company, starter agent, qAuth org and first-admin invitation in one action](more/tenant-onboarding.md)
 - [Sign-in org links: link a customer's sign-in org to a company](more/company-sign-in-links.md)
 
 ## Reference

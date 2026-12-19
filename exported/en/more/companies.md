@@ -176,12 +176,40 @@ company. After a `PATCH`, the same create with the company's new values is again
 `external_ref` is unique per organization only: another AuraTeam customer may use the same string; they get their own
 company and never see yours.
 
+## Basic fields: names, language, time zone
+
+A company has three fields the platform itself uses; everything else (country, address, CR/VAT, contacts, plan, industry,
+logo) stays in `metadata`, as key/value pairs in Studio. AuraTeam models no commercial concepts.
+
+| Field | What it does |
+|---|---|
+| `name_ar`, `name_en` | The display name in Arabic and in English: what agents and voice say and Studio shows. Left out = `name`. |
+| `default_language` | `ar` or `en`: the language of an agent that has none of its own. Left out = the organization's `preferences.language`, else the platform setting `companies.default_language` (Arabic). |
+| `time_zone` | An IANA name such as `Asia/Riyadh`: schedules, business hours and timestamps. Left out = the organization's `preferences.timezone`, else `conversations.default_timezone`. A wrong name is `422`. |
+
+A field left out stays empty: the company follows the organization, and keeps following it when the organization's
+value changes. The answer also has `effective`: what the company really uses (its own value, else the organization's;
+when a company's own field is empty, `effective` shows the organization's language and time zone, also to the company's
+own key). Forms prefill from `effective` and send only what the person changed.
+Send `null` for one of them in a `PATCH` to send it back to following the organization (the admin portal's "Use the
+organization's default"); `name` itself can't be emptied. Names are normalised (NFC, trimmed) and must be 1 to 255 characters, with no
+control, invisible (zero-width, byte order mark), direction-changing or line-separator characters (`422`).
+
+**What agents use.** The language of an agent is, in order: its own `voice.language` (or `stt_language`), its company's
+`default_language`, the organization's, the platform's. The pipeline and turn-based voice engines and the call's
+spoken language follow it. The call variables `company_name` (in the company's language) and `company_language` are
+available to instructions. The time zone is the agent's own `timezone`, then the company's `time_zone`, then the
+organization's.
+
+**Who can change them.** Only the organization's admins (and the platform admin); a company's own key reads its company
+and cannot create or change companies.
+
 ## List, read and change companies
 
 - `GET /v1/companies`: your companies, the default one included. Query parameters: `external_ref` (find a company by
   your id), `status`, `page`, `limit` (at most 100), `order` (`asc` or `desc` by creation time).
 - `GET /v1/companies/{company_id}`: one company. A company of another organization answers `404`.
-- `PATCH /v1/companies/{company_id}`: change `name`, `external_ref` (or `null` to clear it) or `metadata` (replaced as
+- `PATCH /v1/companies/{company_id}`: change `name`, `name_ar`, `name_en`, `default_language`, `time_zone`, `external_ref` (or `null` to clear it) or `metadata` (replaced as
   a whole; send `{}` to empty it). An `external_ref` another company already has is `409 EXTERNAL_REF_EXISTS`.
 
 Creating and changing companies is recorded in the [audit log](audit-log.md) (`company.created`,
