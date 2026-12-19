@@ -120,6 +120,21 @@ class Landing(unittest.TestCase):
         self.assertIn(lb.INSTALL_LINE, (self.out / "index.html").read_text(encoding="utf-8").replace("&amp;", "&"))
         self.assertTrue((ROOT / "install.sh").is_file())
 
+    def test_sign_in_and_sign_up_buttons_and_the_request_form(self):
+        for rel in ("index.html", "ar/index.html"):
+            text = (self.out / rel).read_text(encoding="utf-8")
+            self.assertIn(f'href="{lb.STUDIO}"', text)
+            self.assertIn("data-signup", text)
+            for field in ('name="name"', 'name="email"', 'name="company"', 'name="country"', 'name="phone"', 'name="use_case"', 'name="consent"', 'name="website"'):
+                self.assertIn(field, text, f"{rel}: {field}")
+            self.assertIn("https://api.aurateam.ai/v1/public/signup-requests", text)
+            self.assertIn('id="signup-thanks"', text)
+            self.assertIn('id="signup-error"', text)
+            self.assertNotIn("password", text.lower())  # Studio signs in with the organization's account only
+            self.assertNotIn("كلمة المرور", text)
+        nginx = (ROOT / "nginx.conf").read_text(encoding="utf-8")
+        self.assertIn("connect-src https://api.aurateam.ai", nginx)
+
     def test_code_examples_come_from_the_docs(self):
         sdk = (ROOT / "exported/en/sdk/typescript.md").read_text(encoding="utf-8") + (ROOT / "exported/en/sdk/index.md").read_text(encoding="utf-8")
         mcp = (ROOT / "exported/en/more/mcp-server.md").read_text(encoding="utf-8")

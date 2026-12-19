@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ from pathlib import Path
 HOST = "https://platform.aurateam.ai"
 MARKETING = "https://aurateam.ai"
 STUDIO = "https://studio.aurateam.ai"
+SIGNUP_API = "https://api.aurateam.ai/v1/public/signup-requests"
 PLUGIN_REPO = "https://github.com/ExaCall-LLC/aurateam-plugin"
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -64,6 +66,13 @@ CONTENT = {
         "description": "Build AI agents that chat, take phone calls, use your tools and remember your customers, through one API, SDKs for Python and TypeScript, an MCP server and Studio.",
         "skip": "Skip to content", "nav_label": "Main navigation", "menu": "Menu", "theme": "Switch between light and dark theme", "language": "Language",
         "nav": [("platform", "Platform"), ("sdks", "SDKs"), ("mcp", "MCP and plugin"), ("studio", "Studio"), ("security", "Security"), ("start", "Get started")],
+        "sign_in": "Sign in", "sign_up": "Sign up",
+        "f_title": "Tell us about you", "f_intro": "Leave your details and we will get in touch. This does not create an account.",
+        "f_name": "Name", "f_email": "Work email", "f_company": "Company", "f_country": "Country", "f_country_ph": "Select a country",
+        "f_phone": "Phone (optional)", "f_build": "What do you want to build?", "f_consent": "I agree that AuraTeam may use these details to contact me about my request.",
+        "f_submit": "Send request", "f_sending": "Sending…", "f_close": "Close", "f_required": "This field is required.", "f_email_bad": "Enter a valid email address.", "f_consent_bad": "Please agree to continue.",
+        "f_thanks": "Thank you", "f_thanks_p": "We have received your request. This did not create an account.",
+        "f_err": "We could not send your request", "f_err_p": "Check your connection and try again. Your details are still in the form.",
         "cta_docs": "Read the docs", "cta_quick": "Quickstart", "cta_studio": "Sign in to Studio",
         "kicker": "Agent infrastructure for builders",
         "h1": "Build agents that work", "h1_accent": "through one API.",
@@ -96,7 +105,7 @@ CONTENT = {
         "plug_h": "Plugin for coding apps", "plug_p": "The installer checks the pinned release by its SHA-256 before it runs. macOS only for now. You need an AuraTeam account.", "plug_link": "Plugin docs", "plug_doc": "more/coding-apps-plugin/", "src": "Source on GitHub",
         "studio_label": "Studio", "studio_title": "The web app for the same platform",
         "studio_desc": "Studio lets product and operations people build, test and watch agents without writing code. Everything you do there uses the same API as the docs.",
-        "studio_points": ["Create agents, chat with them and edit their settings, voice and tests.", "Read call transcripts, play recordings and see analysis and cost.", "Build workflows, schedule runs and review tasks queued for agents.", "Sign in with email and password, or with single sign-on when your organization uses it."],
+        "studio_points": ["Create agents, chat with them and edit their settings, voice and tests.", "Read call transcripts, play recordings and see analysis and cost.", "Build workflows, schedule runs and review tasks queued for agents.", "Sign in with your organization's account."],
         "studio_doc": "getting-started/studio/", "studio_doc_label": "About Studio",
         "sec_label": "Security and tenancy", "sec_title": "Isolation you can read about", "sec_desc": "What the documentation states, and where.",
         "sec": [
@@ -104,7 +113,7 @@ CONTENT = {
             ("Keys, scopes and roles", "API keys are org-wide or pinned to one workspace and can be limited by scope. People have the role owner, admin or member.", "getting-started/authentication/"),
             ("Approvals and guardrails", "Tools can need a person's approval before they run. Guardrails check messages before the model sees them and answers after.", "agents/tool-approvals/"),
             ("Audit log", "Sign-ins, key changes, secret reads, voice address changes and refused requests are recorded and readable by owners and admins.", "more/audit-log/"),
-            ("Single sign-on", "Organizations can sign in to Studio through single sign-on, and can turn passwords off.", "getting-started/authentication/"),
+            ("Single sign-on", "Studio signs in with your organization's account, through single sign-on.", "getting-started/authentication/"),
         ],
         "start_label": "Get started", "start_title": "From zero to a first answer",
         "steps": [
@@ -123,6 +132,13 @@ CONTENT = {
         "description": "ابنِ وكلاء ذكاء اصطناعي يدردشون ويردّون على المكالمات ويستخدمون أدواتك ويتذكرون عملاءك، عبر واجهة برمجية واحدة وحزم تطوير لـ Python وTypeScript وخادم MCP وStudio.",
         "skip": "تخطَّ إلى المحتوى", "nav_label": "التنقل الرئيسي", "menu": "القائمة", "theme": "التبديل بين السمة الفاتحة والداكنة", "language": "اللغة",
         "nav": [("platform", "المنصة"), ("sdks", "حزم التطوير"), ("mcp", "MCP والإضافة"), ("studio", "Studio"), ("security", "الأمان"), ("start", "ابدأ")],
+        "sign_in": "تسجيل الدخول", "sign_up": "إنشاء حساب",
+        "f_title": "عرّفنا بنفسك", "f_intro": "اترك بياناتك وسنتواصل معك. هذا النموذج لا ينشئ حساباً.",
+        "f_name": "الاسم", "f_email": "البريد الإلكتروني للعمل", "f_company": "الشركة", "f_country": "الدولة", "f_country_ph": "اختر دولة",
+        "f_phone": "الهاتف (اختياري)", "f_build": "ماذا تريد أن تبني؟", "f_consent": "أوافق على أن تستخدم AuraTeam هذه البيانات للتواصل معي بشأن طلبي.",
+        "f_submit": "أرسل الطلب", "f_sending": "جارٍ الإرسال…", "f_close": "إغلاق", "f_required": "هذا الحقل مطلوب.", "f_email_bad": "أدخل عنوان بريد إلكتروني صالحاً.", "f_consent_bad": "وافق للمتابعة.",
+        "f_thanks": "شكراً لك", "f_thanks_p": "استلمنا طلبك. هذا لم ينشئ حساباً.",
+        "f_err": "تعذّر إرسال طلبك", "f_err_p": "تحقّق من اتصالك وحاول مرة أخرى. بياناتك ما زالت في النموذج.",
         "cta_docs": "اقرأ الوثائق", "cta_quick": "البدء السريع", "cta_studio": "سجّل الدخول إلى Studio",
         "kicker": "بنية تحتية للوكلاء الذكيين للمطورين",
         "h1": "ابنِ وكلاء يعملون فعلاً", "h1_accent": "عبر واجهة برمجية واحدة.",
@@ -155,7 +171,7 @@ CONTENT = {
         "plug_h": "إضافة لتطبيقات البرمجة", "plug_p": "يتحقق المثبِّت من الإصدار المثبَّت عبر SHA-256 قبل تشغيله. يعمل على macOS فقط حالياً. تحتاج إلى حساب AuraTeam.", "plug_link": "وثائق الإضافة", "plug_doc": "more/coding-apps-plugin/", "src": "المصدر على GitHub",
         "studio_label": "Studio", "studio_title": "تطبيق الويب للمنصة نفسها",
         "studio_desc": "يتيح Studio لفرق المنتج والعمليات بناء الوكلاء واختبارهم ومتابعتهم دون كتابة شيفرة. وكل ما تفعله فيه يستخدم الواجهة البرمجية نفسها الموثقة هنا.",
-        "studio_points": ["أنشئ الوكلاء وتحدّث معهم وعدّل إعداداتهم وصوتهم واختباراتهم.", "اقرأ نصوص المكالمات واستمع إلى التسجيلات وطالع التحليل والتكلفة.", "ابنِ مسارات العمل وجدول التشغيلات وراجع المهام المنتظرة للوكلاء.", "سجّل الدخول بالبريد وكلمة المرور، أو بتسجيل الدخول الموحّد عندما تستخدمه مؤسستك."],
+        "studio_points": ["أنشئ الوكلاء وتحدّث معهم وعدّل إعداداتهم وصوتهم واختباراتهم.", "اقرأ نصوص المكالمات واستمع إلى التسجيلات وطالع التحليل والتكلفة.", "ابنِ مسارات العمل وجدول التشغيلات وراجع المهام المنتظرة للوكلاء.", "سجّل الدخول بحساب مؤسستك."],
         "studio_doc": "getting-started/studio/", "studio_doc_label": "عن Studio",
         "sec_label": "الأمان وعزل المستأجرين", "sec_title": "عزل يمكنك قراءة تفاصيله", "sec_desc": "ما تنص عليه الوثائق، ومكان ذكره.",
         "sec": [
@@ -163,7 +179,7 @@ CONTENT = {
             ("المفاتيح والنطاقات والأدوار", "مفاتيح الواجهة إما على مستوى المؤسسة أو مرتبطة بمساحة عمل واحدة، ويمكن تقييدها بالنطاقات. وللأشخاص دور مالك أو مسؤول أو عضو.", "getting-started/authentication/"),
             ("الموافقات والحواجز الوقائية", "يمكن أن تحتاج الأدوات إلى موافقة شخص قبل تشغيلها. وتفحص الحواجز الوقائية الرسائل قبل أن يراها النموذج والإجابات بعد اكتمالها.", "agents/tool-approvals/"),
             ("سجل التدقيق", "تُسجَّل عمليات تسجيل الدخول وتغييرات المفاتيح وقراءة الأسرار وتغييرات عناوين الصوت والطلبات المرفوضة، ويقرؤها المالكون والمسؤولون.", "more/audit-log/"),
-            ("تسجيل الدخول الموحّد", "تستطيع المؤسسات تسجيل الدخول إلى Studio عبر تسجيل الدخول الموحّد، وإيقاف كلمات المرور.", "getting-started/authentication/"),
+            ("تسجيل الدخول الموحّد", "يسجّل Studio الدخول بحساب مؤسستك عبر تسجيل الدخول الموحّد.", "getting-started/authentication/"),
         ],
         "start_label": "ابدأ", "start_title": "من الصفر إلى أول إجابة",
         "steps": [
@@ -193,6 +209,30 @@ def copy_block(text: str, d: dict, label: str, ident: str) -> str:
         f'<div class="cmd"><code id="{ident}" dir="ltr">{E(text)}</code>'
         f'<button type="button" class="at-btn at-btn--secondary at-btn--sm copy" data-copy="{ident}" '
         f'data-done="{E(d["copied"])}" aria-label="{E(d["copy"])}: {E(label)}">{icon("copy")}<span>{E(d["copy"])}</span></button></div>'
+    )
+
+
+def dialog(d: dict, lang: str) -> str:
+    def field(ident, label, ctl):
+        return f'<div class="at-field"><label class="at-label" for="{ident}">{E(label)}</label>{ctl}<p class="at-error-text" id="{ident}-err" hidden></p></div>'
+
+    cfg = json.dumps({"api": SIGNUP_API, "lang": lang, "sending": d["f_sending"], "submit": d["f_submit"], "required": d["f_required"], "email": d["f_email_bad"], "consent": d["f_consent_bad"]}, ensure_ascii=False).replace("<", "\\u003c")
+    return (
+        f'<dialog id="signup" class="at-dialog signup" aria-labelledby="signup-title"><button type="button" class="dialog-close at-btn at-btn--ghost at-btn--icon" data-close aria-label="{E(d["f_close"])}">&times;</button>'
+        f'<div id="signup-form-view"><h2 id="signup-title">{E(d["f_title"])}</h2><p class="at-muted">{E(d["f_intro"])}</p>'
+        f'<div class="at-alert at-alert--danger" id="signup-error" role="alert" hidden><div><strong>{E(d["f_err"])}</strong><p>{E(d["f_err_p"])}</p></div></div>'
+        f'<form id="signup-form" class="at-stack" novalidate>'
+        + field("su-name", d["f_name"], '<input class="at-input" id="su-name" name="name" autocomplete="name" maxlength="120" required dir="auto">')
+        + field("su-email", d["f_email"], '<input class="at-input" id="su-email" name="email" type="email" autocomplete="email" maxlength="254" required dir="ltr">')
+        + field("su-company", d["f_company"], '<input class="at-input" id="su-company" name="company" autocomplete="organization" maxlength="160" required dir="auto">')
+        + field("su-country", d["f_country"], f'<select class="at-select" id="su-country" name="country" autocomplete="country" required><option value="">{E(d["f_country_ph"])}</option></select>')
+        + field("su-phone", d["f_phone"], '<input class="at-input" id="su-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" dir="ltr">')
+        + field("su-build", d["f_build"], '<textarea class="at-textarea" id="su-build" name="use_case" maxlength="1000" required dir="auto"></textarea>')
+        + '<div class="hp" aria-hidden="true"><label>Website<input id="su-hp" name="website" tabindex="-1" autocomplete="off"></label></div>'
+        + f'<div class="at-field"><label class="at-check"><input type="checkbox" id="su-consent" name="consent" required><span>{E(d["f_consent"])}</span></label><p class="at-error-text" id="su-consent-err" hidden></p></div>'
+        + f'<button type="submit" class="at-btn at-btn--primary" id="su-submit">{E(d["f_submit"])}</button></form></div>'
+        f'<div id="signup-thanks" hidden tabindex="-1"><h2>{E(d["f_thanks"])}</h2><p>{E(d["f_thanks_p"])}</p><button type="button" class="at-btn at-btn--primary" data-close>{E(d["f_close"])}</button></div>'
+        f'<script type="application/json" id="signup-config">{cfg}</script></dialog>'
     )
 
 
@@ -274,7 +314,8 @@ def make(lang: str) -> str:
 <div class="nav-actions">
 <a class="lang" href="{d['other']}" lang="{d['other_lang']}" hreflang="{d['other_lang']}" data-lang="{d['other_lang']}">{icon('globe')}<span>{E(d['other_label'])}</span></a>
 <button class="theme-button" type="button" id="theme" aria-label="{E(d['theme'])}">{icon('moon', 'moon')}{icon('sun', 'sun')}</button>
-<a class="at-btn header-cta" href="{docs}">{E(d['cta_docs'])}</a>
+<a class="signin" href="{STUDIO}">{E(d['sign_in'])}</a>
+<button type="button" class="at-btn header-cta" data-signup>{E(d['sign_up'])}</button>
 <button class="menu-button" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{E(d['menu'])}">{icon('menu')}</button>
 </div></div></header>
 <main id="main">
@@ -282,7 +323,7 @@ def make(lang: str) -> str:
 <div class="hero-copy"><p class="hero-kicker"><span></span>{E(d['kicker'])}</p>
 <h1>{E(d['h1'])} <span>{E(d['h1_accent'])}</span></h1>
 <p class="hero-desc">{E(d['lead'])}</p>
-<div class="hero-buttons"><a class="at-btn hero-cta" href="{docs}">{E(d['cta_docs'])}</a><a class="at-btn hero-secondary" href="{doc('getting-started/quickstart/')}">{E(d['cta_quick'])}</a></div>
+<div class="hero-buttons"><button type="button" class="at-btn hero-cta" data-signup>{E(d['sign_up'])}</button><a class="at-btn hero-secondary" href="{STUDIO}">{E(d['sign_in'])}</a><a class="at-btn hero-secondary" href="{docs}">{E(d['cta_docs'])}</a></div>
 <p class="hero-note">{E(d['note'])}</p></div>
 <div class="hero-visual">{code}</div>
 </div></section>
@@ -303,7 +344,7 @@ def make(lang: str) -> str:
 </div></div></section>
 <section class="section alt" id="studio"><div class="container studio-grid">
 <div><p class="eyebrow">{E(d['studio_label'])}</p><h2>{E(d['studio_title'])}</h2><p class="lead">{E(d['studio_desc'])}</p>
-<div class="hero-actions"><a class="at-btn at-btn--primary" href="{STUDIO}">{E(d['cta_studio'])}</a><a class="at-btn at-btn--secondary" href="{doc(d['studio_doc'])}">{E(d['studio_doc_label'])}</a></div></div>
+<div class="hero-actions"><a class="at-btn at-btn--primary" href="{STUDIO}">{E(d['sign_in'])}</a><button type="button" class="at-btn at-btn--secondary" data-signup>{E(d['sign_up'])}</button><a class="at-btn at-btn--secondary" href="{doc(d['studio_doc'])}">{E(d['studio_doc_label'])}</a></div></div>
 <ul class="checks at-card">{points}</ul></div></section>
 <section class="section" id="security"><div class="container">
 <div class="section-heading"><p class="eyebrow">{E(d['sec_label'])}</p><h2>{E(d['sec_title'])}</h2><p>{E(d['sec_desc'])}</p></div>
@@ -318,6 +359,7 @@ def make(lang: str) -> str:
 <div><strong>{E(d['foot_dev'])}</strong><a href="{docs}">{E(d['foot_docs'])}</a><a href="{en_docs if ar else '/docs/ar/'}">{E(d['foot_ar'])}</a><a href="/llms.txt" dir="ltr">llms.txt</a><a href="/openapi.json" dir="ltr">openapi.json</a><a href="{PLUGIN_REPO}">{E(d['foot_plugin'])}</a></div>
 <div><strong>{E(d['foot_more'])}</strong><a href="{STUDIO}">{E(d['foot_studio'])}</a><a href="{MARKETING}">{E(d['foot_ready'])}</a><a href="{d['other']}" lang="{d['other_lang']}" data-lang="{d['other_lang']}">{E(d['other_label'])}</a></div>
 </div><div class="container footer-bottom"><span>{E(d['rights'])}</span></div></footer>
+{dialog(d, lang)}
 <script src="/static/site.js" defer></script>
 </body></html>
 """
