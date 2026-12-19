@@ -125,9 +125,12 @@ class Landing(unittest.TestCase):
             text = (self.out / rel).read_text(encoding="utf-8")
             self.assertIn(f'href="{lb.STUDIO}"', text)
             self.assertIn("data-signup", text)
-            for field in ('name="name"', 'name="email"', 'name="company"', 'name="country"', 'name="phone"', 'name="use_case"', 'name="consent"', 'name="website"'):
+            for field in ('name="name"', 'name="email"', 'name="company"', 'name="country"', 'name="phone"', 'name="goal"', 'name="consent"', 'name="website"'):
                 self.assertIn(field, text, f"{rel}: {field}")
             self.assertIn("https://api.aurateam.ai/v1/public/signup-requests", text)
+            self.assertNotIn("use_case", text)  # the API key is "goal"
+            for status in ("e422", "e429", "e503", "e0"):
+                self.assertIn(f'"{status}"', text)
             self.assertIn('id="signup-thanks"', text)
             self.assertIn('id="signup-error"', text)
             self.assertNotIn("password", text.lower())  # Studio signs in with the organization's account only

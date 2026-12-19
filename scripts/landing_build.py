@@ -73,6 +73,10 @@ CONTENT = {
         "f_submit": "Send request", "f_sending": "Sending…", "f_close": "Close", "f_required": "This field is required.", "f_email_bad": "Enter a valid email address.", "f_consent_bad": "Please agree to continue.",
         "f_thanks": "Thank you", "f_thanks_p": "We have received your request. This did not create an account.",
         "f_err": "We could not send your request", "f_err_p": "Check your connection and try again. Your details are still in the form.",
+        "f_range": "Enter {min} to {max} characters.", "f_phone_bad": "Use the international format: + and 7 to 15 digits.",
+        "f_422": "Please check the form", "f_422_p": "Some details were not accepted. Fix the fields marked below and send it again.",
+        "f_429": "Too many attempts", "f_429_p": "Please wait {s} seconds and try again.", "f_429_p0": "Please wait a moment and try again.",
+        "f_503": "We cannot take requests right now", "f_503_p": "Please try again later.",
         "cta_docs": "Read the docs", "cta_quick": "Quickstart", "cta_studio": "Sign in to Studio",
         "kicker": "Agent infrastructure for builders",
         "h1": "Build agents that work", "h1_accent": "through one API.",
@@ -139,6 +143,10 @@ CONTENT = {
         "f_submit": "أرسل الطلب", "f_sending": "جارٍ الإرسال…", "f_close": "إغلاق", "f_required": "هذا الحقل مطلوب.", "f_email_bad": "أدخل عنوان بريد إلكتروني صالحاً.", "f_consent_bad": "وافق للمتابعة.",
         "f_thanks": "شكراً لك", "f_thanks_p": "استلمنا طلبك. هذا لم ينشئ حساباً.",
         "f_err": "تعذّر إرسال طلبك", "f_err_p": "تحقّق من اتصالك وحاول مرة أخرى. بياناتك ما زالت في النموذج.",
+        "f_range": "أدخل من {min} إلى {max} حرفاً.", "f_phone_bad": "استخدم الصيغة الدولية: + ثم من 7 إلى 15 رقماً.",
+        "f_422": "راجع النموذج", "f_422_p": "لم تُقبل بعض البيانات. صحّح الحقول المعلَّمة أدناه وأرسل مرة أخرى.",
+        "f_429": "محاولات كثيرة", "f_429_p": "انتظر {s} ثانية ثم حاول مرة أخرى.", "f_429_p0": "انتظر قليلاً ثم حاول مرة أخرى.",
+        "f_503": "لا يمكننا استقبال الطلبات الآن", "f_503_p": "حاول مرة أخرى لاحقاً.",
         "cta_docs": "اقرأ الوثائق", "cta_quick": "البدء السريع", "cta_studio": "سجّل الدخول إلى Studio",
         "kicker": "بنية تحتية للوكلاء الذكيين للمطورين",
         "h1": "ابنِ وكلاء يعملون فعلاً", "h1_accent": "عبر واجهة برمجية واحدة.",
@@ -216,18 +224,18 @@ def dialog(d: dict, lang: str) -> str:
     def field(ident, label, ctl):
         return f'<div class="at-field"><label class="at-label" for="{ident}">{E(label)}</label>{ctl}<p class="at-error-text" id="{ident}-err" hidden></p></div>'
 
-    cfg = json.dumps({"api": SIGNUP_API, "lang": lang, "sending": d["f_sending"], "submit": d["f_submit"], "required": d["f_required"], "email": d["f_email_bad"], "consent": d["f_consent_bad"]}, ensure_ascii=False).replace("<", "\\u003c")
+    cfg = json.dumps({"api": SIGNUP_API, "lang": lang, "sending": d["f_sending"], "submit": d["f_submit"], "required": d["f_required"], "email": d["f_email_bad"], "consent": d["f_consent_bad"], "range": d["f_range"], "phone": d["f_phone_bad"], "e422": [d["f_422"], d["f_422_p"]], "e429": [d["f_429"], d["f_429_p"], d["f_429_p0"]], "e503": [d["f_503"], d["f_503_p"]], "e0": [d["f_err"], d["f_err_p"]]}, ensure_ascii=False).replace("<", "\\u003c")
     return (
         f'<dialog id="signup" class="at-dialog signup" aria-labelledby="signup-title"><button type="button" class="dialog-close at-btn at-btn--ghost at-btn--icon" data-close aria-label="{E(d["f_close"])}">&times;</button>'
         f'<div id="signup-form-view"><h2 id="signup-title">{E(d["f_title"])}</h2><p class="at-muted">{E(d["f_intro"])}</p>'
-        f'<div class="at-alert at-alert--danger" id="signup-error" role="alert" hidden><div><strong>{E(d["f_err"])}</strong><p>{E(d["f_err_p"])}</p></div></div>'
+        f'<div class="at-alert at-alert--danger" id="signup-error" role="alert" hidden><div><strong id="signup-error-title">{E(d["f_err"])}</strong><p id="signup-error-text">{E(d["f_err_p"])}</p></div></div>'
         f'<form id="signup-form" class="at-stack" novalidate>'
         + field("su-name", d["f_name"], '<input class="at-input" id="su-name" name="name" autocomplete="name" maxlength="120" required dir="auto">')
         + field("su-email", d["f_email"], '<input class="at-input" id="su-email" name="email" type="email" autocomplete="email" maxlength="254" required dir="ltr">')
         + field("su-company", d["f_company"], '<input class="at-input" id="su-company" name="company" autocomplete="organization" maxlength="160" required dir="auto">')
         + field("su-country", d["f_country"], f'<select class="at-select" id="su-country" name="country" autocomplete="country" required><option value="">{E(d["f_country_ph"])}</option></select>')
         + field("su-phone", d["f_phone"], '<input class="at-input" id="su-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" dir="ltr">')
-        + field("su-build", d["f_build"], '<textarea class="at-textarea" id="su-build" name="use_case" maxlength="1000" required dir="auto"></textarea>')
+        + field("su-build", d["f_build"], '<textarea class="at-textarea" id="su-build" name="goal" maxlength="1000" required dir="auto"></textarea>')
         + '<div class="hp" aria-hidden="true"><label>Website<input id="su-hp" name="website" tabindex="-1" autocomplete="off"></label></div>'
         + f'<div class="at-field"><label class="at-check"><input type="checkbox" id="su-consent" name="consent" required><span>{E(d["f_consent"])}</span></label><p class="at-error-text" id="su-consent-err" hidden></p></div>'
         + f'<button type="submit" class="at-btn at-btn--primary" id="su-submit">{E(d["f_submit"])}</button></form></div>'
