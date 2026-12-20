@@ -246,9 +246,25 @@ A company key reaches its company only (any other company's id is `404`), create
 key is `403`), and answers `403 COMPANY_SUSPENDED` / `409 COMPANY_NOT_READY` while its company is not active. Not a
 breaking change for company, workspace and project keys. A tenant-wide key (no company, workspace or project) holds
 governance scopes only (org, companies, api_keys, providers, audit); creating one with a work scope is `422
-INVALID_SCOPES`, and a tenant caller naming a company, workspace or project in the key body is `403
-TENANT_GOVERNS_ONLY`. Work uses a company key, which a company admin makes for their own company (the platform
-setting `companies.company_keys_enabled` must be on).
+INVALID_SCOPES`, and a tenant-level person naming a company, workspace or project in the key body is `403
+TENANT_GOVERNS_ONLY`. Work uses a company key, which a company admin makes for their own company, or which a
+tenant-wide API key with `api_keys:admin` makes for one of its companies (`POST /v1/api-keys` with `company_id`, role
+up to its own, and an explicit list of work scopes: `all:all` and by-name scopes are `403 INSUFFICIENT_SCOPE`, and
+`error.fields.scopes` names the refused scope; another tenant's company is `404`). The platform setting
+`companies.company_keys_enabled` must be on. Example (onboarding automation):
+
+```python
+key = data(create_key.sync_detailed(client=tenant_client, body=ApiKeyCreate(
+    name="Acme backend", company_id=company_id, role="admin",
+    scopes=["agents:write", "agents:run", "tools:write", "knowledge:write", "voice:write",
+            "recordings:read", "runs:write", "requests:answer", "requests:read"])))
+```
+
+```typescript
+const { data: key } = await client.POST("/v1/api-keys", {
+  body: { name: "Acme backend", company_id: companyId, role: "admin", scopes: ["agents:write", "agents:run"] },
+});
+```
 
 ```python
 acme_key = aurateam.api_keys.create(name="Acme backend", role="admin", company_id=company.id)

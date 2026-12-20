@@ -110,11 +110,31 @@ customer) a **company key**, and it can reach that company's data and nothing el
 **Tenant keys govern only.** A key with no company, workspace or project (a **tenant-wide key**) holds governance
 scopes only (`org`, `companies`, `api_keys`, `providers`, `audit`), enforced when the key authenticates. Creating one
 with a work scope such as `agents:run` is `422 INVALID_SCOPES`. A tenant-level caller that names a `company_id`,
-`workspace_id` or `project_id` in the key body gets `403 TENANT_GOVERNS_ONLY`: work keys are made inside the company.
+`workspace_id` or `project_id` in the key body gets `403 TENANT_GOVERNS_ONLY`: work keys are made inside the company
+(the exception is a tenant-wide API key, below).
 The org admin key a platform operator creates with a new organization is governance-only too, and the new
 organization starts with no people: the customer's first step is adding people. Create them, then make the first one
 `admin` of the default company with `POST /v1/companies/{company_id}/members` (a tenant-wide key may add exactly that:
 the first admin of a company that has no admin). See [Company members](company-members.md).
+
+**Making keys for your companies (automation).** A tenant-wide API key that holds `api_keys:admin` can make the
+working key of one of its own companies, so onboarding a customer can be fully automated: create the company, then
+create its key. Governing stays with the tenant key; the work is done by the company key.
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
+  -H "Authorization: Bearer $TENANT_KEY" -H "Content-Type: application/json" \
+  -d '{"name": "Acme backend", "company_id": "<company id>", "role": "admin",
+       "scopes": ["agents:write", "agents:run", "tools:write", "knowledge:write", "voice:write",
+                  "recordings:read", "runs:write", "requests:answer", "requests:read"]}'
+```
+
+- **Name the scopes.** List the work scopes the key needs. `all:all` and a scope granted only by name (such as
+  `secrets:read`) are refused with `403 INSUFFICIENT_SCOPE`, and the answer's `fields.scopes` names the refused scope.
+- **Limits.** The role can't be higher than the tenant key's own. The company (or workspace or project) must belong to
+  your organization, or the answer is `404`. A key with no company, workspace or project still holds governance scopes
+  only: asking for work scopes on it is `422 INVALID_SCOPES`. A tenant-level *person* still can't do this.
+- **Audited.** The new key is written to the audit log like any other, and refusals are logged.
 
 **A company admin makes keys for their company**, from inside it:
 
