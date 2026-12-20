@@ -6,7 +6,7 @@ Starting or cancelling a call needs an admin, an owner or a builder (a plain `vo
 
 ## Switch it on
 
-1. The platform operator turns outbound calls on (platform setting `voice.outbound_enabled`, off by default) and has set the carrier (platform settings `voice.outbound_carrier_trunk` and the carrier's address in `voice.carrier_trunk`: AuraTeam then makes the carrier connection on each company's phone network account by itself; without a carrier, outbound calls are unavailable), and your company must have its phone network account (see [Phone numbers and SIP](phone-and-sip.md)).
+1. The platform operator turns outbound calls on (platform setting `voice.outbound_enabled`, off by default) and has set the carrier (platform settings `voice.outbound_carrier_trunk` and the carrier's address in `voice.carrier_trunk`: AuraTeam then makes the carrier connection on each company's phone network account by itself; without a carrier, outbound calls are unavailable), and, when the carrier does not accept a leading `+` on numbers, how it wants numbers written (platform setting `voice.outbound_number_formats`, per carrier name: `plus`, `prefix`, `national`, and `from` for the caller ID; a carrier not listed gets `+` and the digits), and your company must have its phone network account (see [Phone numbers and SIP](phone-and-sip.md)).
 2. The agent must allow it: `config.voice.outbound` = `{"enabled": true}`.
 3. Your organization registers the numbers your company may show as its **caller ID** (below).
 
@@ -63,6 +63,10 @@ Also checked: the number must be a phone number (`OUTBOUND_DESTINATION_INVALID`)
 Numbers are compared written one way: the trunk `0` after the country code is dropped, so `+966501234567` and `+9660501234567` are one entry. When your organization adds a number your company had already listed, it becomes the organization's and the company cannot remove it.
 
 `GET/POST /v1/voice/do-not-call` (up to 1000 numbers a request) and `DELETE /v1/voice/do-not-call/{id}`. Your organization can supply numbers for a company (`POST /v1/companies/{company_id}/do-not-call`); the company cannot remove those (`DO_NOT_CALL_TENANT`). A listed number is refused with `OUTBOUND_DO_NOT_CALL`.
+
+## Keypad, sounds and phone menus
+
+An outbound call has the keypad and sounds like an inbound one (over the call's audio stream; see [Call actions](call-actions.md)). To have the agent navigate a company's phone menu, see [Calling a phone menu](phone-menus.md).
 
 ## Answering-machine detection
 
