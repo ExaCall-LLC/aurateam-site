@@ -56604,7 +56604,7 @@
               }
             ],
             "title": "Idp Org Id",
-            "description": "The identity provider's organization this context is linked to (qAuth's org id), for a screen that manages that organization; a company with no link of its own gets its tenant's. Null when the person signed in with AuraTeam's own sign-in or the context has no active link."
+            "description": "The identity provider's organization this context is linked to (its sign-in org id), for a screen that manages that organization; a company with no link of its own gets its tenant's. Null when the person signed in with AuraTeam's own sign-in or the context has no active link."
           },
           "qauth_api_url": {
             "anyOf": [
@@ -56615,8 +56615,8 @@
                 "type": "null"
               }
             ],
-            "title": "Qauth Api Url",
-            "description": "qAuth's API address (https, a trusted host), the same on every entry; null without qAuth sign-in"
+            "title": "Sign-in API URL",
+            "description": "The sign-in service's API address (https, a trusted host), the same on every entry; null without single sign-on"
           },
           "qauth_app_id": {
             "anyOf": [
@@ -56627,8 +56627,8 @@
                 "type": "null"
               }
             ],
-            "title": "Qauth App Id",
-            "description": "AuraTeam's API id in qAuth, the same on every entry; null without qAuth sign-in"
+            "title": "Sign-in app id",
+            "description": "AuraTeam's API id in the sign-in service, the same on every entry; null without single sign-on"
           }
         },
         "type": "object",
@@ -58474,7 +58474,7 @@
             "maxLength": 255,
             "minLength": 1,
             "title": "Idp Org Id",
-            "description": "The provider's own id of the org whose people work in the company (qAuth: the org id).",
+            "description": "The provider's own id of the org whose people work in the company (single sign-on: the org id).",
             "example": "abc123def456"
           },
           "remove_local_members": {
@@ -77306,7 +77306,7 @@
           "status"
         ],
         "title": "ReadyMemberSweep",
-        "description": "The check that removes a person removed in qAuth from personal keys, devices and open streams (reported; it never\ngates readiness)."
+        "description": "The check that removes a person removed from single sign-on out of personal keys, devices and open streams\n(reported; it never gates readiness)."
       },
       "ReadyMigrations": {
         "properties": {

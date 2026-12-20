@@ -24,27 +24,27 @@ role alone gives **no** access to a company's data.
   admin (a governance act: it gives the tenant admin no access to the company's data). The person then names the
   company in the `X-AuraTeam-Context` header. Naming a company without a membership answers `404 Company not found`;
   it never grants access.
-- **Single sign-on (qAuth), company with its own link.** The company's own linked qAuth organization alone decides, at
+- **Single sign-on, company with its own link.** The company's own linked sign-in organization alone decides, at
   every sign-in: the person's role comes from that answer and AuraTeam writes and reads **no** member row for it. The
-  company's members are managed in qAuth (a row you add here for such a company grants nothing).
+  company's members are managed through single sign-on (a row you add here for such a company grants nothing).
   Adding a person to such a company answers `409 MEMBERS_MANAGED_EXTERNALLY`; a row left from before the link is ignored.
-- **A company with no qAuth link of its own** (the default company on an installation that predates company links): the
-  person is first verified in the tenant's qAuth organization, and a member row of that company (kept here, as for
+- **A company with no sign-in link of its own** (the default company on an installation that predates company links): the
+  person is first verified in the tenant's sign-in organization, and a member row of that company (kept here, as for
   password sign-in) then grants access with the role's scopes. Once the company has its own link, only that
   organization's answer counts: a row alone grants nothing.
-- **The default company on the tenant's own organization.** The default company may share the tenant's qAuth
-  organization instead of having one of its own. It then counts as a company with its own link: qAuth alone decides
+- **The default company on the tenant's own organization.** The default company may share the tenant's sign-in
+  organization instead of having one of its own. It then counts as a company with its own link: single sign-on alone decides
   and AuraTeam keeps no member rows for it (the ones it had are removed when an operator links it). Only your
   **Company** permissions in that organization count in the company; your **Tenant** permissions count only in the tenant
   view. Make sure each company admin holds a Company role (Company Admin) before the company is linked this way.
   The same organization may also hold the **Platform** level (the operators of the admin portal): a Platform permission opens
   the admin portal only, never the tenant view or a company, and Tenant or Company permissions never open the portal.
 - **The company switcher.** `GET /v1/auth/contexts` lists the companies the caller can enter: for a password sign-in,
-  the companies they are a member of; for single sign-on, the companies whose own qAuth organization lists them, plus
+  the companies they are a member of; for single sign-on, the companies whose own sign-in organization lists them, plus
   the companies with no link of their own where they hold a member row. The two lists are merged without repeats. When
   the default company shares the tenant's organization, the tenant is listed if you hold a Tenant permission there, and
   the default company if you hold a Company permission, each with its own id.
-- **One person, two organizations.** A person who is in both the tenant's qAuth organization and a company's has one
+- **One person, two organizations.** A person who is in both the tenant's sign-in organization and a company's has one
   AuraTeam person, found by their sign-in identity (never by email), so their history stays together.
 - **On upgrade**, every tenant `owner` and `admin` became an `admin` of the default company (`local`), and every tenant
   person with the role `member` became a `member` of it, so nobody loses access.
@@ -104,10 +104,10 @@ This is how a new company gets its first admin. The calls work like the ones abo
 - A new organization starts with no people: the first step is adding people (create them, then make the first one
   `admin` of the default company here). See [Companies](companies.md).
 
-## Access to one workspace or one project (companies with their own qAuth link)
+## Access to one workspace or one project (companies with their own sign-in link)
 
-In a company that has its own qAuth organization, a person can have a role on **one workspace** or **one project**
-instead of (or on top of) a company role. qAuth decides it; AuraTeam keeps no copy of who has access. Rights flow
+In a company that has its own sign-in organization, a person can have a role on **one workspace** or **one project**
+instead of (or on top of) a company role. Single sign-on decides it; AuraTeam keeps no copy of who has access. Rights flow
 **down** and never up:
 
 | Where the person holds the role | What it covers |
@@ -117,11 +117,10 @@ instead of (or on top of) a company role. qAuth decides it; AuraTeam keeps no co
 | A project (`Project admin`, `Project builder`, `Project member`) | That project only. |
 
 Each record role holds the same permissions as the company role of the same name (admin, builder, member), limited
-to that workspace or project. You give and take these roles in qAuth (the access tab of the workspace or project in
-Studio, or qAuth's own screens).
+to that workspace or project. You give and take these roles in Studio (the access tab of the workspace or project in Studio).
 
-- **What the person sees.** `GET /v1/workspaces` and `GET /v1/projects` list only the workspaces and projects qAuth
-  allows them (pages of ids, read from qAuth). A person with no role anywhere sees empty lists.
+- **What the person sees.** `GET /v1/workspaces` and `GET /v1/projects` list only the workspaces and projects single sign-on
+  allows them (pages of ids). A person with no role anywhere sees empty lists.
 - **A workspace or project they cannot reach answers `404`**, naming only the one asked for, so nobody learns that
   it exists. When they can read it but the role lacks what the call needs (a `member` changing a project), the answer
   is the usual `403 INSUFFICIENT_SCOPE`.
@@ -129,23 +128,23 @@ Studio, or qAuth's own screens).
   other row of that workspace). A call that names none, such as the cross-workspace `GET /v1/agents`, needs a company
   role.
 - **Changes are live within about 30 seconds** (answers are kept that long per person and record, and dropped
-  when qAuth says the session ended).
+  when single sign-on says the session ended).
 - **Schedules and triggers** a person creates through a workspace role keep that workspace: they act with the role the
   person held when they saved them, and they never fire on an agent outside it.
 - **API keys (`at_...`) are not part of this.** A key keeps the company, workspace or project it was made for;
-  qAuth is never asked about a key.
-- Companies with no qAuth link of their own, and installations without qAuth, keep today's rule: a company role
+  Single sign-on is never asked about a key.
+- Companies with no sign-in link of their own, and installations without single sign-on, keep today's rule: a company role
   covers every workspace of the company.
 
-After linking a company or switching this on, ask AuraTeam to register the existing workspaces and projects in qAuth (`qauth-records-backfill --apply`); until a workspace or project is registered, a person with only a role on it gets `404`. A change of the setting takes up to 30 seconds to be seen.
+After linking a company or switching this on, ask AuraTeam to register the existing workspaces and projects for access control; until a workspace or project is registered, a person with only a role on it gets `404`. A change of the setting takes up to 30 seconds to be seen.
 
 This is switched on per organization by AuraTeam (the organization setting `companies.record_access_enabled`, off by
 default); until it is on, nothing above applies.
 
-## Your team in Studio: people and roles follow qAuth
+## Your team in Studio: people and roles follow single sign-on
 
-For an organization or company that signs in through qAuth, the **Team** page in Studio shows qAuth's own people screens: an
-**Owner** or an admin adds people (an invitation by email), gives or changes their roles, and removes them there. qAuth
+For an organization or company that signs in through single sign-on, the **Team** page in Studio shows the people screens of your account: an
+**Owner** or an admin adds people (an invitation by email), gives or changes their roles, and removes them there. Single sign-on
 decides who may manage which organization, and nobody can give a role they do not hold. AuraTeam keeps no separate list for
 these people:
 
@@ -154,11 +153,11 @@ these people:
 - **Role changed or removed:** the new access, or none, applies the same way. A person who is no longer a member gets
   `403 IDENTITY_NO_ACCESS`, and an ended sign-in is `401`.
 - **Personal API keys** (made by `aurateam login`), **enrolled nodes and devices** and **open run streams** stop for a person
-  who is no longer a member of any of your qAuth organizations; AuraTeam checks about every 15 minutes (setting **Member check
+  who is no longer a member of any of your sign-in organizations; AuraTeam checks about every 15 minutes (setting **Member check
   interval**; open streams every minute, **Stream access re-check**), and they work again if the person is added back or signs
   in again.
-- A company **without** its own qAuth organization still uses the member list on this page (a person added in qAuth does not
-  reach it): link the company to its own organization, or have it share your tenant organization, so qAuth alone decides.
+- A company **without** its own sign-in organization still uses the member list on this page (a person added through single sign-on does not
+  reach it): link the company to its own organization, or have it share your tenant organization, so single sign-on alone decides.
 
 ## Rules and errors
 
