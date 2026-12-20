@@ -69,6 +69,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 
 - `search_knowledge` (المعامل `query`): تستخدمها المحرّكات الفورية والمحرّك بالأدوار.
 - `ask_agent` (المعامل `question`): تستخدمها المحرّكات الفورية والمحرّك بالأدوار.
+- `mcp_…` (معاملات الأداة نفسها): أدوات [MCP](mcp-tools-in-calls.md) الخاصة بالوكيل، وتظهر في `tool_names` للجلسة.
 - `calculate` (المعامل `expression`): متاحة عندما يفعّل الوكيل الآلة الحاسبة.
 - `delegate` (المعامل `message`): في GPT-Live، تعيد إجابة الوكيل مقسَّمة إلى `parts`.
 - `agent_turn` (المعامل `text`): في محرّك السلسلة، وهي مرحلة الوكيل.

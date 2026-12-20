@@ -99,7 +99,9 @@ You receive:
 For calls placed from a web page there are three options:
 
 1. **The stream above**, with `channel: "browser"` in the start message.
-2. **Direct browser sessions** (`POST /v1/agents/{agent_id}/realtime/session?provider=elevenlabs|openai|openai_live`). AuraTeam returns a short-lived credential and the browser connects to the engine itself. Your page must forward the model's tool calls to `POST /v1/agents/{agent_id}/voice/tools/search_knowledge` and `…/voice/tools/ask_agent` with the returned `session_id`, and post the finished call to `POST /v1/agents/{agent_id}/voice/calls` so it is stored. For GPT-Live, the browser then sends its WebRTC offer to `POST /v1/agents/{agent_id}/realtime/live/connect`.
+2. **Direct browser sessions** (`POST /v1/agents/{agent_id}/realtime/session?provider=elevenlabs|openai|openai_live`). AuraTeam returns a short-lived credential and the browser connects to the engine itself. Your page must forward the model's tool calls to `POST /v1/agents/{agent_id}/voice/tools/search_knowledge` and `…/voice/tools/ask_agent` (and an agent's [MCP tools](mcp-tools-in-calls.md), named `mcp_…`, to `…/voice/tools/mcp`) with the returned `session_id`, and post the finished call to `POST /v1/agents/{agent_id}/voice/calls` so it is stored. For GPT-Live, the browser then sends its WebRTC offer to `POST /v1/agents/{agent_id}/realtime/live/connect`.
 3. **Turn-based** (`POST /v1/agents/{agent_id}/voice/turn`): send one recorded utterance (`audio_b64`, WAV) and receive the spoken answer as Server-Sent Events (`user_transcript`, `audio`, `transcript`, `done`, …). Send `opening: true` to get the call opening.
 
 Silence check-ins, the dead-line hang-up, the end-call tool and recordings are available on stream calls and mode 2, not on direct browser sessions or turn-based calls.
+
+Browser pages and other clients get the same actions as events: see [Call actions in a browser](browser-actions.md) (declare what the page supports in `call_control`; hold, an on-screen keypad, transfer and sound events).

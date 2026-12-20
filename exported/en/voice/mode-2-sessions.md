@@ -69,6 +69,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 |---|---|---|
 | `search_knowledge` | `query` | Realtime and turn engines |
 | `ask_agent` | `question` | Realtime and turn engines |
+| `mcp_…` | the tool's own | The agent's [MCP tools](mcp-tools-in-calls.md), listed in the session's `tool_names` |
 | `calculate` | `expression` | When the agent enables the calculator |
 | `delegate` | `message` | GPT-Live: returns the agent's answer split into `parts` |
 | `agent_turn` | `text` | Pipeline: the agent stage |

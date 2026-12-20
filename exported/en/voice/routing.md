@@ -52,3 +52,17 @@ When your own gateway opens the engine connection, routing chooses the source wh
 | `routing.voice_reconnect_replay_turns` | 8 | Turns the new session is told (at most 20) |
 | `routing.voice_reconnect_instruction` | | The note given to the new session |
 | `routing.realtime_engine_fallback` | OpenAI, GPT-Live to Eleven, and back | Engine that takes over before the call starts; remove it to turn the swap off |
+
+## The pipeline's speech-to-text and text-to-speech
+
+The pipeline engine (speech-to-text, then the agent, then text-to-speech) follows the same sources and order. Each stage option is a model for routing: `stt:<provider>:<model>` and `tts:<provider>:<model>`, for example `stt:elevenlabs:scribe_v2_realtime` or `tts:openai:gpt-4o-mini-tts`. The preference order applies to them; a custom rule (`target_kind: "model"`) can name one stage option, so speech-to-text can use another source than text-to-speech.
+
+- **Speech-to-text:** the call opens the stage on the first source that works, within `routing.voice_connect_timeout_seconds` per source and `routing.time_budget_voice_seconds` overall.
+- **Text-to-speech:** a line that fails before any audio went out is spoken by the next source, and the rest of the call stays on it. A failure after audio started is not repeated.
+- The call's `runs.metadata.routing` lists each stage's failovers (with `stage`: `stt` or `tts`) and its segments with `model` and the price: `price_per_minute` for speech-to-text, `price_per_1k_chars` for text-to-speech. AuraTeam's accounts appear only as `aurateam`.
+
+## What the voice catalog says about each engine
+
+`GET /v1/voice/catalog` gives every engine under `providers`: `provider_types` (the provider types whose key runs it; for the pipeline also `stt_provider_types` and `tts_provider_types`), `languages` (the language codes it serves), `arabic_note` (`{en, ar}` or null: the platform operator writes it in the setting `voice.engine_notes`, nothing is built in) and `price_per_minute` (USD per connected minute, or null) with `billing`: `per_minute`, `tokens` (the engine is billed by tokens, so there is no per-minute price) or `stages` (the pipeline: speech-to-text per minute and text-to-speech per 1K characters, see the prices of its stage options).
+
+A price of `0` in the platform settings means *not priced*, not *free*: the catalog shows `price_per_minute: null` and a call's run record shows `price_per_minute` and `cost` as `null` for it. (A live engine whose price setting is `0`, such as OpenAI Realtime, billed by tokens, now reads as `null` where it used to read `0`.)

@@ -59,6 +59,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
 
 قيمة `transport` إما `sse` (القيمة الافتراضية) أو `streamable-http`. ويعرض `GET /v1/mcp-servers/{server_id}/tools` الأدوات التي يوفرها الخادم.
 
+### من اتصال qLink
+
+تُربط تطبيقات الأعمال (Zoho Desk وZoho CRM وHubSpot) عبر qLink وتُستخدم كخادم MCP بالمرجع: راجع [تطبيقات الأعمال عبر qLink](mcp-connections.md).
+
 ### من فهرس MCP
 
 يعرض `GET /v1/mcp/catalog` خوادم MCP المنشورة (مع التصفية بـ `category` و`search` و`auth_type` و`featured`). ولربط أحدها بمساحة عمل:
