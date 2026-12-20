@@ -236,6 +236,7 @@
 | `INVALID_ROLE` | role: must be one of {value} | role: يجب أن يكون أحد القيم التالية: {value} |
 | `INVALID_SCOPES` | scopes: API key scopes cannot be empty. Use ['all:all'] for full access or omit to default to all:all. | scopes: لا يمكن أن تكون نطاقات صلاحية مفتاح API فارغة. استخدم ['all:all'] للوصول الكامل أو احذفها لتصبح all:all افتراضيًا. |
 | `INVALID_SCOPES` | scopes: a tenant-wide key holds governance scopes only (org, companies, api_keys, providers, audit). Make a key for a company, workspace or project to do work | scopes: يحمل المفتاح على مستوى المستأجر نطاقات الحوكمة فقط (org وcompanies وapi_keys وproviders وaudit). أنشئ مفتاحًا لشركة أو مساحة عمل أو مشروع لتنفيذ العمل |
+| `INVALID_SCOPES` | scopes: a tenant-wide key holds governance scopes only; not allowed on it: {value} | scopes: يحمل المفتاح على مستوى المستأجر نطاقات الحوكمة فقط؛ غير مسموح بها عليه: {value} |
 | `INVALID_SCOPES` | scopes: not in the scope catalogue (GET /v1/api-keys/scopes): {value} | scopes: غير موجودة في كتالوج نطاقات الصلاحية (GET /v1/api-keys/scopes): {value} |
 | `INVALID_STATE` | Cannot cancel run in '{status}' state | لا يمكن إلغاء تشغيل في حالة '{status}' |
 | `INVALID_STATE` | Run cannot be resumed (its job is {outcome}) | لا يمكن استئناف التشغيل (حالة مهمته: {outcome}) |
