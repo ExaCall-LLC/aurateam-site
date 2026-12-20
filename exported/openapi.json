@@ -31669,6 +31669,97 @@
         }
       }
     },
+    "/v1/voice/call-start-policy": {
+      "get": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Get Call Start Policy",
+        "operationId": "voice_call_start_policy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CallStartPolicyView_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "description": "Get Call Start Policy",
+        "x-aura-sdk": {
+          "name": "voice.call_start_policy.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CallStartPolicyView"
+        }
+      },
+      "put": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Put Call Start Policy",
+        "description": "Set the company's call-start values (replaces the earlier ones; an empty ``config`` resets them).",
+        "operationId": "voice_call_start_policy_save",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallStartPolicyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CallStartPolicyView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "voice.call_start_policy.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CallStartPolicyView"
+        }
+      }
+    },
     "/v1/voice/transfer-targets": {
       "get": {
         "tags": [
@@ -48893,6 +48984,45 @@
         ],
         "title": "ApiResponse[CallEndView]"
       },
+      "ApiResponse_CallStartPolicyView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CallStartPolicyView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[CallStartPolicyView]"
+      },
       "ApiResponse_CallerIdView_": {
         "properties": {
           "success": {
@@ -57708,6 +57838,60 @@
           "status"
         ],
         "title": "CallEndView"
+      },
+      "CallStartPolicyUpdate": {
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "description": "late_answer_enabled (bool), late_answer_max_seconds (1 to 25), instant_greeting_enabled (bool), fallback_sound (tone | one_moment | none); anything else is dropped",
+            "example": {}
+          }
+        },
+        "type": "object",
+        "title": "CallStartPolicyUpdate"
+      },
+      "CallStartPolicyView": {
+        "properties": {
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "description": "The company's own values",
+            "example": {}
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults",
+            "description": "The platform's values the company's own values override",
+            "example": {}
+          },
+          "fallback_sounds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fallback Sounds",
+            "description": "The fallback sounds a company or an agent may choose",
+            "example": []
+          },
+          "max_seconds_limit": {
+            "type": "integer",
+            "title": "Max Seconds Limit",
+            "description": "The longest a caller may be kept ringing",
+            "example": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "config",
+          "defaults",
+          "fallback_sounds",
+          "max_seconds_limit"
+        ],
+        "title": "CallStartPolicyView"
       },
       "CallerIdCreate": {
         "properties": {
@@ -92837,6 +93021,68 @@
         "title": "VoiceCallRecordingLink",
         "description": "A signed download URL of the recording, with the recording's info."
       },
+      "VoiceCallStart": {
+        "properties": {
+          "late_answer_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Answer Enabled",
+            "description": "Ring until the agent's engine is ready, then answer (GPT-Live)"
+          },
+          "late_answer_max_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 25.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Answer Max Seconds",
+            "description": "Longest the caller rings before the call is answered anyway"
+          },
+          "instant_greeting_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instant Greeting Enabled",
+            "description": "Play a fixed opening from a recording in the agent's voice the moment of the answer"
+          },
+          "fallback_sound": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tone",
+                  "one_moment",
+                  "none"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Sound",
+            "description": "Sound while the agent starts when there is no greeting to play"
+          }
+        },
+        "type": "object",
+        "title": "VoiceCallStart",
+        "description": "How an inbound phone call starts for the caller. Empty fields = the company's, then the platform's\n``voice.late_answer_*``, ``voice.instant_greeting_enabled`` and ``voice.fallback_sound`` settings."
+      },
       "VoiceCallTranscriptRow": {
         "properties": {
           "role": {
@@ -92956,6 +93202,73 @@
           "default"
         ],
         "title": "VoiceCatalogCallSeconds"
+      },
+      "VoiceCatalogCallStart": {
+        "properties": {
+          "fallback_sounds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fallback Sounds",
+            "description": "Fallback sounds",
+            "example": []
+          },
+          "max_seconds_limit": {
+            "type": "integer",
+            "title": "Max Seconds Limit",
+            "description": "Max seconds limit",
+            "example": 1
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/VoiceCatalogCallStartOptions",
+            "description": "Defaults"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fallback_sounds",
+          "max_seconds_limit",
+          "defaults"
+        ],
+        "title": "VoiceCatalogCallStart",
+        "description": "How an inbound phone call starts: the platform's values and the choices the forms offer."
+      },
+      "VoiceCatalogCallStartOptions": {
+        "properties": {
+          "late_answer_enabled": {
+            "type": "boolean",
+            "title": "Late Answer Enabled",
+            "description": "Late answer enabled",
+            "example": true
+          },
+          "late_answer_max_seconds": {
+            "type": "integer",
+            "title": "Late Answer Max Seconds",
+            "description": "Late answer max seconds",
+            "example": 1
+          },
+          "instant_greeting_enabled": {
+            "type": "boolean",
+            "title": "Instant Greeting Enabled",
+            "description": "Instant greeting enabled",
+            "example": true
+          },
+          "fallback_sound": {
+            "type": "string",
+            "title": "Fallback Sound",
+            "description": "Fallback sound",
+            "example": "example_fallback_sound"
+          }
+        },
+        "type": "object",
+        "required": [
+          "late_answer_enabled",
+          "late_answer_max_seconds",
+          "instant_greeting_enabled",
+          "fallback_sound"
+        ],
+        "title": "VoiceCatalogCallStartOptions"
       },
       "VoiceCatalogCascade": {
         "properties": {
@@ -94398,6 +94711,10 @@
             "$ref": "#/components/schemas/VoiceCatalogOpening",
             "description": "Opening"
           },
+          "call_start": {
+            "$ref": "#/components/schemas/VoiceCatalogCallStart",
+            "description": "Call start"
+          },
           "dialects": {
             "$ref": "#/components/schemas/VoiceCatalogDialects",
             "description": "Dialects"
@@ -94421,6 +94738,7 @@
           "tools",
           "waiting",
           "opening",
+          "call_start",
           "dialects",
           "recording",
           "providers"
@@ -95868,6 +96186,17 @@
               }
             ],
             "description": "How calls open (who speaks first; fixed line or generated); empty = voice.opening_*"
+          },
+          "call_start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCallStart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ringing, instant greeting and fallback sound of an inbound phone call; empty = the company's, then the platform's"
           },
           "instructions_suffix": {
             "anyOf": [
