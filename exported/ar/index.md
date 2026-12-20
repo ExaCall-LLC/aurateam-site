@@ -16,12 +16,14 @@
 ## الوكلاء
 
 - [إعداد الوكيل](agents/configure-an-agent.md)
+- [نظّم وكلاءك وابحث عنهم](agents/organize-and-find-agents.md)
 - [النماذج والمزوّدون](agents/models-and-providers.md)
 - [النماذج الاحتياطية](agents/backup-models.md)
 - [توجيه النماذج](agents/model-routing.md)
 - [المخرجات المنظَّمة](agents/structured-output.md)
 - [ضوابط الحماية](agents/guardrails.md)
 - [الأدوات وخوادم MCP](agents/tools.md)
+- [تطبيقات الأعمال عبر qLink (اتصالات MCP)](agents/mcp-connections.md)
 - [موافقات الأدوات وعمليات التشغيل المعلّقة](agents/tool-approvals.md)
 - [المهارات](agents/skills.md)
 - [قواعد المعرفة والملفات](agents/knowledge.md)
@@ -36,6 +38,7 @@
 - [الوضع 1: بث الصوت إلى AuraTeam](voice/mode-1-stream.md)
 - [الوضع 2: استخدام بيئة الصوت الخاصة بك](voice/mode-2-sessions.md)
 - [التوجيه في الصوت الفوري](voice/routing.md)
+- [التحكم في المكالمات: تطبيقك يقرّر مصير كل مكالمة واردة](voice/call-control.md)
 - [الافتتاحيات وسلوك المحادثة](voice/conversation.md)
 - [اللغات والتبديل بينها](voice/languages.md)
 - [أساليب التحدث وقوالب البداية](voice/speaking-styles.md)
@@ -45,6 +48,10 @@
 - [التسجيلات وتحليل المكالمات](voice/recordings-and-analysis.md)
 - [أرقام الهاتف وعناوين SIP: الاتصال بوكيل](voice/phone-and-sip.md)
 - [إجراءات المكالمة: التحويل، وأخذ رسالة، وفتح تذكرة](voice/call-actions.md)
+- [أدوات MCP في المكالمات](voice/mcp-tools-in-calls.md)
+- [إحاطة المكالمة: ما يعرفه وكيلك عن كل مكالمة](voice/call-briefing.md)
+- [إجراءات المكالمة في المتصفح: الإنهاء ولوحة المفاتيح والانتظار والتحويل والأصوات](voice/browser-actions.md)
+- [المكالمات الصادرة: ابدأ مكالمة من تطبيقك](voice/outbound-calls.md)
 
 ## المكالمات
 
@@ -54,11 +61,13 @@
 
 ## الأتمتة والأحداث
 
+- [الرصيد: رصيدك المدفوع مسبقًا](more/credit.md)
 - [الجداول الزمنية](more/schedules.md)
 - [المشغّلات الواردة](more/triggers.md)
 - [الاشتراكات: إذا وقع حدث، ابدأ تشغيلًا](more/subscriptions.md)
 - [التفريغ الصوتي: من التسجيلات إلى نصوص](more/transcriptions.md)
 - [سجل الأحداث](more/event-log.md)
+- [رموز الأخطاء](more/error-codes.md)
 
 ## الجودة
 
@@ -79,6 +88,8 @@
 - [العُقد ومفاتيح المطوّرين](more/nodes.md)
 - [الشركات: تجميع مساحات العمل لكل عميل](more/companies.md)
 - [أفراد الشركة: من يعمل في الشركة وبأي دور](more/company-members.md)
+- [إعداد مؤسسة جديدة: المستأجِر والشركة والوكيل التجريبي ومؤسسة qAuth ودعوة المدير الأول بإجراء واحد](more/tenant-onboarding.md)
+- [طلبات التسجيل: النموذج العام يحفظ الطلب ولوحة الإدارة تعرضه](more/signup-requests.md)
 - [روابط مؤسسات الدخول بالشركة: ربط مؤسسة عميل في مستأجِر الدخول بشركته](more/company-sign-in-links.md)
 
 ## المراجع

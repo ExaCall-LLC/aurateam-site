@@ -48,11 +48,16 @@ Values are type-checked (`422` on a mismatch). Settings cannot be created or del
 | `providers.custom_model_ids_allowed` | admin | Whether a provider with no list takes model ids typed by hand (default on). |
 | `features.sandbox_enabled` | platform operator | Turns on [sandboxes](agents/sandboxes.md). |
 | `tools.egress_policy`, `tools.egress_allow_hosts`, `tools.egress_allow_cidrs` | platform operator | Which addresses tools, [website sources](agents/websites.md) and your own model providers' server addresses may reach. |
+| `tools.egress_deny_cidrs`, `tools.egress_deny_hosts` | platform operator | What tools may never reach: address ranges (the platform's own origin addresses, never shared CDN addresses) and host names (checked by name, before anything is resolved; `*.x` covers subdomains, not `x`). They apply even when egress checks are off. Sign-in is never affected by these lists. |
 | `events.retention_days` | admin | How long the [event log](more/event-log.md) keeps your events. `0` = the platform's value (30 days); it can only shorten it. |
 | `limits.message_rate_limit_per_minute` | platform operator | Your org's agent message limit per minute. Empty = the platform's value (60). |
 | `approvals.default_mode`, `approvals.expire_minutes`, `approvals.voice_policy` | admin | Defaults for [tool approvals](agents/tool-approvals.md) when an attachment does not set its own. |
 
 Other keys in the list are recorded for your reference but do not change platform behaviour yet; ask your platform operator if you need one of them.
+
+### Showing a setting in Arabic
+
+Each listed setting has a `ui` object for building a screen: `label`, `help`, `group`, `empty_means` (and for tables `item_fields`, for choices `options`) in English, with the category's `category_label` and `category_help`. The same text in Arabic is in `ui.i18n.ar`: `label`, `help`, `group`, `empty_means`, `category_label`, `category_help`, and `item_fields` and `options` as `{name or value: text}`, `unit` (the word after the number: seconds, tokens, ...) and `options_from`, the choices a setting reads from another setting, as `{value: {label, note}}`. Show `ui.i18n.ar` when the screen is Arabic; every registered setting has it. A setting that is not registered has no `ui` at all. The platform's own settings list (admin) has the same shape.
 
 ## Agent configuration
 

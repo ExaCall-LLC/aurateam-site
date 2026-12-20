@@ -96,6 +96,10 @@ Your own server can serve a model that the catalogue does not know, or under ano
 
 The model access lists still gate everything: a source the lists do not allow is never tried. See [Models and providers](models-and-providers.md).
 
+## Platform operators: routing for AuraTeam's own accounts
+
+Platform operators set the order of AuraTeam's upstream accounts in the admin portal under **Providers & models → Routing**. The page shows each account's health, one preference order (drag a row, or use the arrows), custom rules for a model, a hand-picked set or a family, and the order that serves each model and why. **Test** sends one tiny request through each account of a model; AuraTeam's accounts are billed, so it asks a second time before running. **Simulate outage** shows which account would serve each model if some were down, and calls nothing. Organizations never see these accounts: for them they are one source, AuraTeam.
+
 ## Related
 
 - [Models and providers](models-and-providers.md)

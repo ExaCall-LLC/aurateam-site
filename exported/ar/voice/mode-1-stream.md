@@ -95,7 +95,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/stream-ticket" \
 للمكالمات التي تُجرى من صفحة ويب ثلاثة خيارات:
 
 1. **البث الموضّح أعلاه**، مع `channel: "browser"` في رسالة البدء.
-2. **جلسات المتصفح المباشرة** (`POST /v1/agents/{agent_id}/realtime/session?provider=elevenlabs|openai|openai_live`): تعيد AuraTeam بيانات اعتماد قصيرة الأجل، ويتصل المتصفح بالمحرّك بنفسه. وعلى صفحتك أن تمرّر استدعاءات الأدوات من النموذج إلى `POST /v1/agents/{agent_id}/voice/tools/search_knowledge` و`…/voice/tools/ask_agent` مع `session_id` المُعاد، وأن ترسل المكالمة المكتملة إلى `POST /v1/agents/{agent_id}/voice/calls` لتُحفظ. وفي GPT-Live، يرسل المتصفح بعد ذلك عرض WebRTC الخاص به إلى `POST /v1/agents/{agent_id}/realtime/live/connect`.
+2. **جلسات المتصفح المباشرة** (`POST /v1/agents/{agent_id}/realtime/session?provider=elevenlabs|openai|openai_live`): تعيد AuraTeam بيانات اعتماد قصيرة الأجل، ويتصل المتصفح بالمحرّك بنفسه. وعلى صفحتك أن تمرّر استدعاءات الأدوات من النموذج إلى `POST /v1/agents/{agent_id}/voice/tools/search_knowledge` و`…/voice/tools/ask_agent` (وأدوات [MCP](mcp-tools-in-calls.md) الخاصة بالوكيل، المسمّاة `mcp_…`، إلى `…/voice/tools/mcp`) مع `session_id` المُعاد، وأن ترسل المكالمة المكتملة إلى `POST /v1/agents/{agent_id}/voice/calls` لتُحفظ. وفي GPT-Live، يرسل المتصفح بعد ذلك عرض WebRTC الخاص به إلى `POST /v1/agents/{agent_id}/realtime/live/connect`.
 3. **المحرّك بالأدوار** (`POST /v1/agents/{agent_id}/voice/turn`): أرسل مقطع كلام مسجَّلًا واحدًا (`audio_b64` بصيغة WAV)، واستقبل الإجابة المنطوقة في صورة أحداث Server-Sent Events (`user_transcript` و`audio` و`transcript` و`done` وغيرها). وأرسل `opening: true` للحصول على افتتاحية المكالمة.
 
 تفقّد الصمت، وإنهاء الخط الصامت، وأداة إنهاء المكالمة، والتسجيلات، كلها متاحة في مكالمات البث وفي الوضع 2، لا في جلسات المتصفح المباشرة ولا في مكالمات المحرّك بالأدوار.
+
+تحصل صفحات المتصفح والعملاء الآخرون على الإجراءات نفسها كأحداث: انظر [إجراءات المكالمة في المتصفح](browser-actions.md) (أعلن ما تدعمه الصفحة في `call_control`؛ والانتظار ولوحة المفاتيح على الشاشة وأحداث التحويل والصوت).

@@ -38,6 +38,8 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 - `started_at` و`ended_at` و`duration_seconds`: التوقيت.
 - `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable`.
 - `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة.
+- `resumed_from`: المكالمة التي تتابعها هذه، حين ضغط الوكيل أرقامًا أو شغّل صوتًا وعادت المكالمة (`ended_by: resumed` للجزء الأول). وإلا فارغ.
+- `transfer_leg_seconds`: ثواني ساق التحويل الموصولة (من التسليم حتى نهايتها، وتشمل زمن الرنين)، وتُحتسب للفوترة. فارغ إن لم يكن هناك تحويل.
 - `turns` و`avg_response_ms`: عدد أدوار المتصل، ومتوسط زمن الرد.
 - `transcript`: بالصيغة `[{role, text, at, response_ms}]`؛ حيث `at` عدد الثواني منذ بداية المكالمة، و`response_ms` الزمن بين آخر كلمة قالها المتصل وأول صوت صدر عن الوكيل.
 - `variables`: قيم المتغيرات العامة ومصدر كل منها.

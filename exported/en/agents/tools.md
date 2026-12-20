@@ -61,6 +61,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
 
 `transport` is `sse` (default) or `streamable-http`. `GET /v1/mcp-servers/{server_id}/tools` shows the tools the server offers.
 
+### From a qLink connection
+
+Business apps (Zoho Desk, Zoho CRM, HubSpot) are connected through qLink and used as an MCP server by reference: see [Business apps through qLink](mcp-connections.md).
+
 ### From the MCP catalog
 
 `GET /v1/mcp/catalog` lists published MCP servers (filters `category`, `search`, `auth_type`, `featured`). Connect one to a workspace:

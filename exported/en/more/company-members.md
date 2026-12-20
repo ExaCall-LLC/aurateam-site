@@ -142,6 +142,24 @@ After linking a company or switching this on, ask AuraTeam to register the exist
 This is switched on per organization by AuraTeam (the organization setting `companies.record_access_enabled`, off by
 default); until it is on, nothing above applies.
 
+## Your team in Studio: people and roles follow qAuth
+
+For an organization or company that signs in through qAuth, the **Team** page in Studio shows qAuth's own people screens: an
+**Owner** or an admin adds people (an invitation by email), gives or changes their roles, and removes them there. qAuth
+decides who may manage which organization, and nobody can give a role they do not hold. AuraTeam keeps no separate list for
+these people:
+
+- **Added or given a role:** the person has the matching access on their next request after the permission check (at most a
+  minute), with no step in AuraTeam.
+- **Role changed or removed:** the new access, or none, applies the same way. A person who is no longer a member gets
+  `403 IDENTITY_NO_ACCESS`, and an ended sign-in is `401`.
+- **Personal API keys** (made by `aurateam login`), **enrolled nodes and devices** and **open run streams** stop for a person
+  who is no longer a member of any of your qAuth organizations; AuraTeam checks about every 15 minutes (setting **Member check
+  interval**; open streams every minute, **Stream access re-check**), and they work again if the person is added back or signs
+  in again.
+- A company **without** its own qAuth organization still uses the member list on this page (a person added in qAuth does not
+  reach it): link the company to its own organization, or have it share your tenant organization, so qAuth alone decides.
+
 ## Rules and errors
 
 - A company always keeps at least one admin: removing or demoting the last one is `409 LAST_COMPANY_ADMIN`. Make

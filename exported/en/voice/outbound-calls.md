@@ -1,0 +1,69 @@
+# Outbound calls: start a call from your app
+
+Your app can ask an agent to call someone now: `POST /v1/voice/outbound-calls`. The agent speaks to the person like on any phone call, and the call is billed per second like an inbound one. Campaigns, call lists and multi-step retries are your app's job, on top of this API.
+
+Starting or cancelling a call needs an admin, an owner or a builder (a plain `voice:write` key or a member cannot: a call spends money). Outbound calls are **API only**: no agent can start a call by itself, so nobody can talk an agent into calling a number.
+
+## Switch it on
+
+1. The platform operator turns outbound calls on (platform setting `voice.outbound_enabled`, off by default) and has set the carrier (platform settings `voice.outbound_carrier_trunk` and the carrier's address in `voice.carrier_trunk`: AuraTeam then makes the carrier connection on each company's phone network account by itself; without a carrier, outbound calls are unavailable), and your company must have its phone network account (see [Phone numbers and SIP](phone-and-sip.md)).
+2. The agent must allow it: `config.voice.outbound` = `{"enabled": true}`.
+3. Your organization registers the numbers your company may show as its **caller ID** (below).
+
+## Start a call
+
+```json
+POST /v1/voice/outbound-calls
+
+{"idempotency_key": "order-7781", "agent_id": "…", "to": "+966 50 123 4567", "caller_id": "+966 11 555 0000", "variables": {"customer_name": "Sara"}}
+```
+
+| Field | Meaning |
+|---|---|
+| `agent_id` | The agent that makes the call. |
+| `to` | The number, with its country code. |
+| `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
+| `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
+| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. |
+
+The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
+
+`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+
+## Results arrive as call events
+
+| Event | When |
+|---|---|
+| `call.started` | The person answered and the agent's call began. |
+| `call.ended`, `call.analyzed` | As for any call: duration, cost, analysis. |
+| `call.failed` | The call never connected. `ended_by` is `no_answer`, `busy` or `failed`; nothing is billed. The call also shows in the call log. |
+
+## Caller ID: only numbers your company holds
+
+**For your organization's administrators:** AuraTeam does not verify that a number you register is yours; whoever registers a caller ID answers for it, and an organization admin can register any number for any of its companies. Showing a number you do not own is spoofing, so AuraTeam only dials from numbers your **organization registered for your company** (`POST /v1/companies/{company_id}/caller-ids`, an organization admin; a company cannot add its own). `GET /v1/voice/caller-ids` shows your company the list. Anything else is refused with `OUTBOUND_CALLER_ID_NOT_ALLOWED` before anything is dialled. One number can be the company's default.
+
+## Guards
+
+Every guard is a setting. The platform sets the ceiling, your organization can tighten it (organization setting `voice.outbound_guards`) and your company can tighten it further (`PUT /v1/voice/outbound-policy`). **The most restrictive value wins**; a looser value is ignored. `GET /v1/voice/outbound-policy` shows your values and what applies now.
+
+| Guard | Meaning | Refusal |
+|---|---|---|
+| `allowed_countries` | Dial prefixes a call may go to (country codes). Empty at platform level: none. | `OUTBOUND_DESTINATION_REFUSED` |
+| `blocked_prefixes` | Prefixes never dialled; they win over the allowed ones. | `OUTBOUND_DESTINATION_REFUSED` |
+| `calling_hours` | When people may be called, in the time zone named in it (a window that names none is read in the platform's calling time zone, Asia/Riyadh by default, never UTC; a bad time zone or span is refused on save) (`{"timezone": "Asia/Riyadh", "sun": [["09:00","21:00"]], …}`). Every layer's window must be open. | `OUTBOUND_OUTSIDE_HOURS` |
+| `max_concurrent` | Calls ringing or in progress at once, per company. | `OUTBOUND_CONCURRENCY_LIMIT` (429) |
+| `max_per_minute` | Calls started per minute, per company. | 429 rate limit |
+| `daily_cost_limit` | The most the company's outbound calls may cost in a day (the platform ships a limit; 0 = none). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
+| `max_call_seconds`, `ring_timeout_seconds` | Longest call, and how long the phone rings. | |
+
+Also checked: the number must be a phone number (`OUTBOUND_DESTINATION_INVALID`), AuraTeam credit must not be used up (`CREDIT_EXHAUSTED`), and the number must not be on your **do-not-call list**.
+
+## Do-not-call list
+
+Numbers are compared written one way: the trunk `0` after the country code is dropped, so `+966501234567` and `+9660501234567` are one entry. When your organization adds a number your company had already listed, it becomes the organization's and the company cannot remove it.
+
+`GET/POST /v1/voice/do-not-call` (up to 1000 numbers a request) and `DELETE /v1/voice/do-not-call/{id}`. Your organization can supply numbers for a company (`POST /v1/companies/{company_id}/do-not-call`); the company cannot remove those (`DO_NOT_CALL_TENANT`). A listed number is refused with `OUTBOUND_DO_NOT_CALL`.
+
+## Answering-machine detection
+
+Not available: AuraTeam does not detect answering machines on outbound calls. The agent hears whatever answers.
