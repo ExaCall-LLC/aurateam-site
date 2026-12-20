@@ -71327,6 +71327,10 @@
             "title": "Destination Kind",
             "description": "Destination kind",
             "example": "example_destination_kind"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/PhoneRouting",
+            "description": "Whether calls to this number are routed to its agent, and why not"
           }
         },
         "type": "object",
@@ -71338,7 +71342,8 @@
           "is_default_outbound",
           "enabled",
           "effective_caller_id",
-          "destination_kind"
+          "destination_kind",
+          "routing"
         ],
         "title": "PhoneCompanyNumberView"
       },
@@ -71660,6 +71665,10 @@
             "description": "Destination kind",
             "example": "example_destination_kind"
           },
+          "routing": {
+            "$ref": "#/components/schemas/PhoneRouting",
+            "description": "Whether calls to this number are routed to its agent, and why not"
+          },
           "created_at": {
             "anyOf": [
               {
@@ -71684,7 +71693,8 @@
           "label",
           "effective_caller_id",
           "enabled",
-          "destination_kind"
+          "destination_kind",
+          "routing"
         ],
         "title": "PhoneNumberView"
       },
@@ -71728,6 +71738,60 @@
           "problems"
         ],
         "title": "PhoneNumbersAdded"
+      },
+      "PhoneRouting": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "routed",
+              "not_routed"
+            ],
+            "title": "State",
+            "description": "Whether a call to this number reaches its agent now",
+            "example": "example_state"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "trunk_off",
+                  "trunk_not_ready",
+                  "number_off",
+                  "not_assigned",
+                  "no_agent",
+                  "not_allotted",
+                  "network_rules_pending",
+                  "network_rules_failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why a call does not reach an agent (null when routed)"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "The reason in plain words",
+            "example": "Hello, how can you help me?"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "PhoneRouting"
       },
       "PhoneTrunkConnection": {
         "properties": {
@@ -72243,6 +72307,13 @@
             "title": "Unassigned Message",
             "description": "Unassigned message"
           },
+          "shared_carrier": {
+            "type": "boolean",
+            "title": "Shared Carrier",
+            "description": "This trunk's calls arrive over a carrier shared with other tenants: its numbers work only once the platform has allotted them to your account",
+            "default": false,
+            "example": true
+          },
           "number_count": {
             "type": "integer",
             "title": "Number Count",
@@ -72698,6 +72769,13 @@
             ],
             "title": "Unassigned Message",
             "description": "Unassigned message"
+          },
+          "shared_carrier": {
+            "type": "boolean",
+            "title": "Shared Carrier",
+            "description": "This trunk's calls arrive over a carrier shared with other tenants: its numbers work only once the platform has allotted them to your account",
+            "default": false,
+            "example": true
           },
           "number_count": {
             "type": "integer",

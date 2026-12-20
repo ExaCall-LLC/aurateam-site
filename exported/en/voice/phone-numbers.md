@@ -80,7 +80,11 @@ already existed (`existing`) and what could not be used (`problems`, with the re
 number can carry its own `caller_id`, a `label`, and be switched off. On a `custom` trunk the caller ID is: the number's
 own, else the trunk's default, else the number itself.
 
-`GET /v1/phone-numbers` lists every number of the tenant (filter by `trunk_id`, `company_id` or `unassigned=true`).
+`GET /v1/phone-numbers` lists every number of the tenant (filter by `trunk_id`, `company_id` or `unassigned=true`). Every
+number carries `routing`: `{"state": "routed" | "not_routed", "reason": ..., "message": ...}`, whether a call to it reaches
+its agent now. The `reason` of a number that is not routed is one of `trunk_off`, `trunk_not_ready` (the connection is not
+ready yet), `number_off`, `not_assigned`, `no_agent`, `not_allotted` (the trunk is on a carrier connection shared with other accounts, so a number works only after the platform has allotted it to your account: typing a number does not claim it; a trunk the platform has marked as your own phone system, `shared_carrier: false`, needs no allotment), `network_rules_pending` (the phone network is still being set up for the number) or `network_rules_failed` (the phone network could not be set up for
+the number yet; it is tried again by itself).
 
 ## Assign a number to a company and an agent
 
@@ -122,6 +126,29 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-
 ```
 
 It must be one of that company's own enabled numbers (404 otherwise); `null` clears it.
+
+## Receiving calls on a number
+
+When someone dials a number saved on one of your trunks, the call is answered by the agent the number is assigned to. There is
+nothing to set up beyond the steps above: assigning, unassigning, switching off or deleting a number takes effect on the next
+call.
+
+| The number is... | The caller hears |
+|---|---|
+| assigned to a company **and** an agent, switched on, on a trunk that is ready | the agent |
+| saved, but not assigned to a company or an agent, or switched off | the trunk's `unassigned_action`: busy, or your spoken `unassigned_message` |
+| not saved on any trunk of yours, or the trunk is switched off | the call is refused |
+
+The number can be dialled in any form: `966115062590`, `+966115062590`, `00966115062590`, or the national form `0115062590` (the
+trunk's `national_code` says which country code it is). An `ip` trunk's phone system dials the **technical prefix** shown in its
+connection details first. A number of one tenant never reaches another tenant, even when both saved the same digits.
+
+Your carrier must send the calls for the number to the address in the trunk's connection details (`host`). To move a number you
+already receive through a company's own address, assign it here, point the carrier at the new address, test a call, then delete
+the old voice address.
+
+Only numbers made of digits can be dialled in from the phone network; an extension written with letters is for outbound
+use and for your own phone system.
 
 ## A company's numbers
 
