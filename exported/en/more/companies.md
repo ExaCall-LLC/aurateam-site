@@ -129,12 +129,12 @@ curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
                   "recordings:read", "runs:write", "requests:answer", "requests:read"]}'
 ```
 
-- **Name the scopes.** List the work scopes the key needs. `all:all` and a scope granted only by name (such as
+- **Name the scopes.** List the work scopes the key needs. `all:all`, a governance scope (`providers:write`, `org:admin`, ...) and a scope granted only by name (such as
   `secrets:read`) are refused with `403 INSUFFICIENT_SCOPE`, and the answer's `fields.scopes` names the refused scope.
 - **Limits.** The role can't be higher than the tenant key's own. The company (or workspace or project) must belong to
   your organization, or the answer is `404`. A key with no company, workspace or project still holds governance scopes
-  only: asking for work scopes on it is `422 INVALID_SCOPES`. A tenant-level *person* still can't do this.
-- **Audited.** The new key is written to the audit log like any other, and refusals are logged.
+  only: asking for any work scope on it is `422 INVALID_SCOPES`. A suspended or deleting company (also for a workspace or project in it) gets `409 COMPANY_NOT_ACTIVE`. A tenant-level *person* still can't do this.
+- **Audit and logs.** Creating the new key is written to the audit log like any other. Refusals are written to the service log only (`api_key_create_refused`), not to the audit log.
 
 **A company admin makes keys for their company**, from inside it:
 
