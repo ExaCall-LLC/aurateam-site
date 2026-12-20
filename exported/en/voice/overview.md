@@ -14,7 +14,7 @@ Set the engine with `config.voice.provider`. If it is empty, the platform defaul
 | Pipeline | `cascade` | Speech-to-text, then your agent, then text-to-speech, each a separate step you choose. | Full control of each step, word-exact pronunciation rules. |
 | Turn-based | `turn` | One recorded utterance in, one spoken answer out, from an audio model. | Simple browser push-to-talk. |
 
-Each engine needs its provider configured on the platform (ElevenLabs for Eleven Realtime, OpenAI for OpenAI Realtime and GPT-Live, the chosen STT and TTS providers for the Pipeline). `GET /v1/voice/catalog` shows which engines are ready for your org, and their models and voices.
+Each engine needs its provider configured on the platform (ElevenLabs for Eleven Realtime, OpenAI for OpenAI Realtime and GPT-Live, the chosen STT and TTS providers for the Pipeline). `GET /v1/voice/catalog` shows which engines are ready for your org, and their models and voices. An owner or admin acting for the whole organization (not inside one company) can read it too, for the Providers screen: it then lists the engines, models and built-in voices only, never a company's custom voices, and it cannot name an agent or a workspace.
 
 ### Per-engine settings on the agent
 
