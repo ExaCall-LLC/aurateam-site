@@ -181,7 +181,7 @@
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used before with another amount | استُخدم مفتاح التكرار هذا من قبل بمبلغ مختلف |
-| `IDENTITY_UNAVAILABLE` | qAuth can't be reached; try again shortly | تعذّر الوصول إلى qAuth؛ أعد المحاولة بعد قليل |
+| `IDENTITY_UNAVAILABLE` | The sign-in service can't be reached; try again shortly | تعذّر الوصول إلى خدمة الدخول؛ أعد المحاولة بعد قليل |
 | `IDP_ORG_ALREADY_LINKED` |  |  |
 | `INTERNAL_ERROR` | Something went wrong on our end. | حدث خطأ من جانبنا. |
 | `INVALID_ALIAS` | An alias is 1-63 lower-case letters, digits or dashes, starting with a letter | الاسم المستعار مكوّن من 1 إلى 63 حرفًا لاتينيًا صغيرًا أو رقمًا أو شرطة، ويبدأ بحرف |
@@ -282,7 +282,6 @@
 | `NO_FIRST_ADMIN` | This tenant was created without a first admin | أُنشئت هذه المؤسسة بلا مدير أول |
 | `NO_PENDING_INVITATION` | There is no pending invitation to cancel | لا توجد دعوة معلّقة لإلغائها |
 | `NO_PENDING_INVITATION` | There is no pending invitation to resend | لا توجد دعوة معلّقة لإعادة إرسالها |
-| `NO_PENDING_INVITATION` | qAuth has no pending invitation to resend | لا توجد دعوة معلّقة في qAuth لإعادة إرسالها |
 | `NO_TEST_SCENARIOS` | The agent has no active test scenarios to run | لا توجد للوكيل سيناريوهات اختبار نشطة لتشغيلها |
 | `NUMBER_ASSIGNED` | Unassign this number from its company before deleting it | ألغِ إسناد هذا الرقم من شركته قبل حذفه |
 | `NUMBER_DISABLED` | A disabled number cannot be the default outbound number | لا يجوز أن يكون الرقم المعطّل هو الرقم الافتراضي للمكالمات الصادرة |

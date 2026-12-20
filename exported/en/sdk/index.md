@@ -339,7 +339,7 @@ await aurateam.companies.idpLinks.list(company.data.id, { status: "active" });
 await aurateam.companies.idpLinks.revoke(company.data.id, link.data.id, { reason: "customer left" });
 ```
 
-AuraTeam's API refuses qAuth credentials: a qAuth API key or personal access token (`qak_…`) answers
+AuraTeam's API refuses sign-in credentials: an API key or personal access token made for sign-in (`qak_…`) answers
 `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
 
 ## Browser sign-in for a program on someone's computer (`auth.device`)
@@ -381,16 +381,16 @@ computer's earlier one; past the person's allowance, approval and collection ans
 `400 INVALID_GRANT` (unknown or already used). Approval answers `403 NO_CODING_PERMISSIONS` when the person holds none
 of the key's scopes. New, additive: API keys gain `owner_user_id` (set for a person's own key); no breaking change.
 
-## People signed in through qAuth: the context header (coming)
+## People signed in with single sign-on: the context header (coming)
 
 SDK calls with an API key (`at_…`) need nothing new. A **person's** sign-in token from AuraTeam's identity provider
-(qAuth, `https://id.aurateam.ai`) will also name the context it acts in, in the `X-AuraTeam-Context` header:
+(single sign-on, `https://id.aurateam.ai`) will also name the context it acts in, in the `X-AuraTeam-Context` header:
 `platform`, a tenant (organization) id or a company id. Without it such a call answers `400 CONTEXT_REQUIRED`.
 Not switched on yet (company layer ID1, identity.md); until it is, people keep using
 AuraTeam's own tokens and no header is needed.
 
-What a person may do comes from their permission keys in qAuth for that context: a missing permission answers
-`403 INSUFFICIENT_SCOPE`, no access in the context `403 IDENTITY_NO_ACCESS`, a session that ended `401`, and qAuth
+What a person may do comes from their permission keys for that context: a missing permission answers
+`403 INSUFFICIENT_SCOPE`, no access in the context `403 IDENTITY_NO_ACCESS`, a session that ended `401`, and the sign-in service
 unreachable `503 IDENTITY_PROVIDER_UNAVAILABLE` (retry). The contexts a person may name come from
 `auth.contexts.list` (`GET /v1/auth/contexts`, no context header needed):
 
@@ -400,7 +400,7 @@ from aurateam_sdk import AuraTeam
 aurateam = AuraTeam(api_key=person_access_token)  # sent as the bearer token
 for context in aurateam.auth.contexts.list():
     print(context.kind, context.id, context.name)  # platform | tenant | company
-    print(context.idp_org_id)  # the qAuth organization it is linked to; None for AuraTeam's own sign-in
+    print(context.idp_org_id)  # the sign-in organization it is linked to; None for AuraTeam's own sign-in
 ```
 
 ```ts

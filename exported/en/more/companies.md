@@ -31,7 +31,7 @@ calls, artifacts, tools, models) happens inside a company.
   fallback and no tenant-wide access to company data: being a tenant admin or owner gives none.
 - **Signing in with a password.** The person names the company in the `X-AuraTeam-Context` header (a company id).
   Naming a company they are not a member of answers `404 Company not found`: the header never grants access.
-- **Signing in with single sign-on (qAuth).** The company's own linked qAuth organization answers, and AuraTeam
+- **Signing in with single sign-on.** The company's own linked sign-in organization answers, and AuraTeam
   records the person as a member with the role from that organization.
 - **What a role may do.** An `admin` has every company scope; a `builder` everything except administration (and passes
   the builder routes: skills, tools, webhooks, memory and the like); a `member` reads and runs agents, without API keys
@@ -39,7 +39,7 @@ calls, artifacts, tools, models) happens inside a company.
 - **A person can be both**, for example tenant admin and admin of the company ExaCall. They switch between the tenant
   view and the company.
 - **The default company can use the tenant's own sign-in organization.** Your tenant's default company (for example
-  ExaCall) may work in the same qAuth organization as the tenant, which then holds both levels. Which view you get
+  ExaCall) may work in the same sign-in organization as the tenant, which then holds both levels. Which view you get
   depends on the permissions you hold there, not on the organization alone: **Tenant** permissions open the tenant view
   (governance only) and **Company** permissions open the company. Someone with Company permissions only (a company admin
   such as Hesham) sees only the company in the switcher, and the tenant view answers `403 TENANT_GOVERNS_ONLY`. Someone
@@ -168,8 +168,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
   `companies.company_keys_enabled` is on; until then creating one answers `409 COMPANY_KEYS_DISABLED`. Workspace
   keys and tenant keys are not affected.
 
-**qAuth credentials are not accepted.** AuraTeam's API takes AuraTeam keys (`at_…`) and people's sign-in tokens. A
-qAuth API key or personal access token (`qak_…`) answers `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
+**Sign-in credentials are not accepted.** AuraTeam's API takes AuraTeam keys (`at_…`) and people's sign-in tokens. A
+sign-in API key or personal access token (`qak_…`) answers `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
 
 ## Create a company
 
@@ -303,13 +303,13 @@ of the sidebar.
 | `403 COMPANY_NOT_ACTIVE` | A company key (or ticket) of a company being deleted. |
 | `409 COMPANY_NOT_ACTIVE` | Create key: the company is not active. |
 | `409 COMPANY_KEYS_DISABLED` | Create key: company keys are not switched on yet on this platform. |
-| `401 CREDENTIAL_TYPE_NOT_ACCEPTED` | A qAuth API key or personal access token (`qak_…`) sent to AuraTeam. |
+| `401 CREDENTIAL_TYPE_NOT_ACCEPTED` | An API key or personal access token made for sign-in (`qak_…`) sent to AuraTeam. |
 | `403 TENANT_GOVERNS_ONLY` | A tenant-level caller (a tenant admin acting in the organization, or a tenant-wide key) called a work route, or named a company, workspace or project when creating a key. Work inside a company you are a member of. |
 | `422 INVALID_SCOPES` | Creating a tenant-wide key with a scope that is not a governance scope. |
 | `409 MEMBER_EXISTS` | Add member: the person is already a member of the company (also when two calls race). |
 | `403 SELF_ADD_REFUSED` | A tenant admin tried to add themselves to a company. Only the first admin of a company with no admin may be added this way. |
 | `403 FIRST_ADMIN_ONLY` | A tenant-wide key added someone other than the first admin of a company that has no admin. |
-| `409 MEMBERS_MANAGED_EXTERNALLY` | Add a member to a company that signs in through its own qAuth organization: manage its people in qAuth. |
+| `409 MEMBERS_MANAGED_EXTERNALLY` | Add a member to a company that signs in through its own sign-in organization: manage its people on Studio's Team page. |
 | `409 LAST_COMPANY_ADMIN` | Remove or demote the last admin of a company. |
 | `403 TENANT_LEVEL_ONLY` | A tenant-level row asked for (`"company_id": null`) by a company caller, or a tenant-level row or tenant-created webhook endpoint changed by one. |
 | `404` | A row of another company than the one the call acts in (a company key's included), an `X-AuraTeam-Context` naming a company that is not yours, or an attachment that would link two companies. |

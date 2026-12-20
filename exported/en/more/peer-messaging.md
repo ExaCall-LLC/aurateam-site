@@ -81,7 +81,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/alpha/inbox/ack" -H "Authorization:
   -H "X-AuraTeam-Peer: $TOKEN" -H "Content-Type: application/json" -d '{"ids": ["pm_…"], "outcome": "done"}'
 ```
 
-- **Addresses:** `builder` (a role of your project), `builder@qauth` (a role of another project, a slug or project id),
+- **Addresses:** `builder` (a role of your project), `builder@other-project` (a role of another project, a slug or project id),
   `session:ps_…`, or `person:<user id>` (a signed-in person of your organization; see *People* below). Text is at most 16 KB (UTF-8 bytes). A repeated `idempotency_key` of the same sender returns the
   first message.
 - **A single role** resolves at read time to its current holder: mail sent while nobody holds the role waits, and when

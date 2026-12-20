@@ -98,7 +98,7 @@ The response contains the full key in `data.key`. **It is shown only once.** Sto
 - `GET /v1/api-keys` lists keys. `DELETE /v1/api-keys/{key_id}` revokes one at once.
 - You cannot create a key with a higher role than your own.
 - A workspace key can only create keys for its own workspace, and a company key for its own company.
-- qAuth API keys and personal access tokens (`qak_…`) are not accepted: `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
+- API keys and personal access tokens made for sign-in (`qak_…`) are not accepted: `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
 - A **tenant-wide key** (no company, workspace or project) governs only: its scopes are limited to `org`, `companies`, `api_keys`, `providers` and `audit`. Creating one with a work scope is `422 INVALID_SCOPES`, and a tenant-level caller naming a company, workspace or project in the body gets `403 TENANT_GOVERNS_ONLY`. Work keys (company, workspace, project) are made inside a company: a company admin makes keys for their company ([Company API keys](../more/companies.md#company-api-keys)).
 - A key never has the `owner` role. Owner-only actions need a signed-in owner.
 
