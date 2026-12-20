@@ -54,6 +54,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [The call briefing: what your agent knows about each call](voice/call-briefing.md)
 - [Call actions in a browser: end call, keypad, hold, transfer, sounds](voice/browser-actions.md)
 - [Outbound calls: start a call from your app](voice/outbound-calls.md)
+- [Phone numbers and routing: trunks, numbers and assignment](voice/phone-numbers.md)
 - [Calling a phone menu: the agent presses the keys](voice/phone-menus.md)
 
 ## Calls

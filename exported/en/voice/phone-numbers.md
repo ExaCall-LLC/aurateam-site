@@ -1,0 +1,117 @@
+# Phone numbers and routing: the tenant's trunks, numbers and assignment
+
+A tenant that connects its own phone systems manages its **phone trunks** and the **numbers** on them in one place, then
+gives each number to a company and, optionally, to one of that company's agents. A company never adds or claims a number:
+it sees the numbers assigned to it, read only.
+
+This page is for the **tenant administrator** (an owner or admin working at the tenant level). Companies read their own
+numbers (see [A company's numbers](#a-companys-numbers)).
+
+## Trunks
+
+A **trunk** is one phone connection of the tenant: a phone system, a SIP provider or a carrier account. Today a trunk is
+`custom`: you type its numbers. (A trunk that fetches its numbers from an account, such as ExaCall, Plivo or Twilio, comes in a
+later version; creating one now answers 422.)
+
+```bash
+curl -X POST https://api.aurateam.ai/v1/phone-trunks \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"name": "Riyadh PBX", "method": "ip", "host": "203.0.113.10", "transport": "tcp"}'
+```
+
+| Field | Meaning |
+|---|---|
+| `name` | A name for people, unique in the tenant (capital letters do not matter). |
+| `method` | How calls on the trunk are recognised: `domain` (they arrive at the tenant's own address; the default), `ip` (by the phone system's public IPv4 address `host` and `port`; two trunks of one tenant cannot share an address) or `password` (the phone system registers with a username and a password made for it). |
+| `transport` | `udp`, `tcp` or `tls`. Only `tls` is encrypted; the answer says so. Left out: the platform default. |
+| `max_calls` | Most calls at once. Left out: the platform default. |
+| `caller_id` | The trunk's default caller ID, sent as you typed it. The receiving phone system or carrier may replace it. Empty: each call shows the number it leaves from. |
+| `destination_kind` | `network` (the phone network: the country, calling-hours and do-not-call guards apply) or `pbx` (a private phone system: the destination is free text, sent as written, and those three guards do not apply). Credit, limits, call records and the keypad apply to both. |
+| `destination_format` | How a dialled phone number is written: `as_given`, `plus` (with `+`), `no_plus` (without `+`) or `national` (the country code in `national_code` removed). `destination_prefix` goes in front of every destination. |
+| `unassigned_action` | What a caller hears on a number nobody is assigned to: `busy` (the default) or `message` (with `unassigned_message`). Never silence. |
+
+Every field has a default chosen for you; the platform defaults are settings an administrator can change. A trunk can be
+switched off (`enabled: false`) and changed later with `PATCH /v1/phone-trunks/{id}`; how it is recognised never changes
+(make another trunk). A trunk is removed with `DELETE`, once none of its numbers is assigned.
+
+A `password` trunk's answer holds the `username` and the `password` **once**. Only a fingerprint of the password is kept:
+if it is lost, make a new one with `POST /v1/phone-trunks/{id}/rotate-credentials`.
+
+## Numbers
+
+A number is **free text**: an extension, a local number or a public number, in any format. It only has to be unique
+**inside its trunk**, so the same number may appear on several trunks. Two spellings of one phone number
+(`+966 11 506 2590`, `00966115062590`) count as the same number.
+
+```bash
+curl -X POST https://api.aurateam.ai/v1/phone-trunks/$TRUNK/numbers \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"numbers": "966115062590\n966115062591\n1001, 1002", "label": "Riyadh office"}'
+```
+
+Paste a block (one number per line, or separated by commas) or send a list. The answer lists what was `added`, what
+already existed (`existing`) and what could not be used (`problems`, with the reason); nothing is dropped silently. A
+number can carry its own `caller_id`, a `label`, and be switched off. On a `custom` trunk the caller ID is: the number's
+own, else the trunk's default, else the number itself.
+
+`GET /v1/phone-numbers` lists every number of the tenant (filter by `trunk_id`, `company_id` or `unassigned=true`).
+
+## Assign a number to a company and an agent
+
+```bash
+curl -X PUT https://api.aurateam.ai/v1/phone-numbers/$NUMBER/assignment \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"company_id": "<company id>", "agent_id": "<agent id>"}'
+```
+
+- The agent must belong to that company (otherwise 404). `GET /v1/phone-numbers/agents?company_id=...` lists the agents
+  a number may be given to, with their ids and names only.
+- `agent_id` may stay empty: the number then belongs to the company without an agent yet.
+- Moving a number to another company, or unassigning it (`"company_id": null`), clears its agent and, if it was, the
+  company's default outbound number. A number that is assigned cannot be deleted.
+
+### The company's default outbound number
+
+> Routing calls by these numbers (inbound to the assigned agent, outbound from the chosen number) is switched on in a following release. Until then, numbers and assignments are stored and shown, and outbound calls keep using the platform's carrier setting.
+
+An outbound call always leaves from one of the company's assigned numbers, and that number's trunk is the route. When a
+request and its agent name no number, the company's **default outbound number** is used:
+
+```bash
+curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-outbound \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"number_id": "<number id>"}'
+```
+
+It must be one of that company's own numbers (404 otherwise); `null` clears it.
+
+## A company's numbers
+
+A company reads the numbers assigned to it with `GET /v1/voice/numbers`: the number, its label, the trunk's name, the agent
+it is given to, whether it is the default outbound number and the caller ID it shows. It cannot add, change or claim one.
+Ask your tenant administrator.
+
+## Who can do what
+
+| | Tenant administrator | Company |
+|---|---|---|
+| Trunks and their numbers | create, change, delete | none (403) |
+| Assign a number, choose the default outbound number | yes | none |
+| See numbers | all of the tenant's | its own, read only |
+
+Another tenant's trunks and numbers are never visible (404).
+
+## Errors
+
+| Code | When |
+|---|---|
+| `TRUNK_NAME_IN_USE` (409) | The name is taken in your tenant. |
+| `TRUNK_ADDRESS_IN_USE` (409) | Another `ip` trunk already receives calls from that address. |
+| `TRUNK_LIMIT`, `TRUNK_NUMBER_LIMIT` (409) | The tenant's trunk limit, or a trunk's number limit, is reached (platform settings). |
+| `TOO_MANY_NUMBERS` (422) | A pasted list is longer than the platform allows at once. |
+| `NUMBER_ASSIGNED`, `TRUNK_HAS_ASSIGNED_NUMBERS` (409) | Unassign first. |
+| `NUMBER_DISABLED` (409) | A disabled number cannot be a company's default outbound number. |
+| `TRUNK_HAS_NO_PASSWORD` (409) | Only a `password` trunk has a password to replace. |
+
+Studio shows the same screens under **Phone connections**: trunks with their numbers, bulk paste, labels, on and off,
+caller IDs, assignment to a company and an agent, and each company's default outbound number.

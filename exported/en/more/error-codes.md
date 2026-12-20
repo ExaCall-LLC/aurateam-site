@@ -283,6 +283,10 @@ This page is generated from the code; it is not edited by hand.
 | `NO_PENDING_INVITATION` | There is no pending invitation to resend | لا توجد دعوة معلّقة لإعادة إرسالها |
 | `NO_PENDING_INVITATION` | qAuth has no pending invitation to resend | لا توجد دعوة معلّقة في qAuth لإعادة إرسالها |
 | `NO_TEST_SCENARIOS` | The agent has no active test scenarios to run | لا توجد للوكيل سيناريوهات اختبار نشطة لتشغيلها |
+| `NUMBER_ASSIGNED` | Unassign this number from its company before deleting it | ألغِ إسناد هذا الرقم من شركته قبل حذفه |
+| `NUMBER_DISABLED` | A disabled number cannot be the default outbound number | لا يجوز أن يكون الرقم المعطّل هو الرقم الافتراضي للمكالمات الصادرة |
+| `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
+| `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
@@ -365,6 +369,7 @@ This page is generated from the code; it is not edited by hand.
 | `REQUEST_TOO_LARGE` | Request body exceeds the {limit} byte limit for this endpoint. | يتجاوز جسم الطلب الحد المسموح به لهذه النقطة وهو {limit} بايت. |
 | `RESOURCE_NOT_FOUND` | API key '{key_id}' not found | لم يُعثر على مفتاح API '{key_id}' |
 | `RESOURCE_NOT_FOUND` | Agent '{agent_id}' not found | الوكيل '{agent_id}' غير موجود |
+| `RESOURCE_NOT_FOUND` | Agent '{agent_id}' not found in this company | الوكيل '{agent_id}' غير موجود في هذه الشركة |
 | `RESOURCE_NOT_FOUND` | Agent '{agent_id}' not found in this project's workspace | الوكيل '{agent_id}' غير موجود في مساحة عمل هذا المشروع |
 | `RESOURCE_NOT_FOUND` | Agent '{id}' not found | الوكيل '{id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Agent is not assigned to this workspace | الوكيل غير معيَّن لمساحة العمل هذه |
@@ -416,6 +421,9 @@ This page is generated from the code; it is not edited by hand.
 | `RESOURCE_NOT_FOUND` | Person '{user_id}' not found | الشخص '{user_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Person '{wanted}' not found | الشخص '{wanted}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Person not found | الشخص غير موجود |
+| `RESOURCE_NOT_FOUND` | Phone number '{number_id}' is not assigned to this company | رقم الهاتف '{number_id}' غير مُسند إلى هذه الشركة |
+| `RESOURCE_NOT_FOUND` | Phone number '{number_id}' not found | رقم الهاتف '{number_id}' غير موجود |
+| `RESOURCE_NOT_FOUND` | Phone trunk '{trunk_id}' not found | خط الهاتف '{trunk_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Platform admin '{admin_id}' not found | لم يُعثر على مسؤول المنصّة '{admin_id}' |
 | `RESOURCE_NOT_FOUND` | Preference '{key}' not found | لم يُعثر على التفضيل '{key}' |
 | `RESOURCE_NOT_FOUND` | Project '{project_id}' not found in this company | المشروع '{project_id}' غير موجود في هذه الشركة |
@@ -619,6 +627,7 @@ This page is generated from the code; it is not edited by hand.
 | `TOO_MANY_ALIASES` | An agent may have at most {cap} aliases; remove one or move an existing one | يمكن أن يكون للوكيل {cap} اسمًا مستعارًا على الأكثر؛ احذف أحدها أو انقل اسمًا موجودًا |
 | `TOO_MANY_ATTACHMENTS` | At most {max_count} attachments per message | الحد الأقصى {max_count} مرفقات لكل رسالة |
 | `TOO_MANY_COMPUTERS` | You already have {limit} connected computers: disconnect one (Settings → Connected computers) first | لديك بالفعل {limit} من الحواسيب المتصلة. افصل أحدها أولًا (الإعدادات ← الحواسيب المتصلة) |
+| `TOO_MANY_NUMBERS` | Add up to {value} numbers at a time | أضف حتى {value} رقمًا في المرة الواحدة |
 | `TRANSCRIPTION_NOT_LABELLABLE` | Transcription '{transcription_id}' has no finished segments to label (status: {status}) | لا يحتوي النص المفرَّغ '{transcription_id}' على مقاطع مكتملة لوضع التسميات عليها (الحالة: {status}) |
 | `TRANSCRIPTION_NOT_QUEUED` | The transcription could not be queued; try again | تعذّر وضع النسخ النصي في الطابور؛ أعد المحاولة |
 | `TRANSCRIPTION_QUEUE_FULL` | Too many transcriptions are waiting; try again shortly | هناك عدد كبير جدًا من عمليات النسخ النصي بالانتظار؛ حاول مرة أخرى بعد قليل |
@@ -629,14 +638,19 @@ This page is generated from the code; it is not edited by hand.
 | `TRIGGER_TARGET_UNAVAILABLE` | The trigger cannot run now | لا يمكن تشغيل المشغّل الآن |
 | `TRUNKS_ARE_COMPANY_LEVEL` | SIP trunks belong to the company: use a company-level key | خطوط SIP تتبع الشركة: استخدم مفتاحًا على مستوى الشركة |
 | `TRUNKS_NOT_AVAILABLE` | SIP trunks are not available on this platform yet | خطوط SIP trunk غير متاحة على هذه المنصّة بعد |
-| `TRUNK_ADDRESS_IN_USE` |  |  |
+| `TRUNK_ADDRESS_IN_USE` | Another trunk already receives calls from this address | هناك خط آخر يستقبل المكالمات من هذا العنوان بالفعل |
 | `TRUNK_CREDENTIALS_NOT_CHANGED` | The password could not be replaced; the old one still works | تعذّر استبدال كلمة المرور؛ ما زالت القديمة صالحة |
 | `TRUNK_CREDENTIALS_UNCONFIRMED` | The password could not be confirmed at the telephony provider; replace the password again to fix it | تعذّر تأكيد كلمة المرور لدى مزوّد الاتصالات الهاتفية؛ أعد تعيين كلمة المرور لإصلاح ذلك |
+| `TRUNK_HAS_ASSIGNED_NUMBERS` | Unassign this trunk's numbers from their companies before deleting it | ألغِ إسناد أرقام هذا الخط من شركاتها قبل حذفه |
 | `TRUNK_HAS_NO_PASSWORD` | Only a trunk with a username and password has a password | لا تملك كلمة مرور إلا الخطوط التي لها اسم مستخدم وكلمة مرور |
 | `TRUNK_HAS_NO_PREFIX` | A trunk with a username and password has no technical prefix | لا تحتوي خطوط trunk ذات اسم المستخدم وكلمة المرور على بادئة تقنية |
 | `TRUNK_LIMIT` | A company can have at most {value} trunks | يمكن أن يكون للشركة {value} خطوط trunk على الأكثر |
+| `TRUNK_LIMIT` | A tenant can have at most {value} phone trunks | يمكن أن يكون للجهة {value} خطوط هاتف كحدّ أقصى |
+| `TRUNK_NAME_IN_USE` | A phone trunk with this name already exists | يوجد خط هاتف بهذا الاسم بالفعل |
 | `TRUNK_NAME_TAKEN` | Another trunk of this company has that name | لدى جذع (trunk) آخر في هذه الشركة هذا الاسم |
+| `TRUNK_NUMBER_LIMIT` | A trunk can hold at most {value} numbers | يمكن أن يحمل الخط {value} رقمًا كحدّ أقصى |
 | `TRUNK_REMOVAL_FAILED` | The telephony provider could not remove the trunk; try again | تعذّر على مزوّد الاتصالات الهاتفية إزالة الخط؛ حاول مرة أخرى |
+| `TRUNK_USERNAME_IN_USE` | Try again | حاول مرة أخرى |
 | `UNAUTHORIZED` | Provide Authorization header, ?token= query param, or valid proxy session cookie | قدّم ترويسة Authorization أو معامل الاستعلام ?token= أو ملف تعريف ارتباط جلسة وسيط صالحًا |
 | `UNKNOWN_PROVIDER_TYPE` | Provider type '{provider_type}' is not in the registry. Known types: {known}. | نوع المزوّد '{provider_type}' غير موجود في السجل. الأنواع المعروفة: {known}. |
 | `UPLOAD_URLS_UNAVAILABLE` | Upload links are unavailable; retry shortly. | روابط الرفع غير متاحة حاليًا، يُرجى إعادة المحاولة بعد قليل. |
