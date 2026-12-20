@@ -278,17 +278,22 @@
 | `NODE_OWNER_MUST_BE_PERSON` | A developer node acts as a person: sign in to create one | تعمل عقدة المطوّر بصفة شخص: سجّل الدخول لإنشائها |
 | `NODE_TOKENS_UNCONFIGURED` | Node tokens are not configured on this deployment | رموز العُقد غير مهيّأة في هذا النشر |
 | `NOT_FOUND` | The resource this refers to was not found | لم يُعثر على المورد المشار إليه |
+| `NO_CALLING_NUMBER` | No number to call from: name one of your company's numbers, give the agent a number, or ask your administrator to choose a default outbound number | لا يوجد رقم للاتصال منه: سمِّ أحد أرقام شركتك، أو أسند رقمًا إلى الوكيل، أو اطلب من المسؤول اختيار رقم افتراضي للمكالمات الصادرة |
 | `NO_CODING_PERMISSIONS` | Your account holds none of the permissions a coding-app key needs: ask your organization's admin | لا يملك حسابك أيًّا من الصلاحيات التي يحتاجها مفتاح تطبيق البرمجة. اطلب من مسؤول مؤسستك |
 | `NO_FIRST_ADMIN` | This tenant was created without a first admin | أُنشئت هذه المؤسسة بلا مدير أول |
 | `NO_PENDING_INVITATION` | There is no pending invitation to cancel | لا توجد دعوة معلّقة لإلغائها |
 | `NO_PENDING_INVITATION` | There is no pending invitation to resend | لا توجد دعوة معلّقة لإعادة إرسالها |
 | `NO_TEST_SCENARIOS` | The agent has no active test scenarios to run | لا توجد للوكيل سيناريوهات اختبار نشطة لتشغيلها |
+| `NUMBER_ALREADY_ALLOTTED` | This number is already allotted to an organization | هذا الرقم مخصَّص لمؤسسة بالفعل |
 | `NUMBER_ASSIGNED` | Unassign this number from its company before deleting it | ألغِ إسناد هذا الرقم من شركته قبل حذفه |
 | `NUMBER_DISABLED` | A disabled number cannot be the default outbound number | لا يجوز أن يكون الرقم المعطّل هو الرقم الافتراضي للمكالمات الصادرة |
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
+| `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
+| `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
+| `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only the organization's owner, signed in through single sign-on, can turn password sign-in off | لا يستطيع إيقاف تسجيل الدخول بكلمة المرور إلا مالك المؤسسة المسجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_UNLINKED_USERS` | {unlinked} password account(s) of this organization are not linked to single sign-on yet: each person signs in once with single sign-on first (or their account is removed) | {unlinked} من حسابات كلمة المرور في هذه المؤسسة غير مرتبطة بتسجيل الدخول الموحّد بعد. على كل شخص تسجيل الدخول مرة واحدة عبر تسجيل الدخول الموحّد أولًا (أو تُحذف حساباته) |
@@ -373,6 +378,7 @@
 | `RESOURCE_NOT_FOUND` | Agent '{agent_id}' not found in this project's workspace | الوكيل '{agent_id}' غير موجود في مساحة عمل هذا المشروع |
 | `RESOURCE_NOT_FOUND` | Agent '{id}' not found | الوكيل '{id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Agent is not assigned to this workspace | الوكيل غير معيَّن لمساحة العمل هذه |
+| `RESOURCE_NOT_FOUND` | Allotment '{allocation_id}' not found | التخصيص '{allocation_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Artifact '{slug}' not found | القطعة '{slug}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Artifact not found | الأداة المنتجة (Artifact) غير موجودة |
 | `RESOURCE_NOT_FOUND` | Blueprint '{blueprint_id}' not found | المخطط الأساسي '{blueprint_id}' غير موجود |

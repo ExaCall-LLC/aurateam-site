@@ -27,7 +27,7 @@ curl -X POST https://api.aurateam.ai/v1/phone-trunks \
 | `max_calls` | Most calls at once. Left out: the platform default. |
 | `caller_id` | The trunk's default caller ID, sent as you typed it. The receiving phone system or carrier may replace it. Empty: each call shows the number it leaves from. |
 | `destination_kind` | `network` (the phone network: the country, calling-hours and do-not-call guards apply) or `pbx` (a private phone system: the destination is free text, sent as written, and those three guards do not apply). Credit, limits, call records and the keypad apply to both. |
-| `destination_format` | How a dialled phone number is written: `as_given`, `plus` (with `+`), `no_plus` (without `+`) or `national` (the country code in `national_code` removed). `destination_prefix` goes in front of every destination. |
+| `destination_format` | How a dialled phone number is written: `as_given`, `plus` (with `+`), `no_plus` (without `+`) or `national` (the country code in `national_code` replaced by `0`). `destination_prefix` goes in front of every destination. |
 | `unassigned_action` | What a caller hears on a number nobody is assigned to: `busy` (the default) or `message` (with `unassigned_message`). Never silence. |
 
 Every field has a default chosen for you; the platform defaults are settings an administrator can change. A trunk can be
@@ -70,12 +70,24 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/$NUMBER/assignment \
 - Moving a number to another company, or unassigning it (`"company_id": null`), clears its agent and, if it was, the
   company's default outbound number. A number that is assigned cannot be deleted.
 
-### The company's default outbound number
+### Outbound calls: the number decides the route
 
-> Routing calls by these numbers (inbound to the assigned agent, outbound from the chosen number) is switched on in a following release. Until then, numbers and assignments are stored and shown, and outbound calls keep using the platform's carrier setting.
+An outbound call always leaves from one of the company's assigned numbers, and that number's trunk is the route. The number is chosen in this order:
 
-An outbound call always leaves from one of the company's assigned numbers, and that number's trunk is the route. When a
-request and its agent name no number, the company's **default outbound number** is used:
+1. the number the request names as `caller_id` (it must be assigned to the company; any spelling of it works);
+2. otherwise the agent's own first number;
+3. otherwise the company's **default outbound number**;
+4. otherwise the call is refused with `NO_CALLING_NUMBER` (422).
+
+A company with no assigned number keeps the earlier behaviour (its registered caller IDs and the platform's carrier). A company that has numbers may still name one of its older registered caller IDs until the date in `voice.outbound_legacy_caller_ids_until` (a platform setting, 2027-01-07 by default); after that only its assigned numbers can be used (`OUTBOUND_CALLER_ID_NOT_ALLOWED`).
+
+**A number must be routed, and allotted when the route is shared.** On a route several tenants share, the platform allots a number to your organization before it can be a caller ID (otherwise 422 `NUMBER_NOT_ALLOTTED`: ask support; a route that only your tenant uses needs no allotment). On a shared route the caller ID that is actually sent must be allotted too, so a caller ID override on a number or trunk must itself be one of your allotted numbers. A `pbx` trunk can only call out through a route marked private to your organization (otherwise 422 `OUTBOUND_PBX_NOT_ALLOWED`), and the trunk needs a route to the phone network (otherwise 503 `OUTBOUND_NOT_AVAILABLE`: ask support). A trunk with no route never sends calls through anyone else's connection. A caller ID longer than 32 characters is refused (`OUTBOUND_CALLER_ID_TOO_LONG`).
+
+**Caller ID.** The call shows **the number it leaves from**, written the way the trunk wants it (`destination_format`: `no_plus` sends it without `+`, `plus` with `+`, `national` with `0` in place of the country code). A trunk's `caller_id` is never applied to every number: it is only an optional override for a trunk that needs one (for example a private phone system), and a number's own `caller_id` wins over it. Carriers that check the caller ID would otherwise reject the call.
+
+**Destination.** The dialled number is written with the trunk's `destination_format` and `destination_prefix`. On a `network` trunk the country, calling-hours and do-not-call guards apply; on a `pbx` trunk the destination may hold only digits, `+`, `*` and `#` (up to 40), is sent as written, and those three guards do not apply. Credit, limits, call records and the keypad apply to both.
+
+Choose the default outbound number:
 
 ```bash
 curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-outbound \
@@ -83,7 +95,7 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-
   -d '{"number_id": "<number id>"}'
 ```
 
-It must be one of that company's own numbers (404 otherwise); `null` clears it.
+It must be one of that company's own enabled numbers (404 otherwise); `null` clears it.
 
 ## A company's numbers
 
@@ -110,6 +122,7 @@ Another tenant's trunks and numbers are never visible (404).
 | `TRUNK_LIMIT`, `TRUNK_NUMBER_LIMIT` (409) | The tenant's trunk limit, or a trunk's number limit, is reached (platform settings). |
 | `TOO_MANY_NUMBERS` (422) | A pasted list is longer than the platform allows at once. |
 | `NUMBER_ASSIGNED`, `TRUNK_HAS_ASSIGNED_NUMBERS` (409) | Unassign first. |
+| `NO_CALLING_NUMBER` (422) | An outbound call named no number, the agent has none and the company has no default outbound number. |
 | `NUMBER_DISABLED` (409) | A disabled number cannot be a company's default outbound number. |
 | `TRUNK_HAS_NO_PASSWORD` (409) | Only a `password` trunk has a password to replace. |
 
