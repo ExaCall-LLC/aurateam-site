@@ -71396,6 +71396,47 @@
         "type": "object",
         "title": "PhoneDeleted"
       },
+      "PhoneDialFormat": {
+        "properties": {
+          "destination_kind": {
+            "type": "string",
+            "title": "Destination Kind",
+            "description": "Destination kind",
+            "example": "example_destination_kind"
+          },
+          "destination_format": {
+            "type": "string",
+            "title": "Destination Format",
+            "description": "Destination format",
+            "example": "example_destination_format"
+          },
+          "destination_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Prefix",
+            "description": "Destination prefix"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example",
+            "description": "How the number 966501234567 is dialled to this trunk",
+            "example": "example_example"
+          }
+        },
+        "type": "object",
+        "required": [
+          "destination_kind",
+          "destination_format",
+          "example"
+        ],
+        "title": "PhoneDialFormat"
+      },
       "PhoneNumberAdd": {
         "properties": {
           "numbers": {
@@ -71696,18 +71737,6 @@
             "description": "Method",
             "example": "example_method"
           },
-          "username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Username",
-            "description": "The login to enter in the phone system (password trunks)"
-          },
           "transport": {
             "type": "string",
             "title": "Transport",
@@ -71724,19 +71753,102 @@
               }
             ],
             "title": "Host",
-            "description": "Host"
+            "description": "The tenant's own address: send calls to it (domain and ip trunks) or register at it (password trunks). Null until the phone network has been set up for the tenant"
           },
           "port": {
+            "type": "integer",
+            "title": "Port",
+            "description": "The port for this transport (read it, never assume 5060)",
+            "example": 1
+          },
+          "username": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Port",
-            "description": "Port"
+            "title": "Username",
+            "description": "The login to enter in the phone system (password trunks)"
+          },
+          "source_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Address",
+            "description": "The address (and port) we registered the calls as coming from (ip trunks)"
+          },
+          "technical_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Technical Prefix",
+            "description": "Dial this in front of every number (ip trunks): it tells tenants behind one address apart"
+          },
+          "shared_source_address": {
+            "type": "boolean",
+            "title": "Shared Source Address",
+            "description": "True when another account receives calls from the same source address too (a shared carrier): the technical prefix is then the only thing that tells your calls apart",
+            "default": false,
+            "example": true
+          },
+          "inbound_number_format": {
+            "type": "string",
+            "title": "Inbound Number Format",
+            "description": "How the number must be dialled to us, in words",
+            "example": "example_inbound_number_format"
+          },
+          "dial_format": {
+            "$ref": "#/components/schemas/PhoneDialFormat",
+            "description": "The way we dial numbers to the phone system"
+          },
+          "our_signalling_addresses": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Our Signalling Addresses",
+            "description": "Addresses our calls come from: allow them in the phone system (null: none published)"
+          },
+          "our_media_ranges": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Our Media Ranges",
+            "description": "Address ranges the call audio comes from: allow them too (null: none published)"
+          },
+          "encrypted": {
+            "type": "boolean",
+            "title": "Encrypted",
+            "description": "Encrypted",
+            "example": true
           },
           "note": {
             "anyOf": [
@@ -71754,9 +71866,14 @@
         "type": "object",
         "required": [
           "method",
-          "transport"
+          "transport",
+          "port",
+          "inbound_number_format",
+          "dial_format",
+          "encrypted"
         ],
-        "title": "PhoneTrunkConnection"
+        "title": "PhoneTrunkConnection",
+        "description": "Everything the customer's phone system needs, whatever the method."
       },
       "PhoneTrunkCreate": {
         "properties": {
@@ -71985,9 +72102,26 @@
           },
           "status": {
             "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "error",
+              "off"
+            ],
             "title": "Status",
-            "description": "Status",
+            "description": "pending: not yet set up in the phone network (or changed since); ready: it can carry calls; error: see status_reason; off: switched off",
             "example": "active"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneTrunkStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a trunk is pending or in error, in plain words"
           },
           "method": {
             "type": "string",
@@ -72183,6 +72317,28 @@
           "connection"
         ],
         "title": "PhoneTrunkCreated"
+      },
+      "PhoneTrunkStatusReason": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Code",
+            "example": "print('Hello, World!')"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PhoneTrunkStatusReason"
       },
       "PhoneTrunkUpdate": {
         "properties": {
@@ -72402,9 +72558,26 @@
           },
           "status": {
             "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "error",
+              "off"
+            ],
             "title": "Status",
-            "description": "Status",
+            "description": "pending: not yet set up in the phone network (or changed since); ready: it can carry calls; error: see status_reason; off: switched off",
             "example": "active"
+          },
+          "status_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneTrunkStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a trunk is pending or in error, in plain words"
           },
           "method": {
             "type": "string",

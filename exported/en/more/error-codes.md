@@ -644,6 +644,7 @@ This page is generated from the code; it is not edited by hand.
 | `TRIGGER_TARGET_UNAVAILABLE` | The trigger cannot run now | لا يمكن تشغيل المشغّل الآن |
 | `TRUNKS_ARE_COMPANY_LEVEL` | SIP trunks belong to the company: use a company-level key | خطوط SIP تتبع الشركة: استخدم مفتاحًا على مستوى الشركة |
 | `TRUNKS_NOT_AVAILABLE` | SIP trunks are not available on this platform yet | خطوط SIP trunk غير متاحة على هذه المنصّة بعد |
+| `TRUNKS_NOT_AVAILABLE` | The phone network is not available yet; try again shortly | شبكة الهاتف غير متاحة بعد؛ حاول مرة أخرى بعد قليل |
 | `TRUNK_ADDRESS_IN_USE` | Another trunk already receives calls from this address | هناك خط آخر يستقبل المكالمات من هذا العنوان بالفعل |
 | `TRUNK_CREDENTIALS_NOT_CHANGED` | The password could not be replaced; the old one still works | تعذّر استبدال كلمة المرور؛ ما زالت القديمة صالحة |
 | `TRUNK_CREDENTIALS_UNCONFIRMED` | The password could not be confirmed at the telephony provider; replace the password again to fix it | تعذّر تأكيد كلمة المرور لدى مزوّد الاتصالات الهاتفية؛ أعد تعيين كلمة المرور لإصلاح ذلك |
@@ -655,7 +656,9 @@ This page is generated from the code; it is not edited by hand.
 | `TRUNK_NAME_IN_USE` | A phone trunk with this name already exists | يوجد خط هاتف بهذا الاسم بالفعل |
 | `TRUNK_NAME_TAKEN` | Another trunk of this company has that name | لدى جذع (trunk) آخر في هذه الشركة هذا الاسم |
 | `TRUNK_NUMBER_LIMIT` | A trunk can hold at most {value} numbers | يمكن أن يحمل الخط {value} رقمًا كحدّ أقصى |
+| `TRUNK_PASSWORD_NOT_SET` | The new password could not be set in the phone network; the old one still works | تعذّر ضبط كلمة المرور الجديدة في شبكة الهاتف؛ وما زالت القديمة صالحة |
 | `TRUNK_REMOVAL_FAILED` | The telephony provider could not remove the trunk; try again | تعذّر على مزوّد الاتصالات الهاتفية إزالة الخط؛ حاول مرة أخرى |
+| `TRUNK_REMOVE_FAILED` | The trunk could not be removed from the phone network; try again | تعذّر حذف الخط من شبكة الهاتف؛ حاول مرة أخرى |
 | `TRUNK_USERNAME_IN_USE` | Try again | حاول مرة أخرى |
 | `UNAUTHORIZED` | Provide Authorization header, ?token= query param, or valid proxy session cookie | قدّم ترويسة Authorization أو معامل الاستعلام ?token= أو ملف تعريف ارتباط جلسة وسيط صالحًا |
 | `UNKNOWN_PROVIDER_TYPE` | Provider type '{provider_type}' is not in the registry. Known types: {known}. | نوع المزوّد '{provider_type}' غير موجود في السجل. الأنواع المعروفة: {known}. |

@@ -37,6 +37,32 @@ switched off (`enabled: false`) and changed later with `PATCH /v1/phone-trunks/{
 A `password` trunk's answer holds the `username` and the `password` **once**. Only a fingerprint of the password is kept:
 if it is lost, make a new one with `POST /v1/phone-trunks/{id}/rotate-credentials`.
 
+## What to enter in your phone system
+
+Every trunk's answer carries a complete `connection` block, whatever its `method`:
+
+| Field | Meaning |
+|---|---|
+| `host`, `port`, `transport` | Your tenant's own address: **send your calls to it** (`domain` and `ip` trunks) or **register at it** (`password` trunks). The port depends on the transport: read it, never assume 5060. `host` is empty until the phone network has been set up for your tenant. |
+| `username` | The login (`password` trunks). The password is shown once, when the trunk is made or replaced. |
+| `source_address` | The address we expect your calls to come from (`ip` trunks), as you entered it. |
+| `technical_prefix` | Eight digits to dial **in front of every number** (`ip` trunks). It tells your calls apart from other tenants' behind the same provider address, so keep it private. `shared_source_address` is true when another account receives calls from the same address: the prefix is then the only thing that separates you. |
+| `inbound_number_format` | How the number must be dialled to us: international form, with or without a leading `+`. |
+| `dial_format` | The way we dial numbers to you: your `destination_format` and `destination_prefix`, with an `example`. |
+| `our_signalling_addresses`, `our_media_ranges` | The addresses our calls and call audio come from: allow them in your phone system's firewall. Empty when none is published. |
+| `encrypted`, `note` | Only `tls` is encrypted. |
+
+### Status
+
+A trunk's `status` says whether it can carry calls now:
+
+- `pending`: not set up in the phone network yet, or changed since. `status_reason` says what it is waiting for.
+- `ready`: the phone network holds exactly this configuration.
+- `error`: something failed; `status_reason` says what in plain words and the trunk is tried again, except where it asks you to act (for example **replace the password** of a `password` trunk whose password was never sent).
+- `off`: you switched it off.
+
+Making or changing a trunk sets it up in the phone network straight away; if that has to wait, the trunk shows `pending` and is tried again. A new password is sent to the phone network in the same call that makes it (if the phone network is not available, creating a `password` trunk answers 503 `TRUNKS_NOT_AVAILABLE` and keeps nothing): if it cannot be set, `POST /v1/phone-trunks/{id}/rotate-credentials` answers 503 `TRUNK_PASSWORD_NOT_SET`, shows no new password, and the old one keeps working.
+
 ## Numbers
 
 A number is **free text**: an extension, a local number or a public number, in any format. It only has to be unique
