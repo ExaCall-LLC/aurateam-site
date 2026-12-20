@@ -55,6 +55,9 @@ shows how to make the calls from code.
 To decide each incoming phone or SIP call from your app (a WebSocket channel with typed decisions, a signed webhook
 fallback and ending a live call), see [Call control](call-control.md).
 
+To manage a tenant's phone trunks and numbers and assign them to companies and agents, see
+[Phone numbers and routing](phone-numbers.md).
+
 ## Set up
 
 **Python**

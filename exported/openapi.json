@@ -32538,6 +32538,1180 @@
         }
       }
     },
+    "/v1/phone-trunks": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "List Trunks",
+        "description": "Tenant admin: the tenant's phone trunks, with how many numbers each holds and how many are assigned.",
+        "operationId": "phone_trunks_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only trunks that are on (true) or off (false)",
+              "title": "Enabled"
+            },
+            "description": "Only trunks that are on (true) or off (false)"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the name",
+              "title": "Search"
+            },
+            "description": "Part of the name"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneTrunkView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneTrunkView",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Create Trunk",
+        "description": "Tenant admin: add a phone trunk. A ``password`` trunk answers with its password once. 409 ``TRUNK_NAME_IN_USE``,\n``TRUNK_ADDRESS_IN_USE`` (two ip trunks cannot receive from the same address) or ``TRUNK_LIMIT``; 422 for an\n``integration`` trunk (not available yet).",
+        "operationId": "phone_trunks_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneTrunkCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneTrunkCreated_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneTrunkCreated"
+        }
+      }
+    },
+    "/v1/phone-trunks/{trunk_id}": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Get Trunk",
+        "operationId": "phone_trunks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneTrunkView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get Trunk",
+        "x-aura-sdk": {
+          "name": "phone_trunks.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneTrunkView"
+        }
+      },
+      "patch": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Update Trunk",
+        "description": "Tenant admin: change a trunk. How it is recognised (``method``) and its kind never change: add another trunk.",
+        "operationId": "phone_trunks_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneTrunkUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneTrunkView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneTrunkView"
+        }
+      },
+      "delete": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Delete Trunk",
+        "description": "Tenant admin: remove a trunk and its numbers. 409 ``TRUNK_HAS_ASSIGNED_NUMBERS`` while a number is assigned.",
+        "operationId": "phone_trunks_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneDeleted_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneDeleted"
+        }
+      }
+    },
+    "/v1/phone-trunks/{trunk_id}/rotate-credentials": {
+      "post": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Rotate Trunk Credentials",
+        "description": "Tenant admin: replace the password of a username-and-password trunk. The new password is shown once. 409\n``TRUNK_HAS_NO_PASSWORD`` for any other trunk.",
+        "operationId": "phone_trunks_rotate_secret",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneTrunkCreated_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.rotate_secret",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneTrunkCreated"
+        }
+      }
+    },
+    "/v1/phone-trunks/{trunk_id}/numbers": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "List Trunk Numbers",
+        "operationId": "phone_trunks_numbers_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the number or label",
+              "title": "Search"
+            },
+            "description": "Part of the number or label"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneNumberView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List Trunk Numbers",
+        "x-aura-sdk": {
+          "name": "phone_trunks.numbers.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneNumberView",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Add Trunk Numbers",
+        "description": "Tenant admin: add numbers to a trunk (one, a list, or a pasted block). A number is unique inside its trunk; the\nsame number may be on another trunk. Answers which were added, which already existed and which could not be used.",
+        "operationId": "phone_trunks_numbers_add",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneNumbersAdded_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.numbers.add",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneNumbersAdded"
+        }
+      }
+    },
+    "/v1/phone-trunks/{trunk_id}/numbers/{number_id}": {
+      "patch": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Update Trunk Number",
+        "operationId": "phone_trunks_numbers_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          },
+          {
+            "name": "number_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneNumberView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update Trunk Number",
+        "x-aura-sdk": {
+          "name": "phone_trunks.numbers.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneNumberView"
+        }
+      },
+      "delete": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Delete Trunk Number",
+        "description": "Tenant admin: remove a number. 409 ``NUMBER_ASSIGNED`` while it is assigned to a company.",
+        "operationId": "phone_trunks_numbers_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trunk Id"
+            }
+          },
+          {
+            "name": "number_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneDeleted_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_trunks.numbers.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneDeleted"
+        }
+      }
+    },
+    "/v1/phone-numbers": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "List Numbers",
+        "description": "Tenant admin: every number of the tenant, on every trunk.",
+        "operationId": "phone_numbers_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trunk_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trunk Id"
+            }
+          },
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this company's numbers",
+              "title": "Company Id"
+            },
+            "description": "Only this company's numbers"
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "true: only numbers nobody is assigned to",
+              "title": "Unassigned"
+            },
+            "description": "true: only numbers nobody is assigned to"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the number or label",
+              "title": "Search"
+            },
+            "description": "Part of the number or label"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneNumberView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneNumberView",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/phone-numbers/agents": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "List Agent Options",
+        "description": "Tenant admin: the agents of one company a number may be given to (id and name only, up to 100).",
+        "operationId": "phone_numbers_agents_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 36,
+              "description": "The company whose agents to list",
+              "title": "Company Id"
+            },
+            "description": "The company whose agents to list"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the agent's name",
+              "title": "Search"
+            },
+            "description": "Part of the agent's name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneAgentOption_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.agents.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneAgentOption",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/phone-numbers/{number_id}/assignment": {
+      "put": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Assign Number",
+        "description": "Tenant admin: give a number to a company (and one of its agents), move it, or unassign it (``company_id`` null).\nMoving or unassigning a number clears its agent and, if it was, the company's default outbound number.",
+        "operationId": "phone_numbers_assignment_save",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "number_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberAssignment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneNumberView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.assignment.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneNumberView"
+        }
+      }
+    },
+    "/v1/phone-numbers/companies/{company_id}/default-outbound": {
+      "put": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Set Default Outbound",
+        "description": "Tenant admin: choose the number a company's outbound calls leave from when neither the request nor the agent\nnames one. It must be one of the company's assigned numbers (404 otherwise). ``number_id`` null clears it.",
+        "operationId": "phone_numbers_default_outbound_save",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneDefaultOutbound"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneDefaultOutboundResult_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.default_outbound.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneDefaultOutboundResult"
+        }
+      }
+    },
+    "/v1/voice/numbers": {
+      "get": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "List Company Numbers",
+        "description": "The phone numbers assigned to your company, read only: the tenant administrator adds and assigns them.",
+        "operationId": "voice_numbers_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the numbers given to this agent",
+              "title": "Agent Id"
+            },
+            "description": "Only the numbers given to this agent"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneCompanyNumberView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "voice.numbers.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneCompanyNumberView",
+          "data_list": true
+        }
+      }
+    },
     "/v1/voice/addresses": {
       "get": {
         "tags": [
@@ -44350,6 +45524,222 @@
         ],
         "title": "ApiListResponse[OutboundCallView]"
       },
+      "ApiListResponse_PhoneAgentOption_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneAgentOption"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneAgentOption]"
+      },
+      "ApiListResponse_PhoneCompanyNumberView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneCompanyNumberView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneCompanyNumberView]"
+      },
+      "ApiListResponse_PhoneNumberView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneNumberView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneNumberView]"
+      },
+      "ApiListResponse_PhoneTrunkView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneTrunkView"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneTrunkView]"
+      },
       "ApiListResponse_ProjectFileListItem_": {
         "properties": {
           "success": {
@@ -49725,6 +51115,240 @@
           "meta"
         ],
         "title": "ApiResponse[PeerSessionStatus]"
+      },
+      "ApiResponse_PhoneDefaultOutboundResult_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneDefaultOutboundResult",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneDefaultOutboundResult]"
+      },
+      "ApiResponse_PhoneDeleted_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneDeleted",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneDeleted]"
+      },
+      "ApiResponse_PhoneNumberView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneNumberView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneNumberView]"
+      },
+      "ApiResponse_PhoneNumbersAdded_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneNumbersAdded",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneNumbersAdded]"
+      },
+      "ApiResponse_PhoneTrunkCreated_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneTrunkCreated",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneTrunkCreated]"
+      },
+      "ApiResponse_PhoneTrunkView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneTrunkView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneTrunkView]"
       },
       "ApiResponse_PreferenceView_": {
         "properties": {
@@ -69423,6 +71047,1363 @@
         ],
         "title": "PersonSend"
       },
+      "PhoneAgentOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PhoneAgentOption"
+      },
+      "PhoneCompanyNumberView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Number",
+            "example": "example_number"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Label",
+            "example": "example_label"
+          },
+          "trunk_name": {
+            "type": "string",
+            "title": "Trunk Name",
+            "description": "Trunk name",
+            "example": "example_trunk_name"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Name",
+            "description": "The assigned agent's name"
+          },
+          "is_default_outbound": {
+            "type": "boolean",
+            "title": "Is Default Outbound",
+            "description": "Is default outbound",
+            "example": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "effective_caller_id": {
+            "type": "string",
+            "title": "Effective Caller Id",
+            "description": "Effective caller id",
+            "example": "abc123def456"
+          },
+          "destination_kind": {
+            "type": "string",
+            "title": "Destination Kind",
+            "description": "Destination kind",
+            "example": "example_destination_kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "label",
+          "trunk_name",
+          "is_default_outbound",
+          "enabled",
+          "effective_caller_id",
+          "destination_kind"
+        ],
+        "title": "PhoneCompanyNumberView"
+      },
+      "PhoneDefaultOutbound": {
+        "properties": {
+          "number_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Id",
+            "description": "One of the company's own assigned numbers; null clears the default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number_id"
+        ],
+        "title": "PhoneDefaultOutbound"
+      },
+      "PhoneDefaultOutboundResult": {
+        "properties": {
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneNumberView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The company's default outbound number now; null when cleared"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "title": "PhoneDefaultOutboundResult"
+      },
+      "PhoneDeleted": {
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "default": true,
+            "description": "Deleted",
+            "example": true
+          }
+        },
+        "type": "object",
+        "title": "PhoneDeleted"
+      },
+      "PhoneNumberAdd": {
+        "properties": {
+          "numbers": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Numbers",
+            "description": "One number, a list, or a pasted block (one per line, or separated by commas). Free text: an extension, a local or a public number, in any format. A number already on the trunk is skipped and reported"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Label",
+            "description": "A label given to every number added",
+            "default": "",
+            "example": "example_label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "numbers"
+        ],
+        "title": "PhoneNumberAdd"
+      },
+      "PhoneNumberAssignment": {
+        "properties": {
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id",
+            "description": "The company the number is assigned to; null unassigns it"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id",
+            "description": "One of that company's agents; null: no agent yet",
+            "example": "agt_abc123def456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id"
+        ],
+        "title": "PhoneNumberAssignment"
+      },
+      "PhoneNumberUpdate": {
+        "properties": {
+          "number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number",
+            "description": "Number"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Label"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "This number's own caller ID (custom trunks). Empty string: clear"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Enabled"
+          }
+        },
+        "type": "object",
+        "title": "PhoneNumberUpdate"
+      },
+      "PhoneNumberView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "trunk_id": {
+            "type": "string",
+            "title": "Trunk Id",
+            "description": "Trunk id",
+            "example": "abc123def456"
+          },
+          "trunk_name": {
+            "type": "string",
+            "title": "Trunk Name",
+            "description": "Trunk name",
+            "example": "example_trunk_name"
+          },
+          "trunk_kind": {
+            "type": "string",
+            "title": "Trunk Kind",
+            "description": "Trunk kind",
+            "example": "example_trunk_kind"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Number",
+            "example": "example_number"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Label",
+            "example": "example_label"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "Caller id"
+          },
+          "effective_caller_id": {
+            "type": "string",
+            "title": "Effective Caller Id",
+            "description": "What a call leaving from this number shows as its caller ID",
+            "example": "abc123def456"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id",
+            "description": "Company id"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "is_default_outbound": {
+            "type": "boolean",
+            "title": "Is Default Outbound",
+            "default": false,
+            "description": "Is default outbound",
+            "example": true
+          },
+          "destination_kind": {
+            "type": "string",
+            "title": "Destination Kind",
+            "description": "Destination kind",
+            "example": "example_destination_kind"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "trunk_id",
+          "trunk_name",
+          "trunk_kind",
+          "number",
+          "label",
+          "effective_caller_id",
+          "enabled",
+          "destination_kind"
+        ],
+        "title": "PhoneNumberView"
+      },
+      "PhoneNumbersAdded": {
+        "properties": {
+          "added": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneNumberView"
+            },
+            "type": "array",
+            "title": "Added",
+            "description": "Added",
+            "example": []
+          },
+          "existing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Existing",
+            "description": "Numbers that were already on the trunk (not added again)",
+            "example": []
+          },
+          "problems": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Entries that could not be used, each with its reason",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "added",
+          "existing",
+          "problems"
+        ],
+        "title": "PhoneNumbersAdded"
+      },
+      "PhoneTrunkConnection": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Method",
+            "example": "example_method"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "The login to enter in the phone system (password trunks)"
+          },
+          "transport": {
+            "type": "string",
+            "title": "Transport",
+            "description": "Transport",
+            "example": "sse"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port",
+            "description": "Port"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "Set when the call set-up is not encrypted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "transport"
+        ],
+        "title": "PhoneTrunkConnection"
+      },
+      "PhoneTrunkCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Name",
+            "description": "A name for people, unique in the tenant",
+            "example": "My Resource"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "custom",
+              "integration"
+            ],
+            "title": "Kind",
+            "description": "custom: you type the numbers. integration (a phone account fetched and kept in sync) is not available yet and answers 422",
+            "default": "custom",
+            "example": "example_kind"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "domain",
+              "ip",
+              "password"
+            ],
+            "title": "Method",
+            "description": "How calls on this trunk are recognised: domain (they arrive at the tenant's own address), ip (by the phone system's source address, ``host``) or password (the phone system registers with a username and a password made for it, shown once)",
+            "default": "domain",
+            "example": "example_method"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 45
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "The source IPv4 address (ip trunks only)"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port",
+            "description": "The source port, 1024 to 65535 (ip trunks; 5060 when left out)"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "udp",
+                  "tcp",
+                  "tls"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport",
+            "description": "Left out: the platform default (voice.phone_trunk_default_transport)",
+            "example": "sse"
+          },
+          "max_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Calls",
+            "description": "Most calls at once; left out: the platform default"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true,
+            "description": "Enabled",
+            "example": true
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "The trunk's default caller ID, sent as entered (the receiving phone system or carrier may replace it). Empty: each call shows the number it leaves from"
+          },
+          "destination_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "network",
+                  "pbx"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Kind",
+            "description": "network: the phone network, where the country, calling-hours and do-not-call guards apply. pbx: a private phone system, destinations sent as written and those guards do not apply. Left out: the platform default"
+          },
+          "destination_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "as_given",
+                  "plus",
+                  "no_plus",
+                  "national"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Format",
+            "description": "How a dialled phone number is written for this trunk. Left out: the platform default"
+          },
+          "destination_prefix": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Prefix",
+            "description": "Put in front of every destination"
+          },
+          "national_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "National Code",
+            "description": "The country calling code removed for the national format"
+          },
+          "unassigned_action": {
+            "type": "string",
+            "enum": [
+              "busy",
+              "message"
+            ],
+            "title": "Unassigned Action",
+            "description": "What a call on a number nobody is assigned to hears: busy, or a short message",
+            "default": "busy",
+            "example": "example_unassigned_action"
+          },
+          "unassigned_message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unassigned Message",
+            "description": "The message (action message)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "PhoneTrunkCreate"
+      },
+      "PhoneTrunkCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Method",
+            "example": "example_method"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port",
+            "description": "Port"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "Username"
+          },
+          "transport": {
+            "type": "string",
+            "title": "Transport",
+            "description": "Transport",
+            "example": "sse"
+          },
+          "max_calls": {
+            "type": "integer",
+            "title": "Max Calls",
+            "description": "Max calls",
+            "example": 1
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "Caller id"
+          },
+          "destination_kind": {
+            "type": "string",
+            "title": "Destination Kind",
+            "description": "Destination kind",
+            "example": "example_destination_kind"
+          },
+          "destination_format": {
+            "type": "string",
+            "title": "Destination Format",
+            "description": "Destination format",
+            "example": "example_destination_format"
+          },
+          "destination_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Prefix",
+            "description": "Destination prefix"
+          },
+          "national_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "National Code",
+            "description": "National code"
+          },
+          "unassigned_action": {
+            "type": "string",
+            "title": "Unassigned Action",
+            "description": "Unassigned action",
+            "example": "example_unassigned_action"
+          },
+          "unassigned_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unassigned Message",
+            "description": "Unassigned message"
+          },
+          "number_count": {
+            "type": "integer",
+            "title": "Number Count",
+            "default": 0,
+            "description": "Number count",
+            "example": 1
+          },
+          "assigned_count": {
+            "type": "integer",
+            "title": "Assigned Count",
+            "default": 0,
+            "description": "Assigned count",
+            "example": 1
+          },
+          "connection": {
+            "$ref": "#/components/schemas/PhoneTrunkConnection",
+            "description": "Connection"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password",
+            "description": "The password of a username-and-password trunk: shown once, here, and never again (only a fingerprint is kept); null for other trunks",
+            "example": "your-password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "enabled",
+          "status",
+          "method",
+          "transport",
+          "max_calls",
+          "destination_kind",
+          "destination_format",
+          "unassigned_action",
+          "connection"
+        ],
+        "title": "PhoneTrunkCreated"
+      },
+      "PhoneTrunkUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Enabled"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 45
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port",
+            "description": "Port"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "udp",
+                  "tcp",
+                  "tls"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport",
+            "description": "Transport",
+            "example": "sse"
+          },
+          "max_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Calls",
+            "description": "Max calls"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "Empty string: clear"
+          },
+          "destination_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "network",
+                  "pbx"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Kind",
+            "description": "Destination kind"
+          },
+          "destination_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "as_given",
+                  "plus",
+                  "no_plus",
+                  "national"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Format",
+            "description": "Destination format"
+          },
+          "destination_prefix": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Prefix",
+            "description": "Empty string: clear"
+          },
+          "national_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "National Code",
+            "description": "National code"
+          },
+          "unassigned_action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "busy",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unassigned Action",
+            "description": "Unassigned action"
+          },
+          "unassigned_message": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unassigned Message",
+            "description": "Unassigned message"
+          }
+        },
+        "type": "object",
+        "title": "PhoneTrunkUpdate"
+      },
+      "PhoneTrunkView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Method",
+            "example": "example_method"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host",
+            "description": "Host"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port",
+            "description": "Port"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "Username"
+          },
+          "transport": {
+            "type": "string",
+            "title": "Transport",
+            "description": "Transport",
+            "example": "sse"
+          },
+          "max_calls": {
+            "type": "integer",
+            "title": "Max Calls",
+            "description": "Max calls",
+            "example": 1
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "Caller id"
+          },
+          "destination_kind": {
+            "type": "string",
+            "title": "Destination Kind",
+            "description": "Destination kind",
+            "example": "example_destination_kind"
+          },
+          "destination_format": {
+            "type": "string",
+            "title": "Destination Format",
+            "description": "Destination format",
+            "example": "example_destination_format"
+          },
+          "destination_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Prefix",
+            "description": "Destination prefix"
+          },
+          "national_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "National Code",
+            "description": "National code"
+          },
+          "unassigned_action": {
+            "type": "string",
+            "title": "Unassigned Action",
+            "description": "Unassigned action",
+            "example": "example_unassigned_action"
+          },
+          "unassigned_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unassigned Message",
+            "description": "Unassigned message"
+          },
+          "number_count": {
+            "type": "integer",
+            "title": "Number Count",
+            "default": 0,
+            "description": "Number count",
+            "example": 1
+          },
+          "assigned_count": {
+            "type": "integer",
+            "title": "Assigned Count",
+            "default": 0,
+            "description": "Assigned count",
+            "example": 1
+          },
+          "connection": {
+            "$ref": "#/components/schemas/PhoneTrunkConnection",
+            "description": "Connection"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "enabled",
+          "status",
+          "method",
+          "transport",
+          "max_calls",
+          "destination_kind",
+          "destination_format",
+          "unassigned_action",
+          "connection"
+        ],
+        "title": "PhoneTrunkView"
+      },
       "Placement": {
         "properties": {
           "this_device": {
@@ -85957,8 +88938,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "tcp",
                   "udp",
+                  "tcp",
                   "tls"
                 ]
               },
@@ -86273,8 +89254,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "tcp",
                   "udp",
+                  "tcp",
                   "tls"
                 ]
               },
