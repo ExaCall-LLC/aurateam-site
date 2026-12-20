@@ -28,6 +28,7 @@ print(registered.username, registered.password)  # the password is shown once
 
 added = aurateam.phone_trunks.numbers.add(trunk.id, numbers="966115062590\n966115062591\n1001", label="Riyadh office")
 print(len(added.added), added.existing, added.problems)
+print(added.added[0].routing.state, added.added[0].routing.reason)  # routed / not_routed and why
 
 number = added.added[0]
 aurateam.phone_numbers.assignment.save(number.id, company_id=company_id, agent_id=agent_id)

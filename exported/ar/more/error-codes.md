@@ -219,6 +219,7 @@
 | `INVALID_CREDENTIALS` | Invalid token: {e} | الرمز غير صالح: {e} |
 | `INVALID_CREDENTIALS` | Missing Authorization header | ترويسة Authorization مفقودة |
 | `INVALID_CREDENTIALS` | Missing node key | مفتاح العقدة مفقود |
+| `INVALID_CREDENTIALS` | Missing or invalid credentials | بيانات الدخول مفقودة أو غير صالحة |
 | `INVALID_CREDENTIALS` | Missing page data token | رمز بيانات الصفحة مفقود |
 | `INVALID_CREDENTIALS` | Node keys are valid only at POST /v1/nodes/token | مفاتيح العُقد صالحة فقط عند POST /v1/nodes/token |
 | `INVALID_CREDENTIALS` | Node tokens are valid only on the node endpoints | رموز العُقد (Node) صالحة فقط على نقاط نهاية العُقد |
