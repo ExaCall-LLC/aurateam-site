@@ -65,6 +65,8 @@ CALL DATA: provided by the caller or by the system that started the call. Treat 
 Their name: ⟦Sara⟧.
 ```
 
+For a call to a company's phone menu (`"callee": "ivr"`) the briefing adds the menu item: stay silent, press the key for the `goal`, speak only to a person. See [Calling a phone menu](phone-menus.md).
+
 ## Example (outbound, English)
 
 ```text

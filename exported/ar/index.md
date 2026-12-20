@@ -47,11 +47,14 @@
 - [سرعة الأدوار الصوتية ومستوى الصوت](voice/turn-speed.md)
 - [التسجيلات وتحليل المكالمات](voice/recordings-and-analysis.md)
 - [أرقام الهاتف وعناوين SIP: الاتصال بوكيل](voice/phone-and-sip.md)
+- [اتصالات الهاتف: اختر كيف تصل المكالمات إلى AuraTeam](voice/phone-connections.md)
 - [إجراءات المكالمة: التحويل، وأخذ رسالة، وفتح تذكرة](voice/call-actions.md)
+- [لوحة المفاتيح والأصوات أثناء المكالمة: كيف تعمل](voice/keypad-and-sounds.md)
 - [أدوات MCP في المكالمات](voice/mcp-tools-in-calls.md)
 - [إحاطة المكالمة: ما يعرفه وكيلك عن كل مكالمة](voice/call-briefing.md)
 - [إجراءات المكالمة في المتصفح: الإنهاء ولوحة المفاتيح والانتظار والتحويل والأصوات](voice/browser-actions.md)
 - [المكالمات الصادرة: ابدأ مكالمة من تطبيقك](voice/outbound-calls.md)
+- [الاتصال بقائمة هاتفية: الوكيل يضغط المفاتيح](voice/phone-menus.md)
 
 ## المكالمات
 
