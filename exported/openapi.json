@@ -29363,7 +29363,7 @@
           "name": "voice.catalog.list",
           "visibility": "public",
           "auth": "bearer",
-          "scope": "voice:read",
+          "scope": "voice:read|providers:read",
           "response": "json",
           "idempotent": false,
           "data_schema": "VoiceCatalogResponse"
