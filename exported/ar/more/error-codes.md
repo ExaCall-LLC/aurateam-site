@@ -439,6 +439,7 @@
 | `RESOURCE_NOT_FOUND` | Project '{project}' is not one you may {value}: {value2} | المشروع '{project}' ليس من المشاريع التي يُسمح لك بـ{value}: {value2} |
 | `RESOURCE_NOT_FOUND` | Project '{ref}' not found | المشروع '{ref}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Project not found | المشروع غير موجود |
+| `RESOURCE_NOT_FOUND` | Prompts page '{page}' not found | صفحة الموجّهات '{page}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Provider '{provider_id}' not found | المزوّد '{provider_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Record '{collection}/{doc_id}' not found | لم يُعثر على السجل '{collection}/{doc_id}' |
 | `RESOURCE_NOT_FOUND` | Record '{collection}/{doc_id}' not found (ops[{i}]) | السجل '{collection}/{doc_id}' غير موجود (ops[{i}]) |
