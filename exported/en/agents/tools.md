@@ -88,7 +88,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tools" \
 ```
 
 - `source_type` is `tool_instance` or `mcp_server`.
-- `GET /v1/agents/{agent_id}/tools` lists attachments; `PATCH` or `DELETE /v1/agents/{agent_id}/tools/{link_id}` changes or removes one.
+- `GET /v1/agents/{agent_id}/tools` lists attachments; `PATCH` or `DELETE /v1/agents/{agent_id}/tools/{link_id}` changes or removes one (removing an attachment that has an `approval` needs an org owner or admin).
+- You can also send the attachments with the agent itself, in `config.tools` of `POST /v1/agents` or `PATCH /v1/agents/{agent_id}`: a list of `{source_type, source_id, params_override?, instructions_override?, approval?}`. The list **replaces** the agent's attachments, after the same checks as `POST .../tools` (the tool or MCP server must exist in the agent's own workspace; nothing is saved if one is refused). `[]` removes all of them, and leaving `tools` out of a `PATCH` keeps them. `GET /v1/agents/{agent_id}` shows the attachments in force in `config.tools`, so what you read is what you can send back. Within an entry, a key you leave out keeps the attachment's current value (`approval`, `params_override`, `instructions_override`); send `null` to clear one. Changing or clearing an `approval`, or removing an attachment that has one, needs an org owner or admin (403 otherwise); sending a read back unchanged is always accepted. Only the attachments a read shows are replaced. In manual publish mode a change of approval comes with a `publish_warning`: it is in the draft until you publish.
 - Preview the exact guidance the agent will see with `POST /v1/tools/{tool_id}/guidance-preview`.
 - To make some calls wait for a person's yes, set `approval` on the attachment. See [Tool approvals](tool-approvals.md).
 

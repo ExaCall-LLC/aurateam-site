@@ -153,6 +153,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | Platform admin tokens cannot access sandbox proxies | لا يمكن لرموز مشرف المنصّة الوصول إلى وكلاء البيئة المعزولة |
 | `FORBIDDEN` | Reading a secret value needs an owner/admin or an API key with the secrets:read scope | قراءة قيمة سرّ تتطلب مالكًا أو مشرفًا، أو مفتاح API بنطاق الصلاحية secrets:read |
 | `FORBIDDEN` | Reconciling covers the whole organization: use an org-scoped key | التسوية تشمل المؤسسة كلها: استخدم مفتاحًا على مستوى المؤسسة |
+| `FORBIDDEN` | Removing a tool that has an approval is for an organization owner or admin | إزالة أداة لها موافقة مخصّصة لمالك المؤسسة أو مديرها |
 | `FORBIDDEN` | Requires '{perm}' access to memory space '{name}' | يتطلب '{perm}' الوصول إلى مساحة الذاكرة '{name}' |
 | `FORBIDDEN` | Requires one of: {value} | يتطلب أحد هذه الأدوار: {value} |
 | `FORBIDDEN` | Sending to a project's agents needs write access to it | الإرسال إلى وكلاء مشروع يتطلب صلاحية الكتابة عليه |
@@ -168,6 +169,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | This endpoint requires platform admin authentication | تتطلب نقطة النهاية هذه مصادقة مسؤول المنصّة |
 | `FORBIDDEN` | This is for a signed-in person; API keys and agents have their own sessions | هذا مخصص لشخص مسجّل الدخول؛ لمفاتيح API والوكلاء جلساتها الخاصة |
 | `FORBIDDEN` | This page may read its data but not change it | يمكن لهذه الصفحة قراءة بياناتها لكن لا يمكنها تغييرها |
+| `FORBIDDEN` | Tool approval is set by an organization owner or admin | ضبط موافقة الأداة مخصّص لمالك المؤسسة أو مديرها |
 | `FORBIDDEN` | Voice clean-up covers the whole organization: use an org-scoped key | تنظيف الصوت يشمل المؤسسة كلها: استخدم مفتاحًا على مستوى المؤسسة |
 | `FORBIDDEN` | Voice gateways need an API key with the '{GATEWAY_SCOPE}' scope | تتطلب بوابات الصوت مفتاح API بنطاق الصلاحية '{GATEWAY_SCOPE}' |
 | `FORBIDDEN` | Voice needs an admin API key or one with the voice:write scope | يتطلب الصوت مفتاح API لمشرف، أو مفتاحًا يملك نطاق الصلاحية voice:write |
@@ -668,6 +670,7 @@ This page is generated from the code; it is not edited by hand.
 | `VALIDATION_ERROR` | A tool link names exactly one tool instance or MCP server, of a known source type | يجب أن يسمّي ربط الأداة نسخة أداة واحدة أو خادم MCP واحداً بالضبط، من نوع مصدر معروف |
 | `VALIDATION_ERROR` | Bad session start: {exc} | بداية جلسة غير صالحة: {exc} |
 | `VALIDATION_ERROR` | Invalid tool approval | موافقة الأداة غير صالحة |
+| `VALIDATION_ERROR` | Invalid tools | الأدوات غير صالحة |
 | `VALIDATION_ERROR` | agent_turn needs text | يتطلب agent_turn نصًا |
 | `VALIDATION_ERROR` | audio_b64 is required (or opening: true) | audio_b64 مطلوب (أو opening: true) |
 | `VALIDATION_ERROR` | kind must be one of: {value} | يجب أن تكون قيمة kind إحدى: {value} |

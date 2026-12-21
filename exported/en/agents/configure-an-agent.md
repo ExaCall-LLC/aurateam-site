@@ -25,7 +25,7 @@ Agent names must be unique (`409 AGENT_NAME_EXISTS`).
 | `variables`, `variables_unknown` | Placeholders and how to treat missing values. | [See below](#variables) |
 | `timezone` | IANA time zone, e.g. `Asia/Riyadh`. | Empty = org `preferences.timezone`, else UTC. |
 
-Tools and knowledge bases are attached with their own endpoints, not through `config`. See [Tools](tools.md) and [Knowledge](knowledge.md).
+Knowledge bases are attached with their own endpoint, not through `config`. Tools can be attached either way: `config.tools` replaces the agent's tool attachments (left out of a `PATCH` it keeps them). See [Tools](tools.md) and [Knowledge](knowledge.md).
 
 ## Updating an agent
 
