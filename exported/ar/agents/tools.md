@@ -86,7 +86,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tools" \
 ```
 
 - قيمة `source_type` إما `tool_instance` أو `mcp_server`.
-- يعرض `GET /v1/agents/{agent_id}/tools` الأدوات المربوطة، ولتعديل ربط أو إزالته استخدم `PATCH` أو `DELETE /v1/agents/{agent_id}/tools/{link_id}`.
+- يعرض `GET /v1/agents/{agent_id}/tools` الأدوات المربوطة، ولتعديل ربط أو إزالته استخدم `PATCH` أو `DELETE /v1/agents/{agent_id}/tools/{link_id}` (وإزالة ربط يحمل `approval` تتطلب مالك المؤسسة أو مديرها).
+- يمكنك أيضًا إرسال الأدوات المربوطة مع الوكيل نفسه، في الحقل `config.tools` عند `POST /v1/agents` أو `PATCH /v1/agents/{agent_id}`: قائمة من العناصر `{source_type, source_id, params_override?, instructions_override?, approval?}`. القائمة **تستبدل** أدوات الوكيل المربوطة بعد الفحوص نفسها التي يجريها `POST .../tools` (يجب أن تكون الأداة أو خادم MCP موجودًا في مساحة عمل الوكيل نفسها، وإن رُفض عنصر واحد فلا يُحفظ شيء). القائمة الفارغة `[]` تزيل كل الأدوات، وإغفال `tools` في `PATCH` يُبقيها كما هي. ويعرض `GET /v1/agents/{agent_id}` الأدوات المربوطة فعليًا في `config.tools`، فما تقرؤه هو ما يمكنك إرساله مرة أخرى. وداخل كل عنصر، أي مفتاح تُغفله يبقى على قيمته الحالية في الربط (`approval` و`params_override` و`instructions_override`)، ولمسح قيمة أرسل `null`. تغيير `approval` أو مسحه، أو إزالة ربط يحمل `approval`، يتطلب مالك المؤسسة أو مديرها (وإلا 403)، أما إعادة إرسال ما قرأته دون تغيير فمقبولة دائمًا. ولا يُستبدل إلا ما تعرضه القراءة من الأدوات المربوطة. وفي وضع النشر اليدوي يرافق تغيير `approval` الحقل `publish_warning`: أي أنه في المسودة حتى تنشره.
 - لمعاينة الإرشادات بالضبط كما سيراها الوكيل، استخدم `POST /v1/tools/{tool_id}/guidance-preview`.
 - لجعل بعض الاستدعاءات تنتظر موافقة شخص، اضبط الحقل `approval` على الربط. راجع [موافقات الأدوات](tool-approvals.md).
 

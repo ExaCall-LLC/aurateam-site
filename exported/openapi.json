@@ -38448,9 +38448,10 @@
               "$ref": "#/components/schemas/ToolRef"
             },
             "type": "array",
+            "maxItems": 200,
             "title": "Tools",
+            "description": "The agent's tool attachments (at most 200: what a read lists and a replace covers). See ToolRef",
             "default": [],
-            "description": "Tools",
             "example": []
           },
           "skills": {
@@ -87284,6 +87285,32 @@
             ],
             "title": "Params Override",
             "description": "Params override"
+          },
+          "instructions_override": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions Override",
+            "description": "Instructions override"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolApproval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tool approval; null = the settings. Only an owner or admin sets it"
           }
         },
         "type": "object",
@@ -87291,7 +87318,8 @@
           "source_type",
           "source_id"
         ],
-        "title": "ToolRef"
+        "title": "ToolRef",
+        "description": "A tool instance or MCP server of the agent's workspace. `config.tools` is the agent's tool attachments: sent on\ncreate or update it replaces them (same checks as POST /v1/agents/{id}/tools; `[]` removes all; left out of an\nupdate keeps them), and a read lists the attachments in force."
       },
       "ToolResponse": {
         "properties": {
