@@ -13,6 +13,8 @@ There is no general rule that "org overrides platform for everything". Each sett
 | Model | agent `model_id` → platform default model |
 | Backup models | agent `backup_models` → platform default list |
 | Time zone | agent `timezone` → org `preferences.timezone` → UTC |
+
+(The date and time an agent sees in its prompt follow the platform's default time zone, `conversations.default_timezone`, not the server's.)
 | Missing variable handling | agent `variables_unknown` → platform default (`empty`) |
 | Voice behaviour | agent `config.voice.*` → platform voice defaults (numbers are kept within platform limits) |
 | Per-call voice options | call or initiation webhook → agent → platform |

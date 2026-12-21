@@ -38,6 +38,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/tool-instances" \
 | `enabled_functions` | Turn on only some functions. Empty = the tool's defaults. |
 | `instructions_override` | Extra guidance for the agent on how to use this tool. |
 
+A function can also have its own description (`description_override` on the tool function): what the agent reads about that function instead of the tool's default text. It applies from the next run.
+
 Check that an instance loads with `POST /v1/tool-instances/{instance_id}/probe`. It returns `ok`, and on failure an `error_code` such as `TOOL_DEP_MISSING` or `TOOL_UNAVAILABLE`.
 
 > Custom HTTP API tools (`custom_api`) are not available yet and return `501 TOOL_CUSTOM_API_NOT_IMPLEMENTED`.

@@ -48,7 +48,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/memory/spaces" \
 
 ## Agentic memory
 
-When a space is attached and `config.settings.enable_agentic_memory` is on (the default), the agent gets two tools: `search_memory` and `save_memory`. It decides itself when to look something up or write something down.
+When a space is attached and `config.settings.enable_agentic_memory` is on (the default), the agent gets two tools: `search_memory` and `save_memory`. It decides itself when to look something up or write something down. An agent with no memory space attached (or with this setting off) is not told to search its memory.
 
 ## Automatic learning
 

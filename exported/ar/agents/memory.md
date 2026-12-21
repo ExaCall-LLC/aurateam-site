@@ -46,7 +46,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/memory/spaces" \
 
 ## الذاكرة التي يديرها الوكيل
 
-عند ربط مساحة وتفعيل `config.settings.enable_agentic_memory` (وهو مفعّل افتراضيًا)، يحصل الوكيل على أداتين: `search_memory` و`save_memory`، ويقرر بنفسه متى يبحث عن معلومة ومتى يدوّنها.
+عند ربط مساحة وتفعيل `config.settings.enable_agentic_memory` (وهو مفعّل افتراضيًا)، يحصل الوكيل على أداتين: `search_memory` و`save_memory`، ويقرر بنفسه متى يبحث عن معلومة ومتى يدوّنها. أما الوكيل الذي لا ترتبط به مساحة ذاكرة (أو أُوقف هذا الإعداد عنده) فلا يُطلب منه البحث في ذاكرته.
 
 ## التعلّم التلقائي
 

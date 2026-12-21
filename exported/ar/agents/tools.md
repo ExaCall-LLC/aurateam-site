@@ -36,6 +36,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/tool-instances" \
 - `enabled_functions`: لتفعيل بعض الدوال فقط. إذا تُرك فارغًا تُستخدم الدوال الافتراضية للأداة.
 - `instructions_override`: إرشادات إضافية للوكيل حول طريقة استخدام هذه الأداة.
 
+ويمكن أن يكون لكل دالة وصفها الخاص (`description_override` في دالة الأداة): وهو ما يقرؤه الوكيل عن هذه الدالة بدل النص الافتراضي للأداة، ويسري من التشغيل التالي.
+
 للتأكد من أن النسخة تُحمَّل بنجاح، استخدم `POST /v1/tool-instances/{instance_id}/probe`. يعيد الطلب `ok`، وعند الفشل يعيد `error_code` مثل `TOOL_DEP_MISSING` أو `TOOL_UNAVAILABLE`.
 
 > أدوات HTTP API المخصصة (`custom_api`) غير متاحة بعد، وتعيد `501 TOOL_CUSTOM_API_NOT_IMPLEMENTED`.
