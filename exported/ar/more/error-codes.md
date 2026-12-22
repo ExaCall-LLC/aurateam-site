@@ -313,8 +313,9 @@
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
 | `OUTBOUND_OUTSIDE_HOURS` | Outbound calls are not allowed at this time of day | لا يُسمح بالمكالمات الصادرة في هذا الوقت من اليوم |
 | `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |
-| `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call | تعذّر على شبكة الهاتف إنهاء المكالمة |
+| `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call; it may still be running | تعذّر على شبكة الهاتف إنهاء المكالمة، وقد تكون لا تزال جارية |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not place the call; retry shortly | تعذّر على شبكة الهاتف إجراء المكالمة؛ أعد المحاولة بعد قليل |
+| `OUTBOUND_RESULT_UNKNOWN` | It is not known whether the phone network placed this call; check the call before calling again | لا يُعرف إن كانت شبكة الهاتف قد أجرت هذه المكالمة؛ تحقّق من المكالمة قبل الاتصال مرة أخرى |
 | `OUTBOUND_RIGHTS_LOST` | The person or API key of this call may no longer make it | لم يعد يحق لصاحب هذه المكالمة، شخصًا كان أو مفتاح API، أن يجريها |
 | `OUTBOUND_UNAVAILABLE` | Outbound calls are unavailable right now; retry shortly. | المكالمات الصادرة غير متاحة الآن؛ أعد المحاولة بعد قليل. |
 | `OUTBOUND_VARIABLES_TOO_LARGE` | The call variables are too large | متغيرات المكالمة كبيرة جدًا |
