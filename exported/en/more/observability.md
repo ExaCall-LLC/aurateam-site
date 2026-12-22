@@ -40,7 +40,7 @@ The answer is a Server-Sent Events stream, whichever server you reach and whiche
 | `run_start` | `{run_id, session_id, attempt}` | The run started. |
 | `run.resumed` | `{run_id, session_id, attempt}` | The run went on on another server after a restart or a deploy. **Drop the partial answer you showed so far**: the text that follows replaces it. |
 | `content_delta` | `{delta}` | A piece of the answer. |
-| `tool_call_start` / `tool_call_end` | `{tool, input}` / `{tool, output}` | A tool call (output cut to 500 characters). |
+| `tool_call_start` / `tool_call_end` | `{tool, input}` / `{tool, output}` | A tool call (output cut to 500 characters). Secret values of the conversation and credential-like text (tokens, passwords, keys) in the input and the output are hidden. |
 | `error` | `{code, message}` | Something failed. |
 | `run_end` | `{run_id, status}` | The last event: `completed`, `failed`, `cancelled` or `paused`. |
 
