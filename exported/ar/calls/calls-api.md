@@ -2,7 +2,7 @@
 
 تُحفظ كل مكالمة صوتية في **سجل مكالمة** يضم: من اتصل، وأي محرّك أجاب، ونص المحادثة، والتكلفة، والتسجيل، والتحليل. وتظهر المكالمات في القائمة وهي ما تزال جارية.
 
-> لا تطلب AuraTeam أرقام الهواتف بنفسها. فالمكالمات الصادرة تجريها بوابة الهاتف الخاصة بك، ثم تبث المكالمة بعد الرد عليها إلى AuraTeam ([الوضع 1](../voice/mode-1-stream.md))، أو تديرها في [الوضع 2](../voice/mode-2-sessions.md). ويسجّل الحقل `direction` ما تبلّغ عنه بوابتك.
+> تأتي المكالمات من نظامك الهاتفي أو من بوابتك، ويمكن لـ AuraTeam أيضًا أن تجريها: راجع [المكالمات الصادرة](../voice/outbound-calls.md). ويمكن لبوابة خاصة بك أن تطلب الأرقام أيضًا، ثم تبث المكالمة بعد الرد عليها إلى AuraTeam ([الوضع 1](../voice/mode-1-stream.md))، أو تديرها في [الوضع 2](../voice/mode-2-sessions.md). ويبيّن الحقل `direction` اتجاه المكالمة.
 
 ## عرض قائمة المكالمات
 
@@ -34,7 +34,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 - `id`: معرّف المكالمة (يظهر في خطافات الويب (webhooks) باسم `call_id`).
 - `agent_id` و`workspace_id` و`session_id` و`end_user_id`: الجهة المعنية بالمكالمة ومكانها.
 - `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، ويُحتفظ بما حُفظ منها).
-- `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_browser`.
+- `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_stream` (مكالمة هاتفية، وأيهما يتوقف على المحرّك) أو `voice_browser` أو `voice_live`.
 - `started_at` و`ended_at` و`duration_seconds`: التوقيت.
 - `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable`.
 - `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة.

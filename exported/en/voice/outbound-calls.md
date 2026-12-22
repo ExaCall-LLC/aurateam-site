@@ -68,7 +68,13 @@ A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call 
 
 A call the phone network never reports as finished is closed automatically after the longest call time has passed, about an hour later.
 
-The daily outbound cost limit counts the cost of the stored calls. It does not include the cost of the agent's language model.
+## The daily cost limit
+
+The limit counts the whole cost of each call, as the call's record shows it: speech, the agent's language model, tools, waiting lines, the analysis after the call and the recording's storage. A call still running counts at the amount it reserved when it started, and a running call is never cut for the limit.
+
+A call that was interrupted, or that was answered and left no record, has a cost that is not fully known: for it the limit adds an estimate per minute to the total the Calls API shows, so the amount counted can be higher than that total. Browser and inbound calls are not part of this limit.
+
+If nothing else recorded a call that was answered or may have rung, the platform adds it to your calls as failed some minutes later, or after the longest time it could have lasted, with `call.failed` and `call.completed` if it is less than a day old. A call that was refused at the start adds nothing: you already had the answer.
 
 ## Who the agent thinks it is talking to
 
@@ -153,7 +159,7 @@ Every guard is a setting. The platform sets the ceiling, your organization can t
 | `calling_hours` | When people may be called, in the time zone named in it (a window that names none is read in the platform's calling time zone, Asia/Riyadh by default, never UTC; a bad time zone or span is refused on save) (`{"timezone": "Asia/Riyadh", "sun": [["09:00","21:00"]], …}`). Every layer's window must be open. | `OUTBOUND_OUTSIDE_HOURS` |
 | `max_concurrent` | Calls ringing or in progress at once, per company. | `OUTBOUND_CONCURRENCY_LIMIT` (429) |
 | `max_per_minute` | Calls started per minute, per company. | 429 rate limit |
-| `daily_cost_limit` | The most the company's outbound calls may cost in a day (the platform ships a limit; 0 = none). A call counts on the day it is dialled (UTC). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
+| `daily_cost_limit` | The most the company's outbound calls may cost in a day (none unless your organization or the company sets one; 0 = none). A call counts on the day it is dialled (UTC). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
 | `max_call_seconds`, `ring_timeout_seconds` | Longest call, and how long the phone rings. | |
 
 Also checked: the number must be a phone number (`OUTBOUND_DESTINATION_INVALID`), AuraTeam credit must not be used up (`CREDIT_EXHAUSTED`), and the number must not be on your **do-not-call list**.
