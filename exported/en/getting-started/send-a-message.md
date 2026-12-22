@@ -27,7 +27,7 @@ Optional header: `X-AuraTeam-End-User` to tag the session and run with your own 
 - `run_id`, `session_id`, `agent_id`
 - `content`: the reply text, or a JSON object when structured output is used
 - `content_type`: `"json"` only for structured output
-- `tool_calls`: a list of `{tool, input, output}` (output cut to 500 characters)
+- `tool_calls`: a list of `{tool, input, output}` (output cut to 500 characters; secrets and credential-like text such as `password=…` are hidden in both)
 - `input_tokens`, `output_tokens`, `cost`, `latency_ms`
 - `status`: `"completed"`
 - `load_warnings`: only when a tool loaded with warnings
