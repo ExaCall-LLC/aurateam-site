@@ -11,6 +11,7 @@ and triggers. Every event is also kept in the [event log](../more/event-log.md),
 | `call.ended` | A call was stored as `completed` or `interrupted`. Includes duration, `ended_by`, `end_reason`, cost and variables. |
 | `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. |
 | `call.analyzed` | The post-call analysis finished (automatically or after a manual re-run). Adds the full `analysis` and a temporary `recording` link. |
+| `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). |
 | `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): caller name, callback number (full by default), message, urgency, call link. |
 | `run.queued`, `run.started`, `run.resumed` | A background run was accepted, started on a worker, or continued after a pause or a restart. |
 | `run.paused` | A run paused because a tool needs a person ([tool approvals](../agents/tool-approvals.md)). |
@@ -23,6 +24,145 @@ and triggers. Every event is also kept in the [event log](../more/event-log.md),
 
 Background runs (from schedules and triggers) send every `run.*` event. Chat runs send `run.paused` and the
 `approval.*` and `request.*` events.
+
+### Which call event to use
+
+**Need everything? Subscribe to `call.completed`** and set `include`. It is sent once for every finished call, also
+when analysis is off, when there is no recording, after a call the platform restart interrupted, and for an outbound
+call that never connected.
+
+| You want to | Use |
+|---|---|
+| Show a live call | `call.started` |
+| Know at once that a call is over, or that it could not run | `call.ended`, `call.failed` |
+| Get the analysis as soon as it is ready, also after a manual re-run | `call.analyzed` (not sent when analysis is off) |
+| Store the finished call: analysis, recording, transcript | `call.completed` |
+
+A `call.*` subscription includes `call.completed`, also on endpoints created before it existed. If you list event
+names, add it. Calls stored before `call.completed` was introduced do not send it.
+
+After a long outage a queued `call.completed` can arrive late, as any webhook can; the payload carries the call's own times.
+
+`call.completed` waits for the recording and the analysis at most 10 minutes (a platform setting). `parts` says how
+each one ended:
+
+| State | Meaning |
+|---|---|
+| `ready` | It is there. |
+| `off` | Recording or analysis is switched off. |
+| `failed` | Making it failed (`analysis.error` says why). |
+| `none` | There is nothing: no speech, no recording made or kept by the platform, or a call that never ran. |
+| `timed_out` | Not finished within the limit. A later analysis still arrives as `call.analyzed`; `call.completed` is not sent again. |
+| `withheld` | The call had secret variables and no masked copy of what was said exists, so nothing written from it is sent (below). |
+
+Its `data` is the usual call data with `analysis` (or `null`), `recording` (`{url, format, expires_in}` or `null`),
+`parts`, and, when the endpoint includes them, `transcript` and `tool_calls`. Example for an outbound call:
+
+```json
+{
+  "event": "call.completed",
+  "event_id": "evt_9c1d4b7a2e8f4c0a9b3d5e7f1a2c4b6d",
+  "timestamp": "2026-12-22T09:41:19.204113+00:00",
+  "data": {
+    "call_id": "8a7c2e10-…",
+    "agent_id": "c1d2e3f4-…",
+    "workspace_id": "f0e1d2c3-…",
+    "session_id": "3e4f5a6b-…",
+    "external_call_id": "gw-20261222-000123",
+    "channel": "voice_stream",
+    "engine": "cascade",
+    "direction": "outbound",
+    "state": "completed",
+    "started_at": "2026-12-22T09:39:02.500000+00:00",
+    "ended_at": "2026-12-22T09:41:02.500000+00:00",
+    "duration_seconds": 120.0,
+    "ended_by": "agent",
+    "end_reason": "caller said goodbye",
+    "error": null,
+    "cost": {"schema_version": 2, "total": 0.25, "currency": "USD", "call_total": 0.253, "engine_total": 0.25},
+    "variables": {"name": "Sara", "called_number": "+9665•••678"},
+    "summary": "The customer confirmed the delivery time.",
+    "outbound_call_id": "5b2f9a64-…",
+    "source": null,
+    "analysis": {
+      "status": "completed",
+      "summary": "The customer confirmed the delivery time.",
+      "sentiment": "positive",
+      "frustration": "low",
+      "success": true,
+      "success_reason": "Delivery time confirmed.",
+      "data": {"delivery_slot": "morning"},
+      "analyzed_at": "2026-12-22T09:41:18.900000+00:00",
+      "model": "openai:gpt-5-mini",
+      "cost": 0.003
+    },
+    "recording": {"url": "https://files.example.com/…", "format": "opus", "expires_in": 3600},
+    "parts": {"transcript": "ready", "recording": "ready", "analysis": "ready"},
+    "transcript": [
+      {"role": "assistant", "text": "Hello Sara, I am calling about your delivery.", "at": 0.8},
+      {"role": "user", "text": "Yes, tomorrow morning is fine.", "at": 5.2}
+    ],
+    "tool_calls": [
+      {"name": "lookup_order", "at": null, "duration_ms": 240.0, "ok": true,
+       "arguments": {"order": "A-1042"}, "result": "{'status': 'out for delivery'}"}
+    ]
+  },
+  "meta": {"api_version": "v1", "webhook_id": "0b8e5a4c-…", "attempt": 1, "idempotency_key": "evt_9c1d4b7a2e8f4c0a9b3d5e7f1a2c4b6d"}
+}
+```
+
+The `analysis`, `recording` and cost fields are the same as in `call.analyzed`.
+
+### Transcript and tool calls
+
+Set `include` on an endpoint to add call content to `call.ended`, `call.failed`, `call.analyzed` and `call.completed`:
+
+```bash
+curl -X PATCH "$AURATEAM_BASE_URL/v1/webhooks/$WEBHOOK_ID" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{"include": ["transcript", "tool_calls"]}'
+```
+
+- `transcript`: `[{role, text, at}]`, the same turns as `GET /v1/voice/calls/{call_id}` (`at` is seconds since the
+  call started). Values of secret call variables (`secret__…`, four characters or more) are shown as `[redacted]`
+  (see *Secrets* below).
+  Phone numbers that the caller or the agent said are not changed, as in the Calls API.
+- `tool_calls`: `[{name, at, duration_ms, ok, arguments, result}]` for the tools used on the call. Secrets and
+  credential-like values are masked and results are cut at 500 characters. On a call with secret variables,
+  `arguments` and `result` are `null`. What is available depends on who ran the
+  tool:
+  - Tools the voice model ran itself (knowledge search, handing a question to the agent, connected tool servers, call
+    actions such as transfer or take a message): with `at`. A connected tool server's tool keeps only the shape of the
+    arguments and the size of the answer.
+  - Tools the agent ran while answering (the speech-to-text pipeline, and questions handed to the agent): with
+    arguments and result; `at` is `null`.
+- Setting `include` needs `voice:read`, like call events. `[]` turns it off. It is empty by default, and endpoints
+  without it receive exactly what they did before.
+- The content is read when each delivery is made. It is not stored in the event log or the delivery log, so
+  `GET /v1/events` never returns it.
+
+### Secrets
+
+On a call with secret variables, the summary, the analysis, the transcript sent here and the agent's `end_reason`
+are made from a copy of the words masked during the call. When that copy does not exist, `summary`, `end_reason` and
+`analysis` are `null` (in `call.ended`, `call.analyzed` and `call.completed`), transcript text is `[redacted]` and
+`parts` says `withheld`. The accent check's notes are never sent for such a call. A secret variable with an empty value
+hides nothing, so a call whose secret variables are all empty is not treated as a call with secrets.
+
+Masking has limits:
+
+- Only the exact value is masked. A secret that is spelled out, split across turns, or written differently by speech
+  recognition is not recognised.
+- Values shorter than four characters are not masked.
+- **Recording audio is never masked.** Whoever can open the recording link hears what was said.
+- The Calls API and the stored transcript are unchanged.
+
+### Outbound calls
+
+Every event of an [outbound call](../voice/outbound-calls.md) carries `outbound_call_id` (the id returned when you
+started the call) and `source` (`null` for now), also when the call never connected; its `variables` then hold the
+public variables of your request. On `v1` endpoints these two new fields are on `call.completed` only, so that the
+bodies of the older events do not change; dated versions have them on every event of the call.
 
 ### The event catalogue
 
@@ -61,6 +201,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/webhooks" \
 | `url` | Required; a public `http(s)` address. Private and internal addresses are refused. |
 | `events` | Required; at least one event name or family wildcard (`run.*`), up to 100. |
 | `api_version` | The [event format](#event-formats-and-versions): `v1` (default) or a dated version such as `2026-12-01`. |
+| `include` | Optional: `transcript`, `tool_calls` ([call content](#transcript-and-tool-calls)). |
 | `agent_id` | Only this agent's events (calls, runs, approvals and the rest). Without it: every agent in the workspace. |
 | `workspace_id` | The workspace the endpoint belongs to (defaults to the agent's or the key's). |
 | `secret` | Optional (16–200 characters). If you leave it out, a `whsec_…` secret is generated. |
@@ -95,6 +236,10 @@ Up to 20 endpoints per workspace (`409 WEBHOOK_LIMIT`).
   event is not sent. Its delivery shows `status: failed` with the reason in
   `last_error`, and its content is not kept. Other events keep flowing, and these skips never count toward the
   [automatic switch-off](#automatic-switch-off).
+- While call events are refused, the endpoint itself says so: `GET /v1/webhooks` and `GET /v1/webhooks/{webhook_id}`
+  return `call_content_refused` (`reason`, `message`, `message_ar`; otherwise `null`). To fix it, a member of the
+  company saves the endpoint, or an API key with `voice:read` owns it (save the endpoint with that key). Saving it as a
+  person who is not a member does not help.
 - **Endpoints created before this rule keep working.** Nobody was recorded as their subscriber, so they keep receiving
   `call.*` events as before. The first time one is saved again (any successful `PATCH`, by an owner, an admin or a
   key with `voice:read`), the saver becomes its subscriber and the new rule applies from then on. A key without
@@ -142,7 +287,7 @@ Up to 20 endpoints per workspace (`409 WEBHOOK_LIMIT`).
 ```
 
 - `data.call_id` is the id for `GET /v1/voice/calls/{call_id}`.
-- Webhooks never include the transcript; fetch the call for that.
+- The transcript and the tool calls are sent only to endpoints that [include them](#transcript-and-tool-calls).
 - `call.analyzed` adds `analysis` and `recording` (`{url, expires_in, format}` or `null`; the link lasts one hour by default), and fills `summary`. The link is signed again for every attempt, so a late retry still carries a working link.
 - The cost fields are explained in [Call cost](call-cost.md#in-webhooks).
 
@@ -180,6 +325,9 @@ Each endpoint has an `api_version`, the format its events are sent in.
   ship.
 - On a dated version, a `call.analyzed` body larger than 256 KB carries `fetch_url` and `truncated: true` instead of
   `analysis`; fetch the call for the full analysis.
+- On every version, a `call.completed` body, or a body with `include`d content, that is larger than 256 KB leaves out
+  `transcript` and `tool_calls` first, then `analysis`, and carries `fetch_url` and `truncated: true`. Fetch the call
+  from `fetch_url`.
 
 **Upgrade an endpoint** when your receiver understands the new format:
 

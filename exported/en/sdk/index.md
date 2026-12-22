@@ -877,6 +877,32 @@ await client.PATCH("/v1/webhooks/{webhook_id}", {
 });
 ```
 
+### Completed calls, transcript and tool calls
+
+`call.completed` is one event per call ([which event to use](../calls/webhooks.md#which-call-event-to-use));
+`include` adds the transcript and tool calls to an endpoint's call events (needs `voice:read`).
+
+```python
+client.webhooks.create(
+    url="https://hooks.example.com/calls",
+    workspace_id=workspace_id,
+    events=["call.completed"],
+    include=["transcript", "tool_calls"],
+)
+client.webhooks.update(webhook_id, include=[])  # turn the content off
+```
+
+```typescript
+await client.POST("/v1/webhooks", {
+  body: {
+    url: "https://hooks.example.com/calls",
+    workspace_id: workspaceId,
+    events: ["call.completed"],
+    include: ["transcript", "tool_calls"],
+  },
+});
+```
+
 ## Inbox tasks: runs, delegation, questions for people
 
 User docs: [Inbox](../more/blueprints-rules-inbox.md#inbox). With the
