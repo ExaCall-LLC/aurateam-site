@@ -64,7 +64,7 @@ of that agent:
   needs); with `inbox:write` alone it stays `pending`.
 - An agent's run lists (`my_tasks`) and completes (`complete_task`) only tasks created for whom that run acts for: a
   run for a trigger, an end user or a key never sees a person's tasks. A task's own run completes only that task.
-- `GET /v1/inbox` and `PATCH /v1/inbox/{item_id}` are a person's own questions: another person's are "not found", and
+- `GET /v1/inbox` and `PATCH /v1/inbox/{item_id}` are a person's own questions and notices (a notice, `kind: "notice"`, is only dismissed; see [webhooks](../calls/webhooks.md)), from every workspace of the company they work in. Reading your inbox is enough to answer or dismiss your own items: a company member with `inbox:read` only can do it. Another person's items are "not found", and
   an API key or a call for an end user has none.
 - One run hands on at most `inbox.max_delegations_per_run` tasks (5).
 

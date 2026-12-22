@@ -2,6 +2,12 @@
 
 Every error answer carries a stable `error.code`. Build your handling on the code, never on the message text. `error.params` gives the values the message was built from by name, and `error.i18n.ar` is the message in Arabic, so a screen can show it in either language. A code may have several messages; each is listed.
 
+## Errors stored on runs and jobs
+
+A run, workflow run, document, transcription or other background job that failed keeps its reason as text (for example `error` on a run, or in the `run.failed` event). Messages written for you stay as they are: a validation message, a model provider's refusal, a tool's own error. Any other failure reads `INTERNAL_ERROR: Something went wrong on our end (reference …)`, and a database failure reads `DATABASE_ERROR: A database operation failed (reference …)`. Quote the reference (the run, job or request id) to support. An error stored before this rule shows the same text without a reference.
+
+## Codes
+
 This page is generated from the code; it is not edited by hand.
 
 | Code | Message (English) | Message (Arabic) |

@@ -161,6 +161,8 @@ Keys are not filled. The step's `url` is fixed: an address can never be filled f
 JSON with a `content` or `output` field, that field is the step's output; set `full_response: true` to keep the whole
 answer.
 
+In the error messages of runs and traces, and in our logs, an address is shown as its scheme and host with a short code, for example `https://hooks.example.com/…#a1b2c3d4`: its path, query and user name can hold a key. The code is made from the address and a key of the server: the same address shows the same code, and the address cannot be guessed from it.
+
 ### Checked when you save
 
 Saving a version 2 workflow is refused (`422`), with the place (`nodes[2].input_mapping.message`), when a text is
@@ -319,9 +321,10 @@ changes something (a payment, a refund, a message) happened, the run fails with 
 it again, so you can check before you start it again. `429 QUEUE_FULL` means your organization has too many queued
 runs.
 
-A step that fails is tried again up to its `max_retries` (default 3) before it fails or, with `skip_on_failure`, is
-skipped. A retry reuses what the first try already did: a tool call its agent finished is not made again (its
-result is reused, even when that result was an error).
+An agent step whose agent run ends in an error is not run again, because its tools may already have acted: it fails
+or, with `skip_on_failure`, is skipped. Other steps that fail, and an agent step that fails before its agent runs, are
+tried again up to `max_retries` (default 3) first. When a step runs again, a tool call its agent finished is not made
+again (its result is reused, even when that result was an error).
 
 Some failures end the run at once, whatever `max_retries` and `skip_on_failure` say:
 
@@ -333,9 +336,9 @@ Some failures end the run at once, whatever `max_retries` and `skip_on_failure` 
 
 A router (its choice made by an agent, a condition or a webhook) is resumed on the branch it chose the first time.
 
-**Team steps may repeat after a restart.** The members of a team step are not covered by the protection above yet
-yet: if a server restarts while a team step runs, the team step runs again from its start, and its members may
-repeat tool calls they had made. A team step is never retried after an ordinary failure.
+**Team steps may repeat.** The members of a team step are not covered by the protection above yet. `max_retries`
+does not apply to a team step, but the run can be tried again (after a server restart, or after a failure that ends
+it): the team step then starts from the beginning, and its members may repeat tool calls they had made.
 
 **Cancel or finish, whichever comes first.** A cancel stops a running step within a few seconds, even one whose
 agent is waiting for a slow tool. If the run finishes (`completed` or `failed`) before the cancel reaches it, it keeps

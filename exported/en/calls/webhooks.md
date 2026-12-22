@@ -399,7 +399,25 @@ function verifyAuraTeamSignature(secret, header, rawBody, toleranceSeconds = 300
 
 ## Automatic switch-off
 
-After 15 events in a row fail every attempt, the endpoint is switched off (`enabled: false`, with `disabled_at` and `disabled_reason`) and a `webhook.disabled` event goes to the workspace's other endpoints. Fix your receiver, then turn it back on with `PATCH /v1/webhooks/{webhook_id}` `{"enabled": true}`, which also resets the failure count.
+After a set number of events in a row fail every attempt (15 by default), the endpoint is switched off (`enabled: false`, with `disabled_at` and `disabled_reason`) and a `webhook.disabled` event goes to the workspace's other endpoints. Fix your receiver, then turn it back on with `PATCH /v1/webhooks/{webhook_id}` `{"enabled": true}`, which also resets the failure count.
+
+Each endpoint says how it is doing in `health`:
+
+| `health` | Meaning |
+|---|---|
+| `ok` | Nothing is wrong, or a person turned the endpoint off (also one that was switched off automatically before). |
+| `failing` | Still on, but several events in a row failed every attempt (10 by default). One success returns it to `ok`. |
+| `switched_off` | Switched off after repeated failures. |
+
+`GET /v1/webhooks?health=failing` and `?health=switched_off` list the endpoints that need attention.
+
+**While an endpoint is off, events are not delivered to it.** A delivery that was waiting for a retry is marked failed only if the retry comes due while the endpoint is off; turn the endpoint on before then and it is still sent. The events stay in the [event log](../more/event-log.md) for as long as the log keeps them (30 days by default). Read them with `GET /v1/events` (call events also need `voice:read`). Turning the endpoint on does not send them.
+
+### Who is told
+
+When an endpoint becomes `failing` or `switched_off`, the company's admins and the organization's owners and admins who are members of that company get a notice in their Studio inbox. The notice names each endpoint by the name you gave it (its description), or by its id when it has none, never by its address. A name that looks like it holds an address (with `://`, a host followed by a path, or a user and password before a host) is left out, and the id is used. While a notice is unread, further endpoints of the same workspace in the same state join it instead of making new ones. It is removed with the endpoint, the workspace or the person. The same state of one endpoint is announced at most once in 24 hours. **Nobody is told outside AuraTeam**: there is no email or message, so someone has to open the Studio to see it. In a company with its own sign-in, only people who belong to that company with an admin role and have signed in at least once are told: a person of the whole organization who is an admin only through the company's sign-in is not. An organization admin can turn these notices off with the setting `webhooks.notify_admins` (on by default).
+
+A notice is read with `GET /v1/inbox` (`kind: "notice"`, with `notice_type`, `link`, and the Arabic text in `title_ar` and `instruction_ar`) and dismissed with `PATCH /v1/inbox/{item_id}` `{"status": "dismissed"}`. It cannot be answered.
 
 ## Initiation webhooks
 

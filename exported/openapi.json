@@ -24436,7 +24436,7 @@
           "inbox"
         ],
         "summary": "List My Tasks",
-        "description": "Questions agents asked you (``ask_human``), newest first: answer one with ``PATCH /v1/inbox/{item_id}``. Only a\nperson's own questions: another person's are never listed; an API key or a call for an end user lists none.",
+        "description": "Your questions and notices, the last changed first (``updated_at``): a question agents asked you\n(``ask_human``) is answered, a notice is\nread and dismissed, both with ``PATCH /v1/inbox/{item_id}``. Every workspace of the company you are working in\n(``X-AuraTeam-Context``), unless you name one. Only a person's own items: another person's are never listed; an\nAPI key or a call for an end user lists none.",
         "operationId": "inbox_items_list",
         "security": [
           {
@@ -24487,7 +24487,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiListResponse_InboxItemResponse_"
+                  "$ref": "#/components/schemas/ApiListResponse_MyInboxItemResponse_"
                 }
               }
             }
@@ -24514,7 +24514,7 @@
           },
           "response": "json",
           "idempotent": false,
-          "data_schema": "InboxItemResponse",
+          "data_schema": "MyInboxItemResponse",
           "data_list": true
         }
       }
@@ -24525,7 +24525,7 @@
           "inbox"
         ],
         "summary": "Answer My Task",
-        "description": "Answer (``completed`` with ``result``) or dismiss a question assigned to you; anyone else's is a 404, and so is\nevery question for an API key or a call for an end user.",
+        "description": "Answer (``completed`` with ``result``) or dismiss a question of yours, or dismiss a notice; anyone else's is a\n404, and so is every item for an API key or a call for an end user.",
         "operationId": "inbox_items_answer",
         "security": [
           {
@@ -24559,7 +24559,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_InboxItemResponse_"
+                  "$ref": "#/components/schemas/ApiResponse_MyInboxItemResponse_"
                 }
               }
             }
@@ -24579,11 +24579,11 @@
           "name": "inbox_items.answer",
           "visibility": "public",
           "auth": "bearer",
-          "scope": "inbox:write",
+          "scope": "inbox:read",
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "InboxItemResponse"
+          "data_schema": "MyInboxItemResponse"
         }
       }
     },
@@ -36730,6 +36730,27 @@
             }
           },
           {
+            "name": "health",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ok",
+                    "failing",
+                    "switched_off"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Health"
+            }
+          },
+          {
             "name": "workspace_id",
             "in": "query",
             "required": false,
@@ -45668,6 +45689,60 @@
         ],
         "title": "ApiListResponse[ModelSourceView]"
       },
+      "ApiListResponse_MyInboxItemResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MyInboxItemResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[MyInboxItemResponse]"
+      },
       "ApiListResponse_NodeResponse_": {
         "properties": {
           "success": {
@@ -50929,6 +51004,45 @@
           "meta"
         ],
         "title": "ApiResponse[MoveAliasResponse]"
+      },
+      "ApiResponse_MyInboxItemResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MyInboxItemResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[MyInboxItemResponse]"
       },
       "ApiResponse_NodeKeyResponse_": {
         "properties": {
@@ -62677,6 +62791,25 @@
             "title": "Error",
             "description": "Why the run on it failed (status failed)"
           },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "question (answer it) or notice (read and dismiss it)",
+            "default": "question",
+            "example": "example_kind"
+          },
+          "notice_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Type",
+            "description": "What a notice is about, e.g. webhook.failing"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -68485,6 +68618,276 @@
           "draft_reset"
         ],
         "title": "MoveAliasResponse"
+      },
+      "MyInboxItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "Org id",
+            "example": "org_abc123def456"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id",
+            "description": "Workspace id",
+            "example": "ws_abc123def456"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction",
+            "description": "Instruction",
+            "example": "example_instruction"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context",
+            "description": "Context"
+          },
+          "resources": {
+            "items": {},
+            "type": "array",
+            "title": "Resources",
+            "description": "Resources",
+            "example": []
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "from_agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Agent Id",
+            "description": "From agent id"
+          },
+          "from_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From User Id",
+            "description": "From user id"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "Result"
+          },
+          "assignee_user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee User Id",
+            "description": "The person a question task is for (ask_human)"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id",
+            "description": "The background run working on the task"
+          },
+          "parent_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Item Id",
+            "description": "The task this one was delegated from"
+          },
+          "depth": {
+            "type": "integer",
+            "title": "Depth",
+            "description": "How many times the task was handed on",
+            "default": 0,
+            "example": 1
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the run on it failed (status failed)"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "question (answer it) or notice (read and dismiss it)",
+            "default": "question",
+            "example": "example_kind"
+          },
+          "notice_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Type",
+            "description": "What a notice is about, e.g. webhook.failing"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "workspace_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Name",
+            "description": "Workspace name"
+          },
+          "from_agent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Agent Name",
+            "description": "The agent that asked"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link",
+            "description": "A notice: the Studio path it is about"
+          },
+          "title_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Ar",
+            "description": "A notice's title in Arabic"
+          },
+          "instruction_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction Ar",
+            "description": "A notice's text in Arabic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "org_id",
+          "workspace_id",
+          "title",
+          "instruction",
+          "resources",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MyInboxItemResponse",
+        "description": "An item of the caller's own inbox."
       },
       "MyInboxItemUpdate": {
         "properties": {
@@ -97722,6 +98125,17 @@
             ],
             "description": "Speed of the agent's turns (reasoning, memory prefetch); empty = platform settings"
           },
+          "playout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoicePlayout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stream calls: audio buffers before the agent's voice plays; empty = the settings"
+          },
           "conversation": {
             "anyOf": [
               {
@@ -99710,6 +100124,41 @@
         "type": "object",
         "title": "VoicePlay",
         "description": "The agent's play_audio tool (aurateam.voice.call_actions): play one of its sounds on a phone-network call."
+      },
+      "VoicePlayout": {
+        "properties": {
+          "start_buffer_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Buffer Ms",
+            "description": "Agent audio collected before it starts playing (0 = none)"
+          },
+          "refill_buffer_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refill Buffer Ms",
+            "description": "Collected again after running out in mid-sentence (0 = as much as at the start)"
+          }
+        },
+        "type": "object",
+        "title": "VoicePlayout",
+        "description": "Per-agent audio buffers of stream calls (aurateam.voice.playout); empty fields use the organization's\n``voice.stream_playout``, then the platform settings. Bounds are the platform settings' own."
       },
       "VoicePreviewItem": {
         "properties": {
@@ -104196,6 +104645,23 @@
             "title": "Disabled Reason",
             "description": "Disabled reason"
           },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "failing",
+                  "switched_off"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "switched_off: switched off after repeated failures. failing: still on, with at least webhooks.warn_after_failures failed events in a row. ok: otherwise, also when a person turned it off"
+          },
           "last_delivery_at": {
             "anyOf": [
               {
@@ -104406,6 +104872,23 @@
             ],
             "title": "Disabled Reason",
             "description": "Disabled reason"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "failing",
+                  "switched_off"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health",
+            "description": "switched_off: switched off after repeated failures. failing: still on, with at least webhooks.warn_after_failures failed events in a row. ok: otherwise, also when a person turned it off"
           },
           "last_delivery_at": {
             "anyOf": [
@@ -104663,7 +105146,7 @@
               }
             ],
             "title": "Enabled",
-            "description": "true also clears an automatic switch-off"
+            "description": "true or false: either also clears an automatic switch-off"
           }
         },
         "type": "object",
@@ -105727,7 +106210,7 @@
               }
             ],
             "title": "Usage",
-            "description": "Model usage of the run: input_tokens, output_tokens, total_tokens, cost_usd, and per step (steps[]: step_name, tokens, cost_usd; team steps add team.leader and team.members[] with each member's agent_id, tokens and cost_usd). Null for runs before usage was recorded."
+            "description": "Model usage of the run: input_tokens, output_tokens, total_tokens, cost_usd, and per step (steps[]: step_name, tokens, cost_usd; team steps add team.leader and team.members[] with each member's agent_id, tokens and cost_usd). partial: true when the run ended by an error and only its failed steps could be counted, so it used more than this. Null for runs before usage was recorded."
           },
           "started_at": {
             "type": "string",
