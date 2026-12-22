@@ -309,6 +309,7 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
+| `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
 | `OUTBOUND_OUTSIDE_HOURS` | Outbound calls are not allowed at this time of day | لا يُسمح بالمكالمات الصادرة في هذا الوقت من اليوم |
