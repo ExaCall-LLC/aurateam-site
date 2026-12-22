@@ -63250,6 +63250,30 @@
             "title": "Error",
             "description": "Error"
           },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Set when the last read of the file was refused, e.g. `DOCUMENT_TOO_COMPLEX` or `DOCUMENT_SERVER_BUSY` (the server was short of memory: the document stays `pending` and is tried again automatically) or `DOCUMENT_SERVER_BUSY_GAVE_UP` (no more tries). A document indexed before keeps its earlier content, and stays `indexed` when a read of it is refused"
+          },
+          "error_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Ar",
+            "description": "The reason in Arabic, when `error_code` is set"
+          },
           "indexed_at": {
             "anyOf": [
               {
@@ -69443,6 +69467,19 @@
             "title": "Variables",
             "description": "{{variables}} of this call; secret__* names never reach the model"
           },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Instructions for this call only, added after the agent's own instructions (which stay in force). {{variables}} work in them; secret__* values are never put in. Longer than the platform's limit (8000 characters unless the operator changed it): 422 OUTBOUND_INSTRUCTIONS_TOO_LONG",
+            "example": "You are a helpful assistant. Be concise and accurate."
+          },
           "idempotency_key": {
             "anyOf": [
               {
@@ -69520,6 +69557,19 @@
             "title": "Variables",
             "description": "{{variables}} of this call; secret__* names never reach the model"
           },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Instructions for this call only, added after the agent's own instructions (which stay in force). {{variables}} work in them; secret__* values are never put in. Longer than the platform's limit (8000 characters unless the operator changed it): 422 OUTBOUND_INSTRUCTIONS_TOO_LONG",
+            "example": "You are a helpful assistant. Be concise and accurate."
+          },
           "idempotency_key": {
             "anyOf": [
               {
@@ -69575,18 +69625,8 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "queued",
-              "dialling",
-              "answered",
-              "completed",
-              "not_answered",
-              "busy",
-              "failed",
-              "canceled"
-            ],
             "title": "Status",
-            "description": "Status",
+            "description": "queued, dialling, answered, completed, not_answered, busy, failed or canceled. More values can be added: read an unknown one as a state you do not handle yet, not as an error",
             "example": "active"
           },
           "reason": {
@@ -69770,12 +69810,19 @@
             "title": "Effective",
             "description": "What applies now: the most restrictive of platform, tenant, company",
             "example": {}
+          },
+          "instructions_max_chars": {
+            "type": "integer",
+            "title": "Instructions Max Chars",
+            "description": "The longest `instructions` a call may be given, in characters",
+            "example": 1
           }
         },
         "type": "object",
         "required": [
           "guards",
-          "effective"
+          "effective",
+          "instructions_max_chars"
         ],
         "title": "OutboundPolicyView"
       },
@@ -92773,6 +92820,19 @@
             ],
             "title": "Variables",
             "description": "Variables"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "The instructions given for this call only (outbound calls), as written",
+            "example": "You are a helpful assistant. Be concise and accurate."
           },
           "initiation": {
             "anyOf": [

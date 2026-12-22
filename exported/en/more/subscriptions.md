@@ -61,7 +61,8 @@ so the agent is told to treat it as data.
 
 - `name`: one of the operations the platform allows (`subscriptions.operation_actions`). Today that is
   `tasks.update`.
-- `args` for `tasks.update`: `task_id` (a task of the same workspace), `status` (`picked_up`, `completed` or
+- `args` for `tasks.update`: `task_id` (an agent's task of the same workspace; a question or other item addressed to
+  a person cannot be changed, and reads as not found), `status` (`picked_up`, `completed` or
   `dismissed`) and an optional `result`.
 
 ## Who may create one, and whose rights it uses

@@ -26,11 +26,31 @@ POST /v1/voice/outbound-calls
 | `to` | The number, with its country code. |
 | `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
+| `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
 | `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that failed without ringing lets go of the key, so you can retry with it. |
 
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
-`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`. `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+
+### Instructions for one call
+
+```json
+{"idempotency_key": "order-7782", "agent_id": "…", "to": "+966 50 123 4567", "instructions": "Tell {{customer_name}} that the order is ready for pickup until Thursday. Offer delivery if they cannot come.", "variables": {"customer_name": "Sara"}}
+```
+
+- The agent gets them **after its own instructions**, under a heading that says they are for this conversation. They replace nothing: the agent's instructions and rules, its tool rights, approvals and the call briefing all stay in force.
+- They hold for this call only, in both voice modes and in the agent runs the call hands work to.
+- `{{variables}}` work in them, as in the agent's instructions: a value is treated as data, and a `secret__…` value is never put in.
+- Only whoever starts the call sets them. The person on the phone cannot set or change them.
+- At most 8000 characters (the platform operator can change the limit; `GET /v1/voice/outbound-policy` gives the one in force as `instructions_max_chars`). A longer text is refused with 422 `OUTBOUND_INSTRUCTIONS_TOO_LONG`; nothing is cut.
+- Line breaks and tabs are kept; any other control character (a NUL, for example) is refused with 422 `OUTBOUND_INSTRUCTIONS_INVALID`.
+- If your agent refuses unknown variables, a `{{name}}` that nothing gives a value is refused with 422 `VARIABLES_MISSING` when you start, and `check` reports it, before anyone is rung. An agent with an initiation webhook is judged only when the call is answered, because the webhook may supply the value.
+- They are stored encrypted until the call starts and appear as `instructions` on the stored voice call (`GET /v1/voice/calls/{id}`), as you wrote them. They are not sent in call events.
+- A repeat with the same `idempotency_key` returns the first call, whatever `instructions` the repeat carries.
+- If they cannot be read when the person answers, the call is ended and its `reason` says so.
+
+The variable `purpose` is something else: one short line in the call briefing, treated as data.
 
 ### When the result is unknown
 
