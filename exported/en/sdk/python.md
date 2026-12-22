@@ -285,6 +285,15 @@ aurateam.voice.outbound_calls.cancel(call.id)
 aurateam.voice.do_not_call.add(numbers=["+966 50 111 2222"], reason="asked us to stop")
 ```
 
+Ask first, without dialling (the same body, plus `at` for a later time):
+
+```python
+answer = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567", at="2026-12-24T23:30:00+03:00")
+if not answer.allowed_now:
+    for problem in answer.problems:
+        print(problem.code, problem.severity, problem.message)  # severity: blocks, waits or warns
+```
+
 The caller ID must be one the organization registered for the company (`aurateam.companies.caller_ids.create(company_id, number=...)`,
 organization admin). Refusals are `AuraTeamError`s with a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
 `OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).

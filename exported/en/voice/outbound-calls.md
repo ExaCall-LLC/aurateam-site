@@ -2,13 +2,15 @@
 
 Your app can ask an agent to call someone now: `POST /v1/voice/outbound-calls`. The agent speaks to the person like on any phone call, and the call is billed per second like an inbound one. Campaigns, call lists and multi-step retries are your app's job, on top of this API.
 
-Starting or cancelling a call needs an admin, an owner or a builder (a plain `voice:write` key or a member cannot: a call spends money). Outbound calls are **API only**: no agent can start a call by itself, so nobody can talk an agent into calling a number.
+Starting or cancelling a call needs an admin, an owner or a builder (a plain `voice:write` key or a member cannot: a call spends money). A person starts calls from Studio, or your app starts them through the API. No agent can start a call by itself, so nobody can talk an agent into calling a number.
 
 ## Switch it on
 
 1. The platform operator turns outbound calls on (platform setting `voice.outbound_enabled`, off by default) and has set the carrier (platform settings `voice.outbound_carrier_trunk` and the carrier's address in `voice.carrier_trunk`: AuraTeam then makes the carrier connection on each company's phone network account by itself; without a carrier, outbound calls are unavailable), and, when the carrier does not accept a leading `+` on numbers, how it wants numbers written (platform setting `voice.outbound_number_formats`, per carrier name: `plus`, `prefix`, `national`, and `from` for the caller ID; a carrier not listed gets `+` and the digits), and your company must have its phone network account (see [Phone numbers and SIP](phone-and-sip.md)).
-2. The agent must allow it: `config.voice.outbound` = `{"enabled": true}`.
+2. An agent must allow it. In Studio, open the agent's **Voice settings** and turn on **This agent can make phone calls** (`config.voice.outbound` = `{"enabled": true}`), then publish if the agent publishes by hand.
 3. Your organization registers the numbers your company may show as its **caller ID** (below).
+
+In Studio, **Calls > Outbound calls** shows a "Get ready to call" checklist while something is missing. An owner, admin or builder can allow an agent there (where changes go live by publishing, an owner or admin). An organization administrator adds the caller ID from the same checklist. An agent with unpublished changes is never published from that page.
 
 ## Start a call
 
@@ -29,6 +31,52 @@ POST /v1/voice/outbound-calls
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
 `status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+
+## Check before you call
+
+`POST /v1/voice/outbound-calls/check` answers "may this call be made?" and dials nothing. Send the body you would send to start the call. Add `at` (a date and time with its UTC offset) to ask about a later time.
+
+```json
+POST /v1/voice/outbound-calls/check
+
+{"agent_id": "…", "to": "+966 50 123 4567", "at": "2026-12-24T23:30:00+03:00", "variables": {"customer_name": "Sara"}}
+```
+
+```json
+{
+  "allowed_now": false,
+  "problems": [
+    {
+      "code": "OUTBOUND_OUTSIDE_HOURS",
+      "severity": "waits",
+      "message": "Outbound calls are not allowed at this time of day",
+      "field": "at",
+      "params": null,
+      "i18n": {"ar": "لا يُسمح بالمكالمات الصادرة في هذا الوقت من اليوم"}
+    }
+  ],
+  "caller_id": "966115550000",
+  "to": "966501234567",
+  "trunk_kind": "network"
+}
+```
+
+Every problem is listed at once, with the `code` a start would be refused with and the request field it concerns.
+
+| `severity` | Meaning |
+|---|---|
+| `blocks` | The call cannot be made as given: change the request or the setup (for example a number on the do-not-call list, a caller ID that is not yours, credit used up). |
+| `waits` | It could be made later: outside calling hours, too many calls at once or this minute, the daily cost limit, or a part of the platform that is briefly unavailable. |
+| `warns` | Only for a time ahead: the limits and credit depend on how things stand then, so what they say today is a warning. |
+
+- `allowed_now` is `true` when nothing blocks the call and nothing makes it wait, at the time you asked about.
+- `trunk_kind` is `network` (the phone network) or `pbx` (your own phone system, where the country, calling-hours and do-not-call rules do not apply). It is `null` when no calling number could be chosen.
+- `to` and `caller_id` are what would be dialled and shown, or `null` when they could not be worked out.
+- `at` judges the calling hours only. Settings, numbers and the do-not-call list are read as they are now. A time less than a minute ahead, or in the past, is treated as now for the limits.
+- The check does not contact the phone network, so it cannot tell that the network would refuse the call. `idempotency_key` is only checked for reuse on a different call.
+- A check does not promise the call: it is checked again when you start it.
+
+The check needs the same rights as starting a call and is limited per company (platform setting `voice.outbound_checks_per_minute`, 30 by default; then 429), because its answer says whether a number is on your do-not-call list.
 
 ## Results arrive as call events
 
@@ -53,7 +101,7 @@ Every guard is a setting. The platform sets the ceiling, your organization can t
 | `calling_hours` | When people may be called, in the time zone named in it (a window that names none is read in the platform's calling time zone, Asia/Riyadh by default, never UTC; a bad time zone or span is refused on save) (`{"timezone": "Asia/Riyadh", "sun": [["09:00","21:00"]], …}`). Every layer's window must be open. | `OUTBOUND_OUTSIDE_HOURS` |
 | `max_concurrent` | Calls ringing or in progress at once, per company. | `OUTBOUND_CONCURRENCY_LIMIT` (429) |
 | `max_per_minute` | Calls started per minute, per company. | 429 rate limit |
-| `daily_cost_limit` | The most the company's outbound calls may cost in a day (the platform ships a limit; 0 = none). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
+| `daily_cost_limit` | The most the company's outbound calls may cost in a day (the platform ships a limit; 0 = none). A call counts on the day it is dialled (UTC). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
 | `max_call_seconds`, `ring_timeout_seconds` | Longest call, and how long the phone rings. | |
 
 Also checked: the number must be a phone number (`OUTBOUND_DESTINATION_INVALID`), AuraTeam credit must not be used up (`CREDIT_EXHAUSTED`), and the number must not be on your **do-not-call list**.

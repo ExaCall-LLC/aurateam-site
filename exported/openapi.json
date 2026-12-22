@@ -30698,6 +30698,63 @@
         }
       }
     },
+    "/v1/voice/outbound-calls/check": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Check Outbound Call",
+        "description": "May this call be made, now or at ``at``? The body is that of starting a call. Every problem is listed, each with\nthe code a start would be refused with. **Nothing is dialled, counted or reserved.** The same rights as starting a\ncall; limited per company per minute (429), because the answer says whether a number is on the do-not-call list.",
+        "operationId": "voice_outbound_calls_check",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboundCallCheck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OutboundCheckView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "voice.outbound_calls.check",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OutboundCheckView"
+        }
+      }
+    },
     "/v1/voice/outbound-calls/{call_id}": {
       "get": {
         "tags": [
@@ -51065,6 +51122,45 @@
         ],
         "title": "ApiResponse[OutboundCallView]"
       },
+      "ApiResponse_OutboundCheckView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OutboundCheckView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OutboundCheckView]"
+      },
       "ApiResponse_OutboundPolicyView_": {
         "properties": {
           "success": {
@@ -69239,6 +69335,83 @@
         "type": "object",
         "title": "OrgUpdate"
       },
+      "OutboundCallCheck": {
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Agent Id",
+            "description": "The agent that makes the call (it must allow outbound calls)",
+            "example": "agt_abc123def456"
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "To",
+            "description": "The number to call, with its country code (+966 5x xxx xxxx)",
+            "example": "example_to"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "The number to show: one registered for your company; empty = the company's default"
+          },
+          "variables": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variables",
+            "description": "{{variables}} of this call; secret__* names never reach the model"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key",
+            "description": "A repeat with the same key returns the first call and dials nothing"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At",
+            "description": "Ask about this time (with its UTC offset) instead of now: calling hours are judged then"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agent_id",
+          "to"
+        ],
+        "title": "OutboundCallCheck"
+      },
       "OutboundCallCreate": {
         "properties": {
           "agent_id": {
@@ -69436,6 +69609,71 @@
         ],
         "title": "OutboundCallView"
       },
+      "OutboundCheckView": {
+        "properties": {
+          "allowed_now": {
+            "type": "boolean",
+            "title": "Allowed Now",
+            "description": "Nothing blocks the call or makes it wait, at the time asked about",
+            "example": true
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/OutboundProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Problems",
+            "example": []
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "The number the call would show, when one was resolved"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To",
+            "description": "The destination as it would be dialled"
+          },
+          "trunk_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "network",
+                  "pbx"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trunk Kind",
+            "description": "network: the phone network (country, calling-hours and do-not-call rules apply); pbx: your own phone system (they do not)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowed_now",
+          "problems"
+        ],
+        "title": "OutboundCheckView"
+      },
       "OutboundPolicyUpdate": {
         "properties": {
           "guards": {
@@ -69475,6 +69713,82 @@
           "effective"
         ],
         "title": "OutboundPolicyView"
+      },
+      "OutboundProblem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "The stable code a start would be refused with",
+            "example": "print('Hello, World!')"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocks",
+              "waits",
+              "warns"
+            ],
+            "title": "Severity",
+            "description": "blocks: cannot work as given; waits: could work later; warns: depends on how things stand then",
+            "example": "example_severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "description": "The request field it concerns"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params",
+            "description": "Params"
+          },
+          "i18n": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "I18N",
+            "description": "The message in other languages: {\"ar\": \"...\"}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "OutboundProblem"
       },
       "OutputDeclaration": {
         "properties": {

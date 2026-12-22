@@ -384,6 +384,17 @@ await aurateam.voice.outboundCalls.cancel(call.id);
 await aurateam.voice.doNotCall.add({ numbers: ["+966 50 111 2222"], reason: "asked us to stop" });
 ```
 
+Ask first, without dialling (the same body, plus `at` for a later time):
+
+```ts
+const answer = await aurateam.voice.outboundCalls.check({
+  agent_id: agentId, to: "+966 50 123 4567", at: "2026-12-24T23:30:00+03:00",
+});
+if (!answer.allowed_now) {
+  for (const problem of answer.problems) console.log(problem.code, problem.severity, problem.message);
+}
+```
+
 The caller ID must be one the organization registered for the company (`aurateam.companies.callerIds.create(companyId, { number })`,
 organization admin). Refusals carry a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
 `OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).
