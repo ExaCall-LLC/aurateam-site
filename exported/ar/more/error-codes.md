@@ -295,6 +295,7 @@
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
+| `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
