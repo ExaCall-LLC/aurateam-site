@@ -63,6 +63,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
 
 `transport` is `sse` (default) or `streamable-http`. `GET /v1/mcp-servers/{server_id}/tools` shows the tools the server offers.
 
+The URL and the header values may hold `{{variables}}`, for example `"headers": {"Authorization": "Bearer {{secret__tool_token}}"}`. They are filled for each conversation, in chat and in [voice calls](../voice/mcp-tools-in-calls.md#variables-in-the-servers-address-and-headers). Name a credential `secret__…` so that no model sees it.
+
 ### From a qLink connection
 
 Business apps (Zoho Desk, Zoho CRM, HubSpot) are connected through qLink and used as an MCP server by reference: see [Business apps through qLink](mcp-connections.md).

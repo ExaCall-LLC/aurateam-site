@@ -33,7 +33,7 @@ Times use the agent's `timezone`, else the company's `time_zone`, else your org'
 
 - In text the model reads (instructions, generated openings), values are marked as data so a caller cannot inject instructions through them.
 - In text that is spoken as written (fixed openings, farewells, notices), the plain value is used.
-- Variables named `secret__…` never reach the model or any stored copy. Only tool URLs, headers and similar parameters receive them.
+- Variables named `secret__…` never reach the model or any stored copy. Only tool URLs, headers and similar parameters receive them, including the URL and headers of [MCP servers](../agents/tools.md#add-an-mcp-server), in chat and in [voice calls](mcp-tools-in-calls.md#variables-in-the-servers-address-and-headers).
 
 ## Missing values
 
