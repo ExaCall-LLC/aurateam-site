@@ -56,6 +56,7 @@
 | `CONSENT_ALREADY_RECORDED` | Consent for this voice is already recorded | تم تسجيل الموافقة على هذا الصوت مسبقًا |
 | `CONVERSATIONAL_MODEL_UNRESOLVED` | Conversational workflow compiled without a resolved model; call resolve_conversational_llm() first. | جرى تصريف سير العمل الحواري دون نموذج محدَّد؛ استدعِ resolve_conversational_llm() أولًا. |
 | `CREDENTIAL_DECRYPT_FAILED` | Failed to decrypt API key | تعذّر فك تشفير مفتاح API |
+| `CREDIT_EXHAUSTED` | This organization's AuraTeam credit is used up. Top it up, or use your own provider keys. | نفد رصيد AuraTeam لهذه المؤسسة. اشحنه، أو استخدم مفاتيح المزوّدين الخاصة بك. |
 | `CREDIT_UNAVAILABLE` | The credit balance could not be checked; retry shortly. | تعذّر التحقق من الرصيد؛ أعد المحاولة بعد قليل. |
 | `DECRYPTION_FAILED` | Failed to decrypt setting — encryption key may have changed | تعذّر فك تشفير الإعداد؛ ربما تغيّر مفتاح التشفير |
 | `DEFAULT_COMPANY_MISSING` | This organization has no default company | ليس لهذه المؤسسة شركة افتراضية |
@@ -183,6 +184,7 @@
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used before with another amount | استُخدم مفتاح التكرار هذا من قبل بمبلغ مختلف |
+| `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used for a different call | استُخدم مفتاح منع التكرار هذا لمكالمة مختلفة |
 | `IDENTITY_UNAVAILABLE` | The sign-in service can't be reached; try again shortly | تعذّر الوصول إلى خدمة الدخول؛ أعد المحاولة بعد قليل |
 | `IDP_ORG_ALREADY_LINKED` |  |  |
 | `INTERNAL_ERROR` | Something went wrong on our end. | حدث خطأ من جانبنا. |
@@ -293,10 +295,28 @@
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
+| `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
+| `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
+| `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
+| `OUTBOUND_CALLER_ID_REQUIRED` | Name a caller ID, or ask your administrator to set a default one for your company | سمِّ معرّف المتصل، أو اطلب من المسؤول تعيين معرّف افتراضي لشركتك |
+| `OUTBOUND_CALLER_ID_TOO_LONG` | The caller ID of this number is longer than 32 characters | معرّف المتصل لهذا الرقم أطول من 32 حرفًا |
+| `OUTBOUND_CONCURRENCY_LIMIT` | Too many outbound calls are in progress for your company | مكالمات شركتك الصادرة الجارية أكثر من المسموح |
+| `OUTBOUND_COST_LIMIT` | The daily outbound cost limit is reached | بلغت المكالمات الصادرة حد التكلفة اليومي |
+| `OUTBOUND_DESTINATION_INVALID` | The destination for this trunk may hold only digits, +, * and #, up to 40 characters | لا تقبل وجهة هذا الخط إلا الأرقام و+ و* و#، حتى 40 حرفًا |
+| `OUTBOUND_DESTINATION_INVALID` | The destination must be a phone number with its country code | يجب أن تكون الوجهة رقم هاتف مع رمز الدولة |
+| `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
+| `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
+| `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
+| `OUTBOUND_OUTSIDE_HOURS` | Outbound calls are not allowed at this time of day | لا يُسمح بالمكالمات الصادرة في هذا الوقت من اليوم |
 | `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |
+| `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call | تعذّر على شبكة الهاتف إنهاء المكالمة |
+| `OUTBOUND_PROVIDER_ERROR` | The phone network could not place the call; retry shortly | تعذّر على شبكة الهاتف إجراء المكالمة؛ أعد المحاولة بعد قليل |
+| `OUTBOUND_RIGHTS_LOST` | The person or API key of this call may no longer make it | لم يعد يحق لصاحب هذه المكالمة، شخصًا كان أو مفتاح API، أن يجريها |
+| `OUTBOUND_UNAVAILABLE` | Outbound calls are unavailable right now; retry shortly. | المكالمات الصادرة غير متاحة الآن؛ أعد المحاولة بعد قليل. |
+| `OUTBOUND_VARIABLES_TOO_LARGE` | The call variables are too large | متغيرات المكالمة كبيرة جدًا |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only the organization's owner, signed in through single sign-on, can turn password sign-in off | لا يستطيع إيقاف تسجيل الدخول بكلمة المرور إلا مالك المؤسسة المسجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_UNLINKED_USERS` | {unlinked} password account(s) of this organization are not linked to single sign-on yet: each person signs in once with single sign-on first (or their account is removed) | {unlinked} من حسابات كلمة المرور في هذه المؤسسة غير مرتبطة بتسجيل الدخول الموحّد بعد. على كل شخص تسجيل الدخول مرة واحدة عبر تسجيل الدخول الموحّد أولًا (أو تُحذف حساباته) |
@@ -342,6 +362,7 @@
 | `RATE_LIMIT_EXCEEDED` | Rate limit exceeded ({limit}/min). Retry after {retry_after}s | تم تجاوز حد الطلبات ({limit}/دقيقة). أعد المحاولة بعد {retry_after} ثانية |
 | `RATE_LIMIT_EXCEEDED` | Rate limit exceeded ({limit}/min). Retry after {ttl}s | تم تجاوز حد الطلبات ({limit}/دقيقة). أعد المحاولة بعد {ttl} ثانية |
 | `RATE_LIMIT_EXCEEDED` | Sign-in codes cannot be checked right now. Try again in a minute. | يتعذر التحقق من رموز تسجيل الدخول حاليًا. حاول مرة أخرى بعد دقيقة. |
+| `RATE_LIMIT_EXCEEDED` | The limit of {max_per_minute} outbound calls a minute is reached | بلغت المكالمات الصادرة حدّها في الدقيقة وهو {max_per_minute} |
 | `RATE_LIMIT_EXCEEDED` | This credential sent {value} messages in the last minute; wait | أرسلت بيانات الاعتماد هذه {value} من الرسائل خلال الدقيقة الأخيرة؛ انتظر قليلًا |
 | `RATE_LIMIT_EXCEEDED` | This session already holds the most inbox long-polls allowed; wait for one to end | تحتفظ هذه الجلسة بالحد الأقصى المسموح به من طلبات الاستطلاع الطويل لصندوق الوارد؛ انتظر حتى ينتهي أحدها |
 | `RATE_LIMIT_EXCEEDED` | This session sent {value} messages in the last minute; wait | أرسلت هذه الجلسة {value} رسالة خلال الدقيقة الأخيرة؛ انتظر |
