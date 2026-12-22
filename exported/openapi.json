@@ -3077,6 +3077,274 @@
         }
       }
     },
+    "/v1/company/limits/{area}": {
+      "get": {
+        "tags": [
+          "company-limits"
+        ],
+        "summary": "Get Company Limits",
+        "description": "The limits of the company the caller works in: what applies, whose it is and what was spent today.",
+        "operationId": "company_limits_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "outbound_calls",
+              "type": "string",
+              "title": "Area"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyLimitsView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "company.limits.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyLimitsView"
+        }
+      },
+      "patch": {
+        "tags": [
+          "company-limits"
+        ],
+        "summary": "Update Company Limits",
+        "description": "Company administrator: change the company's limits. A change counts from the next call.",
+        "operationId": "company_limits_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "outbound_calls",
+              "type": "string",
+              "title": "Area"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyLimitsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyLimitsView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "company.limits.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyLimitsView"
+        }
+      }
+    },
+    "/v1/companies/{company_id}/limits/{area}": {
+      "get": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Get Limits Of Company",
+        "description": "The limits of a company: for the organization's owner or administrator, or a caller of that company.",
+        "operationId": "companies_limits_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "area",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "outbound_calls",
+              "type": "string",
+              "title": "Area"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyLimitsView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.limits.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyLimitsView"
+        }
+      },
+      "patch": {
+        "tags": [
+          "companies"
+        ],
+        "summary": "Update Limits Of Company",
+        "description": "Organization owner or administrator: change a company's limits.",
+        "operationId": "companies_limits_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "area",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "outbound_calls",
+              "type": "string",
+              "title": "Area"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyLimitsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyLimitsView_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.limits.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyLimitsView"
+        }
+      }
+    },
     "/v1/companies/{company_id}/idp-links": {
       "get": {
         "tags": [
@@ -31692,7 +31960,7 @@
           "voice"
         ],
         "summary": "Put Outbound Policy",
-        "description": "Set the company's own guard values. They only ever tighten the platform's and the tenant's: a looser value is\nkept but has no effect (see ``effective``).",
+        "description": "Replace the company's own limits (the earlier route of ``/v1/company/limits/outbound_calls``, on the same\nvalues). An API key may only tighten what applies now: a looser value answers 403 and one outside the accepted\nrange 422 (both used to be accepted and ignored). Raise limits signed in, with that route.",
         "operationId": "voice_outbound_policy_save",
         "requestBody": {
           "content": {
@@ -49484,6 +49752,45 @@
         ],
         "title": "ApiResponse[CompanyIdpLinkResponse]"
       },
+      "ApiResponse_CompanyLimitsView_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CompanyLimitsView",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[CompanyLimitsView]"
+      },
       "ApiResponse_CompanyMemberResponse_": {
         "properties": {
           "success": {
@@ -59046,6 +59353,91 @@
         "type": "object",
         "title": "CompanyIdpLinkRetire"
       },
+      "CompanyLimitsUpdate": {
+        "properties": {
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values",
+            "description": "The limits to change; a name left out stays, null goes back to the starting value (no daily limit)",
+            "example": {}
+          },
+          "expected_version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "description": "The version that was read",
+            "example": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "values",
+          "expected_version"
+        ],
+        "title": "CompanyLimitsUpdate"
+      },
+      "CompanyLimitsView": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "description": "Area",
+            "example": "example_area"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "Send it as expected_version with a change (0: nothing saved yet)",
+            "example": "1.0.0"
+          },
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values",
+            "description": "Only what the company set itself",
+            "example": {}
+          },
+          "limits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LimitView"
+            },
+            "type": "object",
+            "title": "Limits",
+            "description": "max_concurrent, max_per_minute, allowed_countries, blocked_prefixes, calling_hours (every listed window must be open), daily_cost_limit (USD, 0 = none), max_call_seconds, ring_timeout_seconds",
+            "example": {}
+          },
+          "spent_today": {
+            "type": "number",
+            "title": "Spent Today",
+            "description": "USD counted against the daily limit today: stored calls",
+            "example": 0.5
+          },
+          "reserved": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserved",
+            "description": "USD held by running calls; null when it cannot be read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "version",
+          "values",
+          "limits",
+          "spent_today",
+          "reserved"
+        ],
+        "title": "CompanyLimitsView"
+      },
       "CompanyMemberAdd": {
         "properties": {
           "user_id": {
@@ -64202,6 +64594,33 @@
           "spoken"
         ],
         "title": "LexiconItem"
+      },
+      "LimitView": {
+        "properties": {
+          "value": {
+            "title": "Value",
+            "description": "What applies to the next call",
+            "example": "setting_value"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "company",
+              "organization",
+              "default",
+              "none"
+            ],
+            "title": "Source",
+            "description": "Whose value it is: the company's own, the organization's guard over it, the starting value, or none (nobody set a limit)",
+            "example": "example_source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "LimitView"
       },
       "ListCapabilities": {
         "properties": {
@@ -70212,7 +70631,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Guards",
-            "description": "Only tighter values count: max_concurrent, max_per_minute, allowed_countries, blocked_prefixes, calling_hours, daily_cost_limit, max_call_seconds, ring_timeout_seconds",
+            "description": "The company's own values, replacing what it had: max_concurrent, max_per_minute, allowed_countries, blocked_prefixes, calling_hours, daily_cost_limit, max_call_seconds, ring_timeout_seconds. A name left out follows the starting value. An API key may only tighten",
             "example": {}
           }
         },
@@ -70235,7 +70654,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Effective",
-            "description": "What applies now: the most restrictive of platform, tenant, company",
+            "description": "What applies now: the company's values over the starting ones, within the organization's guard",
             "example": {}
           },
           "instructions_max_chars": {
@@ -97940,7 +98359,7 @@
               }
             ],
             "title": "Max Duration Seconds",
-            "description": "Longest call for this agent; empty = the voice.default_call_seconds setting (never above voice.max_call_seconds)"
+            "description": "Longest call for this agent; empty = the voice.default_call_seconds setting (never above voice.max_call_seconds; a call a company places is bounded by its own longest call instead)"
           },
           "delegate_tool": {
             "anyOf": [
