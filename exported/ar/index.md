@@ -25,6 +25,7 @@
 - [الأدوات وخوادم MCP](agents/tools.md)
 - [تطبيقات الأعمال عبر qLink (اتصالات MCP)](agents/mcp-connections.md)
 - [موافقات الأدوات وعمليات التشغيل المعلّقة](agents/tool-approvals.md)
+- [ربط عميل AG-UI](agents/ag-ui.md)
 - [المهارات](agents/skills.md)
 - [قواعد المعرفة والملفات](agents/knowledge.md)
 - [المواقع الإلكترونية مصدرًا للمعرفة](agents/websites.md)
