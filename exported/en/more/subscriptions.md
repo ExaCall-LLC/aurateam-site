@@ -67,24 +67,36 @@ so the agent is told to treat it as data.
 ## Who may create one, and whose rights it uses
 
 A subscription acts **for the person or key that created it, or last changed it**. These rights are checked when you
-create it and again **every time it fires**:
+create or change it. An API key is checked again **every time it fires**; a person is not (see below):
 
-- It must still be able to read the workspace's events, as in the [event log](event-log.md): a key needs
+- It must be able to read the workspace's events, as in the [event log](event-log.md): a key needs
   `events:read`, a workspace key only sees its own workspace, and a person or key limited to one company only sees
   that company. **Call events** (`call.*`) also need `voice:read`, at create and at every fire.
-- **Start a run:** owners and admins only. A key must be an admin key with `agents:run`, as for
+- **Start a run:** company admins and builders. A key must be an admin or builder key with `agents:run`, as for
   [schedules](schedules.md).
 - **Run an operation:** the right of that operation. For `tasks.update`, a key needs `inbox:write`.
 
-If the person or key loses any of these rights (for example, the key is revoked, or the person is no longer an admin),
-the subscription stops at its next fire: its status becomes `cancelled`, and `last_error` says why.
+**What a person set up belongs to the workspace.** An event or timer subscription keeps firing, and keeps running its
+operation, after that person leaves or their role changes. Their rights are checked when the subscription is created or
+changed, not again when it fires; what it may read stays as it was saved. Admins can change or cancel it, and whoever
+changes it is checked and recorded in their place.
+
+**When it may not start** (the company is suspended, or an API key lost the admin or builder right, the right to read
+the events or to run its operation), the subscription does not fire and **stays `active`**; `last_error` says why. It starts again
+by itself when the right is back. Events that happened in between are not replayed; a timer fires once when the right
+is back. A held-back timer tries again after a wait that doubles each time, up to one hour
+(`subscriptions.held_retry_max_seconds`), so it can fire up to that long after the right returns.
+
+It is **`cancelled`** only when the cause cannot pass: the API key is revoked or expired.
+A cancelled subscription does not restart: create it again.
+
 
 **A run that a subscription starts is the subscription's own run, not yours.** It works like a run of an
 [inbound trigger](triggers.md):
 
 - It runs for the end user `subscription:<subscription id>`, with end-user rules. Your profile, your memory and your
   conversations are never loaded into it.
-- You only authorise it: the run records you as `authorised_by`, and your rights are checked at every fire.
+- You only authorise it: the run records you as `authorised_by`.
 - Each run also records the subscription as the one who started it.
 
 No request may name the end user `subscription:…` in `X-AuraTeam-End-User` (`422`), the same as `trigger:…`.
