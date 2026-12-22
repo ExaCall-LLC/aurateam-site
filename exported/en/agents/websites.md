@@ -33,7 +33,7 @@ For a project, use the project's routes (the project's knowledge base is created
 
 `GET /v1/knowledge-bases/{kb_id}/sources/{source_id}` shows the source:
 
-- `status`: `pending` (queued), `syncing`, `synced` or `failed` (with `error`).
+- `status`: `pending` (queued), `syncing`, `synced` or `failed` (with `error`, `error_ar` and `error_code`).
 - `page_count`: pages indexed.
 - `last_sync`: what the last sync did: `method` (`sitemap`, `crawl` or `page`), `added`, `updated`, `unchanged`,
   `removed`, `failed`, `skipped` (entries that are not `http(s)` pages or whose address is longer than 2,048
@@ -68,8 +68,8 @@ The site is read again:
   or an answer that isn't a sitemap), the page or request limit cut the read short, the sitemap was incomplete, or the site had a
   sitemap last time and the sitemap is now unreachable, nothing is removed (`last_sync.complete` is `false`).
   Two kinds of sitemap entry fail the same way every time, so they don't stop removal: a file of a type that isn't
-  read (for example a `.zip`, shown as `unsupported-type (…)`), and an address the network policy refuses (shown as
-  `refused-by-egress-policy`). They stay in the page list as failed, with that reason.
+  read (for example a `.zip`, code `WEBSITE_UNSUPPORTED_TYPE`), and an address the network policy refuses (code
+  `WEBSITE_ADDRESS_NOT_ALLOWED`). They stay in the page list as failed, with that reason.
   "Not found" (404 or 410) is not a failure for robots.txt or for the usual sitemap addresses (`/sitemap.xml`,
   `/sitemap_index.xml`), since many sites have none. It is a failure for a sitemap that robots.txt names, and for the
   source's URL when it is a sitemap: that sitemap should exist.
@@ -79,8 +79,8 @@ The site is read again:
   when the site's robots.txt names any other sitemap. This will change when every named sitemap is read.
   `last_sync.discovery_failed` lists the robots.txt or sitemap addresses that stopped removal, when known.
 - A page that fails keeps the text indexed before, with the error shown on the page.
-- If pages fail only because the server was short of memory (`DOCUMENT_SERVER_BUSY`), the website is synced again by itself
-  later, with growing pauses and a limited number of tries. After the last one the pages show
+- If pages fail only because the server was short of memory (`DOCUMENT_SERVER_BUSY`), those pages (and only those) are read again by
+  themselves later, with growing pauses and a limited number of tries. After the last one the pages show
   `DOCUMENT_SERVER_BUSY_GAVE_UP`: sync the website again later.
 
 Asking for a sync while one is running stops the running one within a few seconds, even while it is still reading the

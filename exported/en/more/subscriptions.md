@@ -36,7 +36,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
 | `workspace_id` | The workspace whose events it listens to. A workspace key uses its own workspace. |
 | `event_types` | Event names (`run.completed`) or a whole family (`run.*`). Names come from the [event catalogue](event-log.md). A reserved name is refused with `422 EVENT_RESERVED`. |
 | `data_match` | The event's `data` must contain these fields with these values, for example `{"run_id": "…"}`. At most 8 fields. |
-| `fire_at` | Instead of events: fire once at this time (a timer). A timer has no `event_types`. |
+| `fire_at` | Instead of events: fire once at this time (a timer). A timer has no `event_types`. To run an agent or a workflow once at a time, a [one-time schedule](schedules.md#run-once) does the same with its own states. |
 | `action` | What to do. See below. |
 | `mode` | `once` (the default: it fires once, then it is `fired`) or `every` (it fires for every matching event). |
 | `expires_at` | After this time it no longer fires. Its status becomes `expired`. |
