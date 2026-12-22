@@ -36,6 +36,14 @@ Out of the box the agent speaks first with a short generated greeting ("Greet th
 
 `low` and `high` override the agent's own `eagerness` or `vad_threshold` on OpenAI Realtime and Eleven Realtime.
 
+## Smooth playback
+
+On phone and browser calls over the audio stream, the platform collects a little of the agent's audio before it starts to play, and keeps the listener's side supplied slightly ahead of time, so that audio arriving unevenly is not heard as small breaks. An answer therefore starts up to 0.2 seconds later than it would without this. Interrupting still stops the agent at once. A gateway of your own must handle the `clear_event` it named and drop the audio it holds: the platform sends it ahead of time, so without that the agent keeps talking for a moment after an interruption. It should also judge whether the agent is still speaking by the audio it has left to play: judged by when audio arrives, "quiet" can come about 0.3 seconds early, or silent frames can be counted as speech.
+
+On GPT-Live calls the pauses inside an answer are played as the model sends them (up to 0.8 seconds in a row). A kept pause does not count as the agent speaking: it changes neither interruption nor hang-up. A platform administrator sets both amounts under platform settings, Phone gateway: "Audio collected before playing" (200 ms) and "Audio sent ahead" (300 ms); 0 and 60 ms turn this off (on GPT-Live, also set "Pause kept inside an answer" to 0). This does not apply to GPT Realtime or Eleven Realtime calls that do not go through the audio stream.
+
+The record of each call over the audio stream carries `metadata.quality`: how fast the audio arrived from the voice engine compared with real time, the pauses inside answers because the engine sent silence (`engine_sent_silence`, GPT-Live) or because its next piece came late (`engine_late_audio`), each with the first ones as second of the call and length, how often the listener's side ran out of audio in the middle of speech (`ran_empty_in_speech`, our estimate from what was sent and when), the longest break between two pieces sent and its cause, and the two amounts in force.
+
 ## Silence check-ins and the dead line
 
 `config.voice.conversation`:
