@@ -309,6 +309,8 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
+| `OUTBOUND_INSTRUCTIONS_INVALID` | The call instructions hold a control character | تحتوي تعليمات المكالمة على رمز تحكّم |
+| `OUTBOUND_INSTRUCTIONS_TOO_LONG` | The call instructions are longer than {limit} characters | تعليمات المكالمة أطول من {limit} حرف |
 | `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |

@@ -49,6 +49,26 @@ indexing writes nothing. Common formats such as PDF, DOCX, XLSX, CSV, JSON, Mark
 
 A website can be a source too: its pages become documents with their URL. See [websites as knowledge](websites.md).
 
+### Limits on reading a file
+
+A small file can unpack into a very large one, so each file is checked and read within limits. A file over a limit gets `status: failed`, with the reason in `error` (English) and `error_ar` (Arabic) and a code in `error_code`. A platform administrator can change the limits (platform settings, **Knowledge** › **Reading files**).
+
+| Limit (default) | `error_code` |
+|---|---|
+| Word and other zip-based files: 200 MB unpacked in all, 50 MB for one picture or part, 30 MB of document markup, 5,000 parts, and no more than 100 times the packed size above 10 MB | `DOCUMENT_TOO_LARGE_UNPACKED` |
+| PDF: 2,000 pages | `DOCUMENT_TOO_MANY_PAGES` |
+| Text, Markdown and CSV: 10 MB. JSON: 5 MB | `DOCUMENT_TEXT_TOO_LARGE` |
+| Reading one file: 120 seconds and 768 MB of memory (less when the server has less free) | `DOCUMENT_TOO_COMPLEX` |
+| A file that is damaged or whose sizes are false | `DOCUMENT_DAMAGED` |
+| The server does not have the free memory to read the file just now. The file is not at fault: it stays **pending** and is tried again by itself | `DOCUMENT_SERVER_BUSY` |
+| The server was still short of memory on the last try. Index the file or sync the website again later | `DOCUMENT_SERVER_BUSY_GAVE_UP` |
+
+One document can also give at most 5,000 chunks (no code; the reason names the chunk size). A JSON list gives at least one chunk per item, so a list of more than 5,000 items is over this limit whatever its size. Files are read one at a time, so a large one makes the next wait.
+
+Indexing a document again keeps its earlier chunks searchable until the new ones replace them. If that fails, the document stays `indexed` with its earlier content, and `error` says why.
+
+When the server is short of memory you do not need to do anything. The document shows `pending` with `DOCUMENT_SERVER_BUSY` and is tried again by itself: 5 times by default, after 5 minutes at first and then with a pause twice as long each time, up to an hour. Content indexed before stays searchable while it waits.
+
 ## 4. Test a search
 
 ```bash

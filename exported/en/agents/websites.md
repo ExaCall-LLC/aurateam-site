@@ -44,7 +44,9 @@ For a project, use the project's routes (the project's knowledge base is created
 The pages are the knowledge base's documents with this source:
 `GET /v1/knowledge-bases/{kb_id}/documents?source_id={source_id}` (for a project:
 `GET /v1/projects/{project}/knowledge/sources/{source_id}/pages`). Each page has its `url`, `title`, `status` and
-`chunk_count`. A page that could not be read shows `failed` with the reason.
+`chunk_count`. A page that could not be read shows `failed` with the reason. A page is at most 5 MB and is read
+within the same time and memory limits as an uploaded file ([limits on reading a file](knowledge.md#limits-on-reading-a-file));
+a page over them shows the reason, with `error_code`, and its links are not followed.
 
 A page's `title` is its HTML `<title>`; a page without one gets its first `<h1>` heading, and a page with neither gets
 its address (host and path, for example `example.com/docs/setup`). Agents cite pages by this title. A sync updates
@@ -77,6 +79,9 @@ The site is read again:
   when the site's robots.txt names any other sitemap. This will change when every named sitemap is read.
   `last_sync.discovery_failed` lists the robots.txt or sitemap addresses that stopped removal, when known.
 - A page that fails keeps the text indexed before, with the error shown on the page.
+- If pages fail only because the server was short of memory (`DOCUMENT_SERVER_BUSY`), the website is synced again by itself
+  later, with growing pauses and a limited number of tries. After the last one the pages show
+  `DOCUMENT_SERVER_BUSY_GAVE_UP`: sync the website again later.
 
 Asking for a sync while one is running stops the running one within a few seconds, even while it is still reading the
 site; the new one starts over.

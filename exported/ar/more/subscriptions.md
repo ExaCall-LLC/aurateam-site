@@ -59,7 +59,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
 **تنفيذ عملية** (`"type": "operation"`):
 
 - `name`: إحدى العمليات التي تسمح بها المنصة (`subscriptions.operation_actions`)، وهي اليوم `tasks.update`.
-- الوسائط `args` للعملية `tasks.update`: ‏`task_id` (مهمة في مساحة العمل نفسها)، و`status` (‏`picked_up` أو
+- الوسائط `args` للعملية `tasks.update`: ‏`task_id` (مهمة لوكيل في مساحة العمل نفسها؛ أما السؤال أو أي عنصر موجَّه إلى شخص فلا يمكن تغييره ويظهر على أنه غير موجود)، و`status` (‏`picked_up` أو
   `completed` أو `dismissed`)، و`result` اختياريًّا.
 
 ## من يحق له إنشاء الاشتراك، وبصلاحيات من يعمل
