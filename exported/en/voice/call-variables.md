@@ -35,6 +35,32 @@ Times use the agent's `timezone`, else the company's `time_zone`, else your org'
 - In text that is spoken as written (fixed openings, farewells, notices), the plain value is used.
 - Variables named `secret__…` never reach the model or any stored copy. Only tool URLs, headers and similar parameters receive them, including the URL and headers of [MCP servers](../agents/tools.md#add-an-mcp-server), in chat and in [voice calls](mcp-tools-in-calls.md#variables-in-the-servers-address-and-headers).
 
+## Variables in tool addresses
+
+Tool settings and MCP server addresses may hold variables, for example `https://{{tenant}}.example.com/mcp/{{region}}`. A request to that address carries your stored credential, so what a variable may change depends on who set it.
+
+| Part of the address | Who may fill it | What the value may be |
+|---|---|---|
+| Scheme, user name, host, port (also a database host or port) | **Your organization only**: an agent default, your initiation webhook's answer, `company_name`, `company_language`, `timezone`, `now`, `date`, `time`, `day_of_week` | Host: letters, digits and hyphens; dots only when one variable is the whole host. Port: 1 to 65535. Scheme: `http` or `https` |
+| Path | Any source | Encoded. `/` stays, so `a/b` is two steps. A value cannot add a `.` or `..` step |
+| Query (`?name={{v}}`) and fragment | Any source | Encoded as one value: `&`, `=`, `#` and `+` stay part of it |
+| Headers that steer routing: `Host`, `X-Forwarded-Host`, `Forwarded`, `X-Original-Host`, `X-Host`, `X-Forwarded-Server`, `X-HTTP-Host-Override`, `X-Original-URL`, `X-Rewrite-URL`, `X-Forwarded-Proto`, `X-Forwarded-Port`, `X-Forwarded-Prefix`, `:authority` | Your organization only | A host name, with a port if needed, for the host headers |
+| Database tools (`db_url`, and every other setting: `user`, `schema`, database name, …) | Your organization only | As above |
+
+- A stream ticket, a start message, a request's `variables`, an outbound call's `variables`, `caller_number`, `called_number`, `call_id`, `channel`, `engine` and `direction` come from outside: they never fill the server part.
+- If a caller sends a different value for a variable you defaulted, the caller's value is used and the server part is refused. A value equal to yours stays yours.
+- If your initiation webhook returns, for a variable the caller also sent, a value that equals, contains or is contained in the caller's (ignoring case, outer spaces and full-width forms), it counts as the caller's.
+- One variable that is the whole host may carry the port too, for example `https://{{server}}/mcp` with `server` = `internal.example.com:8443`.
+- A tool setting is treated as an address when the catalog marks it as one or when it is exactly one URL with no spaces; other text is filled as written. Do not copy what a caller sent into a variable that names a server: choose it from your own records.
+- The address must start with a written `http://` or `https://`: a single variable cannot be the whole address.
+- Put a `/` between the host and a path variable: in `https://api.example.com{{path}}` the variable counts as part of the host. A variable in the query is one value: it cannot add several parameters.
+- A part already percent-encoded (`%20`) is not encoded twice.
+- A line break or control character in a value used in an address or a header is refused.
+
+When a value is refused, the tool or MCP server is left out of that conversation (the conversation goes on). Chat lists a `TOOL_URL_VARIABLE_REFUSED` warning that names the tool or server and the variable, never the value.
+
+You can save a server or tool address with a variable in the host; it is checked against the network rules each time it is filled. Its tool list cannot be shown while you set it up, because only a conversation says where the server is.
+
 ## Missing values
 
 `variables_unknown` (on the agent) decides what happens when a placeholder has no value:

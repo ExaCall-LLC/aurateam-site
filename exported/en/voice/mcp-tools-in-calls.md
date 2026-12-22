@@ -21,7 +21,8 @@ Voice calls fill `{{name}}` placeholders in an MCP server's URL and headers, as 
 | Phone, mode 1 stream and mode 2 session | All the [call's variables](call-variables.md): agent defaults, system variables, the ticket or request, the initiation webhook |
 | Browser realtime and the turn engine | The values already stored on the session (a chat session continued by voice). Otherwise the agent's defaults and the system variables; the initiation webhook is not asked |
 
-- A value that contains a line break is **refused**: the server is not contacted and its tools are left out. (Chat turns the line break into a space.)
+- A value that contains a line break is **refused**, in calls and in chat: the server is not contacted and its tools are left out.
+- A caller's values may fill the path and the query only. The host and port come from your organization: see [Variables in tool addresses](call-variables.md#variables-in-tool-addresses).
 - The platform's network rules apply to the address after the values are filled in.
 - A `secret__` value that was sent to a server and comes back in a tool's result, description or schema text is masked before the voice model reads it. A long, token-like value (at least 16 characters, or 12 with letters and digits) is masked wherever it appears, and a tool that has it in its name or a parameter's name is left out. A shorter or ordinary word is masked only where it stands as a whole word, and one under 4 characters is not masked.
 - Calls with different values never share a remembered tool list. These lists are kept for `voice.mcp_tool_list_ttl_seconds` only. A value that changes on every turn (such as `{{now}}`) in an MCP header or URL makes the tool list be read again each time.
