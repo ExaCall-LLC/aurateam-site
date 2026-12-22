@@ -25305,7 +25305,7 @@
           "subscriptions"
         ],
         "summary": "Create Subscription",
-        "description": "Create a subscription that starts a run or runs an operation when a matching event happens (or at\n``fire_at``). It acts for the caller, checked again at every fire.",
+        "description": "Create a subscription that starts a run or runs an operation when a matching event happens (or at\n``fire_at``). It acts for the caller, whose rights are checked now (an API key's also at every fire).",
         "operationId": "subscriptions_create",
         "security": [
           {
