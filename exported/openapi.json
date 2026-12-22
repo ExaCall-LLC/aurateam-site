@@ -6666,6 +6666,72 @@
         }
       }
     },
+    "/v1/agents/{agent_id}/ag-ui": {
+      "post": {
+        "tags": [
+          "ag-ui"
+        ],
+        "summary": "Run Ag Ui",
+        "description": "Run an agent and stream AG-UI events (``RUN_STARTED``, ``TEXT_MESSAGE_*``, ``TOOL_CALL_*``, ``RUN_FINISHED`` or\n``RUN_ERROR``). Same auth, scope (``agents:run``), tenancy, credit, sessions and guardrails as the message\nendpoint, which stays unchanged. A tool that needs approval ends the run with ``RUN_FINISHED`` and an interrupt;\nsend the answer in ``resume`` on the same thread.",
+        "operationId": "agents_ag_ui_run",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgUiRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AG-UI events as server-sent events (text/event-stream)",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "agents.ag_ui.run",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:run",
+          "stream": {
+            "kind": "always"
+          },
+          "body": "json",
+          "response": "sse",
+          "idempotent": false
+        }
+      }
+    },
     "/v1/agent-tests/templates": {
       "get": {
         "tags": [
@@ -38262,6 +38328,109 @@
         },
         "type": "object",
         "title": "AcceptRequest"
+      },
+      "AgUiRunRequest": {
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Threadid",
+            "description": "The conversation: the session id (a new id starts a session)",
+            "example": "example_threadId"
+          },
+          "runId": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Runid",
+            "description": "This run's id, echoed in RUN_STARTED / RUN_FINISHED",
+            "example": "example_runId"
+          },
+          "messages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Messages",
+            "description": "AG-UI messages; the last one is the new user message (earlier ones live in the session)",
+            "example": []
+          },
+          "state": {
+            "title": "State",
+            "description": "Accepted and ignored: agents have no shared state yet"
+          },
+          "tools": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tools",
+            "description": "Accepted and ignored: client-side tools are not run",
+            "example": []
+          },
+          "context": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Context",
+            "description": "Accepted and ignored",
+            "example": []
+          },
+          "forwardedProps": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forwardedprops",
+            "description": "Optional: variables, version, alias, expose_thinking, output_schema, attachments (as in POST /v1/agents/{id}/messages)"
+          },
+          "resume": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume",
+            "description": "Answers to the interrupts of a paused run: {interruptId, status: resolved|cancelled, payload: {approved, note?, values?, selections?}}"
+          },
+          "parentRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentrunid",
+            "description": "ParentRunId"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "threadId",
+          "runId"
+        ],
+        "title": "AgUiRunRequest",
+        "description": "AG-UI ``RunAgentInput`` (camelCase on the wire). Checked against the protocol's own schema by the server."
       },
       "AgentActivity": {
         "properties": {

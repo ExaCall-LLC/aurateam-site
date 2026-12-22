@@ -25,6 +25,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Tools and MCP servers](agents/tools.md)
 - [Business apps through qLink (MCP connections)](agents/mcp-connections.md)
 - [Tool approvals and paused runs](agents/tool-approvals.md)
+- [Connect an AG-UI client](agents/ag-ui.md)
 - [Skills](agents/skills.md)
 - [Knowledge bases and files](agents/knowledge.md)
 - [Websites as knowledge](agents/websites.md)
