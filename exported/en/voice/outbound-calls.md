@@ -26,11 +26,26 @@ POST /v1/voice/outbound-calls
 | `to` | The number, with its country code. |
 | `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
-| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. |
+| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that failed without ringing lets go of the key, so you can retry with it. |
 
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
-`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`. `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+
+### When the result is unknown
+
+Sometimes the phone network gives no clear answer (for example it takes too long), and the phone may or may not ring. The start then answers 502 `OUTBOUND_RESULT_UNKNOWN`, with the call's id in `data.id` so you can look it up. The call is stored with `status: failed` and `reason: unknown_if_dialled`. If the phone network reports on it later, the record is corrected: a person who picks up reaches your agent, and the call and its cost are stored. Until the time to answer has passed, it counts towards your limits.
+
+- Repeating the request with the same `idempotency_key` returns that call (201) and dials nothing.
+- To call again, decide that a second ring is acceptable and use a new key. Without a key, any repeat is a new call, so send one with every start.
+
+`OUTBOUND_PROVIDER_ERROR` on a start means the call was not placed: you can retry with the same key. If you cancel a call while it is still being placed, its key is not free until the phone network has confirmed the call.
+
+A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call up: **the call may still be running**. Read the call again and cancel it again. A call of unknown result that you cancel is hung up as soon as the phone network names it, and if it is answered. Once the longest time such a call could last has passed, cancelling it answers 200 with the call.
+
+A call the phone network never reports as finished is closed automatically after the longest call time has passed, about an hour later.
+
+The daily outbound cost limit counts the cost of the stored calls. It does not include the cost of the agent's language model.
 
 ## Check before you call
 
