@@ -69,6 +69,19 @@ A call the phone network never reports as finished is closed automatically after
 
 The daily outbound cost limit counts the cost of the stored calls. It does not include the cost of the agent's language model.
 
+## Who the agent thinks it is talking to
+
+The person on the line: the number you called, never whoever started the call. This holds for a call you start in Studio or with your own key, and for one that continues after keys or a sound.
+
+- Memory kept per person is read and saved for the called number, the same as when that number calls you. A number with no memory has none.
+- The agent is not told the name or job title of the person who started the call.
+- Whoever started the call still counts for permissions, cost and the audit log, and can read that call afterwards.
+- Only an API key's `X-AuraTeam-End-User` header is kept: name the person you are calling. A signed-in person's header is replaced by the number.
+- To continue the call's conversation in the chat you have to be that person; whoever started the call can read it, and a message from them into it answers 404.
+- When the other party has no number, no personal memory is read or saved. The same for a call that shows one of your own caller IDs, for example one transferred from a call you placed.
+- Calling a person and being called back by them is the same person when the network writes the number with `+`, `00` or digits only. A national form (`05…`) and short numbers are not matched.
+- A test call in the browser is you: it uses your own memory.
+
 ## Check before you call
 
 `POST /v1/voice/outbound-calls/check` answers "may this call be made?" and dials nothing. Send the body you would send to start the call. Add `at` (a date and time with its UTC offset) to ask about a later time.
