@@ -46,6 +46,7 @@ The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/out
 - At most 8000 characters (the platform operator can change the limit; `GET /v1/voice/outbound-policy` gives the one in force as `instructions_max_chars`). A longer text is refused with 422 `OUTBOUND_INSTRUCTIONS_TOO_LONG`; nothing is cut.
 - Line breaks and tabs are kept; any other control character (a NUL, for example) is refused with 422 `OUTBOUND_INSTRUCTIONS_INVALID`.
 - If your agent refuses unknown variables, a `{{name}}` that nothing gives a value is refused with 422 `VARIABLES_MISSING` when you start, and `check` reports it, before anyone is rung. An agent with an initiation webhook is judged only when the call is answered, because the webhook may supply the value.
+- A call that we end before your agent speaks, because a variable is refused or the instructions cannot be read, is not charged.
 - They are stored encrypted until the call starts and appear as `instructions` on the stored voice call (`GET /v1/voice/calls/{id}`), as you wrote them. They are not sent in call events.
 - A repeat with the same `idempotency_key` returns the first call, whatever `instructions` the repeat carries.
 - If they cannot be read when the person answers, the call is ended and its `reason` says so.
