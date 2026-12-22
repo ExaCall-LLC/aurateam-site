@@ -84,6 +84,7 @@ The check needs the same rights as starting a call and is limited per company (p
 |---|---|
 | `call.started` | The person answered and the agent's call began. |
 | `call.ended`, `call.analyzed` | As for any call: duration, cost, analysis. |
+| `call.completed` | Once per call, also when it never connected: everything about the call ([webhooks](../calls/webhooks.md#which-call-event-to-use)). Its events carry `outbound_call_id` ([which versions](../calls/webhooks.md#outbound-calls)). |
 | `call.failed` | The call never connected. `ended_by` is `no_answer`, `busy` or `failed`; nothing is billed. The call also shows in the call log. |
 
 ## Caller ID: only numbers your company holds

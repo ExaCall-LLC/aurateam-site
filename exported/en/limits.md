@@ -58,6 +58,8 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 | Background run length | 30 minutes, then the run fails |
 | Waiting approval | expires after 24 hours (uncertain effects: 7 days) |
 | Dated webhook body | 256 KB; a larger `call.analyzed` sends `fetch_url` instead of the analysis |
+| `call.completed` and bodies with `include` (every version) | 256 KB; then `fetch_url` replaces the transcript and tool calls, then the analysis |
+| Wait of `call.completed` for the recording and analysis | 10 minutes |
 
 ## Fixed context budget
 

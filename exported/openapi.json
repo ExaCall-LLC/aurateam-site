@@ -103173,6 +103173,36 @@
         "title": "VoiceWaiting",
         "description": "Waiting speech of one agent (fillers + progress lines). Every field is optional: empty = the\nplatform default (``voice.progress_*`` settings); numbers are checked against the platform bounds\n(``voice.progress_*_min`` / ``_max``) on save and clamped to them at call time."
       },
+      "WebhookCallRefusal": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "subscriber_cannot_read_calls",
+            "example": "example_reason"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "message_ar": {
+            "type": "string",
+            "title": "Message Ar",
+            "description": "Message ar",
+            "example": "example_message_ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "message",
+          "message_ar"
+        ],
+        "title": "WebhookCallRefusal",
+        "description": "Why the endpoint's call events and call content are not sent, and what to do."
+      },
       "WebhookCreate": {
         "properties": {
           "url": {
@@ -103231,6 +103261,20 @@
             "maxItems": 1000,
             "title": "Events",
             "description": "Subscribed events (kind events): names or family wildcards such as run.* (at most webhooks.max_subscribed_events)",
+            "example": []
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "transcript",
+                "tool_calls"
+              ]
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Include",
+            "description": "Call content added to call.ended, call.failed, call.analyzed and call.completed (voice:read)",
             "example": []
           },
           "api_version": {
@@ -103763,6 +103807,15 @@
             "description": "Events",
             "example": []
           },
+          "include": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Include",
+            "description": "Call content added: transcript, tool_calls",
+            "example": []
+          },
           "api_version": {
             "type": "string",
             "title": "Api Version",
@@ -103798,6 +103851,17 @@
             ],
             "title": "Secret Hint",
             "description": "The last characters of the signing secret"
+          },
+          "call_content_refused": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookCallRefusal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while call.* events are refused to this endpoint (its other events are still sent)"
           },
           "consecutive_failures": {
             "type": "integer",
@@ -103954,6 +104018,15 @@
             "description": "Events",
             "example": []
           },
+          "include": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Include",
+            "description": "Call content added: transcript, tool_calls",
+            "example": []
+          },
           "api_version": {
             "type": "string",
             "title": "Api Version",
@@ -103989,6 +104062,17 @@
             ],
             "title": "Secret Hint",
             "description": "The last characters of the signing secret"
+          },
+          "call_content_refused": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookCallRefusal"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while call.* events are refused to this endpoint (its other events are still sent)"
           },
           "consecutive_failures": {
             "type": "integer",
@@ -104204,6 +104288,26 @@
             ],
             "title": "Events",
             "description": "Events"
+          },
+          "include": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "transcript",
+                    "tool_calls"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include",
+            "description": "Replace the included call content; [] turns it off (needs voice:read)"
           },
           "description": {
             "anyOf": [

@@ -32,7 +32,9 @@ Each item is an event in the [dated format](../calls/webhooks.md#event-formats-a
 - People and API keys with `events:read`.
 - A workspace key sees only its own workspace. An org-wide caller sees every workspace, or one with `workspace_id`.
 - For API keys, `call.*` events need `voice:read` as well; without it they are left out.
-- A `call.analyzed` recording link is signed fresh when you read it, for people and for keys with
+- `call.completed` is in the log like any call event. The transcript and tool calls an endpoint
+  [includes](../calls/webhooks.md#transcript-and-tool-calls) are never stored in the log.
+- A `call.analyzed` or `call.completed` recording link is signed fresh when you read it, for people and for keys with
   `recordings:read`. Everyone else gets only the recording's `format`.
 
 ## How long events are kept
