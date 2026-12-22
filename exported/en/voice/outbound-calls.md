@@ -39,6 +39,8 @@ Sometimes the phone network gives no clear answer (for example it takes too long
 - Repeating the request with the same `idempotency_key` returns that call (201) and dials nothing.
 - To call again, decide that a second ring is acceptable and use a new key. Without a key, any repeat is a new call, so send one with every start.
 
+`OUTBOUND_LINE_BUSY` (503) on a start means every line that carries your company's outgoing calls was in use: nothing was dialled and nothing is held, so try again shortly.
+
 `OUTBOUND_PROVIDER_ERROR` on a start means the call was not placed: you can retry with the same key. If you cancel a call while it is still being placed, its key is not free until the phone network has confirmed the call.
 
 A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call up: **the call may still be running**. Read the call again and cancel it again. A call of unknown result that you cancel is hung up as soon as the phone network names it, and if it is answered. Once the longest time such a call could last has passed, cancelling it answers 200 with the call.
