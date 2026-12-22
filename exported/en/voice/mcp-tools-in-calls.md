@@ -12,10 +12,26 @@ During a call, the voice model can use the agent's MCP tools directly (for examp
 
 The feature is **off** until you turn it on for an agent (`config.voice.mcp_tools: true`, or the platform setting `voice.mcp_tools_enabled_default`). A tool that can change data (a qLink tool without a read-only hint, such as `create_ticket`) is **not offered** in a call unless its attachment allows it: set `approval.functions.<tool>` to `none` for that tool, or `voice_policy` to `allow`. Read tools (`find_contact`, `get_ticket`) are offered by default. Only the attachment's **own** `voice_policy: allow` (or naming the tool with mode `none`) unlocks a write tool: an allow inherited from the organization or platform setting never does. One person can make at most `voice.mcp_write_max_per_window` (default 10) write calls through one agent per `voice.mcp_write_window_seconds` (default one hour). The count is kept in shared state, so a new call or session, another server or a restart does not reset it, and nothing the page sends changes it; if it cannot be read, the write is refused. On top of that, `voice.mcp_write_max_per_agent_window` (default 50) caps all people together for one agent per window, so changing the end-user id a request sends does not get a fresh budget. The same budget applies to a write the agent makes through `ask_agent` during a call (the same person's counter, and the same agent-wide ceiling). The limits are read when the tool is called. A browser call must send its `session_id` for a write. The text runtime applies the same rule: a qLink write tool needs approval.
 
+## Variables in the server's address and headers
+
+Voice calls fill `{{name}}` placeholders in an MCP server's URL and headers, as chat does, for the tool list and for every tool call: for example `Authorization: Bearer {{secret__tool_token}}`. Where the values come from depends on the call:
+
+| Call | Values |
+|---|---|
+| Phone, mode 1 stream and mode 2 session | All the [call's variables](call-variables.md): agent defaults, system variables, the ticket or request, the initiation webhook |
+| Browser realtime and the turn engine | The values already stored on the session (a chat session continued by voice). Otherwise the agent's defaults and the system variables; the initiation webhook is not asked |
+
+- A value that contains a line break is **refused**: the server is not contacted and its tools are left out. (Chat turns the line break into a space.)
+- The platform's network rules apply to the address after the values are filled in.
+- A `secret__` value that was sent to a server and comes back in a tool's result, description or schema text is masked before the voice model reads it. A long, token-like value (at least 16 characters, or 12 with letters and digits) is masked wherever it appears, and a tool that has it in its name or a parameter's name is left out. A shorter or ordinary word is masked only where it stands as a whole word, and one under 4 characters is not masked.
+- Calls with different values never share a remembered tool list. These lists are kept for `voice.mcp_tool_list_ttl_seconds` only. A value that changes on every turn (such as `{{now}}`) in an MCP header or URL makes the tool list be read again each time.
+- On browser realtime and turn engine calls, the agent that `ask_agent` hands the question to does not get these values yet. Let the voice model use the MCP tool directly on those calls.
+
 ## Speed
 
-- A call starts from the remembered tool lists (`voice.mcp_tool_list_ttl_seconds`). A list past that age is still used while a fresh one is read in the background (`voice.mcp_tool_list_stale_hours` is how long an old list is kept, and with Redis it is shared by all servers). Only a list never read yet is read in the background and that call starts **without** those tools instead of waiting. The next call has them.
+- A call starts from the remembered tool lists (`voice.mcp_tool_list_ttl_seconds`). A list past that age is still used while a fresh one is read in the background (`voice.mcp_tool_list_stale_hours` is how long an old list is kept, and with Redis it is shared by all servers). Only a list never read yet is read in the background and that call starts **without** those tools instead of waiting. The next call has them. A server whose URL or headers hold a `{{variable}}` is different, see below.
 - A starting call never asks the provider anything: it uses the remembered list and the stored address, within `voice.mcp_session_budget_ms` (default 1 s), and starts without the tools if that is not enough.
+- A server whose URL or headers hold a `{{variable}}` has a list of its own per set of values, so it is usually read when the call starts. The greeting waits for it, up to `voice.mcp_session_budget_ms`, with several such servers read at the same time. Tools that are ready in time are offered; a server that is too slow is left out of **that call** (its list is still read, for later calls with the same values). If your server is far away or slow to start, raise the budget.
 - One tool call (the whole of it, a list read included) is limited to `voice.mcp_tool_timeout_seconds`. If it fails or is too slow, the voice model receives the tool failure message and the call goes on.
 - A tool result is cut at `voice.mcp_result_max_chars`, so it is short enough to say aloud.
 - At most `voice.mcp_tools_max` MCP tools are offered; the rest stay with `ask_agent`.

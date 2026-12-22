@@ -61,6 +61,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
 
 قيمة `transport` إما `sse` (القيمة الافتراضية) أو `streamable-http`. ويعرض `GET /v1/mcp-servers/{server_id}/tools` الأدوات التي يوفرها الخادم.
 
+يجوز أن يحوي العنوان وقيم الترويسات `{{variables}}`، مثل `"headers": {"Authorization": "Bearer {{secret__tool_token}}"}`. وتُملأ لكل محادثة، في المحادثة النصية وفي [المكالمات الصوتية](../voice/mcp-tools-in-calls.md#المتغيرات-في-عنوان-الخادم-وترويساته). سمِّ بيانات الاعتماد `secret__…` كي لا يراها أي نموذج.
+
 ### من اتصال qLink
 
 تُربط تطبيقات الأعمال (Zoho Desk وZoho CRM وHubSpot) عبر qLink وتُستخدم كخادم MCP بالمرجع: راجع [تطبيقات الأعمال عبر qLink](mcp-connections.md).
