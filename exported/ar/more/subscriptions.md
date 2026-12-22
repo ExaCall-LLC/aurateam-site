@@ -166,3 +166,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
 ## في الاستوديو
 
 شاشة الاشتراكات في الاستوديو قادمة في إصدار لاحق. وإلى أن تصل، استخدم الواجهة البرمجية (API) أو حزمة SDK.
+
+## بدء سير عمل
+
+يمكن أن تكون `action.target` أيضًا `{"type": "workflow", "workflow_id": "<workflow id>"}`: يبدأ الحدث المطابق سير العمل ذاك، وبيانات الحدث هي `start.data`. ويحتاج مفتاح API إلى `workflows:write`. ولا توجد محادثة لمتابعتها، فاترك `session`. راجع [البدء التلقائي](workflows.md#البدء-التلقائي).

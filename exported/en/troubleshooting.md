@@ -39,6 +39,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Symptom | Fix |
 |---|---|
 | `409 VERSION_CONFLICT` | Someone changed it after you read it. Reload, apply your change again, and resend with `data.current_version`. |
+| `409 WORKFLOW_HAS_START_POINTS` when deleting a workflow | Switch off, delete or repoint what starts it (`data.start_points`). |
 | `409 WORKFLOW_HAS_ACTIVE_RUNS` when deleting a workflow | Cancel or finish its running or paused runs first. |
 | `503 RUN_STORAGE_UNAVAILABLE` when running a workflow | Run storage was unavailable, so the workflow was not started. Try again; if it persists, contact your platform operator. |
 | A project memory search result has no `body` | Search returns a `snippet`; read the full text with `GET …/memories/{name}`. |

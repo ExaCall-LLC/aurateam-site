@@ -22530,7 +22530,7 @@
           "workflows"
         ],
         "summary": "Delete Workflow",
-        "description": "Soft-delete the workflow: gone from lists and every endpoint (404), its runs kept.\n\n409 ``WORKFLOW_HAS_ACTIVE_RUNS`` while one of its runs is running or paused.",
+        "description": "Soft-delete the workflow: gone from lists and every endpoint (404), its runs kept.\n\n409 ``WORKFLOW_HAS_ACTIVE_RUNS`` while one of its runs is running or paused, ``WORKFLOW_HAS_START_POINTS``\nwhile a switched-on schedule, trigger or subscription starts it (listed in ``data.start_points``).",
         "operationId": "workflows_delete",
         "security": [
           {
@@ -22738,6 +22738,48 @@
               "default": "desc",
               "title": "Order"
             }
+          },
+          {
+            "name": "started_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "manual",
+                    "api",
+                    "schedule",
+                    "webhook",
+                    "event"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Started By"
+            }
+          },
+          {
+            "name": "start_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A schedule, trigger or subscription",
+              "title": "Start Id"
+            },
+            "description": "A schedule, trigger or subscription"
           }
         ],
         "responses": {
@@ -37465,7 +37507,7 @@
           "schedules"
         ],
         "summary": "Create Schedule",
-        "description": "Create a schedule. Its runs act for the caller; the target agent must be in the schedule's workspace. An\nAPI key also needs ``agents:run`` (it starts the agent's runs).",
+        "description": "Create a schedule. Its runs act for the caller; the target (an agent or a workflow) must be in the schedule's\nworkspace. An API key also needs ``agents:run`` for an agent, ``workflows:write`` for a workflow.",
         "operationId": "schedules_create",
         "security": [
           {
@@ -37848,7 +37890,7 @@
           "triggers"
         ],
         "summary": "Create Trigger",
-        "description": "Create an inbound trigger. The response carries ``secret`` (shown only now) to sign requests with. An API key\nalso needs ``agents:run``. Its runs are end-user runs (``end_user_id`` ``trigger:<id>``); the creator only\nauthorises them.",
+        "description": "Create an inbound trigger. The response carries ``secret`` (shown only now) to sign requests with. An API key\nalso needs ``agents:run`` (``workflows:write`` for a workflow target). Its runs are end-user runs\n(``end_user_id`` ``trigger:<id>``); the creator only\nauthorises them.",
         "operationId": "triggers_create",
         "security": [
           {
@@ -56970,7 +57012,30 @@
           "agent_id"
         ],
         "title": "AutomationTargetView",
-        "description": "What a schedule or trigger starts: today an agent of its workspace."
+        "description": "What a schedule or trigger starts: an agent of its workspace (``type: agent``)."
+      },
+      "AutomationWorkflowTargetView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "workflow_id": {
+            "type": "string",
+            "title": "Workflow Id",
+            "description": "Workflow id",
+            "example": "abc123def456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "workflow_id"
+        ],
+        "title": "AutomationWorkflowTargetView",
+        "description": "A workflow of its workspace (``type: workflow``)."
       },
       "BackgroundRunResponse": {
         "properties": {
@@ -82633,7 +82698,15 @@
             "example": "example_timezone"
           },
           "target": {
-            "$ref": "#/components/schemas/Target",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              },
+              {
+                "$ref": "#/components/schemas/WorkflowTarget"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -82755,7 +82828,15 @@
             "example": "example_timezone"
           },
           "target": {
-            "$ref": "#/components/schemas/AutomationTargetView",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationWorkflowTargetView"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -82950,12 +83031,20 @@
           "target": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Target"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Target"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkflowTarget"
+                  }
+                ]
               },
               {
                 "type": "null"
               }
             ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -85284,9 +85373,13 @@
                 "$ref": "#/components/schemas/SubscriptionTargetView"
               },
               {
+                "$ref": "#/components/schemas/SubscriptionWorkflowTargetView"
+              },
+              {
                 "type": "null"
               }
             ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -85890,14 +85983,22 @@
             "example": "example_type"
           },
           "target": {
-            "$ref": "#/components/schemas/SubscriptionAgentTarget",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionAgentTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SubscriptionWorkflowTarget"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
             "type": "string",
             "maxLength": 20000,
             "title": "Input Template",
-            "description": "The run's message; {{event.type}}, {{event.id}}, {{event.data.<field>}}, {{subscription.name}}, {{fired_at}}. The event's data is untrusted input",
+            "description": "The run's message (a workflow's input); {{event.type}}, {{event.id}}, {{event.data.<field>}}, {{subscription.name}}, {{fired_at}}. The event's data is untrusted input",
             "default": "",
             "example": "example_input_template"
           },
@@ -86109,12 +86210,59 @@
         "type": "object",
         "title": "SubscriptionUpdate"
       },
+      "SubscriptionWorkflowTarget": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "workflow",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "workflow_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Workflow Id",
+            "description": "A workflow of the same workspace",
+            "example": "abc123def456"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "workflow_id"
+        ],
+        "title": "SubscriptionWorkflowTarget"
+      },
+      "SubscriptionWorkflowTargetView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "workflow_id": {
+            "type": "string",
+            "title": "Workflow Id",
+            "description": "Workflow id",
+            "example": "abc123def456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "workflow_id"
+        ],
+        "title": "SubscriptionWorkflowTargetView"
+      },
       "Target": {
         "properties": {
           "type": {
             "type": "string",
             "title": "Type",
-            "description": "agent (workflow targets come later)",
+            "description": "agent",
             "default": "agent",
             "example": "example_type"
           },
@@ -89206,7 +89354,15 @@
             "example": "A helpful description"
           },
           "target": {
-            "$ref": "#/components/schemas/Target",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Target"
+              },
+              {
+                "$ref": "#/components/schemas/WorkflowTarget"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -89280,7 +89436,15 @@
             "example": "A helpful description"
           },
           "target": {
-            "$ref": "#/components/schemas/AutomationTargetView",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationWorkflowTargetView"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -89342,6 +89506,30 @@
             "title": "Receive Count",
             "description": "Receive count",
             "example": 1
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status",
+            "description": "Last status"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Last error"
           },
           "created_by": {
             "anyOf": [
@@ -89538,12 +89726,20 @@
           "target": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Target"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Target"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WorkflowTarget"
+                  }
+                ]
               },
               {
                 "type": "null"
               }
             ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -89609,7 +89805,15 @@
             "example": "A helpful description"
           },
           "target": {
-            "$ref": "#/components/schemas/AutomationTargetView",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationWorkflowTargetView"
+              }
+            ],
+            "title": "Target",
             "description": "Target"
           },
           "input_template": {
@@ -89671,6 +89875,30 @@
             "title": "Receive Count",
             "description": "Receive count",
             "example": 1
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status",
+            "description": "Last status"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Last error"
           },
           "created_by": {
             "anyOf": [
@@ -104901,6 +105129,21 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "start_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkflowStartPoint"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Points",
+            "description": "What starts the workflow by itself; filled by GET /v1/workflows/{workflow_id} only"
           }
         },
         "type": "object",
@@ -105061,6 +105304,17 @@
             "title": "Created At",
             "description": "Created at",
             "example": "2026-04-01T12:00:00Z"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkflowRunStart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for runs from before this was recorded"
           }
         },
         "type": "object",
@@ -105074,6 +105328,152 @@
           "created_at"
         ],
         "title": "WorkflowRunResponse"
+      },
+      "WorkflowRunStart": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "manual, api, schedule, webhook or event",
+            "example": "example_kind"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "The schedule, trigger or subscription",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At",
+            "description": "At",
+            "example": "example_at"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "at"
+        ],
+        "title": "WorkflowRunStart",
+        "description": "How a run was started. The event's or request's data is not repeated here."
+      },
+      "WorkflowStartPoint": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "schedule",
+              "webhook",
+              "event"
+            ],
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At",
+            "description": "Last run at"
+          },
+          "last_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Id",
+            "description": "Last run id"
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status",
+            "description": "Last status"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Last error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "enabled"
+        ],
+        "title": "WorkflowStartPoint",
+        "description": "Something that starts the workflow by itself: a schedule, a signed trigger (``webhook``) or an event\nsubscription (``event``; ``schedule`` for a timer)."
       },
       "WorkflowStepSchema": {
         "properties": {
@@ -105147,6 +105547,30 @@
         ],
         "title": "WorkflowStepSchema",
         "description": "v1 flat step definition (deprecated \u2014 use v2 graph format)."
+      },
+      "WorkflowTarget": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "workflow",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "workflow_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Workflow Id",
+            "description": "A workflow of the same workspace",
+            "example": "abc123def456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "workflow_id"
+        ],
+        "title": "WorkflowTarget"
       },
       "WorkflowUpdate": {
         "properties": {
