@@ -28,12 +28,161 @@ Useful node options:
 - `review_timeout_seconds` (60 to 2592000, that is 30 days) and `on_timeout` (`cancel` by default, `skip` or
   `approve`): how long a person has to answer the step's confirmation or input, and what happens if nobody answers
   in time. Step nodes only, not routers. Leave `review_timeout_seconds` out for no limit.
-- `on_error`: `fail`, `skip` (default) or `pause`. `max_retries` (default 3).
+- `on_error`: `fail`, `skip` or `pause`. The default is `fail` with `data_version` 2 and `skip` with 1.
+  `max_retries` (default 3).
 - `output.schema`: ask an agent node for [structured output](../agents/structured-output.md).
 
-Node text can use `{{input}}`, `{{prev.output}}`, `{{steps.<Name>.output}}`, `{{user_input}}` and
-[`{{start.…}}`](#what-the-run-knows-about-its-start). Placeholders are read from your text once: a value that itself
-contains `{{…}}` stays as it is.
+Node text can use `{{input}}`, `{{prev.output}}`, `{{steps.<Name>.output}}`, `{{user_input}}`,
+[`{{start.…}}`](#what-the-run-knows-about-its-start) and any [field of a step](#data-between-steps). Placeholders are
+read from your text once: a value that itself contains `{{…}}` stays as it is.
+
+## Data between steps
+
+A step's output is text. When it is JSON (a typed agent step, a webhook that answers JSON), later steps can read
+one field of it, compare it, and send it on.
+
+### Versions
+
+`data_version` says how a workflow behaves. A new workflow is created with `2`, which is what this section
+describes. A workflow saved before stays on `1` and runs as it did: a missing `{{start.data.…}}` field is empty, a
+typed answer that does not fit is passed on as text, and `on_error` defaults to `skip`. Editing it does not move it.
+Move it yourself when you are ready (a run
+already queued or paused keeps the version it started with for how data is read and what happens when a step fails.
+It runs the steps as they are saved when it runs. If, while it waits, the version is switched and the steps or
+connections are also edited, in either order, it fails with `workflow_changed`; start it again). A copy or an import keeps its version when you
+send `data_version` with it:
+
+```bash
+curl -X PATCH "$AURATEAM_BASE_URL/v1/workflows/$WORKFLOW_ID" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{"data_version": 2}'
+```
+
+Switching this way sets every step that had `on_error: skip` to `fail` (`skip` was the old default). To keep a step
+skipping, send `nodes` and `edges` with `on_error: "skip"` afterwards, or in the same call.
+`GET /v1/workflows/{workflow_id}` returns `data_version`.
+
+### Read a field
+
+| Placeholder | Value |
+|---|---|
+| `{{steps.<Name>.output.<path>}}` | A field of that step's JSON output |
+| `{{prev.output.<path>}}` | A field of the previous step's output |
+| `{{start.data.<path>}}` | A field of the event or request that started the run |
+
+A path is field names joined by dots; a list item is its number: `{{steps.Order.output.items.0.sku}}`. A step's name
+may be in any language and may contain spaces and dots, but not `{`, `}`, `??` or `.output`. Field names that contain
+a space or a dot cannot be read one by one.
+
+### When a field is missing
+
+A missing field, and a `null` one, **fail the step**, so that an empty value is never sent outside. The error names
+the field (`missing_field: steps.Order.output.id …`) and never a value. To allow it, give a default after `??`:
+
+```text
+Hello {{steps.Order.output.name ?? there}}. Note: {{start.data.note ??}}
+```
+
+The default is the text you write (`??` alone is empty); it cannot contain `{` or `}`. A step that failed or did not run (the other branch of a
+condition) counts as missing. A run started by hand has no `start.data`, so give defaults if you also run the workflow
+by hand.
+
+What the failure does is the step's `on_error`:
+
+- `fail` (the default): the run is `failed`, even when the step is inside a condition, loop, router or parallel
+  block. `error` names the step and the field.
+- `skip`: you asked for this. The step is marked `success: false` with its error, nothing is sent by it, and the run
+  goes on and may end `completed`.
+- `pause`: the same as `fail` for data: a retry would meet the same data.
+
+### Typed output
+
+Give an agent or team step `output` with a JSON schema (see [structured output](../agents/structured-output.md)).
+The model is asked for that shape. Names, types, `enum`, `required`, nested objects and typed lists are checked;
+other keywords (`minimum`, `pattern`, …) are not enforced. If its answer does not fit, the same model is asked to rewrite it, **without
+tools** (nothing the step did is done again), up to `workflows.output_repair_attempts` times (2). A very long answer
+is not sent back. Then the step fails with `output_invalid` and the names of the fields that were wrong. Those calls
+count in the run's `usage`.
+
+### Branch on fields
+
+Use a rule instead of a text condition:
+
+- a `condition` node: `condition_rule`
+- a `loop` node: `end_rule` (it reads the steps inside the loop)
+- a `router` node: `when` on each choice. The first choice whose rule holds is taken. One choice may have no `when`;
+  it is taken when no rule holds. With a `when` on every choice and none holding, the run fails with `no_route`.
+
+```json
+{"all": [
+  {"field": "steps.Order.output.total", "op": "greater_than", "value": 500},
+  {"any": [
+    {"field": "start.data.tags", "op": "contains", "value": "vip"},
+    {"field": "steps.Order.output.country", "op": "in", "value": ["SA", "AE"]}
+  ]}
+]}
+```
+
+| `op` | True when the field |
+|---|---|
+| `equals`, `not_equals` | is (is not) the value. Capital letters count: `"Yes"` is not `"yes"` |
+| `greater_than`, `greater_or_equal`, `less_than`, `less_or_equal` | is above or below the value |
+| `contains` | is text that has the value inside it (capital letters ignored), a list with that item, or an object with that key |
+| `exists` | has a value (`"value": false` asks for the opposite) |
+| `in` | is one of the items of the value, a list |
+
+How types compare:
+
+- Two texts compare as text. So `"0501"` is not `"501"`, and phone numbers and ids stay as they are. Text also
+  orders as text (`"9"` is greater than `"10"`).
+- A JSON number equals the same number written plainly: `5` equals `"5"`, but not `"05"`, `"+5"`, `"5e0"` or `" 5"`.
+  Whole numbers keep every digit.
+- `true` and `false` equal only themselves, never `1`, `0` or `"true"`.
+- A missing field and `null` are the same: every comparison is false, **except `not_equals`, which is true**.
+- Dates are not compared as dates.
+
+`equals` and `not_equals` do not take `null` (use `exists`).
+
+There is one case a rule cannot judge: a field of an output that is not JSON, is too large or too deeply nested, or
+belongs to a failed step. The run then fails (`unreadable_field`); it is never treated as "not equal".
+
+A rule may hold at most 50 conditions, 5 levels deep. Rules are data: nothing in them is run as code.
+
+### Send data to a webhook step
+
+In `input_mapping`, a value that is exactly one placeholder keeps its JSON type, and you may nest objects and lists:
+
+```json
+"input_mapping": {"order_id": "{{steps.Order.output.id}}", "lines": "{{steps.Order.output.items}}",
+                  "text": "Order {{steps.Order.output.id}} is ready"}
+```
+
+Keys are not filled. The step's `url` is fixed: an address can never be filled from data. If the service answers
+JSON with a `content` or `output` field, that field is the step's output; set `full_response: true` to keep the whole
+answer.
+
+### Checked when you save
+
+Saving a version 2 workflow is refused (`422`), with the place (`nodes[2].input_mapping.message`), when a text is
+longer than 20000 characters or a placeholder is not closed, or when it reads a
+step that does not exist, or that does not run before this one, a field that the step's output schema does not have,
+or when an address contains `{{`. The check cannot know the fields of an untyped step.
+
+### What a run shows
+
+Each item of `step_results` has its `content` (the output) and, when that is JSON, `data` (the same, parsed): whoever
+may read one may read the other. Agent, team and webhook steps also have `input`, what they were given, and
+`missing_fields` when defaults were used. Because `input` can repeat what started the run, it is left out for an API
+key without `voice:read` on a run started by an event, and without `triggers:read` on a run started by a webhook.
+
+**Values from outside are not trusted.** A field you read into an agent or team step is marked as data, not
+instructions, whether it came from the start or from a step. A **whole** output (`{{prev.output}}`,
+`{{steps.<Name>.output}}`, or a step with no `input_mapping`) is **not** marked: read the fields you need, and put a
+confirmation before a step that pays, sends or deletes.
+
+**Other errors inside a block.** This section is about data. Any other error (a webhook that answers 500, say) inside a
+router, parallel or condition block does not fail the run, even with `on_error: fail`: the step is marked
+`success: false` and the run goes on. Check `step_results`.
 
 ## Start it automatically
 
@@ -94,8 +243,9 @@ as for webhooks. To start only for some calls, add `data_match`, for example `{"
 | `{{start.event}}` | The event's name (`kind: event`) |
 | `{{start.data}}`, `{{start.data.<path>}}` | The event's data or the request's body; a list item by its number (`{{start.data.items.0.id}}`) |
 
-For a run started by hand or through the API, only `input` is set and these are empty. A field that is not there is
-empty. `{{input}}` is still the run's input: the `input_template` of the schedule, trigger or subscription, filled in
+For a run started by hand or through the API, only `input` is set and these are empty. A field of `start.data` that
+is not there fails the step (with `data_version` 1 it is empty): see
+[When a field is missing](#when-a-field-is-missing). `{{input}}` is still the run's input: the `input_template` of the schedule, trigger or subscription, filled in
 (empty template: `Start`).
 
 **The data is not trusted.** It comes from a caller, a customer or another system. Where it reaches an agent or a team
@@ -276,3 +426,15 @@ In the Studio, **Delete workflow** is in the workflow page header.
 ## Conversational workflows
 
 Set `conversational: true` to let users chat with a workflow; it decides when to run. `conversational_model_id` chooses the model (empty = the platform default).
+
+## Size limits
+
+A workflow has at most 500 nodes, the children of parallel and loop blocks included, and four times as many
+connections (`422`). A request that creates or edits one is at most 2 MB (`413`). The platform operator can change
+both. A stored workflow above the node limit keeps running and can still be renamed or switched off, but its steps cannot be
+edited (nor its version switched) until it is within the limit.
+
+A version 2 definition also holds at most 2000 placeholders and rule conditions, 20000 values in its input mappings,
+output schemas and rules together, 32 levels of nesting, and keys, ids and step names of at most 200 characters; `type`
+in an output schema is a JSON type. A `parallel` or `loop` block holds only agent, team, function, webhook and condition
+nodes.
