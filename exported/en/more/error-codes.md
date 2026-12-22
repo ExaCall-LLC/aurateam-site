@@ -133,6 +133,8 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | A workspace API key cannot choose the default workspace | لا يمكن لمفتاح API الخاص بمساحة عمل اختيار مساحة العمل الافتراضية |
 | `FORBIDDEN` | A workspace API key cannot {action}; use an org-scoped key or sign in | لا يستطيع مفتاح API الخاص بمساحة العمل تنفيذ الإجراء: {action}. استخدم مفتاحًا على مستوى المؤسسة أو سجّل الدخول |
 | `FORBIDDEN` | Agents cannot pin memories | لا يمكن للوكلاء تثبيت الذكريات |
+| `FORBIDDEN` | An API key cannot change a company's limits. An administrator signs in to change them. | لا يمكن لمفتاح API تغيير حدود الشركة. يسجّل مسؤول دخوله لتغييرها. |
+| `FORBIDDEN` | An API key may only tighten the company's limits. A company administrator signs in and raises them with PATCH /v1/company/limits/outbound_calls. | لا يستطيع مفتاح API إلا تشديد حدود الشركة. يسجّل مسؤول الشركة دخوله ويرفعها عبر PATCH /v1/company/limits/outbound_calls. |
 | `FORBIDDEN` | An org-wide knowledge base can only be changed with an org-scoped key | لا يمكن تغيير قاعدة معرفة على مستوى المؤسسة إلا بمفتاح على مستوى المؤسسة |
 | `FORBIDDEN` | An org-wide {what} can only be changed by an org-wide caller | {what} على مستوى المؤسسة لا يغيّره إلا مستدعٍ على مستوى المؤسسة |
 | `FORBIDDEN` | Attaching with '{access_mode}' needs your own {value} access to the space | يتطلب الإرفاق بالوضع '{access_mode}' أن تملك أنت صلاحية {value} على المساحة |
@@ -322,11 +324,15 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
 | `OUTBOUND_CALLER_ID_REQUIRED` | Name a caller ID, or ask your administrator to set a default one for your company | سمِّ معرّف المتصل، أو اطلب من المسؤول تعيين معرّف افتراضي لشركتك |
 | `OUTBOUND_CALLER_ID_TOO_LONG` | The caller ID of this number is longer than 32 characters | معرّف المتصل لهذا الرقم أطول من 32 حرفًا |
-| `OUTBOUND_CONCURRENCY_LIMIT` | Too many outbound calls are in progress for your company | مكالمات شركتك الصادرة الجارية أكثر من المسموح |
-| `OUTBOUND_COST_LIMIT` | The daily outbound cost limit is reached | بلغت المكالمات الصادرة حد التكلفة اليومي |
+| `OUTBOUND_CONCURRENCY_LIMIT` | The organization's limit of {value} outbound calls at once is reached. An organization owner can change it. | بلغ حدّ المؤسسة البالغ {value} من المكالمات الصادرة في الوقت نفسه. يستطيع مالك المؤسسة تغييره. |
+| `OUTBOUND_CONCURRENCY_LIMIT` | Your company's limit of {value} outbound calls at once is reached. A company administrator can change it. | بلغت شركتك حدّها البالغ {value} من المكالمات الصادرة في الوقت نفسه. يستطيع مسؤول الشركة تغييره. |
+| `OUTBOUND_COST_LIMIT` | The organization's daily outbound cost limit of {value} USD is reached. An organization owner can change it. | بلغت المكالمات الصادرة حدّ المؤسسة اليومي للتكلفة وقدره {value} دولار. يستطيع مالك المؤسسة تغييره. |
+| `OUTBOUND_COST_LIMIT` | Your company's daily outbound cost limit of {value} USD is reached. A company administrator can change it. | بلغت المكالمات الصادرة حدّ شركتك اليومي للتكلفة وقدره {value} دولار. يستطيع مسؤول الشركة تغييره. |
 | `OUTBOUND_DESTINATION_INVALID` | The destination for this trunk may hold only digits, +, * and #, up to 40 characters | لا تقبل وجهة هذا الخط إلا الأرقام و+ و* و#، حتى 40 حرفًا |
 | `OUTBOUND_DESTINATION_INVALID` | The destination must be a phone number with its country code | يجب أن تكون الوجهة رقم هاتف مع رمز الدولة |
 | `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
+| `OUTBOUND_DESTINATION_REFUSED` | The organization does not allow calls to this destination. An organization owner can change that. | لا تسمح المؤسسة بالاتصال بهذه الوجهة. يستطيع مالك المؤسسة تغيير ذلك. |
+| `OUTBOUND_DESTINATION_REFUSED` | Your company does not allow calls to this destination. A company administrator can change that. | لا تسمح شركتك بالاتصال بهذه الوجهة. يستطيع مسؤول الشركة تغيير ذلك. |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
 | `OUTBOUND_INSTRUCTIONS_INVALID` | The call instructions hold a control character | تحتوي تعليمات المكالمة على رمز تحكّم |
@@ -334,7 +340,8 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
-| `OUTBOUND_OUTSIDE_HOURS` | Outbound calls are not allowed at this time of day | لا يُسمح بالمكالمات الصادرة في هذا الوقت من اليوم |
+| `OUTBOUND_OUTSIDE_HOURS` | The organization's calling hours do not allow a call at this time. An organization owner can change them. | ساعات الاتصال في المؤسسة لا تسمح بمكالمة الآن. يستطيع مالك المؤسسة تغييرها. |
+| `OUTBOUND_OUTSIDE_HOURS` | Your company's calling hours do not allow a call at this time. A company administrator can change them. | ساعات الاتصال في شركتك لا تسمح بمكالمة الآن. يستطيع مسؤول الشركة تغييرها. |
 | `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call; it may still be running | تعذّر على شبكة الهاتف إنهاء المكالمة، وقد تكون لا تزال جارية |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not place the call; retry shortly | تعذّر على شبكة الهاتف إجراء المكالمة؛ أعد المحاولة بعد قليل |
@@ -387,7 +394,7 @@ This page is generated from the code; it is not edited by hand.
 | `RATE_LIMIT_EXCEEDED` | Rate limit exceeded ({limit}/min). Retry after {retry_after}s | تم تجاوز حد الطلبات ({limit}/دقيقة). أعد المحاولة بعد {retry_after} ثانية |
 | `RATE_LIMIT_EXCEEDED` | Rate limit exceeded ({limit}/min). Retry after {ttl}s | تم تجاوز حد الطلبات ({limit}/دقيقة). أعد المحاولة بعد {ttl} ثانية |
 | `RATE_LIMIT_EXCEEDED` | Sign-in codes cannot be checked right now. Try again in a minute. | يتعذر التحقق من رموز تسجيل الدخول حاليًا. حاول مرة أخرى بعد دقيقة. |
-| `RATE_LIMIT_EXCEEDED` | The limit of {max_per_minute} outbound calls a minute is reached | بلغت المكالمات الصادرة حدّها في الدقيقة وهو {max_per_minute} |
+| `RATE_LIMIT_EXCEEDED` | The organization's limit of {value} outbound calls a minute is reached. An organization owner can change it. | بلغ حدّ المؤسسة البالغ {value} من المكالمات الصادرة في الدقيقة. يستطيع مالك المؤسسة تغييره. |
 | `RATE_LIMIT_EXCEEDED` | This credential sent {value} messages in the last minute; wait | أرسلت بيانات الاعتماد هذه {value} من الرسائل خلال الدقيقة الأخيرة؛ انتظر قليلًا |
 | `RATE_LIMIT_EXCEEDED` | This session already holds the most inbox long-polls allowed; wait for one to end | تحتفظ هذه الجلسة بالحد الأقصى المسموح به من طلبات الاستطلاع الطويل لصندوق الوارد؛ انتظر حتى ينتهي أحدها |
 | `RATE_LIMIT_EXCEEDED` | This session sent {value} messages in the last minute; wait | أرسلت هذه الجلسة {value} رسالة خلال الدقيقة الأخيرة؛ انتظر |
@@ -400,6 +407,7 @@ This page is generated from the code; it is not edited by hand.
 | `RATE_LIMIT_EXCEEDED` | Too many sign-ins from your address are waiting for approval. Approve one, or try again in a few minutes. | هناك عدد كبير جدًا من عمليات تسجيل الدخول من عنوانك بانتظار الموافقة. وافق على إحداها، أو حاول مرة أخرى بعد بضع دقائق. |
 | `RATE_LIMIT_EXCEEDED` | Too many token requests for this {scope} ({limit}/min) | طلبات الرموز كثيرة جدًا لهذا الـ {scope} ({limit}/دقيقة) |
 | `RATE_LIMIT_EXCEEDED` | Too many wrong node keys from this address: wait before trying again | مفاتيح عُقد خاطئة كثيرة جدًا من هذا العنوان: انتظر قبل المحاولة مرة أخرى |
+| `RATE_LIMIT_EXCEEDED` | Your company's limit of {value} outbound calls a minute is reached. A company administrator can change it. | بلغت شركتك حدّها البالغ {value} من المكالمات الصادرة في الدقيقة. يستطيع مسؤول الشركة تغييره. |
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live could not be reached ({__name__}). | تعذّر الوصول إلى GPT-Live ({__name__}). |
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live rejected the session ({status_code}): {detail} | رفض GPT-Live الجلسة ({status_code}): {detail} |
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live returned no session id or SDP answer. | لم يُرجع GPT-Live معرّف جلسة ولا إجابة SDP. |

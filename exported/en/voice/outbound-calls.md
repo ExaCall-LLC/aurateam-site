@@ -150,13 +150,19 @@ The check needs the same rights as starting a call and is limited per company (p
 
 ## Guards
 
-Every guard is a setting. The platform sets the ceiling, your organization can tighten it (organization setting `voice.outbound_guards`) and your company can tighten it further (`PUT /v1/voice/outbound-policy`). **The most restrictive value wins**; a looser value is ignored. `GET /v1/voice/outbound-policy` shows your values and what applies now.
+Your company sets its own limits. A new company starts with the platform's values and can call at once; your company's administrator raises or lowers any of them in your company's limits (`PATCH /v1/company/limits/outbound_calls`), and your organization's owner or administrator can do it for any company (`PATCH /v1/companies/{company_id}/limits/outbound_calls`). API keys can read them but not change them. A change counts from the next call, not for one that is running.
+
+`GET /v1/company/limits/outbound_calls` shows what applies, whose value each one is (your company's, the organization's, or the starting value), and what was spent today. Send the `version` you read as `expected_version` with a change; if someone saved in the meantime you get 409 `VERSION_CONFLICT` with the newer values. A value of `null` goes back to the starting value.
+
+Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call. The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
+
+`/v1/voice/outbound-policy` still works on the same values; an API key may only tighten them there. A looser value now answers 403 and one outside the accepted range 422 (both used to be accepted and ignored): a company administrator signs in and uses `PATCH /v1/company/limits/outbound_calls`.
 
 | Guard | Meaning | Refusal |
 |---|---|---|
-| `allowed_countries` | Dial prefixes a call may go to (country codes). Empty at platform level: none. | `OUTBOUND_DESTINATION_REFUSED` |
+| `allowed_countries` | Dial prefixes a call may go to (country codes). An empty list allows none. | `OUTBOUND_DESTINATION_REFUSED` |
 | `blocked_prefixes` | Prefixes never dialled; they win over the allowed ones. | `OUTBOUND_DESTINATION_REFUSED` |
-| `calling_hours` | When people may be called, in the time zone named in it (a window that names none is read in the platform's calling time zone, Asia/Riyadh by default, never UTC; a bad time zone or span is refused on save) (`{"timezone": "Asia/Riyadh", "sun": [["09:00","21:00"]], …}`). Every layer's window must be open. | `OUTBOUND_OUTSIDE_HOURS` |
+| `calling_hours` | When people may be called, in the time zone named in it (a window that names none is read in the platform's calling time zone, Asia/Riyadh by default, never UTC; a bad time zone or span is refused on save) (`{"timezone": "Asia/Riyadh", "sun": [["09:00","21:00"]], …}`). Your window and, if the organization sets one, its window must both be open. | `OUTBOUND_OUTSIDE_HOURS` |
 | `max_concurrent` | Calls ringing or in progress at once, per company. | `OUTBOUND_CONCURRENCY_LIMIT` (429) |
 | `max_per_minute` | Calls started per minute, per company. | 429 rate limit |
 | `daily_cost_limit` | The most the company's outbound calls may cost in a day (none unless your organization or the company sets one; 0 = none). A call counts on the day it is dialled (UTC). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
