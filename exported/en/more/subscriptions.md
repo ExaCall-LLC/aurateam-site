@@ -165,3 +165,9 @@ The settings for agents that wait (`max_active_per_run`, `resume_max_hours`, `de
 ## In the Studio
 
 The Studio screen for subscriptions comes in a later release. Until then, use the API or the SDK.
+
+## Start a workflow
+
+`action.target` can also be `{"type": "workflow", "workflow_id": "<workflow id>"}`: the matching event starts that
+workflow, with the event's data as `start.data`. An API key needs `workflows:write`. There is no conversation to
+continue, so leave `session` out. See [Start it automatically](workflows.md#start-it-automatically).

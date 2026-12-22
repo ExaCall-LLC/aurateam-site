@@ -1222,3 +1222,30 @@ finished yet"; code that waits while `status == "running"` should wait while it 
 ## Response timing (`Server-Timing`)
 
 Responses to signed-in admins have a `Server-Timing` header (setting `observability.server_timing`; never anonymous, never on errors or sign-in routes) (`app;dur=…, db;dur=…, dbq;desc="n statements"`), and browsers may read it (it is in `Access-Control-Expose-Headers`). The SDKs expose response headers as the HTTP client does; no SDK method changed. The platform-admin reports `GET /admin/perf/routes`, `POST /admin/perf/reset` and `GET /admin/perf/queries` are admin-portal operations and are not part of the SDKs.
+
+## Start a workflow from an event, a webhook or a schedule
+
+User docs: [Start it automatically](../more/workflows.md#start-it-automatically). New: the target
+`{"type": "workflow", "workflow_id": ...}` on `subscriptions`, `triggers` and `schedules`; `workflows.get` lists
+`start_points`; a run has `start`, and `workflows.runs.list` takes `started_by` and `start_id`. New error:
+`409 WORKFLOW_HAS_START_POINTS` from `workflows.delete`. A `target` in a response is now one of two shapes: check
+`type` before reading `agent_id`.
+
+```python
+aurateam.subscriptions.create(
+    event_types=["call.ended"],
+    mode="every",
+    action={"type": "start_run", "target": {"type": "workflow", "workflow_id": workflow_id}},
+)
+for point in aurateam.workflows.get(workflow_id).start_points or []:
+    print(point.kind, point.name, point.enabled)
+```
+
+```ts
+await aurateam.subscriptions.create({
+  event_types: ["call.ended"],
+  mode: "every",
+  action: { type: "start_run", target: { type: "workflow", workflow_id: workflowId } },
+});
+const runs = await aurateam.workflows.runs.list(workflowId, { started_by: "event" });
+```

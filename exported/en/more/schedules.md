@@ -1,12 +1,13 @@
 # Schedules
 
-A schedule starts an agent run at fixed times: a daily report at 8:00, a weekly clean-up, a reminder every hour.
+A schedule starts an agent run, or a [workflow](workflows.md#start-it-automatically), at fixed times: a daily report at 8:00, a weekly clean-up, a reminder every hour.
 Each run is a [background run](observability.md#background-runs-and-cancelling): it runs on a worker, survives a
 restart, and can be cancelled.
 
 ## Create a schedule
 
-Owners and admins create schedules. API keys also need `schedules:write` and `agents:run`.
+Owners and admins create schedules. API keys also need `schedules:write` and `agents:run` (for a workflow target,
+`workflows:write` instead of `agents:run`).
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/schedules" \
@@ -26,8 +27,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/schedules" \
 | `name`, `description` | Your labels. |
 | `cron` | Five fields: minute, hour, day of month, month, weekday. `@daily`-style macros work too. |
 | `timezone` | IANA name, such as `Asia/Riyadh` (default `UTC`). The cron is read in this zone. |
-| `target` | `{"type": "agent", "agent_id": …}`. The agent must be in the schedule's workspace. |
-| `input_template` | The run's message. Placeholders: `{{schedule.name}}`, `{{due_at}}`, `{{fired_at}}`. |
+| `target` | `{"type": "agent", "agent_id": …}` or `{"type": "workflow", "workflow_id": …}`, in the schedule's workspace. |
+| `input_template` | The run's message (a workflow's input). Placeholders: `{{schedule.name}}`, `{{due_at}}`, `{{fired_at}}`. |
 | `workspace_id` | Required for org-wide keys and people; a workspace key uses its own workspace. |
 | `enabled` | Default `true`. |
 
@@ -50,12 +51,19 @@ sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule 
   `missed`, and the schedule moves on to the next time.
 - Each due time fires once, even when several servers are running.
 
+For a workflow target the fire starts a workflow run instead; `schedule.fired` then carries `workflow_id` in place of
+`agent_id`, and a deleted or broken workflow gives `skipped` with the reason. When the workflow's limit on automatic
+starts is reached, the fire is `refused`. See
+[Start it automatically](workflows.md#start-it-automatically).
+
 ## Manage schedules
 
 - `GET /v1/schedules`, `GET /v1/schedules/{schedule_id}`
 - `PATCH /v1/schedules/{schedule_id}`: change any field; a new cron or time zone recomputes `next_run_at`. Whoever
   changes it becomes the one the runs act for.
-  An API key that changes a schedule must be an admin key holding `agents:run`, or the schedule's runs stop (skipped).
+  An API key that changes a schedule must be an admin or builder key holding the target's scope (`agents:run` or
+  `workflows:write`), or the change is refused with `403`. A change that only sets `enabled` to `false` needs no
+  target scope and leaves who the runs act for unchanged.
 - `DELETE /v1/schedules/{schedule_id}`
 - `POST /v1/schedules/{schedule_id}/run`: fire once now. Refused with `409 SCHEDULE_DISABLED` when the schedule is
   off, and `429 SCHEDULE_TOO_SOON` within a minute of the last fire.

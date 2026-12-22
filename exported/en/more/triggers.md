@@ -1,12 +1,13 @@
 # Inbound triggers
 
-A trigger lets another system start an agent run by sending a signed HTTP request: a new order, a form sent, an
+A trigger lets another system start an agent run, or a [workflow](workflows.md#start-it-automatically), by sending a signed HTTP request: a new order, a form sent, an
 alert. The request needs no API key; it is signed with the trigger's own secret. Each run is a
 [background run](observability.md#background-runs-and-cancelling).
 
 ## Create a trigger
 
-Owners and admins create triggers. API keys also need `triggers:write` and `agents:run`.
+Owners and admins create triggers. API keys also need `triggers:write` and `agents:run` (for a workflow target,
+`workflows:write`).
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/triggers" \
@@ -27,6 +28,16 @@ The response contains:
 
 Placeholders in `input_template`: `{{payload}}` (the raw body), `{{body.<field>}}` (a field of a JSON body),
 `{{trigger.name}}` and `{{received_at}}`.
+
+### Start a workflow
+
+Use `"target": {"type": "workflow", "workflow_id": "<workflow id>"}`. The run reads the body as
+[`{{start.data.<field>}}`](workflows.md#what-the-run-knows-about-its-start), and `input_template`, if set, is its
+`{{input}}`; the body's text is marked as data there. The trigger then also shows `last_status` (`fired`, `skipped` or
+`refused`) and `last_error`. A deleted or broken workflow answers the sender `422 TRIGGER_TARGET_UNAVAILABLE`, and the
+workflow's limit on automatic starts answers `429`. Its runs are listed like an agent's, without `session_id`,
+`agent_id` or `input`, and have no messages; read one with
+`GET /v1/workflows/{workflow_id}/runs/{run_id}`. The list shows the runs of the trigger's current target type.
 
 ## Send a signed request
 
@@ -150,7 +161,8 @@ Org owners and admins can also open the conversation as before: `GET /v1/runs/{r
   (unless your operator set a grace period).
 
 Whoever changes a trigger or rotates its secret becomes the one its runs are authorised by. An API key that does
-this must be an admin key holding `agents:run`, or the trigger's runs stop (`422 TRIGGER_TARGET_UNAVAILABLE`).
+this must be an admin or builder key holding the target's scope (`agents:run` or `workflows:write`), or the call is
+refused with `403`. A `PATCH` that only sets `enabled` to `false` needs no target scope and leaves that unchanged.
 
 ## In the Studio
 

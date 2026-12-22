@@ -28,6 +28,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/triggers" \
 المتغيرات المتاحة في `input_template`: `{{payload}}` (جسم الطلب الخام)، و`{{body.<field>}}` (حقل من جسم JSON)،
 و`{{trigger.name}}`، و`{{received_at}}`.
 
+### بدء سير عمل
+
+استخدم `"target": {"type": "workflow", "workflow_id": "<workflow id>"}`. ويقرأ التشغيل نص الطلب بصيغة [`{{start.data.<field>}}`](workflows.md#ما-يعرفه-التشغيل-عن-بدايته)، وقالب `input_template` إن وُجد هو `{{input}}`، ويُعلَّم فيه نص الطلب على أنه بيانات. ويعرض المُشغِّل حينها `last_status` (`fired` أو `skipped` أو `refused`) و`last_error`. سير العمل المحذوف أو المعطوب يجيب المرسل بـ `422 TRIGGER_TARGET_UNAVAILABLE`، وحد البدء التلقائي لسير العمل يجيب بـ `429`. وتُعرض تشغيلاته كتشغيلات الوكيل، دون `session_id` و`agent_id` و`input`، ولا رسائل لها؛ اقرأ الواحد منها بـ `GET /v1/workflows/{workflow_id}/runs/{run_id}`. وتعرض القائمة تشغيلات نوع الهدف الحالي للمُشغِّل. ويحتاج مفتاح API إلى `workflows:write` لهدف سير العمل.
+
 ## إرسال طلب موقَّع
 
 وقّع بالطريقة نفسها التي توقّع بها AuraTeam [خطافات الويب](../calls/webhooks.md#التحقق-من-التوقيع):
@@ -144,7 +148,7 @@ def send_trigger(base_url: str, trigger_id: str, secret: str, payload: dict) -> 
   المنصة مهلة سماح).
 
 ومن يعدّل المشغّل أو يغيّر سره يصبح هو من تُؤذن عمليات تشغيله باسمه. ومفتاح API الذي يفعل ذلك يجب أن يكون مفتاح
-مشرف يحمل `agents:run`، وإلا تتوقف عمليات تشغيل المشغّل (`422 TRIGGER_TARGET_UNAVAILABLE`).
+مشرف أو مُنشئ يحمل صلاحية الهدف (`agents:run` أو `workflows:write`)، وإلا يُرفض الطلب بـ `403`. أما `PATCH` الذي يضبط `enabled` على `false` فقط فلا يحتاج إلى صلاحية الهدف ولا يغيّر ذلك.
 
 ## في الاستوديو
 

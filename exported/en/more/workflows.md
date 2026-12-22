@@ -31,7 +31,114 @@ Useful node options:
 - `on_error`: `fail`, `skip` (default) or `pause`. `max_retries` (default 3).
 - `output.schema`: ask an agent node for [structured output](../agents/structured-output.md).
 
-Node text can use `{{input}}`, `{{prev.output}}`, `{{steps.<Name>.output}}` and `{{user_input}}`.
+Node text can use `{{input}}`, `{{prev.output}}`, `{{steps.<Name>.output}}`, `{{user_input}}` and
+[`{{start.…}}`](#what-the-run-knows-about-its-start). Placeholders are read from your text once: a value that itself
+contains `{{…}}` stays as it is.
+
+## Start it automatically
+
+A workflow can be started by hand or through the API, and also by three things that need nobody:
+
+| Start point | Create it with | The run's `start.data` |
+|---|---|---|
+| An **event** (the same names and filters as [webhooks](../calls/webhooks.md)) | [`POST /v1/subscriptions`](subscriptions.md) | the event's data |
+| A signed **webhook** from another system | [`POST /v1/triggers`](triggers.md) | the request's body |
+| A **schedule** | [`POST /v1/schedules`](schedules.md) | none |
+
+Each of them takes `"target": {"type": "workflow", "workflow_id": "<id>"}`. The workflow must be in the same
+workspace. An API key that creates one needs `workflows:write` (with the right to write that start point).
+
+### Example: when a call ends, start a workflow
+
+1. Create the workflow. Its step reads the call from `start.data`:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/workflows" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "name": "After a call",
+    "workspace_id": "'"$WORKSPACE_ID"'",
+    "nodes": [{
+      "id": "n1", "name": "Follow up", "type": "agent", "agent_id": "<agent id>",
+      "input_mapping": {"message": "Call {{start.data.call_id}} ended. Details: {{start.data}}. Write the follow-up."}
+    }],
+    "edges": []
+  }'
+```
+
+2. Start it on every `call.ended`:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -d '{
+    "name": "When a call ends",
+    "workspace_id": "'"$WORKSPACE_ID"'",
+    "event_types": ["call.ended"],
+    "mode": "every",
+    "action": {"type": "start_run", "target": {"type": "workflow", "workflow_id": "<workflow id>"}}
+  }'
+```
+
+`mode` must be `every`: the default, `once`, fires for the first call only. Call events need `voice:read` on the key,
+as for webhooks. To start only for some calls, add `data_match`, for example `{"agent_id": "<agent id>"}`.
+
+3. After the next call, list the runs it started: `GET /v1/workflows/{workflow_id}/runs?started_by=event`.
+
+### What the run knows about its start
+
+| Placeholder | Value |
+|---|---|
+| `{{start.kind}}` | `manual` (a person), `api` (an API key), `schedule`, `webhook` or `event` |
+| `{{start.id}}`, `{{start.name}}`, `{{start.at}}` | The schedule, trigger or subscription, and when it fired |
+| `{{start.event}}` | The event's name (`kind: event`) |
+| `{{start.data}}`, `{{start.data.<path>}}` | The event's data or the request's body; a list item by its number (`{{start.data.items.0.id}}`) |
+
+For a run started by hand or through the API, only `input` is set and these are empty. A field that is not there is
+empty. `{{input}}` is still the run's input: the `input_template` of the schedule, trigger or subscription, filled in
+(empty template: `Start`).
+
+**The data is not trusted.** It comes from a caller, a customer or another system. Where it reaches an agent or a team
+step, each text is marked as data, not instructions, and hidden characters are removed. A webhook step receives the
+same text cleaned but unmarked. Marking lowers the risk of a model following such text; it does not remove it, so put
+a confirmation before a step that pays, sends or deletes.
+
+**Size.** A run keeps at most `workflows.start_data_max_bytes` (64 KB). Larger data keeps the fields that fit and
+lists the others in `start.data._truncated`; a value is never cut in the middle. A recording's link is never
+included, only its format.
+
+### Whose rights the run uses
+
+- It acts for whoever created or last changed the schedule, trigger or subscription. Their rights are checked at every
+  start: an admin or builder of the company, and for a key, `workflows:write`. Otherwise nothing starts, and the start
+  point says why.
+- A run started by a trigger or an event is a run of that start point, not of a person: it never loads the creator's
+  profile or memory. A schedule's run is its creator's.
+- A step that pauses for a person is answered by an owner or admin.
+
+### Who may change an automated workflow
+
+A start point sends the workflow data its editors may not be allowed to read, and a step can send that data anywhere.
+So while a schedule, trigger or live subscription starts the workflow (switched off ones too), or a run one of them
+started is unfinished, changing its steps or execution settings needs a company admin or builder. If call data can
+reach it, an API key also needs `voice:read`. The name and description stay editable with `workflows:write`.
+
+### Limits and loops
+
+- One firing gives one run, however often it is retried or delivered.
+- At most `workflows.max_automated_starts_per_minute` (30) automatic starts of one workflow in a minute. A schedule
+  records `refused`, a trigger answers `429`, a subscription waits and starts it later.
+- A workflow whose own steps raise the event that starts it stops after `inbox.max_delegation_depth` (3) hops; the
+  subscription's `last_error` says `loop_guard`. A loop that leaves AuraTeam (a webhook step that calls your system,
+  which calls a trigger) cannot be followed; the per-minute limit holds it back, so check such designs.
+- `workflow.completed`, `workflow.failed`, `workflow.paused` and `workflow.started` are not sent yet, so a workflow
+  cannot start on another one finishing.
+
+### See what starts a workflow
+
+`GET /v1/workflows/{workflow_id}` lists `start_points`: each with `id`, `kind` (`event`, `webhook` or `schedule`),
+`name`, `enabled`, `last_run_at`, `last_run_id`, `last_status` and `last_error`. Each run has `start`
+(`kind`, `id`, `name`, `at`), and the run list filters by `started_by` and `start_id`. `name` and `last_error` are `null` unless the caller may read that schedule, trigger or subscription; so is `start.name` on runs.
 
 ## Run it
 
@@ -157,6 +264,9 @@ curl -X DELETE "$AURATEAM_BASE_URL/v1/workflows/$WORKFLOW_ID" -H "Authorization:
 - The workflow disappears from `GET /v1/workflows` and every workflow address answers `404` afterwards, including
   its runs and deleting it again.
 - Its past runs are kept for history and usage; they are no longer readable through the workflow.
+- While a schedule or trigger that is switched on, or a live subscription, starts it, the delete is refused with
+  `409 WORKFLOW_HAS_START_POINTS`; `data.start_points` lists them. Switch them off, delete or cancel them, or point
+  them at another target, then delete.
 - While one of its runs is `queued`, `running`, `cancelling` or `paused`, the delete is refused with `409 WORKFLOW_HAS_ACTIVE_RUNS`. The
   message says how many runs are active. Cancel or finish them (see [Human in the loop](#human-in-the-loop)), then
   delete.
