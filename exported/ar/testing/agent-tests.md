@@ -70,6 +70,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/scenarios/from-call" 
 - `must_mention`: ينجح إذا ظهر النص. الحقول: `text`، و`match` (`exact` أو `regex` أو `llm`)، و`role` (`agent` أو `caller` أو `any`).
 - `must_not_mention`: ينجح إذا لم يظهر النص. الحقول نفسها.
 - `tool_called`: ينجح إذا استُدعيت أداة (أو لم تُستدعَ)، مع إمكانية اشتراط تطابق الوسائط. الحقول: `tool`، `args`، `args_match`، `called`.
+  تُفحص الاستدعاءات كما تُعرض: ما يشبه بيانات الاعتماد داخل الوسيط يظهر `[redacted]`. وفي المطابقة `exact` تُخفى القيمة المتوقعة بالطريقة نفسها قبل المقارنة، فلا تميّز بين كلمتي مرور مختلفتين، ولا يستطيع `regex` مطابقة الجزء المخفي.
 - `ended_by_agent`: ينجح إذا أنهى الوكيل المكالمة (أو لم ينهها). الحقل: `expected`.
 - `max_first_response_ms`: ينجح إذا كانت الردود سريعة بما يكفي. الحقول: `max_ms`، و`aggregate` (`max` أو `avg`).
 - `dialect_adherence`: ينجح إذا بلغت درجة اللهجة `min_score` على الأقل (من 0 إلى 100). الحقول: `min_score`، `dialect`.

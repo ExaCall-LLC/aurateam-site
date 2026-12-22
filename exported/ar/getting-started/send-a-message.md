@@ -25,7 +25,7 @@
 - `run_id` و`session_id` و`agent_id`
 - `content`: نص الرد، أو كائن JSON عند استخدام المخرجات المنظَّمة
 - `content_type`: يأخذ القيمة `"json"` في حالة المخرجات المنظَّمة فقط
-- `tool_calls`: قائمة من `{tool, input, output}` (تُقتطع المخرجات عند 500 حرف)
+- `tool_calls`: قائمة من `{tool, input, output}` (تُقتطع المخرجات عند 500 حرف، وتُخفى في كليهما الأسرار وما يشبه بيانات الاعتماد مثل `password=…`)
 - `input_tokens` و`output_tokens` و`cost` و`latency_ms`
 - `status`: `"completed"`
 - `load_warnings`: يظهر فقط إذا حُمّلت أداة مع تحذيرات

@@ -44,6 +44,13 @@ curl "$AURATEAM_BASE_URL/v1/runs/$RUN_ID/approvals" -H "Authorization: Bearer $A
 so far) and, for an expired pause, `expired_reason`. Arguments are shown so the approver can decide; secrets are
 masked.
 
+Credential-like text inside a value is hidden too (`db_password=…`, `api_key: …`, `Authorization: …`, a password in a
+URL), in arguments, proposed values and feedback questions, here and in requests and events. You always see the whole
+action: only the credential's value is hidden, never what follows it. The value ends at a space, a quote, a backslash or a
+shell or URL separator (`& | ; < > ( )` and similar), so part of a password that holds one of these can stay visible. The tool
+receives the original values when you approve. If a proposed `input` value shows `[redacted]`, type the whole value
+again: the marker is refused.
+
 Each pending call has a `kind`:
 
 | `kind` | How to answer |

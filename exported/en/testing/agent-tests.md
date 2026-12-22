@@ -79,6 +79,9 @@ This builds a script from the caller's turns (up to 30). No checks are added; ad
 | `max_cost` | The conversation cost at most `max_usd`. | `max_usd` |
 
 - `exact` matching ignores case, spacing and Arabic diacritics. `regex` is case-insensitive.
+- Calls are checked as they are shown: credential-like text in an argument reads `[redacted]`. An `exact` expected
+  value is masked the same way before it is compared, so it cannot tell two passwords apart; a `regex` cannot match the
+  hidden part.
 - **Judged checks** are read by an AI judge: `must_mention`/`must_not_mention` with `match: "llm"`, `success`, `language`, and `dialect_adherence` on chat. One judge call covers all judged checks of a conversation.
 - Each check gets an `id` (`c1`, `c2`, … if you leave it out). Keep ids stable so runs can be compared.
 

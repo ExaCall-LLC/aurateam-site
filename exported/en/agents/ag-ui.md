@@ -38,7 +38,7 @@ Keep your API key on your server. Do not put it in a web page.
 | `RUN_STARTED` | The run began (your `threadId` and `runId`) |
 | `TEXT_MESSAGE_START`, `TEXT_MESSAGE_CONTENT`, `TEXT_MESSAGE_END` | The answer, in pieces |
 | `REASONING_*` | The model's thinking, only if enabled (`forwardedProps.expose_thinking`, or the agent's setting) |
-| `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`, `TOOL_CALL_RESULT` | A tool the agent used, with its (masked) arguments and result |
+| `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`, `TOOL_CALL_RESULT` | A tool the agent used, with its arguments and result (secrets and credential-like text such as `password=…` are hidden) |
 | `RUN_FINISHED` | Done. `outcome.type` is `success`, or `interrupt` when a person must answer. It carries token `usage` |
 | `RUN_ERROR` | The run failed or was blocked (`code`, `message`) |
 | `CUSTOM` | Other platform notices, for example a tool that could not load |

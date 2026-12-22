@@ -38,7 +38,7 @@ await agent.runAgent();
 | `RUN_STARTED` | بدأ التشغيل (مع `threadId` و`runId`) |
 | `TEXT_MESSAGE_START` و`TEXT_MESSAGE_CONTENT` و`TEXT_MESSAGE_END` | الإجابة على دفعات |
 | `REASONING_*` | تفكير النموذج، عند تفعيله فقط (`forwardedProps.expose_thinking` أو إعداد الوكيل) |
-| `TOOL_CALL_START` و`TOOL_CALL_ARGS` و`TOOL_CALL_END` و`TOOL_CALL_RESULT` | أداة استخدمها الوكيل، مع مدخلاتها (المحجوب منها) ونتيجتها |
+| `TOOL_CALL_START` و`TOOL_CALL_ARGS` و`TOOL_CALL_END` و`TOOL_CALL_RESULT` | أداة استخدمها الوكيل، مع مدخلاتها ونتيجتها (تُحجب الأسرار وما يشبه بيانات الاعتماد مثل `password=…`) |
 | `RUN_FINISHED` | انتهى التشغيل. قيمة `outcome.type` هي `success`، أو `interrupt` عندما يجب أن يجيب شخص. ويحمل `usage` لاستهلاك الرموز |
 | `RUN_ERROR` | فشل التشغيل أو حُجب (`code` و`message`) |
 | `CUSTOM` | إشعارات أخرى من المنصة، مثل أداة تعذّر تحميلها |
