@@ -2,7 +2,7 @@
 
 Every voice call is stored as a **call record**: who called, which engine answered, the transcript, cost, recording and analysis. Calls appear in the list while they are still live.
 
-> AuraTeam does not dial phone numbers. Outbound calls are placed by your own phone gateway, which then streams the answered call to AuraTeam ([mode 1](../voice/mode-1-stream.md)) or runs it in [mode 2](../voice/mode-2-sessions.md). The `direction` field records what your gateway reports.
+> Calls come in from your phone system or your gateway, and AuraTeam can also place them: see [outbound calls](../voice/outbound-calls.md). A gateway of your own can dial too, and then streams the answered call to AuraTeam ([mode 1](../voice/mode-1-stream.md)) or runs it in [mode 2](../voice/mode-2-sessions.md). The `direction` field says which way the call went.
 
 ## List calls
 
@@ -36,7 +36,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 | `id` | The call id (used in webhooks as `call_id`). |
 | `agent_id`, `workspace_id`, `session_id`, `end_user_id` | Who and where. |
 | `state` | `in_progress`, `completed`, `failed` (the engine never started; see `error`), `interrupted` (the platform restarted mid-call; what was saved is kept). |
-| `engine`, `channel`, `direction`, `language`, `models` | How the call ran. `channel` is `voice_phone` or `voice_browser`. |
+| `engine`, `channel`, `direction`, `language`, `models` | How the call ran. `channel` is `voice_phone` or `voice_stream` (a phone call; which one depends on the engine), `voice_browser` or `voice_live`. |
 | `started_at`, `ended_at`, `duration_seconds` | Timing. |
 | `ended_by` | Who or what ended it, for example `hangup`, `agent`, `no_response`, `max_duration`, `idle_timeout`, `engine_unavailable`. |
 | `end_reason` | The agent's reason when it ended the call. |
