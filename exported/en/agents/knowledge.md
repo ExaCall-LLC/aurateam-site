@@ -63,7 +63,9 @@ A small file can unpack into a very large one, so each file is checked and read 
 | The server does not have the free memory to read the file just now. The file is not at fault: it stays **pending** and is tried again by itself | `DOCUMENT_SERVER_BUSY` |
 | The server was still short of memory on the last try. Index the file or sync the website again later | `DOCUMENT_SERVER_BUSY_GAVE_UP` |
 
-One document can also give at most 5,000 chunks (no code; the reason names the chunk size). A JSON list gives at least one chunk per item, so a list of more than 5,000 items is over this limit whatever its size. Files are read one at a time, so a large one makes the next wait.
+One document can also give at most 5,000 chunks (`DOCUMENT_TOO_MANY_CHUNKS`). A JSON list gives at least one chunk per item, so a list of more than 5,000 items is over this limit whatever its size. Files are read one at a time, so a large one makes the next wait.
+
+Every failure, not only a limit, comes with `error`, `error_ar` and `error_code`; the texts are written for the person who added the file and never carry internal details. Handle the code, not the text. The codes are listed in [error codes](../more/error-codes.md); `KNOWLEDGE_INDEXING_FAILED` is the one for anything unexpected.
 
 Indexing a document again keeps its earlier chunks searchable until the new ones replace them. If that fails, the document stays `indexed` with its earlier content, and `error` says why.
 

@@ -18,6 +18,8 @@
 - `approval.requested` و`approval.decided` و`approval.expired`: استدعاء أداة ينتظر موافقة، أو رُدّ عليه، أو انتهت صلاحيته (`reason`: انتهت الصلاحية أو استُبدل).
 - `request.created` و`request.answered` و`request.expired` و`request.cancelled`: أُنشئ [طلب](../agents/tool-approvals.md#كل-ما-ينتظرك-قائمة-الطلبات)، أو رُدّ عليه (`outcome` و`answered_by`)، أو انتهت صلاحيته، أو أُلغي (`reason`، مثل `run_ended`). ويتبع كلَّ حدث `approval.*` لاستدعاء أداة نظيرُه من `request.*`. ولا يحمل إلا المعرّفات والأنواع والحالات: اقرأ الطلب نفسه من خلال الواجهة البرمجية.
 - `schedule.fired`: بدأ [جدول زمني](../more/schedules.md) تشغيله.
+- `schedule.missed`: لم يحدث تشغيل جدول زمني؛ ويبيّن `due_at` و`outcome` و`reason` الموعد والنتيجة والسبب.
+- `automation.loop_stopped`: لم تبدأ أتمتة عملًا لأن سلسلتها بلغت [حد التكرار](../more/schedules.md#تكرار-الأتمتة).
 - `trigger.received`: بدأ طلب [مشغّل](../more/triggers.md) موقَّع تشغيله.
 - `webhook.disabled`: أُوقفت نقطة نهاية أخرى في مساحة العمل بعد إخفاقات متكررة. ولا يُرسل إلا إلى نقاط النهاية التي تغطي مساحة العمل كلها.
 

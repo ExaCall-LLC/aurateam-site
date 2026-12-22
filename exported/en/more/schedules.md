@@ -1,6 +1,6 @@
 # Schedules
 
-A schedule starts an agent run, or a [workflow](workflows.md#start-it-automatically), at fixed times: a daily report at 8:00, a weekly clean-up, a reminder every hour.
+A schedule starts an agent run, or a [workflow](workflows.md#start-it-automatically), at fixed times (a daily report at 8:00, a weekly clean-up, a reminder every hour) or once, at one time.
 Each run is a [background run](observability.md#background-runs-and-cancelling): it runs on a worker, survives a
 restart, and can be cancelled.
 
@@ -25,8 +25,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/schedules" \
 | Field | Meaning |
 |---|---|
 | `name`, `description` | Your labels. |
-| `cron` | Five fields: minute, hour, day of month, month, weekday. `@daily`-style macros work too. |
-| `timezone` | IANA name, such as `Asia/Riyadh` (default `UTC`). The cron is read in this zone. |
+| `cron` | Repeats. Five fields: minute, hour, day of month, month, weekday. `@daily`-style macros work too. Give `cron` or `run_at`, not both. |
+| `run_at` | Once, at this time, such as `2027-03-01T09:00:00`. It must be in the future, at most five years ahead. See [Run once](#run-once). |
+| `max_late_seconds` | Once only: the most seconds after `run_at` it may still start (0 to 604800; default 3600, set by the platform). |
+| `timezone` | IANA name, such as `Asia/Riyadh` (default `UTC`). The cron, or a `run_at` without an offset, is read in this zone. |
 | `target` | `{"type": "agent", "agent_id": …}` or `{"type": "workflow", "workflow_id": …}`, in the schedule's workspace. |
 | `input_template` | The run's message (a workflow's input). Placeholders: `{{schedule.name}}`, `{{due_at}}`, `{{fired_at}}`. |
 | `workspace_id` | Required for org-wide keys and people; a workspace key uses its own workspace. |
@@ -38,6 +40,41 @@ or a schedule that fires more often than once a minute is refused with `422`.
 **Time zone changes.** When clocks go back, a daily schedule still fires once. When clocks go forward and a local time
 does not exist, it fires at the next time that does.
 
+## Run once
+
+Give `run_at` instead of `cron`. With an offset (`2027-03-01T09:00:00+03:00`) it is that instant; without one it is a
+time in `timezone`. A time that happens twice when clocks go back means the first one. A time that does not exist when
+clocks go forward is moved forward by the jump: 02:30 starts at 03:30. (A repeating schedule in the same night starts at
+the next time that exists.)
+
+The answer's `state` says where it stands:
+
+| `state` | Meaning |
+|---|---|
+| `scheduled` | Waiting for its time. `next_run_at` equals `run_at`. |
+| `due` | Its time has come and the run is being started. |
+| `paused` | Switched off before its time. |
+| `fired` | It ran. The schedule is switched off. |
+| `missed` | It did not start: found later than `max_late_seconds` (for example after an outage), or switched off over its time. `last_error` says which. |
+| `skipped`, `refused`, `failed` | Its time came but no run started; `last_error` says why. |
+
+If the run is turned away for the moment (too many runs are waiting, or the workflow's limit on automated starts), it
+is tried again, about every half minute, while it may still start within `max_late_seconds`; after that it is
+`missed`, with the last refusal in `last_error`. A finished one-time schedule does not count towards the most
+schedules a workspace may have.
+
+A one-time schedule runs at most once. Resuming it after its time does not start it. To run it again, `PATCH` a new
+`run_at` (this also switches a finished schedule on again). Run now starts an extra run and leaves the planned one in
+place. The run starts a few seconds after its time, so a very small `max_late_seconds` records it as missed.
+
+A one-time run that did not happen (`missed`, `skipped`, `refused` or `failed`) sends a `schedule.missed` event
+(`schedule_id`, `due_at`, `outcome`, `reason`), to whoever can receive `schedule.fired`.
+
+A repeating schedule has `state` `active` or `paused`.
+
+A [subscription](subscriptions.md) with `fire_at` also does something once at a time; use a schedule when the point is
+when something runs.
+
 ## What a fire does
 
 At each due time the agent runs with the filled-in message. A `run.queued` event and a `schedule.fired` event are
@@ -47,8 +84,8 @@ sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule 
 - The run acts for the person or key that created or last changed the schedule. At each fire that person must still
   be an admin or owner of the org (a key must still exist, be unexpired, be an admin key and hold `agents:run`).
   Otherwise the fire is skipped: `last_status: "skipped"` with the reason in `last_error`.
-- A due time that is found more than 10 minutes late (for example after an outage) is not run late: it is recorded as
-  `missed`, and the schedule moves on to the next time.
+- A repeating schedule's due time that is found more than 10 minutes late (for example after an outage) is not run late: it is recorded as
+  `missed`, a `schedule.missed` event is sent, and the schedule moves on to the next time.
 - Each due time fires once, even when several servers are running.
 
 For a workflow target the fire starts a workflow run instead; `schedule.fired` then carries `workflow_id` in place of
@@ -56,10 +93,30 @@ For a workflow target the fire starts a workflow run instead; `schedule.fired` t
 starts is reached, the fire is `refused`. See
 [Start it automatically](workflows.md#start-it-automatically).
 
+## Automation loops
+
+Automations can start each other: a subscription starts an agent when a run finishes, and that run finishes too.
+AuraTeam follows each such line of automated starts as one chain. A schedule, a signed trigger or a subscription
+adds to it. An agent that hands a task to another agent does not.
+
+A chain has two limits: how many automated starts may follow one another, and how many it may make in all. Your
+platform administrator chooses what happens at a limit:
+
+- **Report only** (the default): the work starts, and the server log records it.
+- **Stop**: the work does not start, the subscription shows `loop_guard` as its last error, and one
+  `automation.loop_stopped` event is sent for the chain.
+
+A stricter limit of subscriptions applies in both cases: a subscription does not start work after three runs in a row
+that subscriptions started one from another (your platform administrator can change the number). So the example above
+stops there even when the chain limits only report. It also sends `automation.loop_stopped`. No subscription may start
+work on that event. Calls and requests from outside AuraTeam start a new chain.
+
 ## Manage schedules
 
 - `GET /v1/schedules`, `GET /v1/schedules/{schedule_id}`
-- `PATCH /v1/schedules/{schedule_id}`: change any field; a new cron or time zone recomputes `next_run_at`. Whoever
+- `PATCH /v1/schedules/{schedule_id}`: change any field; a new cron or time zone recomputes `next_run_at`. `cron`
+  turns a one-time schedule into a repeating one and `run_at` the other way; to change a one-time schedule's time zone,
+  send `run_at` with it. Whoever
   changes it becomes the one the runs act for.
   An API key that changes a schedule must be an admin or builder key holding the target's scope (`agents:run` or
   `workflows:write`), or the change is refused with `403`. A change that only sets `enabled` to `false` needs no

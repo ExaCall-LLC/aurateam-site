@@ -63248,7 +63248,7 @@
               }
             ],
             "title": "Error",
-            "description": "Error"
+            "description": "Why the last read failed, written for people"
           },
           "error_code": {
             "anyOf": [
@@ -63260,7 +63260,7 @@
               }
             ],
             "title": "Error Code",
-            "description": "Set when the last read of the file was refused, e.g. `DOCUMENT_TOO_COMPLEX` or `DOCUMENT_SERVER_BUSY` (the server was short of memory: the document stays `pending` and is tried again automatically) or `DOCUMENT_SERVER_BUSY_GAVE_UP` (no more tries). A document indexed before keeps its earlier content, and stays `indexed` when a read of it is refused"
+            "description": "Set whenever `error` is, e.g. `DOCUMENT_TOO_COMPLEX` or `DOCUMENT_SERVER_BUSY` (the server was short of memory: the document stays `pending` and is tried again automatically) or `DOCUMENT_SERVER_BUSY_GAVE_UP` (no more tries). A document indexed before keeps its earlier content, and stays `indexed` when a read of it is refused"
           },
           "error_ar": {
             "anyOf": [
@@ -63272,7 +63272,7 @@
               }
             ],
             "title": "Error Ar",
-            "description": "The reason in Arabic, when `error_code` is set"
+            "description": "`error` in Arabic"
           },
           "indexed_at": {
             "anyOf": [
@@ -63791,6 +63791,30 @@
             ],
             "title": "Error",
             "description": "Error"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Set whenever `error` is"
+          },
+          "error_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Ar",
+            "description": "`error` in Arabic"
           },
           "page_count": {
             "type": "integer",
@@ -75364,6 +75388,30 @@
             "title": "Error",
             "description": "Error"
           },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Set whenever `error` is"
+          },
+          "error_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Ar",
+            "description": "`error` in Arabic"
+          },
           "indexed_at": {
             "anyOf": [
               {
@@ -75947,6 +75995,30 @@
             ],
             "title": "Error",
             "description": "Error"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Set whenever `error` is"
+          },
+          "error_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Ar",
+            "description": "`error` in Arabic"
           },
           "indexed_at": {
             "anyOf": [
@@ -77892,6 +77964,17 @@
             "$ref": "#/components/schemas/ReadyDbRoles",
             "description": "Db roles"
           },
+          "schedule_sweep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadyScheduleSweep"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Schedule sweep"
+          },
           "identity": {
             "anyOf": [
               {
@@ -78211,6 +78294,58 @@
           "status"
         ],
         "title": "ReadyMigrations"
+      },
+      "ReadyScheduleSweep": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "ok, blind (its database function was not handed over) or unknown",
+            "example": "active"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail",
+            "description": "Detail"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix",
+            "description": "The command that fixes it"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReadyScheduleSweep",
+        "description": "Can the sweep that recovers one-time schedules see them? (reported; it does not gate readiness)"
       },
       "ReadyWorker": {
         "properties": {
@@ -82742,12 +82877,45 @@
             "example": "A helpful description"
           },
           "cron": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Cron",
-            "description": "5-field cron: minute hour day month weekday",
-            "example": "example_cron"
+            "description": "Repeats: 5-field cron (minute hour day month weekday). Give this or ``run_at``"
+          },
+          "run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run At",
+            "description": "Once: the date and time, in the future. With an offset it is that instant; without one it is a time in ``timezone`` (a repeated time means the first occurrence, a skipped one moves forward)"
+          },
+          "max_late_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 604800.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Late Seconds",
+            "description": "Once: the most seconds after its time it may still start, else it is recorded as missed. Default: the platform's setting (an hour)"
           },
           "timezone": {
             "type": "string",
@@ -82802,7 +82970,6 @@
         "type": "object",
         "required": [
           "name",
-          "cron",
           "target"
         ],
         "title": "ScheduleCreate"
@@ -82876,10 +83043,46 @@
             "example": "A helpful description"
           },
           "cron": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Cron",
-            "description": "Cron",
-            "example": "example_cron"
+            "description": "Cron"
+          },
+          "run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run At",
+            "description": "Run at"
+          },
+          "max_late_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Late Seconds",
+            "description": "Max late seconds"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "State",
+            "example": "example_state"
           },
           "timezone": {
             "type": "string",
@@ -83021,7 +83224,7 @@
           "id",
           "workspace_id",
           "name",
-          "cron",
+          "state",
           "timezone",
           "target",
           "input_template",
@@ -83073,7 +83276,34 @@
               }
             ],
             "title": "Cron",
-            "description": "Cron"
+            "description": "Repeats (replaces run_at)"
+          },
+          "run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run At",
+            "description": "Once, in the future (replaces cron); it arms a finished one again"
+          },
+          "max_late_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 604800.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Late Seconds",
+            "description": "Once: how late it may fire"
           },
           "timezone": {
             "anyOf": [

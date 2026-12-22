@@ -34,6 +34,7 @@
 | `AUDIO_TOO_LARGE` | The audio is larger than {max_upload_bytes} bytes | حجم الملف الصوتي يتجاوز {max_upload_bytes} بايت |
 | `AUDIO_TOO_LONG` | The recording is longer than {max_audio_seconds} seconds | التسجيل أطول من {max_audio_seconds} ثانية |
 | `AUTHORIZATION_PENDING` | Nobody has approved this sign-in yet | لم يوافق أحد على تسجيل الدخول هذا بعد |
+| `AUTOMATION_LOOP` | The loop guard did not let this start: automations keep starting each other | منع حارس التكرار هذا البدء: الأتمتات تستمر في تشغيل بعضها |
 | `BREAK_GLASS_DISABLED` | The break-glass account is not enabled | حساب الطوارئ (break-glass) غير مفعّل |
 | `BREAK_GLASS_MISSING` | There is no break-glass account | لا يوجد حساب طوارئ (break-glass) |
 | `BREAK_GLASS_WINDOW` | minutes: 1 to {limit} (identity.break_glass_max_minutes) | minutes: من 1 إلى {limit} (identity.break_glass_max_minutes) |
@@ -65,7 +66,16 @@
 | `DEVICE_OWNER_MUST_BE_PERSON` | A device acts as a person: sign in (or use your own login key) | يعمل الجهاز بصفة شخص: سجّل الدخول (أو استخدم مفتاح تسجيل الدخول الخاص بك) |
 | `DOCKER_HOST_INCOMPLETE` | The Docker host provider has no complete TLS credential (CA, client cert and key); edit it under Providers in the admin portal. | مزوّد مضيف Docker لا يملك بيانات اعتماد TLS كاملة (CA وشهادة العميل والمفتاح)؛ عدّله ضمن «المزوّدون» في بوابة الإدارة. |
 | `DOCKER_UNAVAILABLE` | Docker is not available: {e} | Docker غير متاح: {e} |
+| `DOCUMENT_DAMAGED` | This file is damaged or not what it says it is. Save it again and upload the new copy. | هذا الملف تالف أو لا يطابق ما يصرّح به. احفظه من جديد وارفع النسخة الجديدة. |
 | `DOCUMENT_FROM_SOURCE` | This document is a page of website source '{source_id}': it cannot be {action} on its own. Sync the source to refresh its pages, or delete the source to remove them. | هذا المستند صفحة من مصدر الموقع '{source_id}'، ولا يمكن {action} بمعزل عنه. زامن المصدر لتحديث صفحاته، أو احذف المصدر لإزالتها. |
+| `DOCUMENT_NO_TEXT` | No text was found to index. Check that the file or page has text that can be selected, not only pictures, then add it again or sync the website again. | لم يُعثر على نص لفهرسته. تأكد من أن الملف أو الصفحة تحتوي على نص يمكن تحديده، لا صور فقط، ثم أضفه من جديد أو زامن الموقع من جديد. |
+| `DOCUMENT_SERVER_BUSY` | The server did not have enough free memory to read this just now. It will be tried again automatically. | لم تتوفر في الخادم ذاكرة حرة كافية للقراءة الآن. ستُعاد المحاولة تلقائيًا. |
+| `DOCUMENT_SERVER_BUSY_GAVE_UP` | The server was short of memory and could not read this. It will not be tried again automatically; the content is not at fault. Index the file or sync the website again later. | لم تتوفر في الخادم ذاكرة كافية فلم تتم القراءة، ولن تُعاد المحاولة تلقائيًا، وليست المشكلة في المحتوى. أعد فهرسة الملف أو مزامنة الموقع لاحقًا. |
+| `DOCUMENT_TEXT_TOO_LARGE` | This file has more text than can be indexed at once. Split it into smaller files and upload them. | يحتوي هذا الملف على نص أكثر مما يمكن فهرسته دفعة واحدة. قسّمه إلى ملفات أصغر وارفعها. |
+| `DOCUMENT_TOO_COMPLEX` | Reading this file needed more memory or time than allowed, so it was not indexed. Split it or save it as PDF or plain text. | تطلبت قراءة هذا الملف ذاكرة أو وقتًا أكثر من المسموح، فلم تتم فهرسته. قسّمه أو احفظه بصيغة PDF أو نص عادي. |
+| `DOCUMENT_TOO_LARGE_UNPACKED` | This file is too large once opened. Split it or remove large pictures, then upload it again. | هذا الملف كبير جدًا بعد فك ضغطه. قسّمه أو أزل الصور الكبيرة ثم ارفعه من جديد. |
+| `DOCUMENT_TOO_MANY_CHUNKS` | This has more text than one document can hold (over {limit} parts). Split the file or page, or use a larger part size for the knowledge base, then add it again or sync the website again. | يحتوي هذا على نص أكثر مما يتسع له مستند واحد (أكثر من {limit} جزءًا). قسّم الملف أو الصفحة، أو استخدم حجم أجزاء أكبر لقاعدة المعرفة، ثم أضفه من جديد أو زامن الموقع من جديد. |
+| `DOCUMENT_TOO_MANY_PAGES` | This PDF has more than {limit} pages. Split it and upload the parts. | يتجاوز ملف PDF هذا {limit} صفحة. قسّمه وارفع الأجزاء. |
 | `DOC_LIMIT` | This project holds the most instruction docs allowed (projects settings) | يضم هذا المشروع الحد الأقصى المسموح به من مستندات التعليمات (إعدادات المشاريع) |
 | `DO_NOT_CALL_TENANT` | This number was added by your organization and cannot be removed here | أضافت مؤسستك هذا الرقم ولا يمكن إزالته من هنا |
 | `EMAIL_EXISTS` | Platform admin with email '{email}' already exists | يوجد مسؤول منصّة بالبريد الإلكتروني '{email}' بالفعل |
@@ -253,6 +263,10 @@
 | `KB_HAS_DOCUMENTS` | Cannot change {value} on a knowledge base that already holds {document_count} document(s): existing chunks were built with the current settings and would no longer match. Reindex the knowledge base explicitly instead. | لا يمكن تغيير {value} في قاعدة معرفة تحتوي بالفعل على {document_count} مستند(ات): فقد بُنيت المقاطع الحالية بالإعدادات الحالية ولن تتطابق بعد التغيير. أعد فهرسة قاعدة المعرفة صراحةً بدلًا من ذلك. |
 | `KB_IN_PROJECT` | This knowledge base belongs to a project; change it through the project's files (/v1/projects/{p}/files) | قاعدة المعرفة هذه تابعة لمشروع؛ عدّلها من خلال ملفات المشروع (/v1/projects/{p}/files) |
 | `KB_SOURCE_LIMIT` | This knowledge base already has {cap} website sources (knowledge.website_max_sources_per_kb). Delete one first. | تضم قاعدة المعرفة هذه بالفعل {cap} مصدرًا من مواقع الويب (knowledge.website_max_sources_per_kb). احذف أحدها أولًا. |
+| `KNOWLEDGE_EMBEDDING_FAILED` | The indexing service did not answer as expected. Add the file again or sync the website again later. | لم تستجب خدمة الفهرسة كما هو متوقع. أضف الملف من جديد أو زامن الموقع من جديد لاحقًا. |
+| `KNOWLEDGE_INDEXING_FAILED` | This could not be indexed. Add the file again or sync the website again later; if it keeps failing, contact support. | تعذرت فهرسة هذا المحتوى. أضف الملف من جديد أو زامن الموقع من جديد لاحقًا، وإذا تكرر الفشل فتواصل مع الدعم. |
+| `KNOWLEDGE_INDEXING_INTERRUPTED` | Indexing stopped before it finished. Add the file again or sync the website again. | توقفت الفهرسة قبل أن تكتمل. أضف الملف من جديد أو زامن الموقع من جديد. |
+| `KNOWLEDGE_SEARCH_NOT_CONFIGURED` | Text indexing is not set up on this platform. Ask the platform administrator, then add the file again or sync the website again. | فهرسة النصوص غير مُعدّة في هذه المنصة. اطلب ذلك من مسؤول المنصة، ثم أضف الملف من جديد أو زامن الموقع من جديد. |
 | `LINK_NOT_ACTIVE` | The link is already retired | الرابط متقاعد بالفعل |
 | `LIVE_TICKET_INVALID` | A GPT-Live connect ticket (Bearer vlt_...) is required. | مطلوب تذكرة اتصال GPT-Live (Bearer vlt_...). |
 | `LIVE_TICKET_INVALID` | The connect ticket is invalid, expired or already used. | تذكرة الاتصال غير صالحة أو منتهية أو سبق استخدامها. |
@@ -729,5 +743,14 @@
 | `WEBHOOK_EXISTS` | This agent already has an initiation webhook; update that one. | لدى هذا الوكيل webhook بدء بالفعل. حدّث ذلك الموجود. |
 | `WEBHOOK_LIMIT` | This workspace has the most webhook endpoints it may have. | بلغت مساحة العمل هذه الحد الأقصى المسموح به من نقاط نهاية webhook. |
 | `WEBHOOK_TEST_NOT_RECORDED` | The test event could not be recorded; try again | تعذّر تسجيل حدث الاختبار؛ أعد المحاولة |
+| `WEBSITE_ADDRESS_NOT_ALLOWED` | This address may not be read: it is internal or blocked by the security policy. Use a public address. | لا يُسمح بقراءة هذا العنوان: فهو داخلي أو محظور بسياسة الأمان. استخدم عنوانًا عامًا. |
+| `WEBSITE_PAGE_HTTP_ERROR` | The website answered this page with HTTP {status}. Check that the page exists and is open to everyone, then sync the website again. | أجاب الموقع عن هذه الصفحة بالرمز HTTP {status}. تأكد من أن الصفحة موجودة ومتاحة للجميع، ثم زامن الموقع من جديد. |
+| `WEBSITE_PAGE_OFF_HOST` | This address is not on a host the source may read. Add the host to the source if it should be read. | هذا العنوان ليس على مضيف مسموح للمصدر بقراءته. أضف المضيف إلى المصدر إن كانت قراءته مطلوبة. |
+| `WEBSITE_PAGE_TIMEOUT` | The website took too long to answer for this page. Sync the website again later. | تأخر الموقع كثيرًا في الرد على هذه الصفحة. زامن الموقع من جديد لاحقًا. |
+| `WEBSITE_PAGE_TOO_LARGE` | This page is larger than a website source reads, so it was skipped. Upload it as a file instead. | هذه الصفحة أكبر مما يقرؤه مصدر موقع، فتم تجاوزها. ارفعها كملف بدلًا من ذلك. |
+| `WEBSITE_READ_FAILED` | The website could not be read. Check the address and that the site is up, then sync again. | تعذرت قراءة الموقع. تحقق من العنوان ومن أن الموقع يعمل، ثم زامن من جديد. |
+| `WEBSITE_READ_TOO_SLOW` | Reading the website took longer than allowed. Choose a smaller part of the site, then sync again. Pages indexed before are kept. | استغرقت قراءة الموقع وقتًا أطول من المسموح. اختر جزءًا أصغر من الموقع ثم زامن من جديد. تبقى الصفحات المفهرسة سابقًا. |
+| `WEBSITE_TOO_MANY_REQUESTS` | Reading this website needed more requests than allowed before any page could be read. Choose a smaller part of the site, then sync again. Pages indexed before are kept. | تطلبت قراءة هذا الموقع طلبات أكثر من المسموح قبل قراءة أي صفحة. اختر جزءًا أصغر من الموقع ثم زامن من جديد. تبقى الصفحات المفهرسة سابقًا. |
+| `WEBSITE_UNSUPPORTED_TYPE` | This kind of content cannot be read. Only web pages, PDF and plain text are read. | لا يمكن قراءة هذا النوع من المحتوى. تُقرأ صفحات الويب وملفات PDF والنص العادي فقط. |
 | `WORKSPACE_NOT_FOUND` | Workspace '{workspace_id}' not found in this organization | مساحة العمل '{workspace_id}' غير موجودة في هذه المؤسسة |
 | `WORKSPACE_NOT_FOUND` | Workspace '{workspace}' not found in this organization | لم يُعثر على مساحة العمل '{workspace}' في هذه المؤسسة |
