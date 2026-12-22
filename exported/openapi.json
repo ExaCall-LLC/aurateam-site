@@ -80127,6 +80127,19 @@
             "title": "Node Id",
             "description": "Node id",
             "example": "abc123def456"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "When",
+            "description": "Data version 2: this choice is taken when the rule holds (first match wins; one choice may have none, taken when no rule holds). A rule is {field, op, value}, {all: [...]} or {any: [...]}."
           }
         },
         "type": "object",
@@ -104439,6 +104452,22 @@
             "description": "Description",
             "example": "A helpful description"
           },
+          "data_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Version",
+            "description": "How steps exchange data. 2: a step reads any field ({{steps.<name>.output.<path>}}), a missing field without a default fails the step, typed outputs are checked, on_error defaults to fail. 1: the earlier behaviour."
+          },
           "workspace_id": {
             "anyOf": [
               {
@@ -104709,6 +104738,19 @@
             "title": "Condition",
             "description": "Condition"
           },
+          "condition_rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Rule",
+            "description": "Data version 2, condition nodes: a rule on fields, instead of condition. {field, op, value}, {all: [...]} or {any: [...]}; op is equals, not_equals, greater_than, greater_or_equal, less_than, less_or_equal, contains, exists or in; field is start.data.<path>, steps.<step>.output.<path> or prev.output.<path>."
+          },
           "children": {
             "anyOf": [
               {
@@ -104805,6 +104847,26 @@
             ],
             "title": "End Condition",
             "description": "End condition"
+          },
+          "end_rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Rule",
+            "description": "Data version 2, loop nodes: a rule on fields, instead of end_condition."
+          },
+          "full_response": {
+            "type": "boolean",
+            "title": "Full Response",
+            "default": false,
+            "description": "Full response",
+            "example": true
           },
           "end_condition_agent_id": {
             "anyOf": [
@@ -105219,6 +105281,13 @@
             ],
             "title": "Graph",
             "description": "Graph"
+          },
+          "data_version": {
+            "type": "integer",
+            "title": "Data Version",
+            "description": "How steps exchange data. 2: a step reads any field ({{steps.<name>.output.<path>}}), a missing field without a default fails the step, typed outputs are checked, on_error defaults to fail. 1: the earlier behaviour.",
+            "default": 1,
+            "example": 1
           },
           "created_at": {
             "type": "string",
@@ -105703,6 +105772,22 @@
             "title": "Description",
             "description": "Description",
             "example": "A helpful description"
+          },
+          "data_version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Version",
+            "description": "How steps exchange data. 2: a step reads any field ({{steps.<name>.output.<path>}}), a missing field without a default fails the step, typed outputs are checked, on_error defaults to fail. 1: the earlier behaviour."
           },
           "steps": {
             "anyOf": [

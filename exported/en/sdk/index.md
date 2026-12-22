@@ -407,6 +407,23 @@ for context in aurateam.auth.contexts.list():
 const contexts = await aurateam.auth.contexts.list(); // [{ kind, id, name, tenant_id, default_company_id, idp_org_id, qauth_api_url, qauth_app_id }]
 ```
 
+## Workflow data between steps
+
+User docs: [Data between steps](../more/workflows.md#data-between-steps). New workflows have `data_version` 2;
+switch an existing one with `PATCH /v1/workflows/{id}` `{"data_version": 2}`. A rule on a condition node:
+
+```python
+node = {"id": "c", "name": "Large order", "type": "condition",
+        "condition_rule": {"field": "steps.Order.output.total", "op": "greater_than", "value": 500}}
+```
+
+```ts
+const node = { id: "c", name: "Large order", type: "condition" as const,
+  condition_rule: { field: "steps.Order.output.total", op: "greater_than", value: 500 } };
+```
+
+A run's `step_results[]` items carry `content`, `data` (the parsed JSON), `input` and `missing_fields`.
+
 ## Delete a workflow
 
 User docs: [Workflows](../more/workflows.md#delete-a-workflow).
