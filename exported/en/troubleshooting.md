@@ -97,7 +97,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 
 | Symptom | Fix |
 |---|---|
-| A schedule shows `last_status: "skipped"` | Read `last_error`: usually the person or key it acts for lost access. Save the schedule again as a current admin. |
+| A schedule shows `last_status: "skipped"` | Read `last_error`: the target is gone, or the API key it acts for was revoked. Fix that, or save the schedule again. |
 | A schedule shows `missed` | The due time was found too late (after an outage) and was not run late. It fires at the next time. |
 | `401 TRIGGER_SIGNATURE_INVALID` | Sign the exact bytes you send, with the full `trsec_…` secret and a current `t`; check that the trigger exists and is enabled. |
 | `409 TRIGGER_REPLAYED` | That signed request was already received. Sign again with a new `t` to retry. |

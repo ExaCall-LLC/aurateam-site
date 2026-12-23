@@ -16,6 +16,10 @@ The recording is made by the agent's own engine voice and cached. Change the gre
 
 The greeting is stored in the call's transcript as the agent's first line.
 
+## What the caller says while the agent starts
+
+With or without a recorded greeting, what the caller says before the agent is ready is kept and given to it in order. The voice engine takes audio only a little faster than real time, so complete silence on the line is left out of the kept audio and the rest follows as fast as the engine takes it. Words said before the agent began speaking do not cut its greeting off. If any of it could not be delivered, the call's quality record says how much (`caller_audio`).
+
 ## What is measured
 
 Every call records two times in its details (`call_start`):

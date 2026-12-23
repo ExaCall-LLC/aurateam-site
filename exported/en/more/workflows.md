@@ -261,12 +261,13 @@ included, only its format.
 
 ### Whose rights the run uses
 
-- It acts for whoever created or last changed the schedule, trigger or subscription. Their rights are checked at every
-  start: an admin or builder of the company, and for a key, `workflows:write`. Otherwise nothing starts, and the start
-  point says why.
+- The right to set up a schedule, trigger or subscription is checked when it is saved. It keeps starting runs
+  afterwards, also when the person who saved it leaves or loses their role. Revoking the API key it acts for switches
+  it off; a key that only expires does not.
 - A run started by a trigger or an event is a run of that start point, not of a person: it never loads the creator's
-  profile or memory. A schedule's run is its creator's.
-- A step that pauses for a person is answered by an owner or admin.
+  profile or memory. A schedule's run is its creator's while they are there, then the schedule's own.
+- A step that pauses for a person is answered by an owner or admin, or, for a run that is the schedule's or trigger's
+  own, by whoever may edit it now.
 
 ### Who may change an automated workflow
 

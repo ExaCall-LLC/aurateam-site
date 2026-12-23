@@ -78,9 +78,9 @@ Each request has:
 |---|---|
 | `id` | Stable while the request is open. A run that asks again (a new pause) makes new requests with new ids. |
 | `kind` | `approval` (approve or reject; also a call that can only be rejected), `input` (fill fields) or `choice` (pick options). |
-| `subject` | A tool call: `tool`, `arguments` (secrets masked), `call_kind` and the `fields` or `questions` to fill. A gate: `step_id` and `step_name`. |
+| `subject` | A tool call: `tool`, `arguments` (secrets masked), `call_kind` and the `fields` or `questions` to fill. A gate: `step_id` and `step_name`. Either, for a schedule that runs without its creator: `schedule_name`. |
 | `sender` | Who asks: the agent (`kind: "agent"`) or the workflow (`kind: "workflow"`), with its name. |
-| `recipient_address` | Whom it is addressed to: `person://id/…` or `app://id/…`, the person or key that started the conversation (for a trigger run, the trigger's creator). |
+| `recipient_address` | Whom it is addressed to: `person://id/…` or `app://id/…`, the person or key that started the conversation (for a trigger run, the trigger's creator). For a schedule that runs without its creator: the key that made it, else `null`, which means whoever may edit the schedule. |
 | `run_id`, `pause_token`, `tool_call_id` | The run and pause it belongs to (tool calls). |
 | `workflow_run_id`, `workflow_id`, `step_id` | The workflow run and step (gates). |
 | `task` | The inbox task the run works on (`id`, `title`), if any. |

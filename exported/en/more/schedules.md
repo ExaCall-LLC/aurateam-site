@@ -81,9 +81,19 @@ At each due time the agent runs with the filled-in message. A `run.queued` event
 sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule records `last_run_at`, `last_run_id`,
 `last_status` and `fire_count`.
 
-- The run acts for the person or key that created or last changed the schedule. At each fire that person must still
-  be an admin or owner of the org (a key must still exist, be unexpired, be an admin key and hold `agents:run`).
-  Otherwise the fire is skipped: `last_status: "skipped"` with the reason in `last_error`.
+- A schedule belongs to its workspace. The right to set it up is checked when it is created, changed or switched on
+  again. It keeps running afterwards, also when the person who made it leaves the company or loses their role.
+- While that person is a member (or their key works), each run is theirs, with their profile and memory. Once they are
+  gone, each run is the schedule's own: the end user is `schedule:<schedule_id>` under the
+  [end-user rules](projects.md), no person's profile or memory is loaded, and the schedule shows `runs_as: "schedule"`.
+- Who may see such a run's conversation and answer its approvals: owners and admins, and whoever may edit the schedule
+  now.
+- **Deleting a project does the same for the project's own keys.**
+- **Revoking an API key stops what acts for it.** Its schedules, triggers and subscriptions are switched off, with the
+  reason in `last_error`, and an `automation.stopped` event is sent for each. A key that only expires, or that goes
+  because its person was removed, stops nothing.
+- Nothing starts while the company is suspended. A fire whose target is gone or no longer in the workspace is skipped
+  (`last_status: "skipped"`, reason in `last_error`).
 - A repeating schedule's due time that is found more than 10 minutes late (for example after an outage) is not run late: it is recorded as
   `missed`, a `schedule.missed` event is sent, and the schedule moves on to the next time.
 - Each due time fires once, even when several servers are running.
@@ -123,7 +133,8 @@ work on that event. Calls and requests from outside AuraTeam start a new chain.
   target scope and leaves who the runs act for unchanged.
 - `DELETE /v1/schedules/{schedule_id}`
 - `POST /v1/schedules/{schedule_id}/run`: fire once now. Refused with `409 SCHEDULE_DISABLED` when the schedule is
-  off, and `429 SCHEDULE_TOO_SOON` within a minute of the last fire.
+  off, and `429 SCHEDULE_TOO_SOON` within a minute of the last fire. You need the right to run the target; the run is
+  the schedule's, as a timed one, and who it acts for does not change.
 
 Another workspace's schedule answers `404`.
 
@@ -140,6 +151,6 @@ schedule.
 | `409 SCHEDULE_LIMIT` | The workspace has the most schedules it may have (100 by default). |
 | `409 SCHEDULE_DISABLED` | Run now on a disabled schedule. |
 | `429 SCHEDULE_TOO_SOON` | Run now too soon after the last fire. |
-| `422 SCHEDULE_TARGET_UNAVAILABLE` | Run now only: the agent is gone, archived or no longer in the workspace, or the person or key the schedule acts for lost access. |
+| `422 SCHEDULE_TARGET_UNAVAILABLE` | Run now only: the agent is gone, archived or no longer in the workspace, the company is suspended, or the API key the schedule acts for was revoked. |
 | `422 VALIDATION_ERROR` on `target.agent_id` | Create or `PATCH` named an agent that does not exist, is archived, or is not in the schedule's workspace. |
 | `429 QUEUE_FULL` | Too many runs are waiting in your org; try again later. |
