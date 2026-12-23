@@ -30969,6 +30969,25 @@
               ],
               "title": "Agent Id"
             }
+          },
+          {
+            "name": "source_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The schedule or trigger that made them",
+              "title": "Source Id"
+            },
+            "description": "The schedule or trigger that made them"
           }
         ],
         "responses": {
@@ -57451,6 +57470,87 @@
         "title": "AuthContextListResponse",
         "description": "``GET /v1/auth/contexts`` (a named envelope: a generic list envelope gets an unreadable component name)."
       },
+      "AutomationCallTargetView": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "call",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "agent_id": {
+            "type": "string",
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "to": {
+            "type": "string",
+            "title": "To",
+            "description": "To",
+            "example": "example_to"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "Caller id"
+          },
+          "variables": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variables",
+            "description": "Variables"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Instructions",
+            "example": "You are a helpful assistant. Be concise and accurate."
+          },
+          "wait_up_to_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Up To Minutes",
+            "description": "Wait up to minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "agent_id",
+          "to"
+        ],
+        "title": "AutomationCallTargetView",
+        "description": "A phone call (``type: call``)."
+      },
       "AutomationTargetView": {
         "properties": {
           "type": {
@@ -58683,6 +58783,92 @@
           "max_seconds_limit"
         ],
         "title": "CallStartPolicyView"
+      },
+      "CallTarget": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "call",
+            "title": "Type",
+            "description": "Type",
+            "example": "example_type"
+          },
+          "agent_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Agent Id",
+            "description": "The agent that makes the call (it must allow outbound calls)",
+            "example": "agt_abc123def456"
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "To",
+            "description": "The number to call, with its country code. In a trigger it may be exactly ``{{body.<field>}}``: the request's sender then chooses the number, under the same rules as any call, and never through a private phone system",
+            "example": "example_to"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "The number to show"
+          },
+          "variables": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variables",
+            "description": "{{variables}} of the call. In a trigger a variable's text may use ``{{body.<field>}}``. ``secret__*`` names are not kept on a schedule or trigger"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Instructions for these calls only (never filled from a request body)",
+            "example": "You are a helpful assistant. Be concise and accurate."
+          },
+          "wait_up_to_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Up To Minutes",
+            "description": "How long a call may wait (calling hours, the limits, a free line) before it is ``missed``. Default: the platform's setting (a day)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "agent_id",
+          "to"
+        ],
+        "title": "CallTarget",
+        "description": "A phone call. ``to``, ``caller_id``, ``variables`` and ``instructions`` are those of\n``POST /v1/voice/outbound-calls``."
       },
       "CallerIdCreate": {
         "properties": {
@@ -60254,6 +60440,18 @@
             "title": "Deleted",
             "description": "Deleted",
             "example": true
+          },
+          "canceled_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Calls",
+            "description": "A change or delete of a call target: how many waiting calls it canceled"
           }
         },
         "type": "object",
@@ -70642,6 +70840,25 @@
             ],
             "title": "Wait Reason",
             "description": "Why a `waiting` call has not gone out: a refusal code. More codes can be added"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "What asked for the call: `api`, `schedule` or `trigger`",
+            "default": "api",
+            "example": "example_source"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id",
+            "description": "The schedule or trigger that made it"
           }
         },
         "type": "object",
@@ -70884,7 +71101,14 @@
           "OUTBOUND_ROUTER_UNREACHABLE",
           "OUTBOUND_TRUNK_MISCONFIGURED",
           "OUTBOUND_COMPANY_NOT_ACTIVE",
-          "OUTBOUND_KEY_REVOKED"
+          "OUTBOUND_KEY_REVOKED",
+          "OUTBOUND_SCHEDULE_CHANGED",
+          "OUTBOUND_SCHEDULE_SWITCHED_OFF",
+          "OUTBOUND_SCHEDULE_DELETED",
+          "OUTBOUND_TRIGGER_CHANGED",
+          "OUTBOUND_TRIGGER_SWITCHED_OFF",
+          "OUTBOUND_TRIGGER_DELETED",
+          "OUTBOUND_TRIGGER_NUMBER_PBX"
         ],
         "title": "OutboundReason"
       },
@@ -83906,6 +84130,9 @@
               },
               {
                 "$ref": "#/components/schemas/WorkflowTarget"
+              },
+              {
+                "$ref": "#/components/schemas/CallTarget"
               }
             ],
             "title": "Target",
@@ -83973,6 +84200,18 @@
             "title": "Status",
             "description": "Status",
             "example": "active"
+          },
+          "outbound_call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outbound Call Id",
+            "description": "A call target: the call that was stored"
           },
           "schedule_done": {
             "type": "boolean",
@@ -84078,6 +84317,9 @@
           },
           "target": {
             "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationCallTargetView"
+              },
               {
                 "$ref": "#/components/schemas/AutomationTargetView"
               },
@@ -84209,6 +84451,18 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "canceled_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Calls",
+            "description": "A change or delete of a call target: how many waiting calls it canceled"
           }
         },
         "type": "object",
@@ -84320,6 +84574,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/WorkflowTarget"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallTarget"
                   }
                 ]
               },
@@ -90643,6 +90900,9 @@
               },
               {
                 "$ref": "#/components/schemas/WorkflowTarget"
+              },
+              {
+                "$ref": "#/components/schemas/CallTarget"
               }
             ],
             "title": "Target",
@@ -90720,6 +90980,9 @@
           },
           "target": {
             "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationCallTargetView"
+              },
               {
                 "$ref": "#/components/schemas/AutomationTargetView"
               },
@@ -90851,6 +91114,18 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "canceled_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Calls",
+            "description": "A change or delete of a call target: how many waiting calls it canceled"
           }
         },
         "type": "object",
@@ -91015,6 +91290,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/WorkflowTarget"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallTarget"
                   }
                 ]
               },
@@ -91089,6 +91367,9 @@
           },
           "target": {
             "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationCallTargetView"
+              },
               {
                 "$ref": "#/components/schemas/AutomationTargetView"
               },
@@ -91220,6 +91501,18 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "canceled_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Calls",
+            "description": "A change or delete of a call target: how many waiting calls it canceled"
           },
           "secret": {
             "type": "string",

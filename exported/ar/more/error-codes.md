@@ -40,6 +40,7 @@
 | `AUDIO_TOO_LARGE` | The audio is larger than {max_upload_bytes} bytes | حجم الملف الصوتي يتجاوز {max_upload_bytes} بايت |
 | `AUDIO_TOO_LONG` | The recording is longer than {max_audio_seconds} seconds | التسجيل أطول من {max_audio_seconds} ثانية |
 | `AUTHORIZATION_PENDING` | Nobody has approved this sign-in yet | لم يوافق أحد على تسجيل الدخول هذا بعد |
+| `AUTOMATION_CALL_REFUSED` | This call cannot be made as it is set up | لا يمكن إجراء هذه المكالمة بهذا الإعداد |
 | `AUTOMATION_LOOP` | The loop guard did not let this start: automations keep starting each other | منع حارس التكرار هذا البدء: الأتمتات تستمر في تشغيل بعضها |
 | `BREAK_GLASS_DISABLED` | The break-glass account is not enabled | حساب الطوارئ (break-glass) غير مفعّل |
 | `BREAK_GLASS_MISSING` | There is no break-glass account | لا يوجد حساب طوارئ (break-glass) |
@@ -118,6 +119,7 @@
 | `FORBIDDEN` | A company API key cannot {action}; use a tenant key or sign in | لا يمكن لمفتاح API الخاص بشركة أن {action}؛ استخدم مفتاح المستأجر أو سجّل الدخول |
 | `FORBIDDEN` | A key limited to a company can only create keys limited to that company | لا يمكن لمفتاح مقيَّد بشركة إلا إنشاء مفاتيح مقيَّدة بالشركة نفسها |
 | `FORBIDDEN` | A project key cannot rename its peer; register a new label | لا يمكن لمفتاح المشروع إعادة تسمية نظيره؛ سجّل تسمية جديدة |
+| `FORBIDDEN` | A project key cannot start calls | لا يمكن لمفتاح المشروع بدء المكالمات |
 | `FORBIDDEN` | A project-restricted API key cannot add agents; use agents/register for itself | لا يستطيع مفتاح API المقيَّد بمشروع إضافة وكلاء. استخدم agents/register لتسجيل الوكيل نفسه |
 | `FORBIDDEN` | A project-restricted API key cannot archive or reopen its project | لا يمكن لمفتاح API المقيّد بمشروع أن يؤرشف مشروعه أو يعيد فتحه |
 | `FORBIDDEN` | A project-restricted API key cannot create projects | لا يمكن لمفتاح API مقيَّد بمشروع إنشاء مشاريع |
@@ -320,11 +322,14 @@
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
+| `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
 | `OUTBOUND_CALLER_ID_REQUIRED` | Name a caller ID, or ask your administrator to set a default one for your company | سمِّ معرّف المتصل، أو اطلب من المسؤول تعيين معرّف افتراضي لشركتك |
 | `OUTBOUND_CALLER_ID_TOO_LONG` | The caller ID of this number is longer than 32 characters | معرّف المتصل لهذا الرقم أطول من 32 حرفًا |
+| `OUTBOUND_CALL_ALREADY_OPEN` | A call to this number is already open: {open_call} | توجد مكالمة مفتوحة إلى هذا الرقم: {open_call} |
+| `OUTBOUND_COMPANY_NOT_ACTIVE` | This company is not active | هذه الشركة غير نشطة |
 | `OUTBOUND_CONCURRENCY_LIMIT` | The organization's limit of {value} outbound calls at once is reached. An organization owner can change it. | بلغ حدّ المؤسسة البالغ {value} من المكالمات الصادرة في الوقت نفسه. يستطيع مالك المؤسسة تغييره. |
 | `OUTBOUND_CONCURRENCY_LIMIT` | Your company's limit of {value} outbound calls at once is reached. A company administrator can change it. | بلغت شركتك حدّها البالغ {value} من المكالمات الصادرة في الوقت نفسه. يستطيع مسؤول الشركة تغييره. |
 | `OUTBOUND_COST_LIMIT` | The organization's daily outbound cost limit of {value} USD is reached. An organization owner can change it. | بلغت المكالمات الصادرة حدّ المؤسسة اليومي للتكلفة وقدره {value} دولار. يستطيع مالك المؤسسة تغييره. |
@@ -332,8 +337,10 @@
 | `OUTBOUND_DELAYED_OUR_SIDE` | Delayed by a problem on our side. The call goes out once it's solved. | تأخرت المكالمة بسبب مشكلة عندنا. ستخرج بعد حلّها. |
 | `OUTBOUND_DESTINATION_INVALID` | The destination for this trunk may hold only digits, +, * and #, up to 40 characters | لا تقبل وجهة هذا الخط إلا الأرقام و+ و* و#، حتى 40 حرفًا |
 | `OUTBOUND_DESTINATION_INVALID` | The destination must be a phone number with its country code | يجب أن تكون الوجهة رقم هاتف مع رمز الدولة |
+| `OUTBOUND_DESTINATION_INVALID` | The request body has no phone number at {path} | لا يوجد في نص الطلب رقم هاتف عند {path} |
 | `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
 | `OUTBOUND_DESTINATION_REFUSED` | The organization does not allow calls to this destination. An organization owner can change that. | لا تسمح المؤسسة بالاتصال بهذه الوجهة. يستطيع مالك المؤسسة تغيير ذلك. |
+| `OUTBOUND_DESTINATION_REFUSED` | This number cannot be called | لا يمكن الاتصال بهذا الرقم |
 | `OUTBOUND_DESTINATION_REFUSED` | Your company does not allow calls to this destination. A company administrator can change that. | لا تسمح شركتك بالاتصال بهذه الوجهة. يستطيع مسؤول الشركة تغيير ذلك. |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
@@ -350,7 +357,16 @@
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call; it may still be running | تعذّر على شبكة الهاتف إنهاء المكالمة، وقد تكون لا تزال جارية |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not place the call; retry shortly | تعذّر على شبكة الهاتف إجراء المكالمة؛ أعد المحاولة بعد قليل |
 | `OUTBOUND_RESULT_UNKNOWN` | It is not known whether the phone network placed this call; check the call before calling again | لا يُعرف إن كانت شبكة الهاتف قد أجرت هذه المكالمة؛ تحقّق من المكالمة قبل الاتصال مرة أخرى |
+| `OUTBOUND_RIGHTS_LOST` | Save it again: it has no right to start calls on record | احفظه من جديد: لا يوجد له حق مسجّل في بدء المكالمات |
 | `OUTBOUND_RIGHTS_LOST` | The person or API key of this call may no longer make it | لم يعد يحق لصاحب هذه المكالمة، شخصًا كان أو مفتاح API، أن يجريها |
+| `OUTBOUND_SCHEDULE_CHANGED` | Canceled: its schedule was changed | أُلغيت: تغيّر الجدول الذي أنشأها |
+| `OUTBOUND_SCHEDULE_DELETED` | Canceled: its schedule was deleted | أُلغيت: حُذف الجدول الذي أنشأها |
+| `OUTBOUND_SCHEDULE_SWITCHED_OFF` | Canceled: its schedule was switched off | أُلغيت: أُوقف الجدول الذي أنشأها |
+| `OUTBOUND_TRIGGER_CHANGED` | Canceled: its trigger was changed | أُلغيت: تغيّر المشغّل الذي أنشأها |
+| `OUTBOUND_TRIGGER_DELETED` | Canceled: its trigger was deleted | أُلغيت: حُذف المشغّل الذي أنشأها |
+| `OUTBOUND_TRIGGER_FIELD_MISSING` | The request body has no text or number at {path} | لا يوجد في نص الطلب نص أو رقم عند {path} |
+| `OUTBOUND_TRIGGER_NUMBER_PBX` | A number taken from the request cannot go through a private phone system | لا يمكن أن يمر رقم مأخوذ من الطلب عبر نظام هاتف خاص |
+| `OUTBOUND_TRIGGER_SWITCHED_OFF` | Canceled: its trigger was switched off | أُلغيت: أُوقف المشغّل الذي أنشأها |
 | `OUTBOUND_UNAVAILABLE` | Outbound calls are unavailable right now; retry shortly. | المكالمات الصادرة غير متاحة الآن؛ أعد المحاولة بعد قليل. |
 | `OUTBOUND_VARIABLES_TOO_LARGE` | The call variables are too large | متغيرات المكالمة كبيرة جدًا |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
@@ -701,6 +717,7 @@
 | `TRANSCRIPTION_QUEUE_FULL` | Too many transcriptions are waiting; try again shortly | هناك عدد كبير جدًا من عمليات النسخ النصي بالانتظار؛ حاول مرة أخرى بعد قليل |
 | `TRANSFER_TARGET_EXISTS` | A transfer target with this name already exists | يوجد هدف تحويل بهذا الاسم بالفعل |
 | `TRANSFER_TARGET_LIMIT` | This company has reached its limit of transfer targets | بلغت هذه الشركة حدّها من أهداف التحويل |
+| `TRIGGER_CHANGED` | The trigger was changed while this request arrived; send it again | تغيّر المشغّل أثناء وصول هذا الطلب؛ أرسله من جديد |
 | `TRIGGER_LIMIT` | This workspace has the most triggers it may have. | بلغت مساحة العمل هذه الحد الأقصى المسموح به من المشغّلات. |
 | `TRIGGER_REPLAYED` | This signed request was already received | سبق استلام هذا الطلب الموقَّع |
 | `TRIGGER_TARGET_UNAVAILABLE` | The trigger cannot run now | لا يمكن تشغيل المشغّل الآن |
