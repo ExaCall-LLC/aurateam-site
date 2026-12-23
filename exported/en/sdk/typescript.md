@@ -405,7 +405,7 @@ These come in later releases:
 - **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
   use `aurateam.raw` (`parseAs: "stream"`) for server-sent events.
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, file downloads, and the second
-  step of `projects.files.createUploadUrl`.
+  step of `files.createUploadUrl` and `projects.files.createUploadUrl` (a plain `PUT` to the returned `url`).
 - **Typed results:** result types instead of plain JSON.
 
 ## The 0.x client

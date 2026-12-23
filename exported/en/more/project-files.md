@@ -20,7 +20,7 @@ curl -X DELETE "$AURATEAM_BASE_URL/v1/projects/crf/files?path=archive/docs/spec.
 - An existing path is refused unless you pass `overwrite=true`. The replaced file is kept: see
   `GET …/files/versions?path=`. A deleted file is kept the same way.
 - Large files: ask for an upload link (`POST …/files/upload-url {"path": "data/big.zip"}`) and `PUT` the bytes to it.
-  The link works once and expires. Downloads use `GET …/files/download?path=` (a link that expires).
+  The link works once and expires. A browser of any site may `PUT` to it (no key, no cookies), so your page can send the file itself. Downloads use `GET …/files/download?path=` (a link that expires).
 
 ## Knowledge
 

@@ -16,6 +16,34 @@ curl -X POST "$AURATEAM_BASE_URL/v1/files?workspace_id=$WORKSPACE_ID" \
 - `GET /v1/files/{file_id}/download` returns a temporary download link (15 minutes by default; set `expires_in` between 60 and 86400 seconds).
 - A file used by a knowledge base cannot be deleted (`409 FILE_IN_USE`).
 
+### From a browser: an upload address
+
+A browser can send a large file straight to AuraTeam without holding your API key. Your server asks for an address:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/files/upload-url?workspace_id=$WORKSPACE_ID" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"filename": "pricing.pdf", "size_bytes": 482113, "mime_type": "application/pdf"}'
+```
+
+The browser then sends the bytes to `data.url`, with no other header and no cookies:
+
+```js
+const res = await fetch(url, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+const { data } = await res.json(); // data.file.id
+```
+
+`data.file.id` is what step 3 and message attachments take. The answer is the same as `POST /v1/files`. A self-hosted platform sets `PUBLIC_API_URL` to the API's public address: without it, a request over plain `http` from another computer gets `503 UPLOAD_URLS_UNAVAILABLE`.
+
+- The address works once and for 15 minutes by default (never more than an hour). Ask for a new one after any failed upload.
+- It is made for one file: the upload must be exactly `size_bytes` long, and its content must fit the type (`422 FILE_SIZE_MISMATCH`, `422 FILE_TYPE_MISMATCH`).
+- One person or API key (whoever made the address) runs 3 uploads at once, and the whole organization 6. Beyond either, the upload gets `429 TOO_MANY_UPLOADS` with a `Retry-After` header; the message says which limit it was, and the address stays usable. So when a user drops many files, send them a few at a time, not all together.
+- One upload may take 15 minutes (`408 UPLOAD_TIMEOUT`). A platform administrator can change these limits (platform settings, **Files** › **Uploads**). Project upload links share them.
+- The same size limit as `POST /v1/files` applies. With `"purpose": "attachment"` only what a message can carry is accepted.
+- Your right to upload is checked when the address is made and again when the file arrives. In a company that signs in through its own identity provider, removing a person there does not end an address they already hold; it ends when it expires.
+- Treat the address like a password until it is used: whoever holds it can upload that one file.
+
 ## 2. Create a knowledge base
 
 ```bash

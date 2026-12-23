@@ -321,7 +321,8 @@ These are coming in later releases:
 - **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
   use the 0.x modules or plain HTTP for server-sent events.
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, `files.download` (fetching the
-  bytes behind `get_download_url`) and the second step of `projects.files.create_upload_url`.
+  bytes behind `get_download_url`) and the second step of `files.create_upload_url` and
+  `projects.files.create_upload_url` (a plain `PUT` to the returned `url`).
 - **Typed results:** result models instead of dicts.
 
 ## The 0.x modules
