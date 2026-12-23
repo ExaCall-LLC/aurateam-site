@@ -89,6 +89,8 @@ Use `{{name}}` placeholders in instructions and other agent text. Declare them i
 - Up to 100 variables; names match `^[A-Za-z_][A-Za-z0-9_]{0,63}$` and must be unique.
 - Send values per message in `variables`, or per call (see [Call variables](../voice/call-variables.md)).
 - Values are inserted as data, not as instructions.
+- Only `{{name}}` is a placeholder. Text in single braces (`{name}`) and `$` signs reach the model exactly as written, in instructions, values and messages. An agent running on your own computer does so from the desktop app build that carries device runtime 0.1.1; an earlier build still changes `$$` and fills single braces until you update it.
+- To put something about the person in the text, such as their id, declare your own variable (for example `{{user_id}}`) and send its value in `variables`.
 - Variables whose names start with `secret__` never reach the model. Use them for tool credentials in URLs or headers.
 - `variables_unknown` decides what happens to a placeholder with no value: `empty` (remove it; the default), `keep` (leave the `{{name}}` text), or `refuse` (refuse the call).
 
