@@ -207,8 +207,8 @@ other part of the run. Check there before you send the request again.
 A run that paused finishes after your answer also when the credit balance has reached zero meanwhile, a background
 run too; new messages are refused until credit is added.
 
-If you close the chat in the middle of an answer, what was produced is stored and charged once, and the run is
-`cancelled`.
+If you close the chat in the middle of an answer, what was produced is stored and the run is `cancelled`. It is
+charged only if your platform administrator switched on **Charge chats left halfway** (off by default).
 
 ## Expiry and new messages
 
