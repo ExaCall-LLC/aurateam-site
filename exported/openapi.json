@@ -38031,7 +38031,7 @@
           "schedules"
         ],
         "summary": "Run Schedule Now",
-        "description": "Fire once now (the next due time is unchanged): the agent run and ``schedule.fired``. Needs the schedule\nenabled, ``agents:run`` for an API key, no fire within ``schedules.min_interval_seconds``, and counts against\nthe org's message rate limit. The caller becomes who its runs act for.",
+        "description": "Fire once now (the next due time is unchanged): the run and ``schedule.fired``. Needs the schedule\nenabled, the caller's right to run its target, no fire within ``schedules.min_interval_seconds``, and counts\nagainst the org's message rate limit. The run is the schedule's, as a timed one: who it acts for does not\nchange.",
         "operationId": "schedules_run",
         "security": [
           {
@@ -80470,7 +80470,7 @@
               }
             ],
             "title": "Recipient Address",
-            "description": "Whom it is addressed to: person://id/{user_id} or app://id/{api_key_id} (the owner of the run's conversation; a trigger run's trigger creator). Who may answer is the answer route's rule, not this field"
+            "description": "Whom it is addressed to: person://id/{user_id} or app://id/{api_key_id} (the owner of the run's conversation; a trigger run's trigger creator). Of a schedule's own run (its creator is gone): the key that made the schedule, else null, which means whoever may edit the schedule. Who may answer is the answer route's rule, not this field"
           },
           "org_id": {
             "type": "string",
@@ -80771,6 +80771,18 @@
             ],
             "title": "Questions",
             "description": "call_kind feedback: the questions"
+          },
+          "schedule_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Name",
+            "description": "The schedule whose own run asks (its creator is gone)"
           },
           "step_id": {
             "anyOf": [
@@ -83936,6 +83948,12 @@
             "description": "Enabled",
             "example": true
           },
+          "runs_as": {
+            "type": "string",
+            "title": "Runs As",
+            "description": "Who the runs act for, as of the last run: 'creator', or 'schedule' once the creator is gone.",
+            "example": "example_runs_as"
+          },
           "next_run_at": {
             "anyOf": [
               {
@@ -84051,6 +84069,7 @@
           "target",
           "input_template",
           "enabled",
+          "runs_as",
           "fire_count"
         ],
         "title": "ScheduleResponse"

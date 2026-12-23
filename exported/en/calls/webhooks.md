@@ -18,6 +18,7 @@ and triggers. Every event is also kept in the [event log](../more/event-log.md),
 | `run.completed`, `run.failed`, `run.cancelled` | A background run finished, failed after its last attempt, or was cancelled. |
 | `approval.requested`, `approval.decided`, `approval.expired` | A tool call waits for approval, was answered, or expired (`reason`: expired or superseded). |
 | `request.created`, `request.answered`, `request.expired`, `request.cancelled` | A [request](../agents/tool-approvals.md#everything-waiting-for-you-the-requests-list) was created, answered (`outcome`, `answered_by`), expired, or cancelled (`reason`, such as `run_ended`). Each `approval.*` event of a tool call is followed by its `request.*` twin. Ids, kinds and statuses only: read the request itself through the API. |
+| `automation.stopped` | A schedule, trigger or subscription was switched off because the API key it acts for was revoked (`kind`, `id`, `name`, `reason`). |
 | `schedule.fired` | A [schedule](../more/schedules.md) started its run. |
 | `schedule.missed` | A schedule's run did not happen; `due_at`, `outcome` and `reason` say which and why. |
 | `automation.loop_stopped` | An automation did not start work because its chain reached a [loop limit](../more/schedules.md#automation-loops). |

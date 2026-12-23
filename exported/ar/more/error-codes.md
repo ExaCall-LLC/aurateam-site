@@ -194,6 +194,7 @@
 | `FORBIDDEN` | Voice needs an admin API key or one with the voice:write scope | يتطلب الصوت مفتاح API لمشرف، أو مفتاحًا يملك نطاق الصلاحية voice:write |
 | `FORBIDDEN` | Voice needs the voice:write permission in this context | تتطلب الميزة الصوتية صلاحية voice:write في هذا السياق |
 | `FORBIDDEN` | You cannot subscribe to this workspace's events: {why} | لا يمكنك الاشتراك في أحداث مساحة العمل هذه: {why} |
+| `FORBIDDEN` | Your access is limited to a workspace or project, and this target is outside it | صلاحيتك محصورة في مساحة عمل أو مشروع، وهذا الهدف خارج نطاقها |
 | `FORBIDDEN` | Your role may not run this operation | لا يسمح دورك بتنفيذ هذه العملية |
 | `FORBIDDEN` | Your role may read page data but not change it (artifacts.data_write_roles) | يتيح لك دورك قراءة بيانات الصفحة دون تغييرها (artifacts.data_write_roles) |
 | `FORBIDDEN` | Your role may read this page's data but not change it | يمكن لدورك قراءة بيانات هذه الصفحة لكن لا يمكنه تغييرها |

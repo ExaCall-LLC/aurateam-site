@@ -17,6 +17,7 @@
 - `run.completed` و`run.failed` و`run.cancelled`: انتهى تشغيل في الخلفية، أو فشل بعد محاولته الأخيرة، أو أُلغي.
 - `approval.requested` و`approval.decided` و`approval.expired`: استدعاء أداة ينتظر موافقة، أو رُدّ عليه، أو انتهت صلاحيته (`reason`: انتهت الصلاحية أو استُبدل).
 - `request.created` و`request.answered` و`request.expired` و`request.cancelled`: أُنشئ [طلب](../agents/tool-approvals.md#كل-ما-ينتظرك-قائمة-الطلبات)، أو رُدّ عليه (`outcome` و`answered_by`)، أو انتهت صلاحيته، أو أُلغي (`reason`، مثل `run_ended`). ويتبع كلَّ حدث `approval.*` لاستدعاء أداة نظيرُه من `request.*`. ولا يحمل إلا المعرّفات والأنواع والحالات: اقرأ الطلب نفسه من خلال الواجهة البرمجية.
+- `automation.stopped`: أُوقف جدول زمني أو مشغّل أو اشتراك لأن مفتاح API الذي يعمل باسمه أُلغي (`kind` و`id` و`name` و`reason`).
 - `schedule.fired`: بدأ [جدول زمني](../more/schedules.md) تشغيله.
 - `schedule.missed`: لم يحدث تشغيل جدول زمني؛ ويبيّن `due_at` و`outcome` و`reason` الموعد والنتيجة والسبب.
 - `automation.loop_stopped`: لم تبدأ أتمتة عملًا لأن سلسلتها بلغت [حد التكرار](../more/schedules.md#تكرار-الأتمتة).

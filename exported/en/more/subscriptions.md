@@ -68,11 +68,11 @@ so the agent is told to treat it as data.
 ## Who may create one, and whose rights it uses
 
 A subscription acts **for the person or key that created it, or last changed it**. These rights are checked when you
-create or change it. An API key is checked again **every time it fires**; a person is not (see below):
+create or change it, not again when it fires (see below):
 
 - It must be able to read the workspace's events, as in the [event log](event-log.md): a key needs
   `events:read`, a workspace key only sees its own workspace, and a person or key limited to one company only sees
-  that company. **Call events** (`call.*`) also need `voice:read`, at create and at every fire.
+  that company. **Call events** (`call.*`) also need `voice:read`.
 - **Start a run:** company admins and builders. A key must be an admin or builder key with `agents:run`, as for
   [schedules](schedules.md).
 - **Run an operation:** the right of that operation. For `tasks.update`, a key needs `inbox:write`.
@@ -82,13 +82,16 @@ operation, after that person leaves or their role changes. Their rights are chec
 changed, not again when it fires; what it may read stays as it was saved. Admins can change or cancel it, and whoever
 changes it is checked and recorded in their place.
 
-**When it may not start** (the company is suspended, or an API key lost the admin or builder right, the right to read
-the events or to run its operation), the subscription does not fire and **stays `active`**; `last_error` says why. It starts again
-by itself when the right is back. Events that happened in between are not replayed; a timer fires once when the right
-is back. A held-back timer tries again after a wait that doubles each time, up to one hour
-(`subscriptions.held_retry_max_seconds`), so it can fire up to that long after the right returns.
+**A key works like a person here.** Changing its role or scopes stops nothing it set up; it only limits what the key
+can create, change or resume from then on. Revoking the key is what stops it.
 
-It is **`cancelled`** only when the cause cannot pass: the API key is revoked or expired.
+**When it may not start** (for example the company is suspended), the subscription does not fire and **stays
+`active`**; `last_error` says why. It starts again by itself when the cause is over. Events that happened in between are
+not replayed; a timer fires once when the cause is over. A held-back timer tries again after a wait that doubles each
+time, up to one hour (`subscriptions.held_retry_max_seconds`), so it can fire up to that long after the cause ends.
+
+It is **`cancelled`** only when the cause cannot pass: the API key it acts for was revoked. A key that expires, or
+that goes because its person was removed, cancels nothing.
 A cancelled subscription does not restart: create it again.
 
 

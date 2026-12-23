@@ -130,7 +130,7 @@ The end user `trigger:…` is reserved for these runs: an `X-AuraTeam-End-User` 
 refused with `422`.
 
 Org owners and admins can also open the conversation as before: `GET /v1/runs/{run_id}` gives the `session_id`, then
-`GET /v1/agents/{agent_id}/sessions/{session_id}/messages`. Schedule runs are the creator's own conversations.
+`GET /v1/agents/{agent_id}/sessions/{session_id}/messages`. A schedule's runs are the creator's own conversations while they are there, then the schedule's.
 
 ## Rules
 
@@ -145,8 +145,9 @@ Org owners and admins can also open the conversation as before: `GET /v1/runs/{r
   org's message limit.
 - **Runs are end-user runs.** A trigger's runs carry the end user `trigger:<trigger_id>`: they never load the
   creator's personal memory and follow the [project rules](projects.md) for end users. The creator only authorises
-  them, and must still be an admin or owner (a key: unexpired, admin, holding `agents:run`); otherwise the request
-  gets `422 TRIGGER_TARGET_UNAVAILABLE`.
+  them, and the trigger goes on when they are gone. Revoking the API key it acts for switches it off. When it cannot
+  start (the company is suspended, the target is gone) the request gets `422 TRIGGER_TARGET_UNAVAILABLE`. A run's
+  conversation and its approvals are for owners, admins and whoever may edit the trigger now.
 - **Other errors:** `409 TRIGGER_LIMIT` when creating more than 100 triggers in a workspace, and `429 QUEUE_FULL`
   when too many runs are waiting in your org (try again later).
 
