@@ -45,6 +45,7 @@ Without `expires_at` a call goes out now or is refused. With it, a call that can
 ```
 
 - The answer is 201 with `status: waiting` and `wait_reason`, the code a start would have been refused with: outside calling hours, too many calls at once or this minute, the daily cost limit, every line busy, or the phone network or platform briefly unavailable.
+- When the fault is ours (our phone network access or a setting of ours), `wait_reason` is `OUTBOUND_DELAYED_OUR_SIDE`: delayed by a problem on our side, the call goes out once it's solved. We are told at once. If its time runs out first, the call is `missed` with the reason `OUTBOUND_MISSED_OUR_SIDE`.
 - It is tried again about every 30 seconds (platform setting `voice.outbound_wait_retry_seconds`). Your company's limits as they are **then** apply.
 - If `expires_at` passes first it is `missed`, with the last reason. It was never dialled, and its idempotency key stays used: to try again, send a new key.
 - What can never work is refused at once, as without `expires_at`. If it becomes true while the call waits (the number is added to the do-not-call list, the agent or your caller ID is removed, the agent is moved to another workspace, the number can no longer be dialled as it was stored, credit runs out, or the phone network refuses the call), the call ends `failed` with that reason and you get `call.failed`.
