@@ -172,6 +172,8 @@ The check needs the same rights as starting a call and is limited per company (p
 
 **For your organization's administrators:** AuraTeam does not verify that a number you register is yours; whoever registers a caller ID answers for it, and an organization admin can register any number for any of its companies. Showing a number you do not own is spoofing, so AuraTeam only dials from numbers your **organization registered for your company** (`POST /v1/companies/{company_id}/caller-ids`, an organization admin; a company cannot add its own). `GET /v1/voice/caller-ids` shows your company the list. Anything else is refused with `OUTBOUND_CALLER_ID_NOT_ALLOWED` before anything is dialled. One number can be the company's default.
 
+A company never shows another company's number: a number your organization has assigned to other companies only cannot be registered or set as a caller ID override (409 `CALLER_ID_OF_ANOTHER_COMPANY`), and a call that would show it, because the number moved since, is refused (422 with the same code).
+
 ## Guards
 
 Your company sets its own limits. A new company starts with the platform's values and can call at once; your company's administrator raises or lowers any of them in your company's limits (`PATCH /v1/company/limits/outbound_calls`), and your organization's owner or administrator can do it for any company (`PATCH /v1/companies/{company_id}/limits/outbound_calls`). API keys can read them but not change them. A change counts from the next call, not for one that is running.

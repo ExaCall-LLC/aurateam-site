@@ -96,6 +96,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Company members: who works in a company, and with which role](more/company-members.md)
 - [Onboarding a new organization: tenant, company, starter agent, sign-in organization and first-admin invitation in one action](more/tenant-onboarding.md)
 - [Sign-up requests: the public form stores a request, the admin portal lists it](more/signup-requests.md)
+- [Changed default settings: the admin portal lists them and switches the ones you confirm](more/changed-defaults.md)
 - [Sign-in org links: link a customer's sign-in org to a company](more/company-sign-in-links.md)
 
 ## Reference

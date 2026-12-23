@@ -47,6 +47,8 @@ This page is generated from the code; it is not edited by hand.
 | `BREAK_GLASS_WINDOW` | minutes: 1 to {limit} (identity.break_glass_max_minutes) | minutes: من 1 إلى {limit} (identity.break_glass_max_minutes) |
 | `CALLER_ID_EXISTS` | This caller ID is already registered | معرّف المتصل هذا مسجّل بالفعل |
 | `CALLER_ID_LIMIT` | A company may have up to 100 caller IDs | يجوز للشركة حتى 100 معرّف متصل |
+| `CALLER_ID_OF_ANOTHER_COMPANY` | This caller ID is another company's number. If it is your own number, write it with its country code; else ask your administrator | معرّف المتصل هذا رقم شركة أخرى. إن كان رقمك أنت فاكتبه مع رمز الدولة، وإلا فاطلب من المسؤول |
+| `CALLER_ID_OF_ANOTHER_COMPANY` | This would make a company show another company's number as caller ID ({named}). If it is your own number, write it with its country code | سيجعل هذا إحدى الشركات تُظهر رقم شركة أخرى معرّفًا للمتصل ({named}). إن كان رقمك أنت فاكتبه مع رمز الدولة |
 | `CALL_HAS_NO_CALLER_TURNS` | The call has no caller turns to replay | لا تحتوي المكالمة على أدوار للمتصل لإعادة تشغيلها |
 | `CALL_NOT_LIVE` | This call is not live (or is not one of this company's) | هذه المكالمة ليست جارية الآن (أو ليست من مكالمات هذه الشركة) |
 | `COMPANY_ALREADY_LINKED` | The company already has an active link under this provider | للشركة ارتباط نشط بالفعل لدى هذا المزوّد |
@@ -495,6 +497,7 @@ This page is generated from the code; it is not edited by hand.
 | `RESOURCE_NOT_FOUND` | Model '{model_id}' not found | النموذج '{model_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Model source not found | لم يُعثر على مصدر النموذج |
 | `RESOURCE_NOT_FOUND` | No allowed source entry of ours for '{clean}' | لا يوجد لدينا إدخال مصدر مسموح به لـ '{clean}' |
+| `RESOURCE_NOT_FOUND` | No caller ID exception on '{row_id}' | لا يوجد استثناء لمعرّف المتصل على '{row_id}' |
 | `RESOURCE_NOT_FOUND` | No earlier version '{version_id}' of '{clean}' | لا توجد نسخة أقدم '{version_id}' من '{clean}' |
 | `RESOURCE_NOT_FOUND` | No file '{clean}' in project '{slug}' | لا يوجد ملف '{clean}' في المشروع '{slug}' |
 | `RESOURCE_NOT_FOUND` | No file or folder '{path}' in project '{slug}' | لا يوجد ملف أو مجلد '{path}' في المشروع '{slug}' |
