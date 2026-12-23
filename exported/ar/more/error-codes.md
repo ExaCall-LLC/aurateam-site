@@ -330,6 +330,8 @@
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already in use. If yours is a different number, write it with its country code | هذا الرقم مستخدم بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already with {names}. If yours is a different number, write it with its country code | هذا الرقم لدى {names} بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
+| `ORGANIZATION_CLOSED` | This organization is closed | هذه المؤسسة مغلقة |
+| `ORGANIZATION_NOT_CLOSED` | Only an organization that is closed and not yet purged can be reopened. | لا يعاد فتح إلا مؤسسة مغلقة لم تُمحَ بياناتها بعد. |
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
