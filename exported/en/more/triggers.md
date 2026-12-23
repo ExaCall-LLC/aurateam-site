@@ -39,6 +39,16 @@ workflow's limit on automatic starts answers `429`. Its runs are listed like an 
 `agent_id` or `input`, and have no messages; read one with
 `GET /v1/workflows/{workflow_id}/runs/{run_id}`. The list shows the runs of the trigger's current target type.
 
+## Retry safely
+
+Send an `Idempotency-Key` header with the create (your own value: letters, digits and `. _ : -`). If the answer is lost, send
+the same request with the same key: you get the trigger the first one made, not a second one. The key with another
+request is `409 IDEMPOTENCY_KEY_REUSED`. A key counts for your own sign-in or API key, in the workspace, for as long as the
+trigger exists: after you delete it, the same request makes a new one.
+
+The secret is shown only once, so a repeated answer never carries it. If you lost the first answer,
+[rotate the secret](#manage-triggers) to get a new one.
+
 ## Send a signed request
 
 Sign exactly like AuraTeam signs its [webhooks](../calls/webhooks.md#verify-the-signature):
@@ -118,6 +128,8 @@ stores one call and answers `202` with `outbound_call_id` (`run_id` is empty).
   `last_error`.
 - Switching off, deleting or changing the `target` of a trigger cancels its waiting calls, as for a schedule.
 - Any other refusal answers with its own code and is kept in the trigger's `last_error`.
+
+Without `voice:read` the call target is partly [hidden](schedules.md#schedule-a-phone-call).
 
 ## Where the answers appear
 

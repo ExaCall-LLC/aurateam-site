@@ -204,6 +204,7 @@ This page is generated from the code; it is not edited by hand.
 | `GATEWAY_IS_COMPANY_LEVEL` | The voice gateway belongs to the company: use a company key | بوابة الصوت تتبع الشركة: استخدم مفتاحًا على مستوى الشركة |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |
+| `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another request; use a new key | استُخدم Idempotency-Key هذا بالفعل لطلب آخر؛ استخدم مفتاحًا جديدًا |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used before with another amount | استُخدم مفتاح التكرار هذا من قبل بمبلغ مختلف |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used for a different call | استُخدم مفتاح منع التكرار هذا لمكالمة مختلفة |
 | `IDENTITY_UNAVAILABLE` | The sign-in service can't be reached; try again shortly | تعذّر الوصول إلى خدمة الدخول؛ أعد المحاولة بعد قليل |
