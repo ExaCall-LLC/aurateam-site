@@ -314,6 +314,7 @@
 | `NO_PENDING_INVITATION` | There is no pending invitation to cancel | لا توجد دعوة معلّقة لإلغائها |
 | `NO_PENDING_INVITATION` | There is no pending invitation to resend | لا توجد دعوة معلّقة لإعادة إرسالها |
 | `NO_TEST_SCENARIOS` | The agent has no active test scenarios to run | لا توجد للوكيل سيناريوهات اختبار نشطة لتشغيلها |
+| `NUMBER_ALLOTMENT_DIFFERS` | This number is allotted with another outbound setting; change the allotment itself | هذا الرقم مخصَّص بإعداد مختلف للاتصال الصادر؛ غيّر التخصيص نفسه |
 | `NUMBER_ALREADY_ALLOTTED` | This number is already allotted to an organization | هذا الرقم مخصَّص لمؤسسة بالفعل |
 | `NUMBER_ASSIGNED` | Unassign this number from its company before deleting it | ألغِ إسناد هذا الرقم من شركته قبل حذفه |
 | `NUMBER_DISABLED` | A disabled number cannot be the default outbound number | لا يجوز أن يكون الرقم المعطّل هو الرقم الافتراضي للمكالمات الصادرة |
@@ -324,6 +325,7 @@
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
+| `OUTBOUND_CALLER_ID_INVALID` | This caller ID cannot be used: set the number's or the trunk's caller ID to digits with the country code, or to a name with fewer than 7 digits | لا يمكن استخدام معرّف المتصل هذا: اضبط معرّف المتصل للرقم أو للخط على أرقام مع رمز الدولة، أو على اسم يحوي أقل من 7 أرقام |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
 | `OUTBOUND_CALLER_ID_REQUIRED` | Name a caller ID, or ask your administrator to set a default one for your company | سمِّ معرّف المتصل، أو اطلب من المسؤول تعيين معرّف افتراضي لشركتك |
@@ -359,6 +361,8 @@
 | `OUTBOUND_RESULT_UNKNOWN` | It is not known whether the phone network placed this call; check the call before calling again | لا يُعرف إن كانت شبكة الهاتف قد أجرت هذه المكالمة؛ تحقّق من المكالمة قبل الاتصال مرة أخرى |
 | `OUTBOUND_RIGHTS_LOST` | Save it again: it has no right to start calls on record | احفظه من جديد: لا يوجد له حق مسجّل في بدء المكالمات |
 | `OUTBOUND_RIGHTS_LOST` | The person or API key of this call may no longer make it | لم يعد يحق لصاحب هذه المكالمة، شخصًا كان أو مفتاح API، أن يجريها |
+| `OUTBOUND_ROUTER_UNREACHABLE` | The phone network did not answer; retry shortly | لم تستجب شبكة الهاتف؛ أعد المحاولة بعد قليل |
+| `OUTBOUND_ROUTE_NOT_READY` | Calling out is still being set up for this company; retry in a minute | ما زال إعداد الاتصال الصادر جاريًا لهذه الشركة؛ أعد المحاولة بعد دقيقة |
 | `OUTBOUND_SCHEDULE_CHANGED` | Canceled: its schedule was changed | أُلغيت: تغيّر الجدول الذي أنشأها |
 | `OUTBOUND_SCHEDULE_DELETED` | Canceled: its schedule was deleted | أُلغيت: حُذف الجدول الذي أنشأها |
 | `OUTBOUND_SCHEDULE_SWITCHED_OFF` | Canceled: its schedule was switched off | أُلغيت: أُوقف الجدول الذي أنشأها |
@@ -367,6 +371,7 @@
 | `OUTBOUND_TRIGGER_FIELD_MISSING` | The request body has no text or number at {path} | لا يوجد في نص الطلب نص أو رقم عند {path} |
 | `OUTBOUND_TRIGGER_NUMBER_PBX` | A number taken from the request cannot go through a private phone system | لا يمكن أن يمر رقم مأخوذ من الطلب عبر نظام هاتف خاص |
 | `OUTBOUND_TRIGGER_SWITCHED_OFF` | Canceled: its trigger was switched off | أُلغيت: أُوقف المشغّل الذي أنشأها |
+| `OUTBOUND_TRUNK_MISCONFIGURED` | This call was not placed because of a problem on our side. We have been told about it | لم تُجرَ هذه المكالمة بسبب مشكلة من جانبنا، وقد أُبلغنا بها |
 | `OUTBOUND_UNAVAILABLE` | Outbound calls are unavailable right now; retry shortly. | المكالمات الصادرة غير متاحة الآن؛ أعد المحاولة بعد قليل. |
 | `OUTBOUND_VARIABLES_TOO_LARGE` | The call variables are too large | متغيرات المكالمة كبيرة جدًا |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
@@ -461,6 +466,7 @@
 | `RESOURCE_NOT_FOUND` | Blueprint '{blueprint_id}' not found | المخطط الأساسي '{blueprint_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Caller ID '{caller_id}' not found | معرّف المتصل '{caller_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found | لم يُعثر على الشركة '{company_id}' |
+| `RESOURCE_NOT_FOUND` | Company '{company_id}' not found in this organization | الشركة '{company_id}' غير موجودة في هذه المؤسسة |
 | `RESOURCE_NOT_FOUND` | Company not found | الشركة غير موجودة |
 | `RESOURCE_NOT_FOUND` | Custom voice not found | الصوت المخصص غير موجود |
 | `RESOURCE_NOT_FOUND` | Do-not-call entry '{entry_id}' not found | الرقم '{entry_id}' غير موجود في قائمة عدم الاتصال |

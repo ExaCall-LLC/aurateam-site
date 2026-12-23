@@ -32032,6 +32032,42 @@
         }
       }
     },
+    "/v1/voice/phone-readiness": {
+      "get": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Get Phone Readiness",
+        "description": "Whether the company can call out from its phone numbers and, if not, what is missing and who has to act. The\nagent's own switch for outbound calls is not judged here.",
+        "operationId": "voice_phone_readiness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneReadiness_"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-aura-sdk": {
+          "name": "voice.phone_readiness.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneReadiness"
+        }
+      }
+    },
     "/v1/voice/briefing-policy": {
       "get": {
         "tags": [
@@ -52189,6 +52225,45 @@
         ],
         "title": "ApiResponse[PhoneNumbersAdded]"
       },
+      "ApiResponse_PhoneReadiness_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneReadiness",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneReadiness]"
+      },
       "ApiResponse_PhoneTrunkCreated_": {
         "properties": {
           "success": {
@@ -71083,6 +71158,7 @@
           "OUTBOUND_CALLER_ID_REQUIRED",
           "OUTBOUND_CALLER_ID_NOT_ALLOWED",
           "OUTBOUND_CALLER_ID_TOO_LONG",
+          "OUTBOUND_CALLER_ID_INVALID",
           "NO_CALLING_NUMBER",
           "NUMBER_NOT_ALLOTTED",
           "OUTBOUND_PBX_NOT_ALLOWED",
@@ -73314,6 +73390,82 @@
         ],
         "title": "PhoneNumberAssignment"
       },
+      "PhoneNumberReadiness": {
+        "properties": {
+          "number_id": {
+            "type": "string",
+            "title": "Number Id",
+            "description": "Number id",
+            "example": "abc123def456"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Number",
+            "example": "example_number"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready",
+            "description": "null: a number the platform does not set up (your own phone system)"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Reason"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "organization_admin",
+                  "platform_operator"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who",
+            "description": "Who has to act"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "What is missing, in English",
+            "example": "Hello, how can you help me?"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number_id",
+          "number",
+          "ready"
+        ],
+        "title": "PhoneNumberReadiness"
+      },
       "PhoneNumberUpdate": {
         "properties": {
           "number": {
@@ -73544,6 +73696,72 @@
           "problems"
         ],
         "title": "PhoneNumbersAdded"
+      },
+      "PhoneReadiness": {
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "title": "Company Id",
+            "description": "Company id",
+            "example": "abc123def456"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "What stops every number: NO_NUMBER or OUTBOUND_OFF"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "organization_admin",
+                  "platform_operator"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who",
+            "description": "Who"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "numbers": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneNumberReadiness"
+            },
+            "type": "array",
+            "title": "Numbers",
+            "description": "Numbers",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "numbers"
+        ],
+        "title": "PhoneReadiness"
       },
       "PhoneRouting": {
         "properties": {
