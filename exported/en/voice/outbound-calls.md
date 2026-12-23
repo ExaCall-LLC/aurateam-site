@@ -28,7 +28,7 @@ POST /v1/voice/outbound-calls
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
 | `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
 | `expires_at` | Optional: how long the call may wait. See [A call that waits](#a-call-that-waits). |
-| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that failed without ringing lets go of the key, so you can retry with it. A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
+| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that `failed` without being answered lets go of the key, so you can retry with it, unless its [`rang`](#did-the-phone-ring) is `yes`, or its result is unknown (`unknown_if_dialled`). A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
 
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
@@ -91,6 +91,26 @@ Sometimes the phone network gives no clear answer (for example it takes too long
 A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call up: **the call may still be running**. Read the call again and cancel it again. A call of unknown result that you cancel is hung up as soon as the phone network names it, and if it is answered. Once the longest time such a call could last has passed, cancelling it answers 200 with the call.
 
 A call the phone network never reports as finished is closed automatically after the longest call time has passed, about an hour later.
+
+### Did the phone ring
+
+Every outbound call has `rang`: `yes`, `no` or `unknown`. The same value is in the call, in the list and in the events `call.failed`, `call.missed` and `call.ended`. `yes` and `no` are given only when we know it; we never read it from the text of a reason.
+
+| What happened | `rang` |
+|---|---|
+| Somebody or something answered, however the call ended: `completed`, `call was answered, but …`, `OUTBOUND_ANSWERED_AFTER_CANCEL` | `yes` |
+| The phone network reported that it was ringing, whatever came after (`busy`, `no_answer`, `failed`, `canceled`, `unknown_if_dialled`) | `yes` |
+| A waiting call that ended before it was dialled: `missed`, `canceled`, or `failed` with a refusal code | `no` |
+| `the call could not be placed`, `the call was never placed`, or the phone network refused it (`OUTBOUND_PROVIDER_REFUSED`) | `no` |
+| Our phone lines were all busy (`OUTBOUND_LINE_BUSY`): **the network's** line, before anything was dialled | `no` |
+| The person called is busy (`busy`), with no ringing reported: **their** line | `unknown` |
+| `no_answer`, `failed` with the network's text, `unknown_if_dialled`, or canceled after dialling, with no ringing reported | `unknown` |
+| A call that is not over yet, unless it was reported ringing or answered | `unknown` |
+| A call made before `rang` existed | `unknown` |
+
+A report that arrives late can turn `unknown` into `yes`. Other early signals from the network (such as early media, which can be an announcement) do not make it `yes`.
+
+**`rang` and your idempotency key.** A key is never let go when `rang` is `yes`: it stays held for good, and a new key is the way to call again. A call that rang is also never dialled again by itself: one that would have gone back to waiting ends as `failed` (reason `OUTBOUND_ALREADY_RANG`), or as `missed` if its time had already run out while it waited. An `unknown` call can still let go of its key (for example a `failed` with the network's text): to avoid ringing somebody twice, call again after `unknown` only if a second ring is acceptable.
 
 ## The daily cost limit
 

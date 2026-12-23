@@ -71170,6 +71170,18 @@
             "title": "Reason",
             "description": "Why the call ended without going out, or how it ended: a code or a sentence. More can be added"
           },
+          "rang": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ],
+            "title": "Rang",
+            "description": "Whether the phone rang: `yes` and `no` only where proven, else `unknown`. It can turn from `unknown` to `yes` when the phone network reports late",
+            "default": "unknown",
+            "example": "yes"
+          },
           "call_id": {
             "anyOf": [
               {
@@ -71507,6 +71519,7 @@
           "OUTBOUND_PBX_NOT_ALLOWED",
           "OUTBOUND_AGENT_DISABLED",
           "OUTBOUND_AGENT_MOVED",
+          "OUTBOUND_ALREADY_RANG",
           "AGENT_NOT_ACTIVE",
           "RESOURCE_NOT_FOUND",
           "OUTBOUND_RIGHTS_LOST",
