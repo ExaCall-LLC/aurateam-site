@@ -52,6 +52,30 @@ The answer keeps the organization fields at the top level of `data` and adds `on
 
 Errors: `409 SLUG_EXISTS`; `409 NO_FIRST_ADMIN` (this organization was made without one); `409 NO_PENDING_INVITATION`; `409 INVITATION_ACCEPTED`; `409 IDENTITY_UNAVAILABLE` (the sign-in service can't be reached: try again shortly).
 
+## Closing an organization
+
+`DELETE /admin/orgs/{id}` **closes** an organization. Nothing is deleted: usage records and the credit ledger are needed for the bill, and purging the data of a closed organization is not available yet.
+
+Closing is refused while something live still belongs to the organization: phone numbers, phone or SIP trunks, voice addresses that take calls, the platform's own sign-in, unfinished runs, workflow runs or calls (a browser call counts until it has reported or its credential has expired), active or paused subscriptions, enabled schedules or triggers, running sandboxes, charges not yet booked, or a credit balance that is not zero (positive or negative). The answer is `409 ORGANIZATION_NOT_EMPTY`; the message and `data.blockers` name each kind with its count, and nothing is changed. A balance is settled by a platform admin's own credit entry; closing never forfeits or refunds money.
+
+When it closes:
+
+- Nobody of the organization gets in: sign-in, API keys and people signed in through single sign-on are refused.
+- Its companies are suspended, so devices, pages and background work of those companies stop.
+- Its API keys are revoked for good, and so are developer node keys and devices that were enrolled with an API key. A device enrolled by signing in is only refused while the organization is closed.
+- Its sign-in links are retired.
+- Its slug gets a suffix, so that a new organization can use the old one.
+
+What goes on for a closed organization is the bill: data retention and usage reconciliation still cover it.
+
+`POST /admin/orgs/{id}/reopen` undoes it: the status it had before, the companies, the sign-in links and the slug come back (`data.slug_restored` is `false` when another organization has taken the slug meanwhile). **Revoked keys and devices stay revoked: make new keys and enrol the devices again.** A sign-in link whose sign-in organization was linked elsewhere meanwhile, or whose company was linked to another one, is not restored; `data.sign_in_links_skipped` names each. A schedule, trigger or voice address that was switched on while the organization was closing is switched off. A password sign-in token made before closing works again on reopening until it expires.
+
+A call that is admitted at the very instant of the close runs to its end, and its charge can leave a balance behind.
+
+A platform admin cannot make an API key for a closed organization (`409 ORGANIZATION_CLOSED`). Signed download links issued before the close cannot be taken back and work until they expire: 15 minutes for a file link unless a longer one was asked for (at most 24 hours), 5 minutes for a recording link, and 1 hour for the recording link sent with a `call.analyzed` event (these are settings; the event link can be set up to 7 days).
+
+Only a platform admin who may change platform settings can close or reopen, and both are recorded in the platform's audit events.
+
 ## Setting it up (once)
 
 The three sign-in service settings are platform settings of category `identity`, set in the admin portal's Settings or through the admin settings API (never environment variables). The token is always stored encrypted, whatever the write says, and is never shown again:
