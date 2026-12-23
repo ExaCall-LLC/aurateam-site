@@ -37,7 +37,7 @@ The platform default list is set by your platform operator. There is no org-leve
 - **Resolution.** Each backup is resolved like the agent's own model, using the same provider keys (including your own keys, see [Models and providers](models-and-providers.md)).
 - **Skipped entries.** An id that cannot be resolved, or that is the same model as the agent's own model, is skipped. The run is not failed because of it. Ids are not checked when you save the agent, so check spelling against `GET /v1/models`.
 - **Streaming.** If the primary model fails before it sends any text, the backup takes over cleanly. If it fails part-way through a streamed answer, the text already sent stays, and the backup starts its answer from the beginning. Your client may see both.
-- **Cost.** You never pay more than the price of the model you chose, and you may pay less when a cheaper backup answered. If a model served on your own key answered any call of the run, you are not charged for the run's model use.
+- **Cost.** You never pay more than the price of the model you chose, and you may pay less when a cheaper backup answered. If a model served on your own key answered any call of a run, or of a part of it that continued after an approval, you are not charged for the model use of that run or part.
 - **Visibility.** The response and the stream do not currently say that a backup answered.
 - **Voice.** Backup models also apply to the agent turns of voice calls.
 
