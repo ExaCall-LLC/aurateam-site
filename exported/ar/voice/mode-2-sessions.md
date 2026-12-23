@@ -53,7 +53,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions" \
 - `tools` (مخططات JSON) و`tool_names`.
 - `waiting`، و`conversation` (سياسة مؤقتات الصمت)، و`recording`، و`loudness`، و`style`.
 - `limits` (الحد الأقصى لمدة المكالمة بالثواني، ومهلة الخمول، والفاصل بين نقاط الحفظ، وغيرها).
-- `credentials`: إما `sdk_ephemeral` (سرّ قصير الأجل محمَّل مسبقًا بالجلسة، لمحرّكي `elevenlabs` و`openai_realtime`)، وإما `gateway_key` (تستخدم بوابتك مفتاحها الخاص لدى المزوّد، لمحرّكات `openai_live` و`cascade` و`turn`). ولا تُعاد أبدًا مفاتيح المزوّدين المخزّنة لدى مؤسستك.
+- `credentials`: إما `sdk_ephemeral` (سرّ قصير الأجل محمَّل مسبقًا بالجلسة، لمحرّكي `elevenlabs` و`openai_realtime`)، وإما `gateway_key` (تستخدم بوابتك مفتاحها الخاص لدى المزوّد، لمحرّكات `openai_live` و`cascade` و`turn`). ولا تُعاد أبدًا مفاتيح المزوّدين المخزّنة لدى مؤسستك. التعليمات المركبة وسر العميل لخادمك فقط، فلا تمررها إلى المتصفح.
 - `endpoints`: روابط الأدوات والأحداث والإنهاء.
 
 ## 2. الإجابة عن استدعاءات الأدوات

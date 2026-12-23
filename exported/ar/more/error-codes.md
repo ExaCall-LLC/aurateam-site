@@ -53,6 +53,7 @@
 | `CALLER_ID_OF_ANOTHER_COMPANY` | This would make a company show another company's number as caller ID ({named}). If it is your own number, write it with its country code | سيجعل هذا إحدى الشركات تُظهر رقم شركة أخرى معرّفًا للمتصل ({named}). إن كان رقمك أنت فاكتبه مع رمز الدولة |
 | `CALL_HAS_NO_CALLER_TURNS` | The call has no caller turns to replay | لا تحتوي المكالمة على أدوار للمتصل لإعادة تشغيلها |
 | `CALL_NOT_LIVE` | This call is not live (or is not one of this company's) | هذه المكالمة ليست جارية الآن (أو ليست من مكالمات هذه الشركة) |
+| `CALL_RULES_UNAVAILABLE` | The agent's rules could not be read, so the call did not start. Try again. | تعذّرت قراءة قواعد الوكيل، فلم تبدأ المكالمة. أعد المحاولة. |
 | `COMPANY_ALREADY_LINKED` | The company already has an active link under this provider | للشركة ارتباط نشط بالفعل لدى هذا المزوّد |
 | `COMPANY_DELETING` | The company is being deleted | الشركة قيد الحذف |
 | `COMPANY_HAS_MEMBERS` | The company has {count} local member(s) that linking removes for good: send remove_local_members: true to link anyway | في الشركة {count} من الأفراد المحليين الذين سيُحذفون نهائيًا عند الربط. أرسل remove_local_members: true لإتمام الربط |
