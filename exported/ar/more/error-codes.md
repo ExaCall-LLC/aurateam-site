@@ -64,6 +64,7 @@
 | `CONSENT_ALREADY_RECORDED` | Consent for this voice is already recorded | تم تسجيل الموافقة على هذا الصوت مسبقًا |
 | `CONVERSATIONAL_MODEL_UNRESOLVED` | Conversational workflow compiled without a resolved model; call resolve_conversational_llm() first. | جرى تصريف سير العمل الحواري دون نموذج محدَّد؛ استدعِ resolve_conversational_llm() أولًا. |
 | `CREDENTIAL_DECRYPT_FAILED` | Failed to decrypt API key | تعذّر فك تشفير مفتاح API |
+| `CREDIT_EXHAUSTED` | This organization's AuraTeam credit is being used by calls that are running now. Retry when they end, or top it up. | رصيد AuraTeam لهذه المؤسسة تستخدمه الآن مكالمات جارية. أعد المحاولة عند انتهائها، أو اشحن الرصيد. |
 | `CREDIT_EXHAUSTED` | This organization's AuraTeam credit is used up. Top it up, or use your own provider keys. | نفد رصيد AuraTeam لهذه المؤسسة. اشحنه، أو استخدم مفاتيح المزوّدين الخاصة بك. |
 | `CREDIT_UNAVAILABLE` | The credit balance could not be checked; retry shortly. | تعذّر التحقق من الرصيد؛ أعد المحاولة بعد قليل. |
 | `DECRYPTION_FAILED` | Failed to decrypt setting — encryption key may have changed | تعذّر فك تشفير الإعداد؛ ربما تغيّر مفتاح التشفير |
