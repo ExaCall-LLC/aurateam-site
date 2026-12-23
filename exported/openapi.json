@@ -73683,6 +73683,13 @@
             "description": "Is default outbound",
             "example": true
           },
+          "caller_id_exception": {
+            "type": "boolean",
+            "title": "Caller Id Exception",
+            "description": "The number still shows another company's number, by an exception recorded when that became refused. Moving or unassigning it ends the exception, and it can't be given back until its caller ID changes",
+            "default": false,
+            "example": true
+          },
           "destination_kind": {
             "type": "string",
             "title": "Destination Kind",
