@@ -691,6 +691,7 @@
 | `TELEPHONY_PROVIDER_UNSUPPORTED` | No telephony adapter '{key}' (setting voice.telephony_provider); available: {value} | لا يوجد محوّل اتصالات هاتفية '{key}' (الإعداد voice.telephony_provider). المتاح: {value} |
 | `TELEPHONY_PROVIDER_UNSUPPORTED` | The telephony provider '{key}' has no SIP trunk support (available: {value}) | مزوّد الاتصالات الهاتفية '{key}' لا يدعم خطوط SIP trunk (المتاح: {value}) |
 | `TELEPHONY_STREAM_URL_NOT_CONFIGURED` | Calls can't be connected: set voice.telephony_stream_base_url to AuraTeam's public wss:// address | تعذّر ربط المكالمات: اضبط voice.telephony_stream_base_url على عنوان AuraTeam العام wss:// |
+| `TEMPORARILY_UNAVAILABLE` | This could not be loaded just now. Please try again in a moment. | تعذّر التحميل الآن. أعد المحاولة بعد لحظات. |
 | `TEST_RUN_FINISHED` | The run is already {status} | حالة التشغيل بالفعل {status} |
 | `TEST_SCENARIO_LIMIT` | An agent may have at most {value} test scenarios | يُسمح للوكيل بما لا يزيد على {value} من سيناريوهات الاختبار |
 | `TEST_TEMPLATE_INVALID` | The template does not fit the scenario schema: {exc} | القالب لا يطابق مخطط السيناريو: {exc} |

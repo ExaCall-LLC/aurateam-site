@@ -188,6 +188,10 @@ workspace. Anyone else gets `404`. API keys need `runs:write`.
 A pause survives restarts and deploys. The answer is applied once: a second answer, or two sent at the same time,
 gets `409 RUN_NOT_PAUSED` for all but the first.
 
+If an answer was taken but the run could not start continuing (the database was away), no tool ran and the approval
+waits again. When that cannot be done at once, the run stays `continuing` with a "try again" answer, and after
+`approvals.unstarted_reopen_minutes` (5 by default) it is `paused` again: answer it anew.
+
 Every call of a pause is also stored as a request (`GET /v1/requests` lists it with the same id, and
 `GET /v1/requests/{request_id}` reads it in any status). It is `answered`
 when you answer it, `expired` when the pause expires or is superseded, and `cancelled` when the run ends without it.
@@ -247,6 +251,7 @@ pause cannot be answered through `/approvals` (`409 RUN_NOT_CONTINUABLE`) and ex
 | Code | Meaning |
 |---|---|
 | `409 RUN_NOT_PAUSED` | Already answered or decided. Reload the run. |
+| `503 TEMPORARILY_UNAVAILABLE` | The paused run could not be loaded just now. The approval stays open: send the same answer again. |
 | `409 REQUEST_NOT_OPEN` | The request was already answered, expired or cancelled; or `/approvals` got a different decision for a call already answered through `/v1/requests`. |
 | `403 ANSWERER_NOT_ALLOWED` | Only a person or an application answers an agent's request. |
 | `409 APPROVAL_EXPIRED` | The pause expired or was superseded; `GET …/approvals` shows `expired_reason`. |

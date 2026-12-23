@@ -335,6 +335,10 @@ Some failures end the run at once, whatever `max_retries` and `skip_on_failure` 
 | `approval_required` | The agent of a step called a tool that needs a person's approval. Approvals inside workflow steps are not supported yet: the tool did not run, and the step is not completed. Use a step with `requires_confirmation` before it instead. |
 | `router_choice_changed` | A resumed run's router took a branch that the workflow no longer has. |
 
+A step that cannot load its stored conversation just now is never skipped, whatever `skip_on_failure` and
+`on_error` say. A background run waits and tries again. A streamed run fails with "This could not be loaded just now.
+Please try again in a moment."; the steps before it did run, so check what they did before you run it again.
+
 A router (its choice made by an agent, a condition or a webhook) is resumed on the branch it chose the first time.
 
 **Team steps may repeat.** The members of a team step are not covered by the protection above yet. `max_retries`
