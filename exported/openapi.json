@@ -29893,7 +29893,7 @@
           "realtime"
         ],
         "summary": "Create Stream Ticket",
-        "description": "Mint a single-use ticket (valid ``voice.stream_ticket_ttl_seconds``, 60 s by default) for one\nconnection to ``/v1/agents/{agent_id}/voice/stream?ticket=...``.\n\nFor phone gateways that cannot send an ``Authorization`` header: the call-control webhook mints\none ticket per call. ``X-AuraTeam-End-User`` on this request (or ``end_user`` in the body) is carried onto\nthe call. The optional body names the call (``call_id``, ``from``, ``to``, ``direction``, ``variables``): the\nstream uses it when the start message lacks it.\n\n``version`` (a published version's number, or ``draft``) runs the whole call on it instead of ``live``, for\nbrowser calls only (not with ``from``, ``to`` or ``direction``); it needs ``agents:test``. The answer then repeats\n``version``: a server that does not answer it did not take it.",
+        "description": "Mint a single-use ticket (valid ``voice.stream_ticket_ttl_seconds``, 60 s by default) for one\nconnection to ``/v1/agents/{agent_id}/voice/stream?ticket=...``.\n\nFor phone gateways that cannot send an ``Authorization`` header: the call-control webhook mints\none ticket per call. ``X-AuraTeam-End-User`` on this request (or ``end_user`` in the body) is carried onto\nthe call. The optional body names the call (``call_id``, ``from``, ``to``, ``direction``, ``variables``): the\nstream keeps ``call_id``, ``from`` and ``to`` whatever the start message says (it only fills what the ticket does\nnot name), and uses the rest when the start message lacks it.\n\n``version`` (a published version's number, or ``draft``) runs the whole call on it instead of ``live``, for\nbrowser calls only (not with ``from``, ``to`` or ``direction``); it needs ``agents:test``. The answer then repeats\n``version``: a server that does not answer it did not take it.",
         "operationId": "agents_voice_tickets_create",
         "security": [
           {
@@ -30168,7 +30168,7 @@
           "realtime"
         ],
         "summary": "Voice Tool Mcp",
-        "description": "Run one of the agent's MCP tools for a browser realtime call (the session lists them as ``mcp_*`` tools).\n\nThe call's context (the server-side session id as ``call_id``, a keyed hash of the authenticated end user or\nuser, the agent's company) is passed to the tool. Tools that may change data are offered and run only when the\nattachment itself allows them for voice (``voice_policy`` allow, or the tool named with mode none), at most\n``voice.mcp_write_max_per_window`` per person and agent per window (a ``session_id`` is required for a write); one\ncall is bounded by ``voice.mcp_tool_timeout_seconds`` and ``output`` is cut at\n``voice.mcp_result_max_chars``. A failed tool returns\n``voice.tool_failure_message`` (``ok`` false), never an error status: the call must go on.",
+        "description": "Run one of the agent's MCP tools for a browser realtime call (the session lists them as ``mcp_*`` tools).\n\nThe call's context (the server-side session id as ``call_id`` while a call is going on in it, a keyed hash of\nthe end user or else the signed-in person, none for an\norganization key, and the agent's company) is passed to the tool. Tools that may change data are\noffered and run only when the attachment itself allows them for voice (``voice_policy`` allow, or the tool named\nwith mode none), at most ``voice.mcp_write_max_per_window`` per person and agent per window (a ``session_id`` is\nrequired for a write); one call is bounded by ``voice.mcp_tool_timeout_seconds`` and ``output`` is cut at\n``voice.mcp_result_max_chars``. A failed tool returns ``voice.tool_failure_message`` (``ok`` false), never an\nerror status: the call must go on.",
         "operationId": "agents_voice_tools_mcp_tool_run",
         "security": [
           {
@@ -86994,7 +86994,7 @@
         },
         "type": "object",
         "title": "StreamTicketRequest",
-        "description": "The call this ticket is for (all optional): the stream uses it when the start message lacks it."
+        "description": "The call this ticket is for (all optional). ``call_id``, ``from`` and ``to`` stay whatever the start message\nsays; ``direction`` and ``variables`` are used when the start message lacks them."
       },
       "StyleCreate": {
         "properties": {
