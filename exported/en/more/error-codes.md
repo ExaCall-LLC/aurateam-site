@@ -314,6 +314,7 @@ This page is generated from the code; it is not edited by hand.
 | `MODEL_NOT_FOUND` | Model '{model_id}' is not available. A platform admin must register it via POST /admin/providers/{id}/models and set is_exposed=true, and the provider must be active. | النموذج '{model_id}' غير متاح. يجب على مشرف المنصّة تسجيله عبر POST /admin/providers/{id}/models وضبط is_exposed=true، ويجب أن يكون المزوّد نشطًا. |
 | `MODEL_NOT_FOUND` | Model '{model_id}' is not available. This organization uses its own provider keys: name the provider as '<provider type>/<model id>' (e.g. 'anthropic/claude-sonnet-4-6'). | النموذج '{model_id}' غير متاح. تستخدم هذه المؤسسة مفاتيح المزوّدين الخاصة بها: اذكر المزوّد بالصيغة '<provider type>/<model id>' (مثل 'anthropic/claude-sonnet-4-6'). |
 | `MODEL_PRICE_REQUIRED` | Model '{model_id}' has no price, so it cannot be switched on for customers. Set a price above 0, or set pricing.free to true to give it away on purpose. | لا يوجد سعر للنموذج '{model_id}'، لذا لا يمكن تفعيله للعملاء. حدّد سعرًا أكبر من 0، أو اضبط pricing.free على true لإتاحته مجانًا عن قصد. |
+| `MODEL_TEMPORARILY_UNAVAILABLE` | This model is not available at the moment. Choose another model or try again later. | هذا النموذج غير متاح حاليًا. اختر نموذجًا آخر أو أعد المحاولة لاحقًا. |
 | `NODE_KEY_REQUIRED` | This endpoint takes a node key (atn_…), not a user token or API key | تستقبل نقطة النهاية هذه مفتاح عقدة (atn_…) وليس رمز مستخدم أو مفتاح API |
 | `NODE_OFFLINE` | Your device is not connected | جهازك غير متصل |
 | `NODE_OWNER_MUST_BE_PERSON` | A developer node acts as a person: sign in to create one | تعمل عقدة المطوّر بصفة شخص: سجّل الدخول لإنشائها |
@@ -452,6 +453,7 @@ This page is generated from the code; it is not edited by hand.
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live could not be reached ({__name__}). | تعذّر الوصول إلى GPT-Live ({__name__}). |
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live rejected the session ({status_code}): {detail} | رفض GPT-Live الجلسة ({status_code}): {detail} |
 | `REALTIME_UPSTREAM_ERROR` | GPT-Live returned no session id or SDP answer. | لم يُرجع GPT-Live معرّف جلسة ولا إجابة SDP. |
+| `REALTIME_UPSTREAM_ERROR` | {label} rejected the session ({status}). Try again later. | رفض {label} الجلسة ({status}). أعد المحاولة لاحقًا. |
 | `REALTIME_UPSTREAM_ERROR` | {provider} could not be reached ({__name__}). | تعذّر الوصول إلى {provider} ({__name__}). |
 | `REALTIME_UPSTREAM_ERROR` | {provider} rejected the session ({status_code}): {detail} | رفض {provider} الجلسة ({status_code}): {detail} |
 | `RECORDING_EXPIRED` | The recording was deleted when its retention ended | حُذف التسجيل عند انتهاء مدة الاحتفاظ به |
