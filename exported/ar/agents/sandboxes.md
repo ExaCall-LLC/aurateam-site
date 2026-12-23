@@ -38,6 +38,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/sandbox" \
 ## إدارة البيئات المعزولة مباشرة
 
 - `POST /v1/sandboxes` ينشئ بيئة معزولة (`workspace_id` إلزامي، والحقول `template` و`agent_id` و`resources` و`timeout_minutes` اختيارية).
+- للوكيل ذي البيئة المعزولة الدائمة بيئة واحدة في كل مساحة عمل. طلب `POST /v1/sandboxes` الذي يسمّي ذلك الوكيل ولديه بيئة (قيد التشغيل أو جاهزة) يعيد `409 AGENT_SANDBOX_EXISTS` مع معرّفها: استخدمها، أو احذفها أولاً.
 - `GET /v1/sandboxes?workspace_id=…` يعرضها (مع التصفية بـ `status` و`template` و`agent_id` و`session_id`).
 - `GET /v1/sandboxes/{sandbox_id}` يعرض الحالة والخدمات الجاهزة (`shell` و`vscode` و`vnc`).
 - `DELETE /v1/sandboxes/{sandbox_id}` يزيلها.
