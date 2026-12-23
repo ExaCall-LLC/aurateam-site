@@ -53,7 +53,7 @@ The response (`201`) contains everything your gateway needs:
 - `tools` (JSON schemas) and `tool_names`
 - `waiting`, `conversation` (silence-timer policy), `recording`, `loudness`, `style`
 - `limits` (max call seconds, idle timeout, checkpoint interval, …)
-- `credentials`: either `sdk_ephemeral` (a short-lived secret with the session preloaded, for `elevenlabs` and `openai_realtime`) or `gateway_key` (your gateway uses its own vendor key, for `openai_live`, `cascade`, `turn`). Your org's stored provider keys are never returned.
+- `credentials`: either `sdk_ephemeral` (a short-lived secret with the session preloaded, for `elevenlabs` and `openai_realtime`) or `gateway_key` (your gateway uses its own vendor key, for `openai_live`, `cascade`, `turn`). Your org's stored provider keys are never returned. The composed instructions and the client secret are for your server: do not pass them to a browser.
 - `endpoints`: the tool, event and complete URLs
 
 ## 2. Answer tool calls

@@ -28,6 +28,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/blueprints/$BLUEPRINT_ID/instantiate" \
 
 القواعد سياسات يجب أن يلتزم بها وكلاؤك، مثل: "لا تَعِد باسترداد المبلغ قبل التحقق من الطلب". وتُضاف إلى سياق الوكيل تلقائيًا، بدءًا بالقاعدة ذات قيمة `priority` الأعلى.
 
+وتنطبق في المحادثة النصية وفي [المكالمات الصوتية](../voice/overview.md#قواعد-العمل-في-المكالمات)، والقاعدة المعدّلة تسري من التشغيل أو المكالمة التالية.
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
@@ -36,7 +38,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
 
 - لا ترسل `workspace_id` إذا أردت قاعدة على مستوى المؤسسة.
 - ينشئ `PATCH /v1/rules/{rule_id}` نسخة جديدة (`body`، `scope`، `effective_to`، `priority`)، ولا يمكن تغيير العنوان. ويعرض `GET /v1/rules/{rule_id}/versions` السجل.
-- لا يُضاف إلى كل تشغيل إلا عدد صغير وثابت من القواعد، لذا اجعل قواعدك قصيرة، واستخدم `priority` لأهمها.
+- تُضاف كل قاعدة تنطبق، والإلزامية أولًا، ما لم يُضبط حد للحجم، لذا اجعل قواعدك قصيرة، واستخدم `priority` لأهمها.
 
 ## صندوق المهام
 

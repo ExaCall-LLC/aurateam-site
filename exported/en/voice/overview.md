@@ -51,6 +51,17 @@ For browser apps there are also direct browser sessions and the turn-based endpo
 - [Speaking styles](speaking-styles.md) and [custom voices](custom-voices.md) control how it sounds.
 - At the end, a [call record](../calls/calls-api.md) is stored with transcript, [cost](../calls/call-cost.md), [recording and analysis](recordings-and-analysis.md), and [webhooks](../calls/webhooks.md) fire.
 
+## Business rules on calls
+
+The agent's [rules](../more/blueprints-rules-inbox.md#rules) apply on calls as they do in chat: the same rules in the same order, in the voice model's instructions on every engine and on every kind of call (browser, phone in and out, your own gateway). They are read when the call starts, so a rule you change applies from the next call.
+
+- The voice model takes a limited amount of text. Past the platform's limit, rules are left out whole in the same way as under chat's own limit (lowest priority first; a rule replaced by one that is left out applies again); mandatory rules are always given.
+- If a voice engine refuses the instructions of a call that has rules (OpenAI Realtime), the call ends with `CALL_RULES_UNAVAILABLE`. If the caller has heard none of the agent's audio it costs nothing; otherwise the time until then is charged like any call that breaks off.
+- **Where rules apply.** On every call whose connection to the voice model is held by a server: phone calls in and out, your own voice gateway, the voice stream (including a browser your server bridges to it), turn-based and Pipeline calls.
+- **Where the voice itself does not get them, for now.** Browser calls on OpenAI Realtime, Eleven Realtime (with a client secret from `POST /v1/agents/{agent_id}/realtime/session`) and GPT-Live (WebRTC): the voice model is not told the rules, because the browser can read what the model was told. With GPT-Live the agent behind the voice applies them in its answers. For the same reason a person on such a call can read your agent's voice instructions, so put nothing confidential in them. On the two Realtime engines too, a question the model passes to your agent is answered with the agent's rules.
+- If the rules cannot be read (after one quick second try), the call does not start. An outgoing phone call is not dialled (the request answers `OUTBOUND_UNAVAILABLE`; a waiting call is tried again later). Otherwise (`CALL_RULES_UNAVAILABLE`; a phone or gateway stream gets the `error` event and close code 4422), nothing is charged and the platform operator is alerted. Chat behaves the same way: the agent does not answer without its rules. Pipeline calls start, and each turn fails or succeeds as a chat message does.
+- The call's record says how many rules were given and their size (`rules`), never their text. Pipeline calls have no such entry (your agent answers each turn and gets its rules as in chat), nor do turn-based calls from the browser, which read the rules at each turn, nor browser calls whose voice is not told the rules.
+
 ## Who may place calls
 
 - The agent must belong to your org; a workspace key can use only its workspace's agents.

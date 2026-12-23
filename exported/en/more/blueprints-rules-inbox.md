@@ -28,6 +28,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/blueprints/$BLUEPRINT_ID/instantiate" \
 
 Rules are policies your agents must follow, such as "Never promise a refund before checking the order". They are added to the agent's context automatically, highest `priority` first.
 
+They apply in chat and on [voice calls](../voice/overview.md#business-rules-on-calls); a changed rule applies from the next run or call.
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
@@ -36,7 +38,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
 
 - Leave out `workspace_id` for an org-wide rule.
 - `PATCH /v1/rules/{rule_id}` creates a new version (`body`, `scope`, `effective_to`, `priority`); the title cannot change. `GET /v1/rules/{rule_id}/versions` shows the history.
-- Only a small, fixed number of rules is added to each run, so keep rules short and use `priority` for the most important ones.
+- Every rule that applies is added, mandatory ones first, unless a size limit is set, so keep rules short and use `priority` for the most important ones.
 
 ## Inbox
 
