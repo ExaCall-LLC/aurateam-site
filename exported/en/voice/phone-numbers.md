@@ -113,9 +113,11 @@ A company with no assigned number keeps the earlier behaviour (its registered ca
 
 **A number must be routed, and allotted when the route is shared.** On a route several tenants share, the platform allots a number to your organization before it can be a caller ID (otherwise 422 `NUMBER_NOT_ALLOTTED`: ask support; a route that only your tenant uses needs no allotment). On a shared route the caller ID that is actually sent must be allotted too, so a caller ID override on a number or trunk must itself be one of your allotted numbers. A `pbx` trunk can only call out through a route marked private to your organization (otherwise 422 `OUTBOUND_PBX_NOT_ALLOWED`), and the trunk needs a route to the phone network (otherwise 503 `OUTBOUND_NOT_AVAILABLE`: ask support). A trunk with no route never sends calls through anyone else's connection. A caller ID longer than 32 characters is refused (`OUTBOUND_CALLER_ID_TOO_LONG`).
 
-**Caller ID.** The call shows **the number it leaves from**, written the way the trunk wants it (`destination_format`: `no_plus` sends it without `+`, `plus` with `+`, `national` with `0` in place of the country code). A trunk's `caller_id` is never applied to every number: it is only an optional override for a trunk that needs one (for example a private phone system), and a number's own `caller_id` wins over it. Carriers that check the caller ID would otherwise reject the call.
+**Caller ID.** The call shows **the number it leaves from**, written the way the trunk wants it on your own phone system (`destination_format`: `no_plus` sends it without `+`, `plus` with `+`, `national` with `0` in place of the country code). A trunk's `caller_id` is never applied to every number: it is only an optional override for a trunk that needs one (for example a private phone system), and a number's own `caller_id` wins over it. Carriers that check the caller ID would otherwise reject the call.
 
-**Destination.** The dialled number is written with the trunk's `destination_format` and `destination_prefix`. On a `network` trunk the country, calling-hours and do-not-call guards apply; on a `pbx` trunk the destination may hold only digits, `+`, `*` and `#` (up to 40), is sent as written, and those three guards do not apply. Credit, limits, call records and the keypad apply to both.
+**On the platform's shared carriers** `destination_format`, `destination_prefix` and `national_code` cannot be set or changed (422); a prefix can be removed. A trunk keeps the style it already has, unless the platform has its own for that carrier. These fields are yours to set on your own phone system or carrier.
+
+**Destination.** On your own phone system or carrier the dialled number is written with the trunk's `destination_format` and `destination_prefix`. On a `network` trunk the country, calling-hours and do-not-call guards apply; on a `pbx` trunk the destination may hold only digits, `+`, `*` and `#` (up to 40), is sent as written, and those three guards do not apply. Credit, limits, call records and the keypad apply to both.
 
 Choose the default outbound number:
 
@@ -126,6 +128,27 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-
 ```
 
 It must be one of that company's own enabled numbers (404 otherwise); `null` clears it.
+
+### Is calling out ready?
+
+When the platform allots you a number and names your company, the number is put on a trunk called `Platform numbers`, assigned to the company and, if the company has none, made its default outbound number. The connection to the carrier is then set up by itself, normally within a minute. There is nothing else to configure; the agent that calls still needs outbound calls switched on.
+
+```bash
+curl https://api.aurateam.ai/v1/voice/phone-readiness -H "Authorization: Bearer $AURATEAM_KEY"
+```
+
+The answer lists the company's numbers with `ready`, and for what is missing a `reason`, a `message` and `who` has to act (`organization_admin` or `platform_operator`):
+
+| `reason` | Meaning | Who |
+|---|---|---|
+| `NO_NUMBER` | The company has no number | platform operator |
+| `OUTBOUND_OFF` | Outbound calls are off on the platform | platform operator |
+| `NUMBER_OFF`, `TRUNK_OFF` | The number or its trunk is switched off | organization administrator |
+| `NO_ROUTE`, `NOT_ALLOTTED` | The number has no way out, or is not allotted for calling out | platform operator |
+| `NOT_SET_UP_YET` | The connection is being set up | happens by itself |
+| `SETUP_FAILED` | Setting it up failed; the operator is alerted | platform operator |
+
+`ready: null` is a number whose connection you manage yourself (your own phone system). If the platform takes a number back, calls from it stop at once.
 
 ## Receiving calls on a number
 

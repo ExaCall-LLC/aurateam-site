@@ -10,7 +10,7 @@ A voice agent can transfer a phone call to a person or team, take a message for 
 |---|---|
 | `use_company_targets`, `company_target_names` | Also offer the company's named targets (see below), all or only those names. |
 | `enabled` | `true` to offer `transfer_call`. |
-| `targets` | The people or teams the agent may transfer to (names in any language, e.g. Arabic: letters, digits, spaces, `_ . -`; up to 64 characters; `number` is reserved): `[{name, kind, destination, description, when, mode?, hours?}]`. `kind`: `extension`, `number`, `queue` or `sip`. The agent picks a target **by its name** and never sees anything else. |
+| `targets` | The people or teams the agent may transfer to (names in any language, e.g. Arabic: letters, digits, spaces, `_ . -`; up to 64 characters; `number` is reserved): `[{name, kind, destination, description, when, mode?, hours?}]`. `kind`: `extension`, `number`, `queue` or `sip`. The agent picks a target **by its name** and never sees anything else. Write a `number` destination with its country code, for example `+966501234567`; a Saudi 920 number as `+966920012345`. |
 | `allow_numbers` | Let the agent dial a number the caller gives. Needs `number_prefixes`. |
 | `number_prefixes` | The only prefixes such a number may start with, for example `["+96611"]`. `00` is read as `+`; spaces and dashes are ignored. Keep them narrow: a broad prefix such as `+1` also allows that country's premium-rate numbers. |
 | `hours` | Business hours for the agent (or per target): `{"timezone": "Asia/Riyadh", "sun": [["09:00", "17:00"]], ...}`. A day not listed is closed. |
