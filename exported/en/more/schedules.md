@@ -91,8 +91,11 @@ sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule 
   now.
 - **Deleting a project does the same for the project's own keys.**
 - **Revoking an API key stops what acts for it.** Its schedules, triggers and subscriptions are switched off, with the
-  reason in `last_error`, and an `automation.stopped` event is sent for each. A key that only expires, or that goes
-  because its person was removed, stops nothing.
+  reason in `last_error`, and an `automation.stopped` event is sent for each. Its runs that are queued and have not
+  started are cancelled too ([what a revoke cancels](../getting-started/authentication.md)). A key that only expires,
+  or that goes because its person was removed, stops nothing.
+- **A run is judged by the key it was started with**, also when somebody else edits the schedule or trigger while the
+  run is going.
 - Nothing starts while the company is suspended. A fire whose target is gone or no longer in the workspace is skipped
   (`last_status: "skipped"`, reason in `last_error`).
 - A repeating schedule's due time that is found more than 10 minutes late (for example after an outage) is not run late: it is recorded as

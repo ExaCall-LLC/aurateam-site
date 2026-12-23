@@ -96,6 +96,12 @@ curl -X POST "$AURATEAM_BASE_URL/v1/api-keys" \
 The response contains the full key in `data.key`. **It is shown only once.** Store it in your secret manager. Later reads return only `key_prefix`.
 
 - `GET /v1/api-keys` lists keys. `DELETE /v1/api-keys/{key_id}` revokes one at once.
+- A revoke also cancels the runs that act for the key and **have not started**: the key's own runs, the queued runs of
+  the schedules, triggers and subscriptions made with it, and delegated tasks. Each is cancelled with the reason
+  `the API key it acts for was revoked` and sends `run.cancelled` with that `reason` (a workflow run shows the reason in its `error`). A
+  run that has started goes on to its end, also while it retries or waits for an approval. Deleting a project does the
+  same for the project's keys. A key that expires, that `aurateam login` replaces, or that goes because its person was
+  removed cancels nothing.
 - You cannot create a key with a higher role than your own.
 - A workspace key can only create keys for its own workspace, and a company key for its own company.
 - API keys and personal access tokens made for sign-in (`qak_…`) are not accepted: `401 CREDENTIAL_TYPE_NOT_ACCEPTED`.
