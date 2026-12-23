@@ -40,6 +40,7 @@ An [alias](versions.md) other than `live`, such as `staging`, is real use. It sh
 ## Manage sandboxes directly
 
 - `POST /v1/sandboxes` creates one (`workspace_id` required; optional `template`, `agent_id`, `resources`, `timeout_minutes`).
+- An agent with a persistent sandbox has one per workspace. `POST /v1/sandboxes` naming that agent while it has one (starting or up) answers `409 AGENT_SANDBOX_EXISTS` with its id: use that one, or delete it first.
 - `GET /v1/sandboxes?workspace_id=…` lists them (filter by `status`, `template`, `agent_id`, `session_id`).
 - `GET /v1/sandboxes/{sandbox_id}` shows status and which services (`shell`, `vscode`, `vnc`) are ready.
 - `DELETE /v1/sandboxes/{sandbox_id}` destroys it.
