@@ -43,7 +43,7 @@ An event keeps the time it happened (`timestamp`), even when it reaches you late
 
 - **Webhooks** are delivered late too. Compare `timestamp` with your clock if timing matters.
 - **Subscriptions** (also those of the SDK and coding agents) start no run and run no operation for an event that
-  AuraTeam handed on more than one hour after it happened. The subscription stays active, and its last error says
+  AuraTeam handed on, or began to work on, more than one hour after it happened. The subscription stays active, and its last error says
   `missed` with the time. A platform administrator can change the limit (`events.max_start_lateness_seconds`;
   `0` = no limit). A start that waits because of a rate limit is not affected: it starts late.
 - A run's end event (`run.completed`, `run.failed`, `run.cancelled`) that could not be stored is added within about an
