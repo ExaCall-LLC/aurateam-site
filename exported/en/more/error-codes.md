@@ -326,6 +326,8 @@ This page is generated from the code; it is not edited by hand.
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
+| `NUMBER_OF_ANOTHER_COMPANY` | This number is already in use. If yours is a different number, write it with its country code | هذا الرقم مستخدم بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
+| `NUMBER_OF_ANOTHER_COMPANY` | This number is already with {names}. If yours is a different number, write it with its country code | هذا الرقم لدى {names} بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
