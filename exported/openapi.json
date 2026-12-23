@@ -68554,7 +68554,7 @@
               }
             ],
             "title": "Cut Off",
-            "description": "Set on a turn whose client left before the answer ended: the content is what was produced"
+            "description": "Set on a turn whose answer was not finished (the client left, or the model stopped): the content is what was produced"
           },
           "tool_calls": {
             "anyOf": [
