@@ -45,6 +45,7 @@ On `GET /v1/voice/calls/{call_id}`:
 - **Pipeline:** speech-to-text per minute and text-to-speech per 1,000 characters.
 - **Agent and analysis:** the model prices from the [model catalog](../agents/models-and-providers.md).
 - **Mode 2 and browser calls:** send the engine's token usage (the `usage` of each `response.done`) in `/complete` (`usage.<engine>.responses`) or in the browser call record (`POST /v1/agents/{id}/voice/calls`, `usage.responses`) so token cost can be priced; without it, only the per-minute price applies.
+- **OpenAI browser calls on AuraTeam's key must report `usage`**, also when the call drops or the tab closes. A record without readable usage is marked (`usage_missing`). If the platform has set an estimated price per minute, the call is charged by it (also marked `usage_estimated`), only for the time between the first and last turn or tool call AuraTeam saw in it; a call with none is not charged. The platform may also mark a call whose reported usage is very low for its length (`usage_low`); this changes no charge. Count them with `GET /v1/voice/calls?usage_mark=usage_missing` (`pagination.total`). Calls on your own key are not affected.
 
 Prices are set by your platform operator. There is no setting to fix your own cost per minute; `per_minute` is measured per call.
 

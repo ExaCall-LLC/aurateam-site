@@ -19,6 +19,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls?agent_id=$AGENT_ID&started_from=2026-11-
 | `frustration` | `low`, `moderate`, `high` |
 | `success` | `true`, `false`, `unknown` |
 | `delegate_output`, `dialect`, `style_id` | Voice settings used. |
+| `usage_mark` | `usage_missing`, `usage_estimated`, `usage_low`: OpenAI browser calls marked for their token usage ([Call cost](call-cost.md)). |
 | `page`, `limit`, `order` | `limit` up to 100 by default; newest first. |
 
 The sentiment, frustration and success filters match only calls whose analysis completed. A workspace key sees only its workspace's calls.

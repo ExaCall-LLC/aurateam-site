@@ -19,6 +19,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls?agent_id=$AGENT_ID&started_from=2026-11-
 - `frustration`: إحدى القيم `low` أو `moderate` أو `high`.
 - `success`: إحدى القيم `true` أو `false` أو `unknown`.
 - `delegate_output` و`dialect` و`style_id`: إعدادات الصوت التي استُخدمت في المكالمة.
+- `usage_mark`: إحدى القيم `usage_missing` أو `usage_estimated` أو `usage_low`: مكالمات المتصفح على OpenAI المعلَّمة بشأن استهلاك الرموز ([تكلفة المكالمة](call-cost.md)).
 - `page` و`limit` و`order`: يصل `limit` إلى 100 افتراضيًا، وتأتي الأحدث أولًا.
 
 لا تطابق عوامل تصفية المشاعر والإحباط والنجاح إلا المكالمات التي اكتمل تحليلها. ومفتاح مساحة العمل لا يرى إلا مكالمات مساحته.

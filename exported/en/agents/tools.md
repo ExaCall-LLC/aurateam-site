@@ -99,4 +99,5 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tools" \
 
 - If an attached tool cannot be loaded, the run fails with `TOOL_LOAD_FAILED`; the agent never runs silently without it.
 - `config.settings.tool_call_limit` caps tool calls per run (default 25).
+- An agent with many connected-app (MCP) tools can load them on demand: set `config.settings.tool_definitions_budget_chars`. When its tool definitions are larger than that many characters, the agent sees which apps are connected, looks up their tool names and loads the ones it needs before calling them. `0` sends every definition every time; leave it empty to use the platform's value (off unless your operator set one). The first use of a tool can take two more model requests (look up, then load), so on a phone call the caller waits longer for that answer. Each of them counts as a tool call against `tool_call_limit`.
 - By default tools may reach only public internet addresses. Your platform operator controls this.
