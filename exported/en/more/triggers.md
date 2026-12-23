@@ -102,6 +102,23 @@ def send_trigger(base_url: str, trigger_id: str, secret: str, payload: dict) -> 
 A good request answers `202` with `{trigger_id, run_id, status: "queued"}`. A `run.queued` and a `trigger.received`
 event are sent.
 
+## A trigger that makes a phone call
+
+`target` may be `{"type": "call", …}` as for [schedules](schedules.md#schedule-a-phone-call). A signed request then
+stores one call and answers `202` with `outbound_call_id` (`run_id` is empty).
+
+- `to` may be exactly `{{body.<field>}}`: **the sender of the request then chooses whom you call**, so guard the
+  trigger's secret. The number goes through the same rules as any call (countries, calling hours, do-not-call, your
+  limits) and never through a private phone system. A fixed number stays fixed.
+- A variable's text may use `{{body.<field>}}`; instructions never do. These values are text from outside.
+- While this trigger's call to a number is open, another request for that number gets `409 OUTBOUND_CALL_ALREADY_OPEN`
+  with the open call's id in `data.outbound_call_id`. Nothing is stored, so the same request may be sent again later.
+- When the request chose the number and it may not be called (the do-not-call list, a destination that is not allowed),
+  the answer is the same `422 OUTBOUND_DESTINATION_REFUSED` for every such reason. The true one is in the trigger's
+  `last_error`.
+- Switching off, deleting or changing the `target` of a trigger cancels its waiting calls, as for a schedule.
+- Any other refusal answers with its own code and is kept in the trigger's `last_error`.
+
 ## Where the answers appear
 
 Each request is a run and a conversation of its own. The conversation belongs to the trigger, not to a person, so it

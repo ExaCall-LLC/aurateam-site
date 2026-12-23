@@ -104,6 +104,30 @@ For a workflow target the fire starts a workflow run instead; `schedule.fired` t
 starts is reached, the fire is `refused`. See
 [Start it automatically](workflows.md#start-it-automatically).
 
+## Schedule a phone call
+
+`target` may be a phone call: `{"type": "call", "agent_id": …, "to": "+9665…"}`, with the same `caller_id`, `variables`
+and `instructions` as [starting a call](../voice/outbound-calls.md), and `wait_up_to_minutes`. It takes no
+`input_template`. You need the right to start calls (an API key: `voice:write`); what can never work is refused when you
+save it (`422 AUTOMATION_CALL_REFUSED`, every problem at once). `secret__` variables are not kept on a schedule.
+
+A due time stores one call, which is dialled when it may be (calling hours, your limits); after `wait_up_to_minutes`
+(a day unless you say, a platform setting) it is `missed`. The call is the schedule's own: nobody's profile or memory is
+loaded. `schedule.fired` and the answer of run now carry `outbound_call_id`; `GET /v1/voice/outbound-calls?source_id=…`
+lists a schedule's calls.
+
+- While a call of this schedule to the same number is still waiting, ringing or running, the next due time makes no call
+  and says so: `last_status: "refused"` with `OUTBOUND_CALL_ALREADY_OPEN`, and `schedule.missed` with `outcome: "refused"`.
+- Deleting or switching off the schedule, or changing its time or anything in its `target` (number, agent, variables,
+  instructions, caller ID, waiting time), cancels its waiting calls, and the answer says how many (`canceled_calls`). A
+  call already dialled goes on. One being placed at that moment rings, or ends `canceled`. A canceled call's `reason` says why
+  (`OUTBOUND_SCHEDULE_CHANGED`, `…_SWITCHED_OFF`, `…_DELETED`; `OUTBOUND_TRIGGER_…` for a trigger). A change
+  of the name or description alone cancels nothing.
+- While the company is not active, its waiting calls are held (`wait_reason: "OUTBOUND_COMPANY_NOT_ACTIVE"`) until it
+  is active again or their time runs out.
+- The audit log keeps a call target's type, agent, masked number and variable names, never the values or instructions.
+- Revoking the API key that set it up stops it and its waiting calls.
+
 ## Automation loops
 
 Automations can start each other: a subscription starts an agent when a run finishes, and that run finishes too.
