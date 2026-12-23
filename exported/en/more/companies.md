@@ -249,6 +249,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workspaces" \
   in), or let a company caller's own company apply. A tenant-level caller gets `403 TENANT_GOVERNS_ONLY`.
 - A company of another organization, or an unknown id: `422 COMPANY_NOT_FOUND`.
 - A company that is not `active`: `409 COMPANY_NOT_ACTIVE`.
+- A `slug` is unique within its company. A second workspace with the same slug in the same company is refused with
+  `409 SLUG_EXISTS`, also when both requests arrive at the same moment, so a create repeated after a timeout does not
+  make a second workspace. Another company can use the same slug.
 - Every workspace now shows its `company_id`. A workspace cannot move to another company yet.
 
 Everything created inside the workspace belongs to the workspace's company.
@@ -295,6 +298,7 @@ of the sidebar.
 | `409 EXTERNAL_REF_EXISTS` | Change: another company already has this `external_ref`. |
 | `422 COMPANY_NOT_FOUND` | Create workspace: the company is not one of your organization's. |
 | `409 COMPANY_NOT_ACTIVE` | Create workspace: the company is not active. |
+| `409 SLUG_EXISTS` | Create workspace: the company already has a workspace with this `slug`. |
 | `422 VALIDATION_ERROR` | An empty name or reference, a control character, an unknown field, or metadata over the limit. |
 | `403` | A workspace key, a company key, a member, or a key without the `companies` scope. |
 | `403` | A company key creating a tenant key, or changing the organization, its people, settings, providers or companies. |
