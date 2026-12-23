@@ -37876,7 +37876,7 @@
           "schedules"
         ],
         "summary": "Create Schedule",
-        "description": "Create a schedule. Its runs act for the caller; the target (an agent or a workflow) must be in the schedule's\nworkspace. An API key also needs ``agents:run`` for an agent, ``workflows:write`` for a workflow.",
+        "description": "Create a schedule. Its runs act for the caller; the target (an agent or a workflow) must be in the schedule's\nworkspace. An API key also needs ``agents:run`` for an agent, ``workflows:write`` for a workflow.\n\nWith an ``Idempotency-Key`` header a repeat of the same request answers with what the first one made; the key\nused for another request is 409 ``IDEMPOTENCY_KEY_REUSED``.",
         "operationId": "schedules_create",
         "security": [
           {
@@ -38259,7 +38259,7 @@
           "triggers"
         ],
         "summary": "Create Trigger",
-        "description": "Create an inbound trigger. The response carries ``secret`` (shown only now) to sign requests with. An API key\nalso needs ``agents:run`` (``workflows:write`` for a workflow target). Its runs are end-user runs\n(``end_user_id`` ``trigger:<id>``); the creator only\nauthorises them.",
+        "description": "Create an inbound trigger. The response carries ``secret`` (shown only now) to sign requests with. An API key\nalso needs ``agents:run`` (``workflows:write`` for a workflow target). Its runs are end-user runs\n(``end_user_id`` ``trigger:<id>``); the creator only\nauthorises them.\n\nWith an ``Idempotency-Key`` header a repeat of the same request answers with what the first one made; the key\nused for another request is 409 ``IDEMPOTENCY_KEY_REUSED``. A repeat never carries\n``secret``, which is shown only once: rotate it to get a new one. After the trigger is deleted the same request\nmakes a new one.",
         "operationId": "triggers_create",
         "security": [
           {
@@ -38282,7 +38282,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_TriggerWithSecret_"
+                  "$ref": "#/components/schemas/ApiResponse_TriggerCreated_"
                 }
               }
             }
@@ -38306,7 +38306,7 @@
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "TriggerWithSecret"
+          "data_schema": "TriggerCreated"
         }
       }
     },
@@ -54487,6 +54487,45 @@
         ],
         "title": "ApiResponse[TransferTargetView]"
       },
+      "ApiResponse_TriggerCreated_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TriggerCreated",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[TriggerCreated]"
+      },
       "ApiResponse_TriggerResponse_": {
         "properties": {
           "success": {
@@ -57615,6 +57654,18 @@
             ],
             "title": "Wait Up To Minutes",
             "description": "Wait up to minutes"
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden",
+            "description": "True when you may not read calls (``voice:read``): the number is masked and the other fields are left out. Such a target cannot be sent back"
           }
         },
         "type": "object",
@@ -58934,6 +58985,18 @@
             ],
             "title": "Wait Up To Minutes",
             "description": "How long a call may wait (calling hours, the limits, a free line) before it is ``missed``. Default: the platform's setting (a day)"
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hidden",
+            "description": "Never send it: a target read without the right to read calls carries it, and is refused"
           }
         },
         "type": "object",
@@ -71169,6 +71232,7 @@
           "OUTBOUND_RIGHTS_LOST",
           "OUTBOUND_CALL_UNREADABLE",
           "OUTBOUND_PROVIDER_REFUSED",
+          "OUTBOUND_ANSWERED_AFTER_CANCEL",
           "OUTBOUND_VARIABLES_TOO_LARGE",
           "OUTBOUND_INSTRUCTIONS_INVALID",
           "OUTBOUND_INSTRUCTIONS_TOO_LONG",
@@ -91162,6 +91226,215 @@
           "target"
         ],
         "title": "TriggerCreate"
+      },
+      "TriggerCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id",
+            "description": "Workspace id",
+            "example": "ws_abc123def456"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description",
+            "example": "A helpful description"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomationCallTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationTargetView"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationWorkflowTargetView"
+              }
+            ],
+            "title": "Target",
+            "description": "Target"
+          },
+          "input_template": {
+            "type": "string",
+            "title": "Input Template",
+            "description": "Input template",
+            "example": "example_input_template"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "url_path": {
+            "type": "string",
+            "title": "Url Path",
+            "description": "Url path",
+            "example": "example_url_path"
+          },
+          "secret_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Hint",
+            "description": "Secret hint"
+          },
+          "last_received_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Received At",
+            "description": "Last received at"
+          },
+          "last_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Id",
+            "description": "Last run id"
+          },
+          "receive_count": {
+            "type": "integer",
+            "title": "Receive Count",
+            "description": "Receive count",
+            "example": 1
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status",
+            "description": "Last status"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error",
+            "description": "Last error"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By",
+            "description": "Created by"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "canceled_calls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Calls",
+            "description": "A change or delete of a call target: how many waiting calls it canceled"
+          },
+          "secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret",
+            "description": "The signing secret, shown only once. Never part of a repeated create: rotate it to get a new one"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "workspace_id",
+          "name",
+          "target",
+          "input_template",
+          "enabled",
+          "url_path",
+          "receive_count"
+        ],
+        "title": "TriggerCreated",
+        "description": "Create: the signing secret, shown only now. A repeat of the create (same ``Idempotency-Key``) has none."
       },
       "TriggerResponse": {
         "properties": {

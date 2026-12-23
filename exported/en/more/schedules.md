@@ -40,6 +40,13 @@ or a schedule that fires more often than once a minute is refused with `422`.
 **Time zone changes.** When clocks go back, a daily schedule still fires once. When clocks go forward and a local time
 does not exist, it fires at the next time that does.
 
+## Retry safely
+
+Send an `Idempotency-Key` header with the create (your own value: letters, digits and `. _ : -`). If the answer is lost, send
+the same request with the same key: you get the schedule the first one made, not a second one. The key with another
+request is `409 IDEMPOTENCY_KEY_REUSED`. A key counts for your own sign-in or API key, in the workspace, for as long as the
+schedule exists. After you delete it, the same request makes a new one.
+
 ## Run once
 
 Give `run_at` instead of `cron`. With an offset (`2027-03-01T09:00:00+03:00`) it is that instant; without one it is a
@@ -128,6 +135,9 @@ lists a schedule's calls.
   of the name or description alone cancels nothing.
 - While the company is not active, its waiting calls are held (`wait_reason: "OUTBOUND_COMPANY_NOT_ACTIVE"`) until it
   is active again or their time runs out.
+- The number, instructions and variables are a call's content. An API key or sign-in without `voice:read` reads the target
+  with `type`, `agent_id`, a masked `to` and `hidden: true`. Sending that hidden target back is refused: send the whole
+  call, or leave `target` out.
 - The audit log keeps a call target's type, agent, masked number and variable names, never the values or instructions.
 - Revoking the API key that set it up stops it and its waiting calls.
 
