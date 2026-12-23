@@ -67,7 +67,14 @@ Making or changing a trunk sets it up in the phone network straight away; if tha
 
 A number is **free text**: an extension, a local number or a public number, in any format. It only has to be unique
 **inside its trunk**, so the same number may appear on several trunks. Two spellings of one phone number
-(`+966 11 506 2590`, `00966115062590`) count as the same number.
+(`+966 11 506 2590`, `00966115062590`) count as the same number. So do the number in Arabic or other digits, inside a
+`tel:` or `sip:` address, and with the trunk `0` after the country code (`+966 011 …`). A national number (`011 …`) is
+kept as written.
+
+A number another company of your organization already has can't be given to a second one: assigning or changing it
+answers `409 NUMBER_OF_ANOTHER_COMPANY`. To move a number, assign it to the other company in one step. If yours is a
+different number, write it with its country code. Numbers that two companies already share keep working, and extensions
+(fewer than 7 digits) belong to their own phone system.
 
 ```bash
 curl -X POST https://api.aurateam.ai/v1/phone-trunks/$TRUNK/numbers \
