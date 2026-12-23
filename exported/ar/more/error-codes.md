@@ -104,6 +104,7 @@
 | `FILE_IN_PROJECT` | This file belongs to a project; only that project's knowledge base takes it | هذا الملف يخص مشروعًا؛ ولا تقبله إلا قاعدة المعرفة الخاصة بذلك المشروع |
 | `FILE_IN_PROJECT` | This file belongs to a project; use /v1/projects/{project_id}/files (path '{path}') | هذا الملف ينتمي إلى مشروع. استخدم /v1/projects/{project_id}/files (المسار '{path}') |
 | `FILE_IN_USE` | This file is indexed in one or more knowledge bases. Remove it from them first. | هذا الملف مفهرس في قاعدة معرفة واحدة أو أكثر. أزله منها أولًا. |
+| `FILE_NAME_INVALID` | The file name holds control characters | يحتوي اسم الملف على محارف تحكم |
 | `FILE_NOT_FOUND` |  |  |
 | `FILE_PATH_CONFLICT` | '{clash}' is a file, not a folder | '{clash}' ملف وليس مجلدًا |
 | `FILE_PATH_CONFLICT` | A parent of '{path}' is a file, not a folder | المجلد الأعلى لـ '{path}' ملف وليس مجلدًا |
@@ -111,11 +112,14 @@
 | `FILE_PATH_TAKEN` | '{clash}' already exists at the destination | '{clash}' موجود بالفعل في الوجهة |
 | `FILE_PATH_TAKEN` | '{path}' already exists; pass overwrite=true to replace it | المسار '{path}' موجود بالفعل؛ مرّر overwrite=true لاستبداله |
 | `FILE_PATH_TAKEN` | Another write to this path happened at the same time; try again | تمت كتابة أخرى على هذا المسار في الوقت نفسه؛ حاول مرة أخرى |
+| `FILE_SIZE_MISMATCH` | The upload is not the {size} bytes announced for this link | حجم المرفوع ليس {size} بايت كما أُعلن لهذا الرابط |
 | `FILE_TOO_LARGE` | File too large: exceeds the {limit} byte limit | الملف كبير جدًا: يتجاوز الحد البالغ {limit} بايت |
 | `FILE_TOO_LARGE` | File too large: {count} bytes exceeds the {limit} byte limit | الملف كبير جدًا: {count} بايت يتجاوز الحد الأقصى البالغ {limit} بايت |
 | `FILE_TOO_LARGE` | File too large: {size} bytes exceeds the {limit} byte limit | حجم الملف كبير جدًا: {size} بايت يتجاوز الحد المسموح به وهو {limit} بايت |
 | `FILE_TOO_LARGE_INLINE` | Inline uploads take at most {cap} bytes; use file_upload_url for this file | الرفع المضمّن يقبل {cap} بايت كحد أقصى؛ استخدم file_upload_url لهذا الملف |
+| `FILE_TYPE_MISMATCH` | The file's content is not of the announced type {mime_type} | محتوى الملف ليس من النوع المعلن {mime_type} |
 | `FILE_UPLOAD_CONFLICT` | A concurrent upload of this file failed; retry the upload | فشل رفع متزامن لهذا الملف. أعد محاولة الرفع |
+| `FILE_UPLOAD_DENIED` | You may no longer upload this file | لم يعد مسموحًا لك برفع هذا الملف |
 | `FOLDER_TOO_LARGE` | The folder holds more than {cap} files; delete smaller folders | يحتوي المجلد على أكثر من {cap} ملف؛ احذف مجلدات أصغر |
 | `FOLDER_TOO_LARGE` | The folder holds more than {cap} files; move smaller folders | يضم المجلد أكثر من {cap} ملف؛ انقل مجلدات أصغر |
 | `FORBIDDEN` | '{path}' was written by someone else; agents change only their own files | كتب '{path}' شخص آخر؛ ولا يغيّر الوكلاء إلا ملفاتهم الخاصة |
@@ -733,6 +737,8 @@
 | `TOO_MANY_ATTACHMENTS` | At most {max_count} attachments per message | الحد الأقصى {max_count} مرفقات لكل رسالة |
 | `TOO_MANY_COMPUTERS` | You already have {limit} connected computers: disconnect one (Settings → Connected computers) first | لديك بالفعل {limit} من الحواسيب المتصلة. افصل أحدها أولًا (الإعدادات ← الحواسيب المتصلة) |
 | `TOO_MANY_NUMBERS` | Add up to {value} numbers at a time | أضف حتى {value} رقمًا في المرة الواحدة |
+| `TOO_MANY_UPLOADS` | This organization already has {places} uploads running; retry when one has finished. | لدى هذه المؤسسة {places} عمليات رفع جارية بالفعل؛ أعد المحاولة بعد انتهاء إحداها. |
+| `TOO_MANY_UPLOADS` | You already have {own} uploads running (the limit for one person or key); retry when one has finished. | لديك بالفعل {own} عمليات رفع جارية (الحد للشخص أو المفتاح الواحد)؛ أعد المحاولة بعد انتهاء إحداها. |
 | `TRANSCRIPTION_NOT_LABELLABLE` | Transcription '{transcription_id}' has no finished segments to label (status: {status}) | لا يحتوي النص المفرَّغ '{transcription_id}' على مقاطع مكتملة لوضع التسميات عليها (الحالة: {status}) |
 | `TRANSCRIPTION_NOT_QUEUED` | The transcription could not be queued; try again | تعذّر وضع النسخ النصي في الطابور؛ أعد المحاولة |
 | `TRANSCRIPTION_QUEUE_FULL` | Too many transcriptions are waiting; try again shortly | هناك عدد كبير جدًا من عمليات النسخ النصي بالانتظار؛ حاول مرة أخرى بعد قليل |
@@ -762,7 +768,9 @@
 | `TRUNK_USERNAME_IN_USE` | Try again | حاول مرة أخرى |
 | `UNAUTHORIZED` | Provide Authorization header, ?token= query param, or valid proxy session cookie | قدّم ترويسة Authorization أو معامل الاستعلام ?token= أو ملف تعريف ارتباط جلسة وسيط صالحًا |
 | `UNKNOWN_PROVIDER_TYPE` | Provider type '{provider_type}' is not in the registry. Known types: {known}. | نوع المزوّد '{provider_type}' غير موجود في السجل. الأنواع المعروفة: {known}. |
+| `UPLOAD_TIMEOUT` | The upload did not finish within {seconds} seconds | لم يكتمل الرفع خلال {seconds} ثانية |
 | `UPLOAD_URLS_UNAVAILABLE` | Upload links are unavailable; retry shortly. | روابط الرفع غير متاحة حاليًا، يُرجى إعادة المحاولة بعد قليل. |
+| `UPLOAD_URLS_UNAVAILABLE` | Upload links need the API's public address: its administrator sets PUBLIC_API_URL. | روابط الرفع تحتاج إلى العنوان العام لـ API: يضبط مسؤول المنصة PUBLIC_API_URL. |
 | `VALIDATION_ERROR` | A tool link names exactly one tool instance or MCP server, of a known source type | يجب أن يسمّي ربط الأداة نسخة أداة واحدة أو خادم MCP واحداً بالضبط، من نوع مصدر معروف |
 | `VALIDATION_ERROR` | Bad session start: {exc} | بداية جلسة غير صالحة: {exc} |
 | `VALIDATION_ERROR` | Invalid tool approval | موافقة الأداة غير صالحة |

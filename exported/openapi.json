@@ -8187,6 +8187,81 @@
         }
       }
     },
+    "/v1/files/upload-url": {
+      "post": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Create Upload Url",
+        "description": "A single-use URL to PUT a file's bytes to, without an auth header: for a browser sending a large file. It\nallows what ``POST /v1/files`` allows, for the name, type and size announced here.",
+        "operationId": "files_create_upload_url",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workspace Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileUploadUrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_FileUploadUrlResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "files.create_upload_url",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "files:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "FileUploadUrlResponse"
+        }
+      }
+    },
     "/v1/files/check-duplicate": {
       "get": {
         "tags": [
@@ -50648,6 +50723,45 @@
         ],
         "title": "ApiResponse[FileUploadResponse]"
       },
+      "ApiResponse_FileUploadUrlResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FileUploadUrlResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[FileUploadUrlResponse]"
+      },
       "ApiResponse_GatewayCleared_": {
         "properties": {
           "success": {
@@ -62718,6 +62832,98 @@
         ],
         "title": "FileUploadResponse",
         "description": "Upload result. `deduplicated` is true when identical bytes already existed.\n\nOn dedup the pre-existing file is returned unchanged \u2014 including its ORIGINAL\nfilename, which may differ from the one just uploaded. Callers that care must\ncheck this flag."
+      },
+      "FileUploadUrlRequest": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "description": "The file's name",
+            "example": "example_filename"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "description": "The file's exact size; the upload must be this many bytes",
+            "example": 1
+          },
+          "mime_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "pattern": "^[\\w.+-]+/[\\w.+-]+( *;[ -~]*)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime Type",
+            "description": "The file's media type; omit = guessed from the name. The upload's content must fit it"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "file",
+              "knowledge",
+              "attachment"
+            ],
+            "title": "Purpose",
+            "description": "'attachment': only the types and sizes a message can carry are accepted",
+            "default": "file",
+            "example": "example_purpose"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filename",
+          "size_bytes"
+        ],
+        "title": "FileUploadUrlRequest",
+        "description": "What will be uploaded, announced before the address is made."
+      },
+      "FileUploadUrlResponse": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Single-use URL to PUT the raw bytes to (no auth header)",
+            "example": "https://mcp.example.com/sse"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Method",
+            "example": "example_method"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Headers",
+            "description": "Headers to send with the PUT",
+            "example": {}
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Expires in",
+            "example": 3600
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "method",
+          "headers",
+          "expires_in"
+        ],
+        "title": "FileUploadUrlResponse"
       },
       "FilterOption": {
         "properties": {
