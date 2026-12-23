@@ -340,6 +340,7 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
+| `OUTBOUND_ALREADY_RANG` | Not dialled again: the phone already rang | لن يُعاد طلب المكالمة: فقد رنّ الهاتف من قبل |
 | `OUTBOUND_CALLER_ID_INVALID` | This caller ID cannot be used: set the number's or the trunk's caller ID to digits with the country code, or to a name with fewer than 7 digits | لا يمكن استخدام معرّف المتصل هذا: اضبط معرّف المتصل للرقم أو للخط على أرقام مع رمز الدولة، أو على اسم يحوي أقل من 7 أرقام |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
