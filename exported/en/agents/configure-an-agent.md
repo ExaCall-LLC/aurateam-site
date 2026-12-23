@@ -71,6 +71,7 @@ Each saved change becomes a new version of the agent, and the next run uses it (
 | `inspect_requests` | `false` | Record the exact model requests of every run ([Request inspector](../more/observability.md#request-inspector)). |
 | `tool_call_limit` | `25` | Max tool calls in one run (1–200). |
 | `max_tool_calls_from_history` | `5` | Earlier tool calls kept in context (0–100). |
+| `tool_definitions_budget_chars` | empty | Above this many characters of tool definitions, connected-app tools are [loaded on demand](tools.md#behaviour-to-know) (`0` = never; empty = the platform's value). |
 
 There is no agent-level `temperature` or `max_tokens` for chat.
 

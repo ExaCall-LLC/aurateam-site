@@ -30162,7 +30162,7 @@
           "realtime"
         ],
         "summary": "End Voice Call",
-        "description": "Record a finished browser call as a ``voice_call`` run with its cost breakdown (analyzed afterwards in\nthe background: see ``GET /v1/voice/calls/{id}``).\n\n``voice_cost`` = call minutes x ``voice.{engine}_price_per_minute`` (Eleven Realtime, OpenAI Realtime),\nplus the tokens of ``usage.responses`` (the engine's response.done usage) x ``voice.realtime_token_prices``,\nplus the turn engine's audio-model runs; ``delegation_cost`` = agent runs in the session during the\ncall; ``tool_cost`` = search_knowledge runs; ``total_cost``; ``delegation_count``; ``child_run_ids``.\nThe call length is capped at ``voice.max_call_seconds``.\n\nThe server's own record of the call wins over the request's: where the session has a credential minted by the\nrealtime session endpoint, the engine is the minted one and ``started_at`` is held inside the time it could\nconnect; turns the server ran mean the call started no later than the first one of it. With ``duration_seconds``\nno more than that is billed. An ``engine`` that is not a voice engine is recorded as ``browser``.",
+        "description": "Record a finished browser call as a ``voice_call`` run with its cost breakdown (analyzed afterwards in\nthe background: see ``GET /v1/voice/calls/{id}``).\n\n``voice_cost`` = call minutes x ``voice.{engine}_price_per_minute`` (Eleven Realtime, OpenAI Realtime),\nplus the tokens of ``usage.responses`` (the engine's response.done usage) x ``voice.realtime_token_prices``,\nplus the turn engine's audio-model runs; ``delegation_cost`` = agent runs in the session during the\ncall; ``tool_cost`` = search_knowledge runs; ``total_cost``; ``delegation_count``; ``child_run_ids``.\nThe call length is capped at ``voice.max_call_seconds``.\n\nThe server's own record of the call wins over the request's: where the session has a credential minted by the\nrealtime session endpoint, the engine is the minted one and ``started_at`` is held inside the time it could\nconnect; turns the server ran mean the call started no later than the first one of it. With ``duration_seconds``\nno more than that is billed. An ``engine`` that is not a voice engine is recorded as ``browser``.\n\nAn OpenAI Realtime call on AuraTeam's key must carry ``usage``: without it the call is marked ``usage_missing``\nand, when ``voice.openai_realtime_estimate_per_minute`` is set, charged by it (``usage_estimated``).",
         "operationId": "agents_voice_calls_record",
         "security": [
           {
@@ -36286,6 +36286,29 @@
             "description": "Calls that used this speaking style"
           },
           {
+            "name": "usage_mark",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "usage_missing",
+                    "usage_estimated",
+                    "usage_low"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Browser calls on OpenAI whose token usage was missing, was replaced by an estimate, or was very low for the call's length (``pagination.total`` counts them)",
+              "title": "Usage Mark"
+            },
+            "description": "Browser calls on OpenAI whose token usage was missing, was replaced by an estimate, or was very low for the call's length (``pagination.total`` counts them)"
+          },
+          {
             "name": "order",
             "in": "query",
             "required": false,
@@ -39883,6 +39906,20 @@
             "description": "Max number of tool calls per run (prevents runaway loops). Set lower for chat agents, higher for coding agents.",
             "default": 25,
             "example": 1
+          },
+          "tool_definitions_budget_chars": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Definitions Budget Chars",
+            "description": "Above this many characters of tool definitions, the tools of connected MCP servers are sent to the model only when it loads them by name. 0 = always send all. Empty = agents.tool_definitions_budget_chars"
           },
           "max_tool_calls_from_history": {
             "type": "integer",
@@ -94198,7 +94235,7 @@
                 "type": "null"
               }
             ],
-            "description": "The engine's token usage (optional): without it only the per-minute price applies"
+            "description": "The engine's token usage. Required for an OpenAI Realtime call on AuraTeam's key: without it the call is marked usage_missing, and charged by the platform's estimate when one is set"
           }
         },
         "type": "object",
