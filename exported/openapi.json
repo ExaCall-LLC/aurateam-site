@@ -68277,6 +68277,18 @@
             "title": "Run Id",
             "description": "Run id"
           },
+          "cut_off": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut Off",
+            "description": "Set on a turn whose client left before the answer ended: the content is what was produced"
+          },
           "tool_calls": {
             "anyOf": [
               {

@@ -204,8 +204,11 @@ When a chat run goes on after your answer and takes longer than `approvals.conti
 produced and which tools ran are kept in the run's `metadata.late_result`, and are counted and charged like any
 other part of the run. Check there before you send the request again.
 
-A run that paused finishes after your answer also when the credit balance has reached zero meanwhile; new messages
-are refused until credit is added.
+A run that paused finishes after your answer also when the credit balance has reached zero meanwhile, a background
+run too; new messages are refused until credit is added.
+
+If you close the chat in the middle of an answer, what was produced is stored and charged once, and the run is
+`cancelled`.
 
 ## Expiry and new messages
 
