@@ -180,7 +180,8 @@ Hello {{steps.Order.output.name ?? there}}. Note: {{start.data.note ??}}
 
 **الأخطاء الأخرى داخل الكتل.** هذا القسم عن البيانات. وأي خطأ آخر (كأن يرد خطاف ويب بـ 500) داخل موجِّه أو كتلة
 متوازية أو شرط لا يُفشل التشغيل حتى مع `on_error: fail`: تُعلَّم الخطوة `success: false` ويستمر التشغيل. فافحص
-`step_results`.
+`failed_steps` في التشغيل: يذكر كل خطوة فشلت مع الكتلة التي هي فيها (`step_name` و`block_name` و`block_type`)، ولو كان
+التشغيل `completed`.
 
 ## البدء التلقائي
 
