@@ -40789,6 +40789,21 @@
             "description": "Id",
             "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
           },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version",
+            "description": "The chosen version number or \"draft\" this result ran; absent: none was run"
+          },
           "scenario_id": {
             "type": "string",
             "title": "Scenario Id",
@@ -41045,6 +41060,22 @@
             ],
             "title": "Label",
             "description": "Label"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "A version number or \"draft\": every result runs that content, resolved when the run is created (needs agents:test). Left out or live: each result runs live as it starts.",
+            "example": "1.0.0"
           }
         },
         "type": "object",
@@ -41087,6 +41118,21 @@
             ],
             "title": "Label",
             "description": "Label"
+          },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version",
+            "description": "The version number or \"draft\" the run was asked to test; absent: live"
           },
           "scenario_ids": {
             "items": {
@@ -41297,6 +41343,21 @@
             ],
             "title": "Label",
             "description": "Label"
+          },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version",
+            "description": "The version number or \"draft\" the run was asked to test; absent: live"
           },
           "scenario_ids": {
             "items": {

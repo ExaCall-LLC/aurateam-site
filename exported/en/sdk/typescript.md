@@ -429,5 +429,12 @@ const ticket = await aurateam.agents.voice.tickets.create(agentId, { version: "d
 if (ticket.version !== "draft") throw new Error("the choice was not taken: do not open the call");
 ```
 
+An agent test run takes the same choice; without `agent_version` in the answer the run is on `live`:
+
+```ts
+const run = await aurateam.agents.tests.runs.create(agentId, { tags: ["smoke"], version: "draft" });
+if (run.agent_version !== "draft") throw new Error("the run is on live, not on the draft");
+```
+
 The call is a real call (tools act, webhooks fire, it is billed). It needs `agents:test`. See the user guide on agent
 versions.

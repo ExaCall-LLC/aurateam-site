@@ -243,6 +243,13 @@ ticket = aurateam.agents.voice.tickets.create(agent_id, version="draft")  # or a
 assert ticket.version == "draft"  # without it the choice was not taken: do not open the call
 ```
 
+An agent test run takes the same choice; without `agent_version` in the answer the run is on `live`:
+
+```python
+run = aurateam.agents.tests.runs.create(agent_id, tags=["smoke"], version="draft")
+assert run.agent_version == "draft"
+```
+
 The call is a real call (tools act, webhooks fire, it is billed). It needs `agents:test`. See the user guide on agent
 versions.
 
