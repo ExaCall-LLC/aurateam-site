@@ -70,7 +70,8 @@ of that agent:
 
 - The task shows `picked_up` and its `run_id`. Its run acts for whoever created the task, in the task's workspace.
 - When the run ends, the task shows `completed` with the agent's answer as `result`, or `failed` with `error`. A run
-  that pauses for an approval leaves the task `picked_up` until it goes on.
+  that pauses for an approval leaves the task `picked_up` until it goes on; if the approval expires, the task shows
+  `failed`.
 - It survives restarts and deploys like any background run, and is cancelled with `POST /v1/runs/{run_id}/cancel`.
 - Each task is a run and costs what a run costs.
 - The run's conversation is titled with the task. In the Studio it appears in the agent's Sessions list under the
