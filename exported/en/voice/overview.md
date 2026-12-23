@@ -51,6 +51,10 @@ For browser apps there are also direct browser sessions and the turn-based endpo
 - [Speaking styles](speaking-styles.md) and [custom voices](custom-voices.md) control how it sounds.
 - At the end, a [call record](../calls/calls-api.md) is stored with transcript, [cost](../calls/call-cost.md), [recording and analysis](recordings-and-analysis.md), and [webhooks](../calls/webhooks.md) fire.
 
+## Who the voice is
+
+The voice model's instructions start with the agent's voice persona. Without one, OpenAI Realtime, Eleven Realtime and turn-based calls use the agent's instructions (on GPT-Live your agent reads its instructions itself, behind the voice). An agent with **neither a persona nor instructions** starts the call with the same identity line as in chat: its name and its description. A second line tells the model not to read this out or quote it (both lines are platform texts an operator can edit); the agent can still say who it is and what it does. The description is then part of what the model is told, so write it as you would write instructions; one longer than the platform's limit is cut. Calls your browser connects itself (OpenAI Realtime, Eleven Realtime with a client secret, GPT-Live over WebRTC) do not get the identity line for now, because the browser can read what the model was told; they start as before. Calls a server holds get it, the voice stream bridged to a browser included.
+
 ## Business rules on calls
 
 The agent's [rules](../more/blueprints-rules-inbox.md#rules) apply on calls as they do in chat: the same rules in the same order, in the voice model's instructions on every engine and on every kind of call (browser, phone in and out, your own gateway). They are read when the call starts, so a rule you change applies from the next call.
