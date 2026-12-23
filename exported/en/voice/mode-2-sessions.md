@@ -89,7 +89,7 @@ Send `"stream": true` to receive Server-Sent Events with `progress` lines (what 
 ]}
 ```
 
-Event types: `transcript`, `barge_in`, `metrics`, `dtmf`, `call`. `at` is seconds since the call started. If no events arrive for 90 seconds, the call is marked `interrupted`.
+Event types: `transcript`, `barge_in`, `metrics`, `dtmf`, `call`. `at` is seconds since the call started. If nothing about the call arrives for 300 seconds (events, a tool request or the recording), the call is marked `interrupted` and charged. You can still upload the recording and send `complete` once: the call is then stored as completed and only the difference is charged. Send `duration_seconds` with it; without it the call ends at the last moment its events date with `at`, else at your last request. A cut call is charged only up to the latest `at` you sent (or your latest tool request), so send `at` with your events. Events and tool requests for an interrupted call get `409`. When the call is marked, webhooks send `call.ended` with `state: "interrupted"` and `result_unknown: true`; completing it sends one more `call.ended`, which is the truth.
 
 ## 4. Upload the recording (optional)
 

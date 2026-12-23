@@ -35,7 +35,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 |---|---|
 | `id` | The call id (used in webhooks as `call_id`). |
 | `agent_id`, `workspace_id`, `session_id`, `end_user_id` | Who and where. |
-| `state` | `in_progress`, `completed`, `failed` (the engine never started; see `error`), `interrupted` (the platform restarted mid-call; what was saved is kept). |
+| `state` | `in_progress`, `completed`, `failed` (the engine never started; see `error`), `interrupted` (the platform restarted mid-call, or could not save the call at its end; what was saved is kept). |
 | `engine`, `channel`, `direction`, `language`, `models` | How the call ran. `channel` is `voice_phone` or `voice_stream` (a phone call; which one depends on the engine), `voice_browser` or `voice_live`. |
 | `started_at`, `ended_at`, `duration_seconds` | Timing. |
 | `ended_by` | Who or what ended it, for example `hangup`, `agent`, `no_response`, `max_duration`, `idle_timeout`, `engine_unavailable`. |
@@ -49,6 +49,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 | `call_actions` | What the agent did on the call: `transfers`, `messages` and `tickets` ([call actions](../voice/call-actions.md)). |
 | `style`, `dialect`, `delegate_output` | The speaking style snapshot used. |
 | `cost` | See [Call cost](call-cost.md). |
+| `interrupted_charge` | Only for a call that was cut off: `amount` and `currency` charged from its start to its last saved moment, the `seconds` charged, and `added_at_end` if it was completed afterwards. |
 | `recording` | Recording details; download it with `GET /v1/voice/calls/{call_id}/recording`. |
 | `analysis` | See [Recordings and analysis](../voice/recordings-and-analysis.md). |
 
