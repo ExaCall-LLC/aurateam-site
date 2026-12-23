@@ -81,7 +81,8 @@ The site is read again:
 - A page that fails keeps the text indexed before, with the error shown on the page.
 - If pages fail only because the server was short of memory (`DOCUMENT_SERVER_BUSY`), those pages (and only those) are read again by
   themselves later, with growing pauses and a limited number of tries. After the last one the pages show
-  `DOCUMENT_SERVER_BUSY_GAVE_UP`: sync the website again later.
+  `DOCUMENT_SERVER_BUSY_GAVE_UP`. A page can show it earlier, when the server had to stop reading it twice, and so can
+  several pages when that keeps happening. The next sync tries them again.
 
 Asking for a sync while one is running stops the running one within a few seconds, even while it is still reading the
 site; the new one starts over.
