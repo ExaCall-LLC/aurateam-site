@@ -25,7 +25,7 @@ There is no general rule that "org overrides platform for everything". Each sett
 curl "$AURATEAM_BASE_URL/v1/settings" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-Each item shows `category`, `key`, `value`, `default`, `is_default`, `can_view`, `can_edit` and a `description`. Secret values are masked in lists. `GET /v1/settings/{category}` filters by category; `GET /v1/settings/{category}/{key}` reads one.
+Each item shows `category`, `key`, `value`, `default`, `is_default`, `can_view`, `can_edit` and a `description`. A secret value is never returned: `value` is `****` when one is stored and `null` when not, and sending `****` back keeps the stored secret. `GET /v1/settings/{category}` filters by category; `GET /v1/settings/{category}/{key}` reads one.
 
 Change one (if `can_edit` is true for your role):
 

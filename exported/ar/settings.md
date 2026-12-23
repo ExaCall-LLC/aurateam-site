@@ -21,7 +21,7 @@
 curl "$AURATEAM_BASE_URL/v1/settings" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-يعرض كل عنصر `category` و`key` و`value` و`default` و`is_default` و`can_view` و`can_edit` و`description`. وتُخفى القيم السرية في القوائم. ويصفّي `GET /v1/settings/{category}` النتائج حسب الفئة، ويقرأ `GET /v1/settings/{category}/{key}` إعدادًا واحدًا.
+يعرض كل عنصر `category` و`key` و`value` و`default` و`is_default` و`can_view` و`can_edit` و`description`. ولا تُعاد القيمة السرية أبدًا: تكون `value` هي `****` إذا كانت هناك قيمة محفوظة و`null` إذا لم تكن، وإرسال `****` كما هي يُبقي القيمة المحفوظة. ويصفّي `GET /v1/settings/{category}` النتائج حسب الفئة، ويقرأ `GET /v1/settings/{category}/{key}` إعدادًا واحدًا.
 
 لتغيير إعداد (إذا كانت قيمة `can_edit` هي true لدورك):
 
