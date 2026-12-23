@@ -64,8 +64,9 @@ is tried again, about every half minute, while it may still start within `max_la
 schedules a workspace may have.
 
 A one-time schedule runs at most once. Resuming it after its time does not start it. To run it again, `PATCH` a new
-`run_at` (this also switches a finished schedule on again). Run now starts an extra run and leaves the planned one in
-place. The run starts a few seconds after its time, so a very small `max_late_seconds` records it as missed.
+`run_at` (this also switches a finished schedule on again). Run now uses a one-time schedule up: it starts the run
+at once, the schedule is `fired` and does not start again at its time (the answer says `schedule_done: true`, and its `schedule` shows it as any list does: `enabled: false`, no
+`next_run_at`, `state: fired`). The run starts a few seconds after its time, so a very small `max_late_seconds` records it as missed.
 
 A one-time run that did not happen (`missed`, `skipped`, `refused` or `failed`) sends a `schedule.missed` event
 (`schedule_id`, `due_at`, `outcome`, `reason`), to whoever can receive `schedule.fired`.
@@ -132,7 +133,7 @@ work on that event. Calls and requests from outside AuraTeam start a new chain.
   `workflows:write`), or the change is refused with `403`. A change that only sets `enabled` to `false` needs no
   target scope and leaves who the runs act for unchanged.
 - `DELETE /v1/schedules/{schedule_id}`
-- `POST /v1/schedules/{schedule_id}/run`: fire once now. Refused with `409 SCHEDULE_DISABLED` when the schedule is
+- `POST /v1/schedules/{schedule_id}/run`: fire once now (a one-time schedule is done after it). Refused with `409 SCHEDULE_DISABLED` when the schedule is
   off, and `429 SCHEDULE_TOO_SOON` within a minute of the last fire. You need the right to run the target; the run is
   the schedule's, as a timed one, and who it acts for does not change.
 

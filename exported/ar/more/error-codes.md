@@ -336,6 +336,7 @@
 | `OUTBOUND_DESTINATION_REFUSED` | Your company does not allow calls to this destination. A company administrator can change that. | لا تسمح شركتك بالاتصال بهذه الوجهة. يستطيع مسؤول الشركة تغيير ذلك. |
 | `OUTBOUND_DISABLED` | Outbound calls are not enabled on this platform | المكالمات الصادرة غير مفعّلة على هذه المنصّة |
 | `OUTBOUND_DO_NOT_CALL` | This number is on the do-not-call list | هذا الرقم في قائمة عدم الاتصال |
+| `OUTBOUND_EXPIRES_AT_INVALID` | expires_at must be in the next {hours} hours | يجب أن يكون expires_at خلال الساعات الـ{hours} القادمة |
 | `OUTBOUND_INSTRUCTIONS_INVALID` | The call instructions hold a control character | تحتوي تعليمات المكالمة على رمز تحكّم |
 | `OUTBOUND_INSTRUCTIONS_TOO_LONG` | The call instructions are longer than {limit} characters | تعليمات المكالمة أطول من {limit} حرف |
 | `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
