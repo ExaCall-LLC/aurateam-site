@@ -421,3 +421,13 @@ These come in later releases:
     `@aurateam.ai/sdk/dist/api`.
   - `paths` is unchanged.
 - The raw calls stay permanently. The deprecated names stay for all of 1.x: at least 180 days after 1.0.
+
+## A browser call on a chosen version or the draft
+
+```ts
+const ticket = await aurateam.agents.voice.tickets.create(agentId, { version: "draft" }); // or a version number
+if (ticket.version !== "draft") throw new Error("the choice was not taken: do not open the call");
+```
+
+The call is a real call (tools act, webhooks fire, it is billed). It needs `agents:test`. See the user guide on agent
+versions.

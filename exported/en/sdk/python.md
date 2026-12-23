@@ -236,6 +236,16 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+## A browser call on a chosen version or the draft
+
+```python
+ticket = aurateam.agents.voice.tickets.create(agent_id, version="draft")  # or a version number
+assert ticket.version == "draft"  # without it the choice was not taken: do not open the call
+```
+
+The call is a real call (tools act, webhooks fire, it is billed). It needs `agents:test`. See the user guide on agent
+versions.
+
 ## Voice addresses: phone numbers and SIP addresses
 
 Every agent has a SIP address (`agent.sip_uri`, for example `sip:support@sip.aurateam.ai`, once the platform's <!-- leak-scan: ok -->
