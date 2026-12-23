@@ -37,6 +37,19 @@ Each item is an event in the [dated format](../calls/webhooks.md#event-formats-a
 - A `call.analyzed` or `call.completed` recording link is signed fresh when you read it, for people and for keys with
   `recordings:read`. Everyone else gets only the recording's `format`.
 
+## Late events
+
+An event keeps the time it happened (`timestamp`), even when it reaches you later.
+
+- **Webhooks** are delivered late too. Compare `timestamp` with your clock if timing matters.
+- **Subscriptions** (also those of the SDK and coding agents) start no run and run no operation for an event that
+  AuraTeam handed on more than one hour after it happened. The subscription stays active, and its last error says
+  `missed` with the time. A platform administrator can change the limit (`events.max_start_lateness_seconds`;
+  `0` = no limit). A start that waits because of a rate limit is not affected: it starts late.
+- A run's end event (`run.completed`, `run.failed`, `run.cancelled`) that could not be stored is added within about an
+  hour. Its `context.written_late` is `true` and its `timestamp` is when the run ended. It carries the run's ids and
+  error, not the other fields of the usual event: read the run for those.
+
 ## How long events are kept
 
 30 days by default. Owners and admins can shorten it for the org with the org setting `events.retention_days`
