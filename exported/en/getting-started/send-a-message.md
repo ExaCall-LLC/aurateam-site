@@ -108,7 +108,22 @@ Set `config.settings.expose_thinking` to `true` on the agent, or send `expose_th
 | 409 | `TOOL_LOAD_FAILED` | An attached tool could not be loaded. The run does not continue without it. |
 | 409 | `SESSION_BUSY` | A background run of this conversation is still queued or running. |
 | 424 | `AGENT_RUN_FAILED` | The model or run failed. |
+| 424 | `MODEL_RATE_LIMITED`, `MODEL_REQUEST_TOO_LONG`, `MODEL_CONTENT_REFUSED`, `MODEL_REQUEST_NOT_ACCEPTED`, `MODEL_TEMPORARILY_UNAVAILABLE` | The model provider refused or failed the request. See below. |
 | 429 | `RATE_LIMIT_EXCEEDED` | Too many messages. See [Limits](../limits.md). |
+
+## When the model itself fails
+
+For a model served by AuraTeam's account, a failed run carries a plain text and one of these codes, in the response and in the stream's `error` event. The stored run and webhooks carry the text only:
+
+| Code | What you can do |
+|---|---|
+| `MODEL_RATE_LIMITED` | Too many requests for the model right now: wait a moment and send again. |
+| `MODEL_REQUEST_TOO_LONG` | The conversation or message does not fit the model: shorten it, start a new conversation or choose another model. |
+| `MODEL_CONTENT_REFUSED` | The model refused the content: change the request. |
+| `MODEL_REQUEST_NOT_ACCEPTED` | The model can't accept a tool's definition, or a picture or file: the text says which. Change it, or choose another model. |
+| `MODEL_TEMPORARILY_UNAVAILABLE` | Anything else, including a refusal we can't attribute with certainty (we are alerted): choose another model or try again later. |
+
+For a model served by your own provider key, you see your provider's message, with any key removed.
 
 ## Sessions and history
 
