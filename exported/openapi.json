@@ -6,6 +6,33 @@
     "version": "0.6.0"
   },
   "paths": {
+    "/live": {
+      "get": {
+        "summary": "Live",
+        "description": "Liveness only: 200 while the process answers. While it drains after SIGTERM it answers only on connections\nalready open (no new ones are accepted). It asks no dependency and needs no authentication. Use it to decide on a\nrestart; ``/ready`` decides on traffic and ``/health`` is for monitoring.",
+        "operationId": "health_live",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_LiveData_"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "health.live",
+          "visibility": "public",
+          "auth": "public",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "LiveData"
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -51087,6 +51114,45 @@
         ],
         "title": "ApiResponse[KnowledgeSourceResponse]"
       },
+      "ApiResponse_LiveData_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/LiveData",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[LiveData]"
+      },
       "ApiResponse_LoginResponse_": {
         "properties": {
           "success": {
@@ -65331,6 +65397,28 @@
           "sdp"
         ],
         "title": "LiveConnectRequest"
+      },
+      "LiveData": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Always ok: the process answers",
+            "example": "active"
+          },
+          "commit": {
+            "type": "string",
+            "title": "Commit",
+            "description": "The commit this build was made from",
+            "example": "example_commit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "commit"
+        ],
+        "title": "LiveData"
       },
       "LoginRequest": {
         "properties": {
