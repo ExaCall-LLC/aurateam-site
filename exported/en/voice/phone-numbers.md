@@ -99,6 +99,9 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/$NUMBER/assignment \
 - `agent_id` may stay empty: the number then belongs to the company without an agent yet.
 - Moving a number to another company, or unassigning it (`"company_id": null`), clears its agent and, if it was, the
   company's default outbound number. A number that is assigned cannot be deleted.
+- A number with `"caller_id_exception": true` still shows another company's number when it calls. Moving or unassigning it
+  ends that exception, and giving it back to the same company is refused (`409 CALLER_ID_OF_ANOTHER_COMPANY`) until its
+  caller ID is changed.
 
 ### Outbound calls: the number decides the route
 
