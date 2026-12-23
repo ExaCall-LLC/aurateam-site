@@ -108,6 +108,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/messages" \
 
 - `GET /v1/agents/{agent_id}/sessions` يعرض الجلسات (مع التصفية بـ `user_id` أو `end_user_id`).
 - `GET /v1/agents/{agent_id}/sessions/{session_id}/messages` يعيد الرسائل من الأقدم إلى الأحدث. أضف `include=tool_calls` لتضمين استدعاءات الأدوات.
+- إذا أغلقت المحادثة في منتصف الإجابة يُحفظ ما أُنتج ويُخصم مرة واحدة. ويصبح التشغيل `cancelled`، ويعرض السجل رسالتك والإجابة الجزئية مع `cut_off: true`. ولا يرى الوكيل هذه الجولة في الرسائل التالية. وإذا أردت أن تكتمل الإجابة وأنت غير متصل فأرسل الرسالة مع `background: true`.
 - `DELETE /v1/agents/{agent_id}/sessions/{session_id}` ينهي الجلسة.
 - يتحكم الإعدادان `config.settings.add_history_to_context` و`num_history_runs` في مقدار السجل الذي يراه الوكيل (افتراضيًا 5 عمليات تشغيل سابقة).
 

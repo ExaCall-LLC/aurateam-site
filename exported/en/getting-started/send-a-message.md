@@ -113,6 +113,7 @@ Set `config.settings.expose_thinking` to `true` on the agent, or send `expose_th
 
 - `GET /v1/agents/{agent_id}/sessions` lists sessions (filter by `user_id` or `end_user_id`).
 - `GET /v1/agents/{agent_id}/sessions/{session_id}/messages` returns the messages, oldest first. Add `include=tool_calls` to get tool calls.
+- If you close the chat in the middle of an answer, what was produced is stored and charged once. The run is `cancelled`, and the history shows your message and the partial answer with `cut_off: true`. The agent does not see that turn in later messages. To let an answer finish while you are away, send the message with `background: true`.
 - `DELETE /v1/agents/{agent_id}/sessions/{session_id}` ends a session.
 - How much history the agent sees is controlled by `config.settings.add_history_to_context` and `num_history_runs` (default 5 previous runs).
 
