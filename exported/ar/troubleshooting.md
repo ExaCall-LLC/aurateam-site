@@ -188,7 +188,7 @@
 
 **`429 SANDBOX_LIMIT_REACHED`**
 
-- الحل: احذف البيئات المعزولة التي لم تعد تحتاج إليها (`DELETE /v1/sandboxes/{sandbox_id}`)، أو خفّض `timeout_minutes`.
+- الحل: اعرضها عبر `GET /v1/sandboxes`، واحذف ما لم تعد تحتاج إليه (`DELETE /v1/sandboxes/{sandbox_id}`) أو انتظر انتهاء صلاحية الخاملة، أو خفّض `timeout_minutes`. لا يُعاد التشغيل تلقائيًا في الحال: ابدأه من جديد بعد ذلك.
 
 **يفشل التشغيل مع `SANDBOX_START_FAILED`**
 
