@@ -77,7 +77,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/rollback" \
 | `"alias": "staging"` in the body, or `?alias=staging` | The version `staging` points to |
 | `"version": "draft"` | The draft |
 
-Running anything but `live` is testing. It needs the `agents:test` scope for an API key or a person signed in through your identity provider, and the owner or admin role for a person signed in to AuraTeam directly. Without it the answer is `403`. Everyone else always runs `live`, so a rollback stays in force for them. Asking for `"alias": "live"` is always allowed.
+Asking for anything but `live` needs the `agents:test` scope for an API key or a person signed in through your identity provider, and the owner or admin role for a person signed in to AuraTeam directly. Without it the answer is `403`. Everyone else always runs `live`, so a rollback stays in force for them. Asking for `"alias": "live"` is always allowed. For what this means for an agent's persistent sandbox, see [Sandboxes](sandboxes.md#testing-an-agent-with-a-persistent-sandbox).
 
 A version that does not exist answers `404 VERSION_NOT_FOUND`, and an unknown alias `404 ALIAS_NOT_FOUND`. There is no fallback to `live`.
 
