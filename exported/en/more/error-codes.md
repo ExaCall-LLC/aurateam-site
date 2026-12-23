@@ -25,6 +25,7 @@ This page is generated from the code; it is not edited by hand.
 | `AGENT_NOT_ACTIVE` | This agent is not active | هذا الوكيل غير نشط |
 | `AGENT_PAUSED` | Agent is not active | الوكيل غير نشط |
 | `AGENT_RUN_FAILED` | Agent execution failed: {e} | فشل تنفيذ الوكيل: {e} |
+| `AGENT_RUN_FAILED` | This run stopped because its next approval could not be prepared. Tools that already ran stay done; nothing is waiting for approval. | توقف هذا التشغيل لأن طلب الموافقة التالي تعذّر تجهيزه. ما نُفّذ من الأدوات يبقى منفَّذًا، ولا شيء بانتظار الموافقة. |
 | `ALIAS_REQUIRED` | The live alias always exists; move it instead | الاسم المستعار live موجود دائمًا؛ انقله بدلًا من إنشاء غيره |
 | `ANSWERER_NOT_ALLOWED` | Only a person or an application answers an agent's request | لا يجيب عن طلب الوكيل إلا شخص أو تطبيق |
 | `APPROVAL_EXPIRED` | The run waited too long for a decision and can no longer continue | انتظر التشغيل قرارًا لفترة طويلة جدًا ولم يعد بالإمكان متابعته |

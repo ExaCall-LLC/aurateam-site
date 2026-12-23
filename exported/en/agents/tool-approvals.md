@@ -196,6 +196,9 @@ Every call of a pause is also stored as a request (`GET /v1/requests` lists it w
 `GET /v1/requests/{request_id}` reads it in any status). It is `answered`
 when you answer it, `expired` when the pause expires or is superseded, and `cancelled` when the run ends without it.
 
+If the approval cannot be prepared (storage or a masking guardrail is unavailable), none is offered: a chat run is
+`failed` with an error that says so, and tools that already ran stay done. A background run waits and tries again.
+
 When a chat run goes on after your answer and takes longer than `approvals.continue_timeout_minutes`, it is marked
 `failed`, and an approved tool may already have run. If it finishes after all, the run stays `failed`: what it
 produced and which tools ran are kept in the run's `metadata.late_result`, and are counted and charged like any
