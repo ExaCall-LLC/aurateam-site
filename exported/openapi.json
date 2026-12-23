@@ -14662,7 +14662,7 @@
           "rules"
         ],
         "summary": "Effective Agent Rules",
-        "description": "The rules this agent gets, each with its level and source, and what became of it.\n\nEvery rule that applies reaches the agent: tenant, company and workspace rules in force and scoped to it, with\nno \"top few\". A same-title rule at a narrower level replaces a non-mandatory one; a **mandatory** rule cannot be\noverridden (a lower rule with its title is listed as ``ignored``). The optional size limit\n(``memory.rules_limit_count`` / ``rules_limit_tokens``, off by default) lists what it cut as ``omitted_by_limit``\nand puts a warning in ``warnings`` (the same warning is written to the run record).",
+        "description": "The rules this agent gets, each with its level and source, and what became of it.\n\nEvery rule that applies reaches the agent: tenant, company and workspace rules in force and scoped to it, with\nno \"top few\". A same-title rule at a narrower level replaces a non-mandatory one; a **mandatory** rule cannot be\noverridden (a lower rule with its title is listed as ``ignored``). The optional size limit\n(``memory.rules_limit_count`` / ``rules_limit_tokens``, off by default) lists what it cut as ``omitted_by_limit``\nand puts a warning in ``warnings`` (the same warning is written to the run record).\n\nAn agent whose live version has ``settings.rules`` = ``mandatory_only`` gets the mandatory rules only: every\nother rule is listed as ``ignored`` with the reason ``agent_mandatory_only``.",
         "operationId": "agents_rules_effective_get",
         "security": [
           {
@@ -39190,6 +39190,7 @@
           "settings": {
             "$ref": "#/components/schemas/AgentSettings",
             "default": {
+              "rules": "all",
               "add_history_to_context": true,
               "num_history_runs": 5,
               "markdown": true,
@@ -39377,6 +39378,7 @@
                 "markdown": true,
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
+                "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
                 "trace_runs": false
@@ -39910,6 +39912,17 @@
       },
       "AgentSettings": {
         "properties": {
+          "rules": {
+            "type": "string",
+            "enum": [
+              "all",
+              "mandatory_only"
+            ],
+            "title": "Rules",
+            "description": "Which business rules the agent is given: all (every rule that applies), or mandatory_only (for an agent that judges others instead of serving customers): the mandatory rules and the platform rules stay, every other rule is left out and listed as ignored in the agent's effective rules. Left out of an update = kept",
+            "default": "all",
+            "example": "example_rules"
+          },
           "add_history_to_context": {
             "type": "boolean",
             "title": "Add History To Context",
@@ -58066,6 +58079,7 @@
                 "markdown": true,
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
+                "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
                 "trace_runs": false

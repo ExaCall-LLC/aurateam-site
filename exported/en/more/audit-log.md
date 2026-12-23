@@ -86,6 +86,12 @@ curl "$AURATEAM_BASE_URL/v1/audit?action=secret_read&resource_type=project_secre
 
 `resource_type` is `voice_address`; `action` is `voice_address.created`, `voice_address.updated`, `voice_address.enabled`, `voice_address.disabled` or `voice_address.deleted`. `details` holds `kind`, `value`, `agent_id`, `enabled` and, for a change, `changed` (the fields). When a change of the agent does it, `details.reason` is `agent_archived`, `agent_restored` or `agent_deleted` (`voice_address.disabled` for an address that was on; `voice_address.deleted` for the SIP address a deleted agent loses), and `agent_id` is that agent.
 
+## Which rules an agent is given
+
+`action` is `agent.rules_setting`, `resource_type` `agent`, when an agent's [`rules` setting](../agents/configure-an-agent.md#settings) changes through the API (an update, a create or a template with `mandatory_only`, a share with an override). `details` holds `from` and `to` (`all` or `mandatory_only`).
+
+`action` is `agent.workspace_remove`, `resource_type` `agent`, when a shared agent is removed from a workspace (the entry's workspace).
+
 ## Notes
 
 - Creating and revoking API keys is recorded in the same transaction as the change: if the entry can't be written, the key isn't created or revoked.

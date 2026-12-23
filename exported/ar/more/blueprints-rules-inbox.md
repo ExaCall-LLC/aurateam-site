@@ -39,6 +39,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
 - لا ترسل `workspace_id` إذا أردت قاعدة على مستوى المؤسسة.
 - ينشئ `PATCH /v1/rules/{rule_id}` نسخة جديدة (`body`، `scope`، `effective_to`، `priority`)، ولا يمكن تغيير العنوان. ويعرض `GET /v1/rules/{rule_id}/versions` السجل.
 - تُضاف كل قاعدة تنطبق، والإلزامية أولًا، ما لم يُضبط حد للحجم، لذا اجعل قواعدك قصيرة، واستخدم `priority` لأهمها.
+- يمكن ضبط وكيل ليتبع القواعد الإلزامية وحدها (`config.settings.rules`: `mandatory_only`)، لوكيل يقيّم غيره ولا يخدم العملاء. راجع [إعداد الوكيل](../agents/configure-an-agent.md).
 
 ## صندوق المهام
 
