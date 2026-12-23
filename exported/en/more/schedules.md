@@ -95,7 +95,7 @@ sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule 
   gone, each run is the schedule's own: the end user is `schedule:<schedule_id>` under the
   [end-user rules](projects.md), no person's profile or memory is loaded, and the schedule shows `runs_as: "schedule"`.
 - Who may see such a run's conversation and answer its approvals: owners and admins, and whoever may edit the schedule
-  now.
+  now. An approval request of a run that is going is addressed to whom the run was started with, also after an edit.
 - **Deleting a project does the same for the project's own keys.**
 - **Revoking an API key stops what acts for it.** Its schedules, triggers and subscriptions are switched off, with the
   reason in `last_error`, and an `automation.stopped` event is sent for each. Its runs that are queued and have not

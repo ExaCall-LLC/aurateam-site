@@ -176,7 +176,8 @@ Org owners and admins can also open the conversation as before: `GET /v1/runs/{r
   creator's personal memory and follow the [project rules](projects.md) for end users. The creator only authorises
   them, and the trigger goes on when they are gone. Revoking the API key it acts for switches it off. When it cannot
   start (the company is suspended, the target is gone) the request gets `422 TRIGGER_TARGET_UNAVAILABLE`. A run's
-  conversation and its approvals are for owners, admins and whoever may edit the trigger now.
+  conversation and its approvals are for owners, admins and whoever may edit the trigger now; an approval request is
+  addressed to whom the run was started with, also after an edit.
 - **Other errors:** `409 TRIGGER_LIMIT` when creating more than 100 triggers in a workspace, and `429 QUEUE_FULL`
   when too many runs are waiting in your org (try again later).
 

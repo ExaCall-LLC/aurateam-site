@@ -1384,6 +1384,7 @@
           "workspaces"
         ],
         "summary": "Delete Workspace",
+        "description": "Delete a workspace. While it still holds something such as an API key, an agent, a project, run history, an\nactive subscription, a device or a voice address, nothing is deleted: ``409 WORKSPACE_NOT_EMPTY``, with\n``data.blockers`` naming each kind and how many. Ended subscriptions, transcriptions, requests, peer messages and\nversion history are deleted with it.",
         "operationId": "workspaces_delete",
         "security": [
           {
@@ -1423,7 +1424,6 @@
             }
           }
         },
-        "description": "Delete Workspace",
         "x-aura-sdk": {
           "name": "workspaces.delete",
           "visibility": "public",

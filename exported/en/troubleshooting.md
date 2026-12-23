@@ -41,6 +41,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | `409 VERSION_CONFLICT` | Someone changed it after you read it. Reload, apply your change again, and resend with `data.current_version`. |
 | `409 WORKFLOW_HAS_START_POINTS` when deleting a workflow | Switch off, delete or repoint what starts it (`data.start_points`). |
 | `409 WORKFLOW_HAS_ACTIVE_RUNS` when deleting a workflow | Cancel or finish its running or paused runs first. |
+| `409 WORKSPACE_NOT_EMPTY` when deleting a workspace | The message names what still belongs to it; remove that first. Some of it, such as run history, can't be removed through the API today, so that workspace stays. Nothing was deleted. |
 | `503 RUN_STORAGE_UNAVAILABLE` when running a workflow | Run storage was unavailable, so the workflow was not started. Try again; if it persists, contact your platform operator. |
 | A project memory search result has no `body` | Search returns a `snippet`; read the full text with `GET …/memories/{name}`. |
 

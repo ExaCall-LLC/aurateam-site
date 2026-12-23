@@ -196,6 +196,12 @@ Manage workspaces with `/v1/workspaces`:
 - `GET /v1/workspaces` and `GET /v1/workspaces/{workspace_id}`: any role. A workspace key sees only its own workspace.
 - `PATCH /v1/workspaces/{workspace_id}`: admin or owner. A workspace key may update its own workspace.
 - `POST /v1/workspaces` and `DELETE /v1/workspaces/{workspace_id}`: admin or owner, and not available to workspace keys.
+  A workspace that still holds API keys, agents, projects, workflows, schedules, triggers, run history, conversations,
+  files, knowledge bases, active or paused subscriptions, devices (not revoked or expired), voice addresses or the like
+  is not deleted: the answer is `409 WORKSPACE_NOT_EMPTY`, and the message and `data.blockers` name what is there with a
+  count. Today some of these, such as run history, cannot be removed through the API, so such a workspace stays. Ended
+  and cancelled subscriptions, transcriptions, requests, peer messages and version history are deleted with the
+  workspace.
 
 ## Identifying your end users
 
