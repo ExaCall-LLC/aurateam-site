@@ -107323,6 +107323,48 @@
         "title": "WorkflowEdgeSchema",
         "description": "A directed edge between nodes (from output port \u2192 target node)."
       },
+      "WorkflowFailedStep": {
+        "properties": {
+          "step_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step Name",
+            "description": "Step name"
+          },
+          "block_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Name",
+            "description": "The block the step is in; null outside a block"
+          },
+          "block_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Type",
+            "description": "Condition, Parallel, Router, Loop or Steps"
+          }
+        },
+        "type": "object",
+        "title": "WorkflowFailedStep"
+      },
       "WorkflowNodeSchema": {
         "properties": {
           "id": {
@@ -108177,6 +108219,16 @@
               }
             ],
             "description": "Null for runs from before this was recorded"
+          },
+          "failed_steps": {
+            "items": {
+              "$ref": "#/components/schemas/WorkflowFailedStep"
+            },
+            "type": "array",
+            "title": "Failed Steps",
+            "description": "Steps that failed, a completed run's too: a failure inside a condition, parallel or router block does not fail the run yet, whatever on_error says.",
+            "readOnly": true,
+            "example": []
           }
         },
         "type": "object",
@@ -108187,7 +108239,8 @@
           "current_step",
           "step_results",
           "started_at",
-          "created_at"
+          "created_at",
+          "failed_steps"
         ],
         "title": "WorkflowRunResponse"
       },

@@ -185,7 +185,8 @@ confirmation before a step that pays, sends or deletes.
 
 **Other errors inside a block.** This section is about data. Any other error (a webhook that answers 500, say) inside a
 router, parallel or condition block does not fail the run, even with `on_error: fail`: the step is marked
-`success: false` and the run goes on. Check `step_results`.
+`success: false` and the run goes on. Check the run's `failed_steps`: it names each step that failed, with the block
+it is in (`step_name`, `block_name`, `block_type`), also when the run is `completed`.
 
 ## Start it automatically
 
