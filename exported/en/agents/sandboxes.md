@@ -31,7 +31,7 @@ The sandbox starts automatically when the agent first needs it, and its tools ar
 
 ### Testing an agent with a persistent sandbox
 
-A test is a run on the draft or on a version you choose by number, the live one included. It never touches the persistent sandbox: it gets a new, empty sandbox of its own for that conversation, so the files of the persistent sandbox are not there, and what the test writes does not reach it. The response says so (`load_warnings`, or the `tool_load_warning` event, code `SANDBOX_TEST_ISOLATED`). The test's sandbox is removed with the session (or with the call), else after a short idle time (15 minutes unless the platform operator changes it, never longer than `timeout_minutes`). The run stays a test after an approval, and so does a task it hands to another agent.
+A test is a run on the draft or on a version you choose by number, the live one included. It never touches the persistent sandbox: it gets a new, empty sandbox of its own for that conversation, so the files of the persistent sandbox are not there, and what the test writes does not reach it. The response says so (`load_warnings`, or the `tool_load_warning` event, code `SANDBOX_TEST_ISOLATED`). The test's sandbox is removed with the session (or with the call, or when an agent test result is done), else after a short idle time (15 minutes unless the platform operator changes it, never longer than `timeout_minutes`). The run stays a test after an approval, and so does a task it hands to another agent.
 
 Only the run itself decides this: a plain message later in the same conversation is not a test.
 

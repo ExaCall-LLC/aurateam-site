@@ -105,6 +105,21 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/runs" \
 
 Run `status`: `queued`, `running`, `completed`, `cancelled`.
 
+### Test another version, or the draft
+
+Add `"version"` to the run: a version number or `"draft"`.
+
+```json
+{"tags": ["smoke"], "version": "draft"}
+```
+
+- It needs the same permission as running another version: `agents:test` for an API key or a person signed in through an identity provider, otherwise the owner or admin role.
+- The content is fixed when the run is created. Every conversation of the run uses it, even if somebody saves or publishes meanwhile.
+- The run shows the `agent_version` you asked for, and each result the one it actually ran (none for a result that failed before its first turn). Without `version` (or with `live`) nothing changes: each conversation runs `live` as it starts, and there is no `agent_version`.
+- Calls and chat runs made by such a run carry `agent_version` too. They are still real: tools act, and they count in analytics, billing and limits like any test conversation.
+- A run with a chosen version is a test for the agent's [sandbox](../agents/sandboxes.md#testing-an-agent-with-a-persistent-sandbox): it never touches the persistent one. In every test run, the sandbox a result's conversation started is removed when the result is done.
+- A run with a chosen version is never the baseline that a later run is compared with.
+
 ## Read the results
 
 The run shows `total`, `passed`, `failed`, `errors`, `pass_rate`, `cost` (the agent's conversations) and `harness_cost` (judge, simulated caller and caller voice).
@@ -133,4 +148,5 @@ A check whose input is missing is reported as `error`, never as a pass.
 | `the call has no analysis (…)` | A check needs the call analysis, which is off or not finished. | Turn on analysis for the agent. |
 | `the judge timed out` / `the judge could not decide` | A judged check could not be scored. | Re-run; make the rubric clearer. |
 | `the run was cancelled` | You cancelled the run. | — |
+| `the version chosen for this run no longer exists` | The copy of the draft this run was to test has been removed (the run waited more than 7 days). | Start a new run. |
 | `the platform restarted during the conversation` | The server running this conversation stopped (a restart or a deploy) before it finished. | Run the scenario again. |
