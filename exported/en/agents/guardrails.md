@@ -38,6 +38,7 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
 - **Streamed message:** an `error` event with `code: GUARDRAIL_BLOCKED`, then `run_end` with `status: "blocked"`.
 - **Masking:** the model sees `****` in place of each match; what is stored is the masked text.
 - **Output checks on a stream:** the answer is held until it is checked, then sent at once. A blocked answer is never sent.
+- **Answers in several parts:** when the agent writes, uses a tool and writes again, the output check reads the parts apart from each other (the pattern checks also read them joined), and a mask hides the match in each part.
 - **Runs:** a blocked run has status `blocked` and the reason in `metadata.guardrail` (`name`, `stage`, `trigger`). Filter them with `GET /v1/runs?status=blocked`, or the Status filter in Studio.
 
 If a check cannot run (for example the moderation provider is down), input checks block by default and output checks let the answer through. Both are platform settings (`guardrails.on_error`, `guardrails.output_on_error`).
