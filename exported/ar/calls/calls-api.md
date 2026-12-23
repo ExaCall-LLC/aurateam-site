@@ -37,8 +37,8 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 - `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، أو تعذّر حفظها عند انتهائها، ويُحتفظ بما حُفظ منها).
 - `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_stream` (مكالمة هاتفية، وأيهما يتوقف على المحرّك) أو `voice_browser` أو `voice_live`.
 - `started_at` و`ended_at` و`duration_seconds`: التوقيت.
-- `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable`.
-- `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة.
+- `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable` أو `credit_exhausted`.
+- `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة، أو سبب إنهاء المنصة لها (مثل نفاد الرصيد).
 - `resumed_from`: المكالمة التي تتابعها هذه، حين ضغط الوكيل أرقامًا أو شغّل صوتًا وعادت المكالمة (`ended_by: resumed` للجزء الأول). وإلا فارغ.
 - `transfer_leg_seconds`: ثواني ساق التحويل الموصولة (من التسليم حتى نهايتها، وتشمل زمن الرنين)، وتُحتسب للفوترة. فارغ إن لم يكن هناك تحويل.
 - `turns` و`avg_response_ms`: عدد أدوار المتصل، ومتوسط زمن الرد.
