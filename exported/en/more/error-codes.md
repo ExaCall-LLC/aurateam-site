@@ -401,6 +401,7 @@ This page is generated from the code; it is not edited by hand.
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only a platform admin signed in through single sign-on can turn admin password sign-in off | لا يستطيع إيقاف تسجيل دخول مشرف المنصّة بكلمة المرور إلا مشرف منصّة سجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_OFF_NEEDS_SSO` | Only the organization's owner, signed in through single sign-on, can turn password sign-in off | لا يستطيع إيقاف تسجيل الدخول بكلمة المرور إلا مالك المؤسسة المسجّل دخوله عبر تسجيل الدخول الموحّد |
 | `PASSWORD_LOGIN_UNLINKED_USERS` | {unlinked} password account(s) of this organization are not linked to single sign-on yet: each person signs in once with single sign-on first (or their account is removed) | {unlinked} من حسابات كلمة المرور في هذه المؤسسة غير مرتبطة بتسجيل الدخول الموحّد بعد. على كل شخص تسجيل الدخول مرة واحدة عبر تسجيل الدخول الموحّد أولًا (أو تُحذف حساباته) |
+| `PAUSE_NOT_KEPT` | The run stopped for a person and could not be kept; run it again | توقف التشغيل لانتظار شخص ولم يمكن حفظه؛ شغّله من جديد |
 | `PAYLOAD_TOO_LARGE` | The request body is larger than {cap} bytes | حجم نص الطلب أكبر من {cap} بايت |
 | `PEER_INACTIVE` | The peer '{label}' was deactivated by an admin; it cannot register again | عطّل مشرف النظير '{label}'؛ ولا يمكنه التسجيل مرة أخرى |
 | `PEER_LABEL_TAKEN` | A peer labelled '{label}' already exists in this project | يوجد نظير بالتسمية '{label}' في هذا المشروع بالفعل |

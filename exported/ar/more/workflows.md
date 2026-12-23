@@ -277,7 +277,14 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workflows/$WORKFLOW_ID/run" \
   -d '{"input": "Customer cannot log in since this morning", "stream": true}'
 ```
 
-مع `stream: true` تصلك أحداث مثل `workflow_started` و`step_started` و`content_delta` و`step_completed` و`step_paused` و`workflow_completed` و`workflow_error`.
+مع `stream: true` تصلك أحداث مثل `workflow_started` و`step_started` و`content_delta` و`step_completed` و`step_paused` و`workflow_paused` و`workflow_completed` و`workflow_error`.
+
+التشغيل المتدفق الذي يتوقف لانتظار شخص ينهي التدفق بالحدثين `step_paused` و`workflow_paused`: يصبح متوقفًا مؤقتًا،
+وطلبه في `GET /v1/requests`، وترد عليه كأي تشغيل متوقف.
+
+سير العمل المحادثي الذي يمكن أن يتوقف لانتظار شخص (موافقة أو مدخلات أو `on_error: "pause"`) لا يبث أثناء
+التشغيل: حين ينتهي أو يتوقف تصلك أحداث كل خطوة، مع `content_delta` واحد لنص كل خطوة في المستوى الأعلى.
+وقد لا يرسل هذا التشغيل أحداث `step_progress` أو `team_member_response`.
 
 ومن دون `stream` (أو مع `stream: false`) يكون التشغيل **في الخلفية**: يصلك الرد `201` ومعه التشغيل وحالته `queued`،
 ثم يتولاه أحد العمّال. والحالتان `queued` و`cancelling` جديدتان: إن كانت شيفرتك تفحص الحالة فاقبلهما، وعامِل أي حالة لا

@@ -302,7 +302,14 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workflows/$WORKFLOW_ID/run" \
   -d '{"input": "Customer cannot log in since this morning", "stream": true}'
 ```
 
-With `stream: true` you receive events such as `workflow_started`, `step_started`, `content_delta`, `step_completed`, `step_paused`, `workflow_completed` and `workflow_error`.
+With `stream: true` you receive events such as `workflow_started`, `step_started`, `content_delta`, `step_completed`, `step_paused`, `workflow_paused`, `workflow_completed` and `workflow_error`.
+
+A streamed run that stops for a person ends the stream with `step_paused` and `workflow_paused`: it is paused, with
+its request in `GET /v1/requests`, and you answer it like any other paused run.
+
+A conversational workflow that can stop for a person (approval, input, or `on_error: "pause"`) does not stream while
+it runs: when it has finished or paused, you receive each step's events, with one `content_delta` of text for each top-level step.
+Such a run may send no `step_progress` or `team_member_response` events.
 
 Without `stream` (or with `stream: false`) the run is a **background run**: the answer is `201` with the run, whose
 `status` is `queued`, and a worker runs it. `queued` and `cancelling` are new statuses: if your code checks
