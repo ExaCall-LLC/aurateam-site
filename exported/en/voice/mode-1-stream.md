@@ -26,7 +26,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/stream-ticket" \
 {"data": {"ticket": "vst_…", "expires_in": 60, "stream_path": "/v1/agents/<agent id>/voice/stream?ticket=vst_…"}}
 ```
 
-A ticket works once and expires after 60 seconds by default. The body fields are optional; they are used when the start message does not carry them.
+A ticket works once and expires after 60 seconds by default. The body fields are optional. `call_id`, `from` and `to` of a ticket stay whatever the start message says (the message only fills what the ticket does not name); `direction` and `variables` are used when the start message does not carry them.
 
 For a browser call you can also send `version` (a version number or `"draft"`) to run something other than `live`. It needs a permission and the call is a real one: see [versions](../agents/versions.md#try-another-version-or-the-draft-on-a-browser-call). Your client must check that the ticket answer repeats `version`: an older server ignores it and runs `live`.
 
