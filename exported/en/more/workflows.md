@@ -25,6 +25,7 @@ Useful node options:
 
 - `requires_confirmation`, `confirmation_message`: pause until someone confirms.
 - `requires_user_input`, `user_input_message`, `user_input_schema`: pause for input.
+  Both work only where a run [can pause](#where-a-step-can-ask-for-a-person).
 - `review_timeout_seconds` (60 to 2592000, that is 30 days) and `on_timeout` (`cancel` by default, `skip` or
   `approve`): how long a person has to answer the step's confirmation or input, and what happens if nobody answers
   in time. Step nodes only, not routers. Leave `review_timeout_seconds` out for no limit.
@@ -332,6 +333,7 @@ Some failures end the run at once, whatever `max_retries` and `skip_on_failure` 
 | `error` starts with | Meaning |
 |---|---|
 | `uncertain_effect` | A call that changes something may have happened (see above). |
+| `approval_not_supported_here` | A step asks for approval or input where a run [cannot pause](#where-a-step-can-ask-for-a-person): it did not run. Move the approval in front of the block. |
 | `approval_required` | The agent of a step called a tool that needs a person's approval. Approvals inside workflow steps are not supported yet: the tool did not run, and the step is not completed. Use a step with `requires_confirmation` before it instead. |
 | `router_choice_changed` | A resumed run's router took a branch that the workflow no longer has. |
 
@@ -350,6 +352,18 @@ agent is waiting for a slow tool. If the run finishes (`completed` or `failed`) 
 that status. If it reaches a step that waits for a person, it ends `cancelled` instead of `paused`.
 
 ## Human in the loop
+
+### Where a step can ask for a person
+
+A run can pause only at a step of the main path: an `agent`, `team`, `function` or `webhook` node that is not inside
+a block, or a `router` that asks for input. A step inside a `condition`, `counter`, `loop`, `parallel` or `router`
+block cannot ask, and neither can the block itself. Where branches meet again, you are back on the main path; if they
+never meet, everything after the block is inside it.
+
+- Creating or changing such a workflow is refused with `422`, naming the step. Put the approval or the input step in
+  front of the block. An existing workflow can still be read and deleted.
+- A workflow saved earlier still runs, until it reaches such a step: the step does not run, and the run fails with
+  `approval_not_supported_here`, whatever `on_error`, `skip_on_failure` or `max_retries` say.
 
 When a step pauses, it waits for a person. The wait is also a **request** (an `approval` request for a
 confirmation, an `input` request for input), so it shows up with the agents' approvals in `GET /v1/requests`
