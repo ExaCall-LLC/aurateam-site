@@ -80,6 +80,12 @@ curl "$AURATEAM_BASE_URL/v1/audit?action=secret_read&resource_type=project_secre
 
 قيمة `resource_type` هي `voice_address`، وقيمة `action` إحدى: `voice_address.created` أو `voice_address.updated` أو `voice_address.enabled` أو `voice_address.disabled` أو `voice_address.deleted`. يحمل `details` الحقول `kind` و`value` و`agent_id` و`enabled`، وعند التغيير `changed` (الحقول التي تغيّرت). وعندما يكون السبب تغيّرًا في الوكيل، تكون قيمة `details.reason` هي `agent_archived` أو `agent_restored` أو `agent_deleted` (ويُسجَّل `voice_address.disabled` للعنوان الذي كان مفعّلًا، و`voice_address.deleted` لعنوان SIP الذي يفقده الوكيل المحذوف)، وتكون `agent_id` هي ذلك الوكيل.
 
+## القواعد التي تُعطى للوكيل
+
+تكون `action` هي `agent.rules_setting` و`resource_type` هو `agent` عند تغيّر [الإعداد `rules` للوكيل](../agents/configure-an-agent.md) عبر الواجهة البرمجية (تحديث، أو إنشاء أو قالب بقيمة `mandatory_only`، أو مشاركة مع تجاوز). وتحمل `details` القيمتين `from` و`to` (`all` أو `mandatory_only`).
+
+وتكون `action` هي `agent.workspace_remove` و`resource_type` هو `agent` عند إزالة وكيل مُشارَك من مساحة عمل (ومساحة العمل في السجل هي التي أُزيل منها).
+
 ## ملاحظات
 
 - يُسجَّل إنشاء مفاتيح API وإلغاؤها في المعاملة نفسها التي يتم فيها التغيير: إذا تعذّرت كتابة الإدخال فلن يُنشأ المفتاح ولن يُلغى.

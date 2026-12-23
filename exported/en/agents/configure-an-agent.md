@@ -60,6 +60,7 @@ Each saved change becomes a new version of the agent, and the next run uses it (
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `rules` | `all` | Which [business rules](../more/blueprints-rules-inbox.md#rules) the agent is given: `all`, or `mandatory_only` (see below). |
 | `add_history_to_context` | `true` | Include earlier turns of the session. |
 | `num_history_runs` | `5` | How many earlier runs to include. |
 | `markdown` | `true` | Allow Markdown formatting in replies. |
@@ -72,6 +73,8 @@ Each saved change becomes a new version of the agent, and the next run uses it (
 | `tool_call_limit` | `25` | Max tool calls in one run (1–200). |
 | `max_tool_calls_from_history` | `5` | Earlier tool calls kept in context (0–100). |
 | `tool_definitions_budget_chars` | empty | Above this many characters of tool definitions, connected-app tools are [loaded on demand](tools.md#behaviour-to-know) (`0` = never; empty = the platform's value). |
+
+Set `rules` to `mandatory_only` for an agent that judges other agents or people instead of serving customers, such as a call reviewer: it then gets the platform's own rules and every **mandatory** rule, and no other rule. Nothing can switch a mandatory rule off, this setting included. The agent's effective rules (`GET /v1/agents/{agent_id}/rules/effective`) list every left-out rule as `ignored` with the reason `agent_mandatory_only`. The setting is changed by whoever may change the agent's instructions, is part of the agent's version, and each change is in the audit log. An update that does not send it keeps it.
 
 There is no agent-level `temperature` or `max_tokens` for chat.
 

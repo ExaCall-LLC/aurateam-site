@@ -39,6 +39,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
 - Leave out `workspace_id` for an org-wide rule.
 - `PATCH /v1/rules/{rule_id}` creates a new version (`body`, `scope`, `effective_to`, `priority`); the title cannot change. `GET /v1/rules/{rule_id}/versions` shows the history.
 - Every rule that applies is added, mandatory ones first, unless a size limit is set, so keep rules short and use `priority` for the most important ones.
+- An agent can be set to follow only the mandatory rules (`config.settings.rules`: `mandatory_only`), for an agent that judges others instead of serving customers. See [Configure an agent](../agents/configure-an-agent.md#settings).
 
 ## Inbox
 
