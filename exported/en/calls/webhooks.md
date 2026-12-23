@@ -16,10 +16,10 @@ The one correction: `call.failed` with `result_unknown: true` means we do not kn
 | Event | Sent when |
 |---|---|
 | `call.started` | A call record was opened (`state: "in_progress"`). |
-| `call.ended` | A call was stored as `completed` or `interrupted`. Includes duration, `ended_by`, `end_reason`, cost and variables. |
+| `call.ended` | A call was stored as `completed` or `interrupted`. Includes duration, `ended_by`, `end_reason`, cost and variables. An `interrupted` call (cut off before its end was saved) has `result_unknown: true`: if its real end arrives afterwards, one more `call.ended` follows, and that is the truth. |
 | `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. On an [outbound call](../voice/outbound-calls.md), `result_unknown` says whether the phone may have rung: see [the result of an outbound call](#the-result-of-an-outbound-call). A waiting outbound call whose dial ends with no clear result has `outbound_call_id` and no `call_id`. |
 | `call.analyzed` | The post-call analysis finished (automatically or after a manual re-run). Adds the full `analysis` and a temporary `recording` link. |
-| `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). |
+| `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. For an `interrupted` call it goes out once with what was saved (`result_unknown: true`); a correction comes only as `call.ended`. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). |
 | `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at`. There is no `call_id` yet. |
 | `call.missed` | A waiting call reached `expires_at` without being dialled: `outbound_call_id`, `reason`. |
 | `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): caller name, callback number (full by default), message, urgency, call link. |

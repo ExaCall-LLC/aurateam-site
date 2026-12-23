@@ -33,7 +33,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 
 - `id`: معرّف المكالمة (يظهر في خطافات الويب (webhooks) باسم `call_id`).
 - `agent_id` و`workspace_id` و`session_id` و`end_user_id`: الجهة المعنية بالمكالمة ومكانها.
-- `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، ويُحتفظ بما حُفظ منها).
+- `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، أو تعذّر حفظها عند انتهائها، ويُحتفظ بما حُفظ منها).
 - `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_stream` (مكالمة هاتفية، وأيهما يتوقف على المحرّك) أو `voice_browser` أو `voice_live`.
 - `started_at` و`ended_at` و`duration_seconds`: التوقيت.
 - `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable`.
@@ -47,6 +47,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 - `call_actions`: ما فعله الوكيل أثناء المكالمة: `transfers` و`messages` و`tickets` ([إجراءات المكالمة](../voice/call-actions.md)).
 - `style` و`dialect` و`delegate_output`: لقطة من أسلوب التحدث الذي استُخدم.
 - `cost`: راجع [تكلفة المكالمة](call-cost.md).
+- `interrupted_charge`: للمكالمة التي انقطعت فقط: المبلغ `amount` والعملة `currency` المحتسبان من بدايتها حتى آخر لحظة محفوظة، وعدد الثواني المحتسبة `seconds`، و`added_at_end` إذا اكتملت بعد ذلك.
 - `recording`: تفاصيل التسجيل، ويمكنك تنزيله عبر `GET /v1/voice/calls/{call_id}/recording`.
 - `analysis`: راجع [التسجيلات والتحليل](../voice/recordings-and-analysis.md).
 

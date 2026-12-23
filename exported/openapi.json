@@ -36657,7 +36657,7 @@
           "voice-gateway"
         ],
         "summary": "Add Voice Session Events",
-        "description": "Append the call's transcript rows (``at``, ``response_ms`` as the bridge stores them) and call events\n(``barge_in`` counts an interruption; ``metrics`` are kept as turn metrics) to the in-progress run, and save\nits heartbeat. Post at least every ``voice.call_checkpoint_seconds``: a call with no save for\n``voice.call_stale_after_seconds`` is marked interrupted, as a bridged call whose process ended.",
+        "description": "Append the call's transcript rows (``at``, ``response_ms`` as the bridge stores them) and call events\n(``barge_in`` counts an interruption; ``metrics`` are kept as turn metrics) to the in-progress run, and save\nits heartbeat. Post at least every ``voice.call_checkpoint_seconds``: a call with no save for\n``voice.gateway_call_stale_after_seconds`` is marked interrupted, as a bridged call whose process ended.",
         "operationId": "voice_sessions_events_add",
         "security": [
           {
@@ -93893,6 +93893,17 @@
             "description": "Cost",
             "example": 0.0023
           },
+          "interrupted_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCallInterruptedCharge"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the call was cut off and charged up to its last save"
+          },
           "recording": {
             "anyOf": [
               {
@@ -94196,6 +94207,47 @@
           "started_at"
         ],
         "title": "VoiceCallEnd"
+      },
+      "VoiceCallInterruptedCharge": {
+        "properties": {
+          "amount": {
+            "type": "number",
+            "title": "Amount",
+            "description": "Credit charged for the call when it was marked interrupted",
+            "example": 0.5
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Currency",
+            "example": "example_currency"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds",
+            "description": "The call length charged: start to last save, or the whole call once completed",
+            "example": 0.5
+          },
+          "added_at_end": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added At End",
+            "description": "Charged on top when the call was completed afterwards; empty if it was not"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "seconds"
+        ],
+        "title": "VoiceCallInterruptedCharge"
       },
       "VoiceCallListItem": {
         "properties": {
@@ -94503,6 +94555,17 @@
             "$ref": "#/components/schemas/VoiceCallCost",
             "description": "Cost",
             "example": 0.0023
+          },
+          "interrupted_charge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCallInterruptedCharge"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the call was cut off and charged up to its last save"
           },
           "recording": {
             "anyOf": [
