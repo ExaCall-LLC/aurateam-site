@@ -658,7 +658,7 @@
 | `SANDBOX_EXEC_FAILED` | Shell execution failed: {e} | فشل تنفيذ أمر الطرفية: {e} |
 | `SANDBOX_FILE_FAILED` | File read failed: {e} | فشلت قراءة الملف: {e} |
 | `SANDBOX_FILE_FAILED` | File write failed: {e} | فشلت كتابة الملف: {e} |
-| `SANDBOX_LIMIT_REACHED` | This organization already has {active} active sandboxes (limit {limit}); destroy one or wait for one to expire. | لدى هذه المؤسسة بالفعل {active} من البيئات المعزولة النشطة (الحد {limit}). احذف إحداها أو انتظر انتهاء صلاحية إحداها. |
+| `SANDBOX_LIMIT_REACHED` | This organization already has {active} active sandboxes (limit {limit}). Delete one or wait for one to expire; GET /v1/sandboxes lists them. | لدى هذه المؤسسة بالفعل {active} من البيئات المعزولة النشطة (الحد {limit}). احذف إحداها أو انتظر انتهاء صلاحية إحداها؛ وتعرضها GET /v1/sandboxes. |
 | `SANDBOX_NOT_READY` | Sandbox is '{status}', must be 'ready' or 'active' | حالة البيئة المعزولة '{status}'، ويجب أن تكون 'ready' أو 'active' |
 | `SANDBOX_NOT_READY` | Sandbox is {status}, not available for proxy | البيئة المعزولة {status} وغير متاحة للوكيل العكسي (proxy) |
 | `SANDBOX_NO_URL` | Sandbox has no REST API URL | ليس للبيئة المعزولة عنوان REST API |

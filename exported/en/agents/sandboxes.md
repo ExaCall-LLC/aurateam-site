@@ -27,6 +27,14 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/sandbox" \
 
 The sandbox starts automatically when the agent first needs it, and its tools are added to the agent. If it cannot start, the run fails with `SANDBOX_START_FAILED`. On voice calls, the sandbox starts when the call starts, and a per-session sandbox is released when the call ends.
 
+A per-session sandbox is also removed as soon as nobody can come back to it:
+
+- A **workflow** agent step (team members and the router's agent too) removes the sandbox it started when the step ends: done, failed or cancelled. A run waiting for an approval holds none, and a later step starts a new one, so keep what you need in the step's output or in the project's files. You can still continue a step's conversation from the agent's history; it gets a new, empty sandbox.
+- A run started by a **trigger**, by a **subscription** that names no session, or by a **schedule** whose creator has left removes it when the run ends (not while it waits for an approval).
+- If you opened such a sandbox yourself (the links of `GET /v1/sandboxes/{sandbox_id}/connect`, or a screen with a ticket), you **lose it when the step or run ends**.
+
+Runs you can continue keep theirs until the idle time: chats, background API runs, the schedules of a current member and tasks handed to an agent. Persistent sandboxes are never removed this way.
+
 `GET /v1/agents/{agent_id}/sandbox` shows the configuration. The same object is `config.sandbox`.
 
 ### Testing an agent with a persistent sandbox
@@ -54,5 +62,5 @@ Status values: `creating`, `ready`, `active`, `stopped`, `failed`, `expired`. A 
 
 ## Limits
 
-- At most **10 live sandboxes per org** by default. Beyond that: `429 SANDBOX_LIMIT_REACHED`. Delete sandboxes you no longer need, or wait for idle ones to expire.
+- At most **10 live sandboxes per org** by default. Beyond that: `429 SANDBOX_LIMIT_REACHED`, for a run too (a chat or a message to an agent used to answer `409 TOOL_LOAD_FAILED` there). Delete sandboxes you no longer need (`GET /v1/sandboxes` lists them), or wait for idle ones to expire. A workflow step or a background run that meets the limit (also one resumed after an approval) fails at once, without retries, and its error starts with `SANDBOX_LIMIT_REACHED`. The step's `on_error` still decides what follows: by default a failed step is skipped and the run goes on, with the error kept in that step's result; set `fail` to stop the run.
 - Not ready yet: `400 SANDBOX_NOT_READY`.

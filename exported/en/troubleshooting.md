@@ -63,7 +63,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Symptom | Fix |
 |---|---|
 | `403 SANDBOX_DISABLED` | Ask your platform operator to enable sandboxes for your org. |
-| `429 SANDBOX_LIMIT_REACHED` | Delete sandboxes you no longer need (`DELETE /v1/sandboxes/{sandbox_id}`) or lower `timeout_minutes`. |
+| `429 SANDBOX_LIMIT_REACHED` | See them with `GET /v1/sandboxes`, delete those you no longer need (`DELETE /v1/sandboxes/{sandbox_id}`) or wait for idle ones to expire; lower `timeout_minutes`. A run is not retried at once: start it again after that. |
 | Run fails with `SANDBOX_START_FAILED` | Check `setup_commands`; try again. |
 
 ## Voice
