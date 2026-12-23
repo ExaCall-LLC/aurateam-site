@@ -3,15 +3,25 @@
 Webhooks push events to your server as they happen, so you do not need to poll: calls, runs, approvals, schedules
 and triggers. Every event is also kept in the [event log](../more/event-log.md), so you can replay what you missed.
 
+## The result of an outbound call
+
+One outbound call has one result: `call.ended`, `call.failed` or `call.missed`. You do not get `call.failed` twice for it, whatever happens later (a late report from the phone network, a cancel).
+
+The one correction: `call.failed` with `result_unknown: true` means we do not know how the call went: whether the phone rang, or how an answered call ended when its record is missing. If the call did connect, its `call.ended` follows, and that is the truth. With `result_unknown: false` the result is certain and no other result follows: no `call.ended` is sent after it.
+
+`call.completed` is still sent once when the call is in the call log, also after such an early `call.failed`.
+
 ## Events
 
 | Event | Sent when |
 |---|---|
 | `call.started` | A call record was opened (`state: "in_progress"`). |
 | `call.ended` | A call was stored as `completed` or `interrupted`. Includes duration, `ended_by`, `end_reason`, cost and variables. |
-| `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. |
+| `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. On an [outbound call](../voice/outbound-calls.md), `result_unknown` says whether the phone may have rung: see [the result of an outbound call](#the-result-of-an-outbound-call). A waiting outbound call whose dial ends with no clear result has `outbound_call_id` and no `call_id`. |
 | `call.analyzed` | The post-call analysis finished (automatically or after a manual re-run). Adds the full `analysis` and a temporary `recording` link. |
 | `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). |
+| `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at`. There is no `call_id` yet. |
+| `call.missed` | A waiting call reached `expires_at` without being dialled: `outbound_call_id`, `reason`. |
 | `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): caller name, callback number (full by default), message, urgency, call link. |
 | `run.queued`, `run.started`, `run.resumed` | A background run was accepted, started on a worker, or continued after a pause or a restart. |
 | `run.paused` | A run paused because a tool needs a person ([tool approvals](../agents/tool-approvals.md)). |
@@ -165,7 +175,10 @@ Masking has limits:
 Every event of an [outbound call](../voice/outbound-calls.md) carries `outbound_call_id` (the id returned when you
 started the call) and `source` (`null` for now), also when the call never connected; its `variables` then hold the
 public variables of your request. On `v1` endpoints these two new fields are on `call.completed` only, so that the
-bodies of the older events do not change; dated versions have them on every event of the call.
+bodies of the older events do not change; dated versions have them on every event of the call. One exception: an event
+with no `call_id` carries them on `v1` too, as nothing else names the call. Those are `call.planned`, `call.missed`, and
+a `call.failed` whose dial ended without a clear result (every other `call.failed` has a `call_id`). `call.failed` of an
+outbound call also adds `result_unknown`, on `v1` too.
 
 ### The event catalogue
 

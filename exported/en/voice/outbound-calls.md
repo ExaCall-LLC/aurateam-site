@@ -27,11 +27,33 @@ POST /v1/voice/outbound-calls
 | `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
 | `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
-| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that failed without ringing lets go of the key, so you can retry with it. |
+| `expires_at` | Optional: how long the call may wait. See [A call that waits](#a-call-that-waits). |
+| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that failed without ringing lets go of the key, so you can retry with it. A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
 
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
-`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+`status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`, and for a call that may wait `waiting` and `missed` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
+
+A call that was answered but could not run (the voice engine refused or was unavailable) is `failed`, with the reason; you also get `call.failed`. It keeps its idempotency key: the person was rung, so calling again is a new request with a new key.
+
+### A call that waits
+
+Without `expires_at` a call goes out now or is refused. With it, a call that cannot go out right now is stored and dialled as soon as it can:
+
+```json
+{"idempotency_key": "reminder-12", "agent_id": "…", "to": "+966 50 123 4567", "expires_at": "2027-01-10T18:00:00+03:00"}
+```
+
+- The answer is 201 with `status: waiting` and `wait_reason`, the code a start would have been refused with: outside calling hours, too many calls at once or this minute, the daily cost limit, every line busy, or the phone network or platform briefly unavailable.
+- It is tried again about every 30 seconds (platform setting `voice.outbound_wait_retry_seconds`). Your company's limits as they are **then** apply.
+- If `expires_at` passes first it is `missed`, with the last reason. It was never dialled, and its idempotency key stays used: to try again, send a new key.
+- What can never work is refused at once, as without `expires_at`. If it becomes true while the call waits (the number is added to the do-not-call list, the agent or your caller ID is removed, the agent is moved to another workspace, the number can no longer be dialled as it was stored, credit runs out, or the phone network refuses the call), the call ends `failed` with that reason and you get `call.failed`.
+- `POST …/{id}/cancel` cancels a waiting call: nothing is ever dialled, and its key stays used. It appears in the call log and you get `call.failed` (`ended_by: canceled`).
+- A waiting call that is dialled and then ends with no clear result, or whose time runs out during an attempt, gets no call record at that moment: its `call.failed` or `call.missed` carries `outbound_call_id`, not `call_id`.
+- A waiting call is dialled **at most once**. If it is not known whether the phone rang, it is not dialled again.
+- Who may place calls is checked when you ask. A waiting call still goes out if that person or key loses the right afterwards; cancel it if it should not.
+- `expires_at` needs its UTC offset and may be at most 168 hours ahead (platform setting `voice.outbound_wait_max_hours`), else 422 `OUTBOUND_EXPIRES_AT_INVALID`.
+- There is no start time: the call goes out as soon as it may.
 
 ### Instructions for one call
 
@@ -62,7 +84,7 @@ Sometimes the phone network gives no clear answer (for example it takes too long
 
 `OUTBOUND_LINE_BUSY` (503) on a start means every line that carries your company's outgoing calls was in use: nothing was dialled and nothing is held, so try again shortly.
 
-`OUTBOUND_PROVIDER_ERROR` on a start means the call was not placed: you can retry with the same key. If you cancel a call while it is still being placed, its key is not free until the phone network has confirmed the call.
+`OUTBOUND_PROVIDER_ERROR` on a start means the call was not placed: you can retry with the same key. A canceled call keeps its key for good: use a new key to call again.
 
 A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call up: **the call may still be running**. Read the call again and cancel it again. A call of unknown result that you cancel is hung up as soon as the phone network names it, and if it is answered. Once the longest time such a call could last has passed, cancelling it answers 200 with the call.
 

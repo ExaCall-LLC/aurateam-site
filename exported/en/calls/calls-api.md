@@ -77,6 +77,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/calls" \
 ```
 
 - `session_id` and `started_at` are required. The duration is measured from `started_at` to the time of this request.
+- What AuraTeam saw of the call wins over what the request says. When the session got its credential from the realtime session endpoint, the engine is the one it was issued for, and the start is held within the time that credential could connect. A credential that had already expired at the start you give is not used: it did not start that call. Each credential covers one record. AuraTeam keeps a note of each issued credential (its session and the signed-in user or key id) until the retention time ends (30 days by default, a platform setting), also when that user or key is deleted earlier. For turn-based calls, the call started no later than the first turn AuraTeam ran in it (a quiet time longer than 3 minutes, a platform setting, separates two calls).
+- Send `duration_seconds`, the length your client measured: the start is then the time of this request minus that length, so a wrong clock on the client does not matter, and no more than that length is billed. So record with the same `session_id` the credential or the turns had.
+- `engine` must be a voice engine (`openai`, `openai_live`, `openai_realtime`, `elevenlabs`, `turn`, `cascade`, `openrouter`, `browser`); any other name is recorded as `browser`.
 - Up to 400 transcript rows.
 - The response (`201`) returns the run id, duration and cost. The analysis runs afterwards.
 

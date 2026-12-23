@@ -30162,7 +30162,7 @@
           "realtime"
         ],
         "summary": "End Voice Call",
-        "description": "Record a finished browser call as a ``voice_call`` run with its cost breakdown (analyzed afterwards in\nthe background: see ``GET /v1/voice/calls/{id}``).\n\n``voice_cost`` = call minutes x ``voice.{engine}_price_per_minute`` (Eleven Realtime, OpenAI Realtime),\nplus the tokens of ``usage.responses`` (the engine's response.done usage) x ``voice.realtime_token_prices``,\nplus the turn engine's audio-model runs; ``delegation_cost`` = agent runs in the session during the\ncall; ``tool_cost`` = search_knowledge runs; ``total_cost``; ``delegation_count``; ``child_run_ids``.\nThe call length is capped at ``voice.max_call_seconds``.",
+        "description": "Record a finished browser call as a ``voice_call`` run with its cost breakdown (analyzed afterwards in\nthe background: see ``GET /v1/voice/calls/{id}``).\n\n``voice_cost`` = call minutes x ``voice.{engine}_price_per_minute`` (Eleven Realtime, OpenAI Realtime),\nplus the tokens of ``usage.responses`` (the engine's response.done usage) x ``voice.realtime_token_prices``,\nplus the turn engine's audio-model runs; ``delegation_cost`` = agent runs in the session during the\ncall; ``tool_cost`` = search_knowledge runs; ``total_cost``; ``delegation_count``; ``child_run_ids``.\nThe call length is capped at ``voice.max_call_seconds``.\n\nThe server's own record of the call wins over the request's: where the session has a credential minted by the\nrealtime session endpoint, the engine is the minted one and ``started_at`` is held inside the time it could\nconnect; turns the server ran mean the call started no later than the first one of it. With ``duration_seconds``\nno more than that is billed. An ``engine`` that is not a voice engine is recorded as ``browser``.",
         "operationId": "agents_voice_calls_record",
         "security": [
           {
@@ -30933,6 +30933,7 @@
               "anyOf": [
                 {
                   "enum": [
+                    "waiting",
                     "queued",
                     "dialling",
                     "answered",
@@ -30940,7 +30941,8 @@
                     "not_answered",
                     "busy",
                     "failed",
-                    "canceled"
+                    "canceled",
+                    "missed"
                   ],
                   "type": "string"
                 },
@@ -38031,7 +38033,7 @@
           "schedules"
         ],
         "summary": "Run Schedule Now",
-        "description": "Fire once now (the next due time is unchanged): the run and ``schedule.fired``. Needs the schedule\nenabled, the caller's right to run its target, no fire within ``schedules.min_interval_seconds``, and counts\nagainst the org's message rate limit. The run is the schedule's, as a timed one: who it acts for does not\nchange.",
+        "description": "Fire once now (the next due time is unchanged): the run and ``schedule.fired``. Needs the schedule\nenabled, the caller's right to run its target, no fire within ``schedules.min_interval_seconds``, and counts\nagainst the org's message rate limit. The run is the schedule's, as a timed one: who it acts for does not\nchange. A one-time schedule is used up by it (\"once\" means once): it does not start again at its time;\n``PATCH`` a new ``run_at`` to use it again.",
         "operationId": "schedules_run",
         "security": [
           {
@@ -70339,6 +70341,19 @@
             "title": "Idempotency Key",
             "description": "A repeat with the same key returns the first call and dials nothing"
           },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "How long the call may wait. With it, a call that may not go out right now (calling hours, the limits, the day's cost, no free line) is stored as `waiting` instead of refused, dialled as soon as it may, and `missed` after this time. Without it, the call goes out now or is refused"
+          },
           "at": {
             "anyOf": [
               {
@@ -70428,6 +70443,19 @@
             ],
             "title": "Idempotency Key",
             "description": "A repeat with the same key returns the first call and dials nothing"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "How long the call may wait. With it, a call that may not go out right now (calling hours, the limits, the day's cost, no free line) is stored as `waiting` instead of refused, dialled as soon as it may, and `missed` after this time. Without it, the call goes out now or is refused"
           }
         },
         "type": "object",
@@ -70472,7 +70500,7 @@
           "status": {
             "type": "string",
             "title": "Status",
-            "description": "queued, dialling, answered, completed, not_answered, busy, failed or canceled. More values can be added: read an unknown one as a state you do not handle yet, not as an error",
+            "description": "waiting, queued, dialling, answered, completed, not_answered, busy, failed, canceled or missed. More values can be added: read an unknown one as a state you do not handle yet, not as an error",
             "example": "active"
           },
           "reason": {
@@ -70547,6 +70575,30 @@
             ],
             "title": "Ended At",
             "description": "Ended at"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "Expires at"
+          },
+          "wait_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Reason",
+            "description": "Why a `waiting` call has not gone out: a refusal code"
           }
         },
         "type": "object",
@@ -83833,12 +83885,24 @@
             "title": "Status",
             "description": "Status",
             "example": "active"
+          },
+          "schedule_done": {
+            "type": "boolean",
+            "title": "Schedule Done",
+            "description": "A one-time schedule was used up by this run: it will not start at its time. ``PATCH`` a new ``run_at`` to use it again",
+            "default": false,
+            "example": true
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ScheduleResponse",
+            "description": "The schedule as it is after this run (a used-up one-time schedule: ``enabled`` false, no ``next_run_at``, ``state`` ``fired``)"
           }
         },
         "type": "object",
         "required": [
           "schedule_id",
-          "status"
+          "status",
+          "schedule"
         ],
         "title": "ScheduleFired",
         "description": "``POST /v1/schedules/{id}/run``: the run started (a refusal is an error response, not this body)."
@@ -94007,6 +94071,20 @@
             "title": "Started At",
             "description": "When the call connected (ISO 8601)",
             "example": "example_started_at"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds",
+            "description": "How long the call lasted, measured by the client (optional). Preferred over ``started_at``: a wrong client clock does not change a length"
           },
           "ended_by": {
             "anyOf": [
