@@ -180,6 +180,13 @@ with no `call_id` carries them on `v1` too, as nothing else names the call. Thos
 a `call.failed` whose dial ended without a clear result (every other `call.failed` has a `call_id`). `call.failed` of an
 outbound call also adds `result_unknown`, on `v1` too.
 
+### Calls on a chosen version
+
+A browser call started on a [chosen version or the draft](../agents/versions.md#try-another-version-or-the-draft-on-a-browser-call)
+is a real call and sends the same events, with one more field on every one of them, `v1` endpoints included:
+`agent_version` (`"draft"` or the version number). Other calls do not have the field. If your app acts on calls,
+check it.
+
 ### The event catalogue
 
 `GET /v1/webhooks/events?api_version=…` returns the catalogue of one event format: every event with its `status`

@@ -94,6 +94,34 @@ A call keeps one version from start to end, even if `live` moves during the call
 
 A voice request that names a session keeps that session's version only while its call is going on: the call is in progress on AuraTeam, or the session was active within the last `versions.repin_after_idle_minutes` (default 30). A request into an older session runs `live`, and the session opens a new segment (`repin`). Voice knowledge search (`search_knowledge`) searches the knowledge bases of the version the call runs.
 
+### Try another version, or the draft, on a browser call
+
+Ask for it when you get the stream ticket, with `version` in the body:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/stream-ticket" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"version": "draft"}'
+```
+
+```json
+{"data": {"ticket": "vst_…", "expires_in": 60, "stream_path": "…", "version": "draft"}}
+```
+
+> **A draft call is a real call.** Until there is a test mode, its tools really act and webhooks fire, and it counts like any other call in transcripts, analytics, billing and limits. Leaving out `from`, `to` and `direction` does not make a phone call a test.
+
+- `version` is the number of a published version, or `"draft"`. Without it, or with `"live"`, the call runs `live` as before.
+- It needs the same permission as running a version from a message: the `agents:test` scope, or the owner or admin role for a person signed in to AuraTeam directly.
+- It is for browser calls only. Together with `from`, `to` or `direction` it answers `422`. A phone call always runs `live`.
+- **Your client must check that the ticket answer repeats `version`.** An older server ignores `version` and runs `live`, without an error. An answer without it means the choice was not taken: do not open that call.
+- A ticket with a chosen version lives 2 minutes at most.
+- The choice is made when the ticket is made. The whole call keeps it, and editing the draft during the call changes nothing for that call. It cannot be set or changed from the stream itself.
+- The call, its record (`GET /v1/voice/calls`) and its `call.*` events carry `agent_version`: `"draft"` or the number. Other calls do not have the field.
+- The session is not moved to that version: a later message or voice turn on the same session runs what it would have run anyway.
+- Such a call is a test: it gets a [sandbox of its own](sandboxes.md#testing-an-agent-with-a-persistent-sandbox) and never touches the agent's persistent one.
+- For a draft call AuraTeam keeps a copy of the draft, never listed as a version and never returned by the API. It is deleted 7 days after its last use (platform setting `versions.test_snapshot_retention_days`). What you remove from the draft, a secret included, stays in a copy already made until then. If a secret must stop working at once, change it where it was issued.
+
 ## Workspaces that share an agent
 
 An agent shared into another workspace runs the same version there. That workspace's overrides are applied on top, one level deep: a section such as `voice` is merged key by key; any other value, lists included, replaces the agent's.

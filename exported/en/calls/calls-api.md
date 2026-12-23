@@ -41,6 +41,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 | `started_at`, `ended_at`, `duration_seconds` | Timing. |
 | `ended_by` | Who or what ended it, for example `hangup`, `agent`, `no_response`, `max_duration`, `idle_timeout`, `engine_unavailable`, `credit_exhausted`. |
 | `end_reason` | The agent's reason when it ended the call, or why the platform ended it (such as no credit left). |
+| `agent_version` | Only on a call started on a [chosen version or the draft](../agents/versions.md#try-another-version-or-the-draft-on-a-browser-call): `"draft"` or the version number. |
 | `resumed_from` | The call this one continues, when the agent pressed keypad digits or played a sound and the call came back (`ended_by: resumed` on the first part). Otherwise empty. |
 | `transfer_leg_seconds` | Seconds of a bridged transfer leg (from the hand-over to its end, ring time included), counted for billing. Empty when there was none. |
 | `turns`, `avg_response_ms` | Number of caller turns and average answer time. |

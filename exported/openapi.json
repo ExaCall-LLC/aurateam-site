@@ -29818,7 +29818,7 @@
           "realtime"
         ],
         "summary": "Create Stream Ticket",
-        "description": "Mint a single-use ticket (valid ``voice.stream_ticket_ttl_seconds``, 60 s by default) for one\nconnection to ``/v1/agents/{agent_id}/voice/stream?ticket=...``.\n\nFor phone gateways that cannot send an ``Authorization`` header: the call-control webhook mints\none ticket per call. ``X-AuraTeam-End-User`` on this request (or ``end_user`` in the body) is carried onto\nthe call. The optional body names the call (``call_id``, ``from``, ``to``, ``direction``, ``variables``): the\nstream uses it when the start message lacks it.",
+        "description": "Mint a single-use ticket (valid ``voice.stream_ticket_ttl_seconds``, 60 s by default) for one\nconnection to ``/v1/agents/{agent_id}/voice/stream?ticket=...``.\n\nFor phone gateways that cannot send an ``Authorization`` header: the call-control webhook mints\none ticket per call. ``X-AuraTeam-End-User`` on this request (or ``end_user`` in the body) is carried onto\nthe call. The optional body names the call (``call_id``, ``from``, ``to``, ``direction``, ``variables``): the\nstream uses it when the start message lacks it.\n\n``version`` (a published version's number, or ``draft``) runs the whole call on it instead of ``live``, for\nbrowser calls only (not with ``from``, ``to`` or ``direction``); it needs ``agents:test``. The answer then repeats\n``version``: a server that does not answer it did not take it.",
         "operationId": "agents_voice_tickets_create",
         "security": [
           {
@@ -86694,6 +86694,22 @@
             ],
             "title": "End User",
             "description": "The caller's end-user reference (as X-AuraTeam-End-User)"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Run the call on this published version number, or on 'draft', instead of live (needs agents:test; browser calls only)",
+            "example": "1.0.0"
           }
         },
         "type": "object",
@@ -94762,6 +94778,21 @@
             "title": "Direction",
             "description": "Direction"
           },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version",
+            "description": "Only on a call started on a chosen version: its number, or 'draft'"
+          },
           "turns": {
             "type": "integer",
             "title": "Turns",
@@ -95424,6 +95455,21 @@
             ],
             "title": "Direction",
             "description": "Direction"
+          },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version",
+            "description": "Only on a call started on a chosen version: its number, or 'draft'"
           },
           "turns": {
             "type": "integer",
@@ -103349,6 +103395,22 @@
             "title": "Stream Path",
             "description": "Stream path",
             "example": "example_stream_path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Only when a version was asked for: the one the call runs (a number, or 'draft')",
+            "example": "1.0.0"
           }
         },
         "type": "object",
