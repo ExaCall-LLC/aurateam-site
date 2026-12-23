@@ -329,6 +329,7 @@
 | `OUTBOUND_CONCURRENCY_LIMIT` | Your company's limit of {value} outbound calls at once is reached. A company administrator can change it. | بلغت شركتك حدّها البالغ {value} من المكالمات الصادرة في الوقت نفسه. يستطيع مسؤول الشركة تغييره. |
 | `OUTBOUND_COST_LIMIT` | The organization's daily outbound cost limit of {value} USD is reached. An organization owner can change it. | بلغت المكالمات الصادرة حدّ المؤسسة اليومي للتكلفة وقدره {value} دولار. يستطيع مالك المؤسسة تغييره. |
 | `OUTBOUND_COST_LIMIT` | Your company's daily outbound cost limit of {value} USD is reached. A company administrator can change it. | بلغت المكالمات الصادرة حدّ شركتك اليومي للتكلفة وقدره {value} دولار. يستطيع مسؤول الشركة تغييره. |
+| `OUTBOUND_DELAYED_OUR_SIDE` | Delayed by a problem on our side. The call goes out once it's solved. | تأخرت المكالمة بسبب مشكلة عندنا. ستخرج بعد حلّها. |
 | `OUTBOUND_DESTINATION_INVALID` | The destination for this trunk may hold only digits, +, * and #, up to 40 characters | لا تقبل وجهة هذا الخط إلا الأرقام و+ و* و#، حتى 40 حرفًا |
 | `OUTBOUND_DESTINATION_INVALID` | The destination must be a phone number with its country code | يجب أن تكون الوجهة رقم هاتف مع رمز الدولة |
 | `OUTBOUND_DESTINATION_REFUSED` | Calls to this destination are not allowed | لا يُسمح بالاتصال بهذه الوجهة |
@@ -340,6 +341,7 @@
 | `OUTBOUND_INSTRUCTIONS_INVALID` | The call instructions hold a control character | تحتوي تعليمات المكالمة على رمز تحكّم |
 | `OUTBOUND_INSTRUCTIONS_TOO_LONG` | The call instructions are longer than {limit} characters | تعليمات المكالمة أطول من {limit} حرف |
 | `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
+| `OUTBOUND_MISSED_OUR_SIDE` | Missed because of a problem on our side. | فاتت المكالمة بسبب مشكلة عندنا. |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
 | `OUTBOUND_OUTSIDE_HOURS` | The organization's calling hours do not allow a call at this time. An organization owner can change them. | ساعات الاتصال في المؤسسة لا تسمح بمكالمة الآن. يستطيع مالك المؤسسة تغييرها. |

@@ -70543,6 +70543,9 @@
           "reason": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/OutboundReason"
+              },
+              {
                 "type": "string"
               },
               {
@@ -70550,7 +70553,7 @@
               }
             ],
             "title": "Reason",
-            "description": "Reason"
+            "description": "Why the call ended without going out, or how it ended: a code or a sentence. More can be added"
           },
           "call_id": {
             "anyOf": [
@@ -70628,6 +70631,9 @@
           "wait_reason": {
             "anyOf": [
               {
+                "$ref": "#/components/schemas/OutboundReason"
+              },
+              {
                 "type": "string"
               },
               {
@@ -70635,7 +70641,7 @@
               }
             ],
             "title": "Wait Reason",
-            "description": "Why a `waiting` call has not gone out: a refusal code"
+            "description": "Why a `waiting` call has not gone out: a refusal code. More codes can be added"
           }
         },
         "type": "object",
@@ -70836,6 +70842,51 @@
           "message"
         ],
         "title": "OutboundProblem"
+      },
+      "OutboundReason": {
+        "type": "string",
+        "enum": [
+          "OUTBOUND_OUTSIDE_HOURS",
+          "OUTBOUND_CONCURRENCY_LIMIT",
+          "OUTBOUND_COST_LIMIT",
+          "RATE_LIMIT_EXCEEDED",
+          "OUTBOUND_LINE_BUSY",
+          "OUTBOUND_UNAVAILABLE",
+          "OUTBOUND_PROVIDER_ERROR",
+          "OUTBOUND_NOT_AVAILABLE",
+          "OUTBOUND_DISABLED",
+          "CREDIT_UNAVAILABLE",
+          "OUTBOUND_DELAYED_OUR_SIDE",
+          "OUTBOUND_MISSED_OUR_SIDE",
+          "CREDIT_EXHAUSTED",
+          "OUTBOUND_DO_NOT_CALL",
+          "OUTBOUND_DESTINATION_REFUSED",
+          "OUTBOUND_DESTINATION_INVALID",
+          "OUTBOUND_DESTINATION_CHANGED",
+          "OUTBOUND_CALLER_ID_REQUIRED",
+          "OUTBOUND_CALLER_ID_NOT_ALLOWED",
+          "OUTBOUND_CALLER_ID_TOO_LONG",
+          "NO_CALLING_NUMBER",
+          "NUMBER_NOT_ALLOTTED",
+          "OUTBOUND_PBX_NOT_ALLOWED",
+          "OUTBOUND_AGENT_DISABLED",
+          "OUTBOUND_AGENT_MOVED",
+          "AGENT_NOT_ACTIVE",
+          "RESOURCE_NOT_FOUND",
+          "OUTBOUND_RIGHTS_LOST",
+          "OUTBOUND_CALL_UNREADABLE",
+          "OUTBOUND_PROVIDER_REFUSED",
+          "OUTBOUND_VARIABLES_TOO_LARGE",
+          "OUTBOUND_INSTRUCTIONS_INVALID",
+          "OUTBOUND_INSTRUCTIONS_TOO_LONG",
+          "unknown_if_dialled",
+          "OUTBOUND_ROUTE_NOT_READY",
+          "OUTBOUND_ROUTER_UNREACHABLE",
+          "OUTBOUND_TRUNK_MISCONFIGURED",
+          "OUTBOUND_COMPANY_NOT_ACTIVE",
+          "OUTBOUND_KEY_REVOKED"
+        ],
+        "title": "OutboundReason"
       },
       "OutputDeclaration": {
         "properties": {
