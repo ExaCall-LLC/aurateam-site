@@ -130,6 +130,7 @@ For a model served by your own provider key, you see your provider's message, wi
 - `GET /v1/agents/{agent_id}/sessions` lists sessions (filter by `user_id` or `end_user_id`).
 - `GET /v1/agents/{agent_id}/sessions/{session_id}/messages` returns the messages, oldest first. Add `include=tool_calls` to get tool calls.
 - If you close the chat in the middle of an answer, before its `run_end` event (or the connection is lost), what was produced is stored. It is charged once only if your platform administrator switched on **Charge chats left halfway** (off by default). The run is `cancelled`, and the history shows your message and the partial answer with `cut_off: true`. The agent does not see that turn in later messages. To let an answer finish while you are away, send the message with `background: true`.
+- If the model stops part-way through an answer of an agent with backup models, no other model goes on with it: the run is `failed` with "The model stopped before the answer was finished. Try again.", and the history shows your message and the partial answer with `cut_off: true`.
 - `DELETE /v1/agents/{agent_id}/sessions/{session_id}` ends a session.
 - How much history the agent sees is controlled by `config.settings.add_history_to_context` and `num_history_runs` (default 5 previous runs).
 

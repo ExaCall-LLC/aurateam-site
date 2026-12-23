@@ -25,6 +25,7 @@
 | `AGENT_NOT_ACTIVE` | This agent is not active | هذا الوكيل غير نشط |
 | `AGENT_PAUSED` | Agent is not active | الوكيل غير نشط |
 | `AGENT_RUN_FAILED` | Agent execution failed: {e} | فشل تنفيذ الوكيل: {e} |
+| `AGENT_RUN_FAILED` | The model stopped before the answer was finished. Try again. | توقف النموذج قبل أن تكتمل الإجابة. أعد المحاولة. |
 | `AGENT_RUN_FAILED` | This run stopped because its next approval could not be prepared. Tools that already ran stay done; nothing is waiting for approval. | توقف هذا التشغيل لأن طلب الموافقة التالي تعذّر تجهيزه. ما نُفّذ من الأدوات يبقى منفَّذًا، ولا شيء بانتظار الموافقة. |
 | `AGENT_SANDBOX_EXISTS` | This agent already has a sandbox ({existing}): use that one, or delete it first. | لدى هذا الوكيل بيئة معزولة بالفعل ({existing}): استخدمها، أو احذفها أولاً. |
 | `ALIAS_REQUIRED` | The live alias always exists; move it instead | الاسم المستعار live موجود دائمًا؛ انقله بدلًا من إنشاء غيره |

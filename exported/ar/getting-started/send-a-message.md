@@ -125,6 +125,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/messages" \
 - `GET /v1/agents/{agent_id}/sessions` يعرض الجلسات (مع التصفية بـ `user_id` أو `end_user_id`).
 - `GET /v1/agents/{agent_id}/sessions/{session_id}/messages` يعيد الرسائل من الأقدم إلى الأحدث. أضف `include=tool_calls` لتضمين استدعاءات الأدوات.
 - إذا أغلقت المحادثة في منتصف الإجابة، قبل حدث `run_end` (أو انقطع الاتصال) يُحفظ ما أُنتج. ولا يُخصم، مرة واحدة، إلا إذا فعّل مدير المنصة خيار **المحاسبة على المحادثات المتروكة في منتصفها** (متوقف افتراضيًا). ويصبح التشغيل `cancelled`، ويعرض السجل رسالتك والإجابة الجزئية مع `cut_off: true`. ولا يرى الوكيل هذه الجولة في الرسائل التالية. وإذا أردت أن تكتمل الإجابة وأنت غير متصل فأرسل الرسالة مع `background: true`.
+- إذا توقف النموذج في منتصف إجابة وكيل له نماذج احتياطية فلا يكملها نموذج آخر: يصبح التشغيل `failed` بالرسالة "The model stopped before the answer was finished. Try again."، ويعرض السجل رسالتك والإجابة الجزئية مع `cut_off: true`.
 - `DELETE /v1/agents/{agent_id}/sessions/{session_id}` ينهي الجلسة.
 - يتحكم الإعدادان `config.settings.add_history_to_context` و`num_history_runs` في مقدار السجل الذي يراه الوكيل (افتراضيًا 5 عمليات تشغيل سابقة).
 
