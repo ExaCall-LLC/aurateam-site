@@ -60,7 +60,7 @@ A small file can unpack into a very large one, so each file is checked and read 
 | Text, Markdown and CSV: 10 MB. JSON: 5 MB | `DOCUMENT_TEXT_TOO_LARGE` |
 | Reading one file: 120 seconds and 768 MB of memory (less when the server has less free) | `DOCUMENT_TOO_COMPLEX` |
 | A file that is damaged or whose sizes are false | `DOCUMENT_DAMAGED` |
-| The server does not have the free memory to read the file just now. The file is not at fault: it stays **pending** and is tried again by itself | `DOCUMENT_SERVER_BUSY` |
+| The server does not have the free memory to read the file just now. The same when the server has to stop a read for want of memory. The file is not at fault: it stays **pending** and is tried again by itself | `DOCUMENT_SERVER_BUSY` |
 | The server was still short of memory on the last try. Index the file or sync the website again later | `DOCUMENT_SERVER_BUSY_GAVE_UP` |
 
 One document can also give at most 5,000 chunks (`DOCUMENT_TOO_MANY_CHUNKS`). A JSON list gives at least one chunk per item, so a list of more than 5,000 items is over this limit whatever its size. Files are read one at a time, so a large one makes the next wait.
