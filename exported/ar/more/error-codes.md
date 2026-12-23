@@ -658,6 +658,9 @@
 | `SESSION_PAUSED` | Another person's run of this conversation waits for approval; it is not expired by this run | تشغيل شخص آخر لهذه المحادثة ينتظر الموافقة؛ ولن تنتهي صلاحيته بهذا التشغيل |
 | `SESSION_REQUIRED` | Pass `session`: the token peer_register returned (register first) | مرّر `session`: الرمز الذي أعادته peer_register (سجّل أولًا) |
 | `SESSION_REQUIRED` | Send your session token in the {PEER_HEADER} header | أرسل رمز جلستك في الترويسة {PEER_HEADER} |
+| `SETTING_DEFAULT_NOT_PENDING` | This setting is not waiting for confirmation | هذا الإعداد لا ينتظر تأكيداً |
+| `SETTING_DEFAULT_REFUSED` | Today's default cannot be applied while the other settings are as they are | لا يمكن تطبيق القيمة الافتراضية الحالية والإعدادات الأخرى على حالها |
+| `SETTING_DEFAULT_STALE` | The value or the default is no longer what was listed | القيمة أو القيمة الافتراضية لم تعد كما عُرضت |
 | `SETTING_EXISTS` | Setting '{category}.{key}' already exists for this org | الإعداد '{category}.{key}' موجود بالفعل لهذه المؤسسة |
 | `SHARED_LINK` | The link to the tenant's own org is managed by the operator | رابط مؤسسة المستأجر نفسه يديره المشغّل |
 | `SIGNED_URL_INVALID` | This download link is invalid or has expired | رابط التنزيل هذا غير صالح أو منتهي الصلاحية |
