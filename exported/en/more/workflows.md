@@ -364,6 +364,19 @@ never meet, everything after the block is inside it.
   front of the block. An existing workflow can still be read and deleted.
 - A workflow saved earlier still runs, until it reaches such a step: the step does not run, and the run fails with
   `approval_not_supported_here`, whatever `on_error`, `skip_on_failure` or `max_retries` say.
+- In a `parallel` block, the steps listed before the one that needs approval may already have finished, with their tool
+  calls and costs, when the run stops. So put the approval in front of the block.
+
+A step can ask for a person only in the `nodes` and `edges` format. The old `steps` format cannot pause:
+creating or changing a workflow with `steps` that asks for approval or input (`requires_confirmation`,
+`requires_user_input`, their messages and schema, or `on_error: "pause"`) is refused with `422`, and nothing is saved.
+If you sent these fields in `steps` before, they were ignored and the step ran without asking: recreate that workflow
+with `nodes` and `edges`. One case stops now instead: a saved `steps` workflow that asked inside a step's `config`
+fails with `approval_not_supported_here` when it reaches that step, and the step does not run.
+
+In a node, ask only with the documented names, `requires_confirmation` and `requires_user_input`. Agno's other names
+(`requires_output_review`, `human_review`, or these flags inside `config`) are refused with `422`. Any other unknown
+field is ignored: a step with an invented name such as `requiresConfirmation` runs without asking.
 
 When a step pauses, it waits for a person. The wait is also a **request** (an `approval` request for a
 confirmation, an `input` request for input), so it shows up with the agents' approvals in `GET /v1/requests`
