@@ -374,6 +374,7 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_INSTRUCTIONS_INVALID` | The call instructions hold a control character | تحتوي تعليمات المكالمة على رمز تحكّم |
 | `OUTBOUND_INSTRUCTIONS_TOO_LONG` | The call instructions are longer than {limit} characters | تعليمات المكالمة أطول من {limit} حرف |
 | `OUTBOUND_LINE_BUSY` | Every phone line is busy, so nothing was dialled; retry shortly | كل خطوط الهاتف مشغولة، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل |
+| `OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT` | The longest call must be at least {shortest} seconds | يجب ألا تقل أطول مدة للمكالمة عن {shortest} ثانية |
 | `OUTBOUND_MISSED_OUR_SIDE` | Missed because of a problem on our side. | فاتت المكالمة بسبب مشكلة عندنا. |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |

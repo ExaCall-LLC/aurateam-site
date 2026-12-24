@@ -302,6 +302,14 @@ aurateam.voice.outbound_calls.cancel(call.id)
 aurateam.voice.do_not_call.add(numbers=["+966 50 111 2222"], reason="asked us to stop")
 ```
 
+A longest length for one call, in seconds from the answer (at least 30): the agent says goodbye and hangs up inside it.
+`call.max_call_seconds` is what applies.
+
+```python
+call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", max_call_seconds=180,
+                                            idempotency_key="order-7783")
+```
+
 Ask first, without dialling (the same body, plus `at` for a later time):
 
 ```python

@@ -27,6 +27,7 @@ POST /v1/voice/outbound-calls
 | `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
 | `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
+| `max_call_seconds` | Optional: the longest this one call may last, in seconds (at least 30). See [A maximum length for one call](#a-maximum-length-for-one-call). |
 | `expires_at` | Optional: how long the call may wait. See [A call that waits](#a-call-that-waits). |
 | `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that `failed` without being answered lets go of the key, so you can retry with it, unless its [`rang`](#did-the-phone-ring) is `yes`, or its result is unknown (`unknown_if_dialled`). A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
 
@@ -35,6 +36,24 @@ The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/out
 `status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`, and for a call that may wait `waiting` and `missed` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
 
 A call that was answered but could not run (the voice engine refused or was unavailable) is `failed`, with the reason; you also get `call.failed`. It keeps its idempotency key: the person was rung, so calling again is a new request with a new key.
+
+### A maximum length for one call
+
+```json
+{"idempotency_key": "order-7783", "agent_id": "…", "to": "+966 50 123 4567", "max_call_seconds": 180}
+```
+
+Use it when your app decides how long a call may be, for example from your customer's balance.
+
+- **Counted from the answer**, not from the ringing. Keys and sounds during the call do not start the count again.
+- Shortly before the limit the agent says a short goodbye that gives no reason, and hangs up. The goodbye is **inside** the limit. It starts about 12 seconds before the length you asked for: the goodbye time, 10 seconds (platform setting `voice.outbound_goodbye_seconds`; half the length on a very short call; 0 = no goodbye), and the 2 seconds below. If it cannot be said in time, the line is cut at the limit. While it plays, what the person says does not stop it. If the agent is already ending the call with its own farewell, that is the goodbye (`ended_by: "agent"`).
+- The call ends a little early, 2 seconds (platform setting `voice.outbound_answer_margin_seconds`), so that the phone network never cuts the end of the goodbye.
+- It only **lowers** the limits that already apply (the agent's, your company's, the platform's): a larger value changes nothing.
+- Under 30 is refused with 422 `OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT`.
+- The call shows it as `max_call_seconds`: once dialled, the length that applies (also for a call that asked for none); before that, what you asked for. A [waiting call](#a-call-that-waits) keeps what you asked for.
+- A repeat with the same `idempotency_key` returns the first call, whatever length the repeat asks for.
+- A call that reaches its longest length ends with `ended_by: "max_duration"`. The goodbye is said on every call you start that reaches its limit, also without this field. The person is told nothing about money or accounts.
+- Schedules and triggers cannot set it; their calls follow the agent's and your company's limits.
 
 ### A call that waits
 
@@ -200,7 +219,7 @@ Your company sets its own limits. A new company starts with the platform's value
 
 `GET /v1/company/limits/outbound_calls` shows what applies, whose value each one is (your company's, the organization's, or the starting value), and what was spent today. Send the `version` you read as `expected_version` with a change; if someone saved in the meantime you get 409 `VERSION_CONFLICT` with the newer values. A value of `null` goes back to the starting value.
 
-Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call. The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
+Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call, or what the call itself [asked for](#a-maximum-length-for-one-call). The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
 
 `/v1/voice/outbound-policy` still works on the same values; an API key may only tighten them there. A looser value now answers 403 and one outside the accepted range 422 (both used to be accepted and ignored): a company administrator signs in and uses `PATCH /v1/company/limits/outbound_calls`.
 
