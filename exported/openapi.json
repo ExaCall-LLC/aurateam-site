@@ -25912,7 +25912,7 @@
           "credit"
         ],
         "summary": "Credit Overview",
-        "description": "The organization's prepaid credit: the balance, the warning thresholds, the level (0 fine ... 3 at zero) and\nwhat happens at zero. The trial credit is granted the first time this is read (once).",
+        "description": "The organization's credit: the balance, its credit line, what is still available, the warning thresholds, the\nlevel (0 fine ... 3 nothing left) and what happens when nothing is left. The trial credit is granted the first time\nthis is read (once).",
         "operationId": "credit_get",
         "responses": {
           "200": {
@@ -25939,6 +25939,72 @@
           "response": "json",
           "idempotent": false,
           "data_schema": "CreditOverview"
+        }
+      }
+    },
+    "/v1/credit/statement": {
+      "get": {
+        "tags": [
+          "credit"
+        ],
+        "summary": "Monthly Statement",
+        "description": "One month: what the organization used, per company, and how its balance moved. Not an invoice.",
+        "operationId": "credit_statement_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`YYYY-MM`; the current month when omitted.",
+              "title": "Month"
+            },
+            "description": "`YYYY-MM`; the current month when omitted."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CreditMonth_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "credit.statement.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "credit:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CreditMonth"
         }
       }
     },
@@ -50346,6 +50412,45 @@
         ],
         "title": "ApiResponse[CompanyResponse]"
       },
+      "ApiResponse_CreditMonth_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CreditMonth",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[CreditMonth]"
+      },
       "ApiResponse_CreditOverview_": {
         "properties": {
           "success": {
@@ -61031,6 +61136,159 @@
         ],
         "title": "CreditEntry"
       },
+      "CreditMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month",
+            "examples": [
+              "2026-12"
+            ],
+            "description": "Month"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "The month starts and ends at midnight in this time zone.",
+            "example": "example_timezone"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period Start",
+            "description": "Period start",
+            "example": "example_period_start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period End",
+            "description": "Not part of the month.",
+            "example": "example_period_end"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Currency",
+            "example": "example_currency"
+          },
+          "opening_balance": {
+            "type": "string",
+            "title": "Opening Balance",
+            "description": "Opening balance",
+            "example": "example_opening_balance"
+          },
+          "top_ups": {
+            "type": "string",
+            "title": "Top Ups",
+            "description": "Top ups",
+            "example": "example_top_ups"
+          },
+          "trial": {
+            "type": "string",
+            "title": "Trial",
+            "description": "Trial",
+            "example": "example_trial"
+          },
+          "adjustments": {
+            "type": "string",
+            "title": "Adjustments",
+            "description": "Signed.",
+            "example": "example_adjustments"
+          },
+          "used": {
+            "type": "string",
+            "title": "Used",
+            "description": "Everything deducted in the month, as a positive amount.",
+            "example": "example_used"
+          },
+          "closing_balance": {
+            "type": "string",
+            "title": "Closing Balance",
+            "description": "`opening_balance` + `top_ups` + `trial` + `adjustments` - `used`.",
+            "example": "example_closing_balance"
+          },
+          "credit_line": {
+            "type": "string",
+            "title": "Credit Line",
+            "description": "The credit line as it is now, not as it was in the month.",
+            "example": "example_credit_line"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/CreditMonthCompany"
+            },
+            "type": "array",
+            "title": "Companies",
+            "description": "`used` per company, the largest first.",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "timezone",
+          "period_start",
+          "period_end",
+          "currency",
+          "opening_balance",
+          "top_ups",
+          "trial",
+          "adjustments",
+          "used",
+          "closing_balance",
+          "credit_line",
+          "companies"
+        ],
+        "title": "CreditMonth"
+      },
+      "CreditMonthCompany": {
+        "properties": {
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id",
+            "description": "Null: use that names no company."
+          },
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name",
+            "description": "Company name"
+          },
+          "used": {
+            "type": "string",
+            "title": "Used",
+            "description": "Used",
+            "example": "example_used"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries",
+            "description": "How many deductions make up `used`.",
+            "example": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "company_id",
+          "used",
+          "entries"
+        ],
+        "title": "CreditMonthCompany"
+      },
       "CreditOverview": {
         "properties": {
           "enabled": {
@@ -61053,22 +61311,38 @@
               "120.500000"
             ]
           },
+          "credit_line": {
+            "type": "string",
+            "title": "Credit Line",
+            "description": "How far below zero the balance may go, set by the platform operator for an organization billed monthly; `0` for a prepaid one.",
+            "examples": [
+              "500.000000"
+            ]
+          },
+          "available": {
+            "type": "string",
+            "title": "Available",
+            "description": "What can still be used: the balance plus the credit line, never below `0`. Credit held by running calls and charges not booked yet are not taken off.",
+            "examples": [
+              "620.500000"
+            ]
+          },
           "level": {
             "type": "integer",
             "title": "Level",
-            "description": "0 fine, 1 at or below the warning threshold, 2 at or below the urgent one, 3 at zero or less.",
+            "description": "0 fine, 1 at or below the warning threshold, 2 at or below the urgent one, 3 nothing left.",
             "example": "active"
           },
           "warning_threshold": {
             "type": "string",
             "title": "Warning Threshold",
-            "description": "Warning threshold",
+            "description": "The balance at or below which `level` is 1. With a credit line it is negative: the balance at which the platform's share of the line is used.",
             "example": "example_warning_threshold"
           },
           "critical_threshold": {
             "type": "string",
             "title": "Critical Threshold",
-            "description": "Critical threshold",
+            "description": "The balance at or below which `level` is 2.",
             "example": "example_critical_threshold"
           },
           "at_zero": {
@@ -61078,7 +61352,7 @@
               "fall_back_to_own_keys"
             ],
             "title": "At Zero",
-            "description": "What happens at zero: AuraTeam-served runs and calls stop (402 `CREDIT_EXHAUSTED`), or an own key serves them.",
+            "description": "What happens when nothing is left: AuraTeam-served runs and calls stop (402 `CREDIT_EXHAUSTED`), or an own key serves them.",
             "example": "example_at_zero"
           }
         },
@@ -61087,6 +61361,8 @@
           "enabled",
           "currency",
           "balance",
+          "credit_line",
+          "available",
           "level",
           "warning_threshold",
           "critical_threshold",

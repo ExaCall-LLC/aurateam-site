@@ -468,16 +468,18 @@ const { error } = await client.DELETE("/v1/workflows/{workflow_id}", {
 
 User docs: [Credit](../more/credit.md).
 
-Amounts are decimal **strings** in SAR (exact, never floats). Owners and admins read; ExaCall's billing system tops up through the platform-admin API (`POST /admin/credit/{org_id}/top-ups`, not part of the public SDK).
+Amounts are decimal **strings** in SAR (exact, never floats). The organization's owners and admins and tenant-wide admin keys (`credit:read`) read; a company's people and keys get 403. ExaCall's billing system tops up through the platform-admin API (`POST /admin/credit/{org_id}/top-ups`, not part of the public SDK).
 
 ```python
-credit = aurateam.credit.get()                      # balance, level (0 fine .. 3 zero), thresholds, at_zero
-print(credit.balance, credit.currency, credit.level)
+credit = aurateam.credit.get()                      # balance, credit_line, available, level (0 fine .. 3 nothing left)
+print(credit.balance, credit.credit_line, credit.available, credit.currency, credit.level)
+statement = aurateam.credit.statement.get(month="2026-12")   # used in the month, per company; current month if omitted
+print(statement.used, [(c.company_name, c.used) for c in statement.companies])
 for entry in aurateam.credit.ledger.list(kind="deduction", limit=20):   # newest first
     print(entry.amount, entry.balance_after, entry.ref_kind, entry.ref_id)
 ```
 
-At a zero balance, AuraTeam-served work is refused with `402 CREDIT_EXHAUSTED` (or an own key serves it, when the platform's `credit.at_zero` is `fall_back_to_own_keys`).
+When nothing is left (the balance, plus the credit line an organization billed monthly may have, is zero or less), AuraTeam-served work is refused with `402 CREDIT_EXHAUSTED` (or an own key serves it, when the platform's `credit.at_zero` is `fall_back_to_own_keys`).
 
 ## Model access lists
 
