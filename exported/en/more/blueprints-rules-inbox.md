@@ -24,6 +24,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/blueprints/$BLUEPRINT_ID/instantiate" \
 - `visibility` is `private` (the default): only your organization sees the blueprint. `public` blueprints are visible to every organization and are published by the platform only; sending `"visibility": "public"` on create or update returns `403`. You can still edit a public blueprint your organization already has, or set it back to `private`.
 - `secret__*` variable defaults are copied only from your organization's own private blueprints. A copy of a public or system blueprint gets those defaults empty; set your own values on the new agent.
 
+- A private blueprint of your default company can also be the **template of a new customer**: one request makes the
+  company, its workspace, an agent from the template and the company's key
+  ([Activate a customer in one request](companies.md#activate-a-customer-in-one-request)).
+
 ## Rules
 
 Rules are policies your agents must follow, such as "Never promise a refund before checking the order". They are added to the agent's context automatically, highest `priority` first.

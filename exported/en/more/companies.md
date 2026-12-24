@@ -196,6 +196,99 @@ company. After a `PATCH`, the same create with the company's new values is again
 `external_ref` is unique per organization only: another AuraTeam customer may use the same string; they get their own
 company and never see yours.
 
+## Activate a customer in one request
+
+`POST /v1/companies` with `activation` leaves a customer **ready to work**: the company, its default workspace, an
+agent made from one of your templates, and an API key limited to that company. It is all there or none of it is: if
+any step fails, nothing is kept.
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/companies" \
+  -H "Authorization: Bearer $TENANT_KEY" -H "Content-Type: application/json" \
+  -d '{"name": "Acme Clinic", "external_ref": "cust-1042",
+       "activation": {
+         "template_id": "<blueprint id>",
+         "agent": {"name": "Acme reception", "language": "ar"},
+         "key": {"scopes": ["agents:read", "agents:write", "voice:read", "voice:write", "recordings:read"]}
+       }}'
+```
+
+```json
+{"id": "<company id>", "created": true, "status": "active",
+ "activation": {
+   "template_id": "<blueprint id>",
+   "workspace": {"id": "<workspace id>", "created": true},
+   "agent": {"id": "<agent id>", "created": true},
+   "api_key": {"id": "<key id>", "key_prefix": "at_1a2b3c4d", "role": "builder",
+               "scopes": ["agents:read", "agents:write", "voice:read", "voice:write", "recordings:read"],
+               "created": true, "key": "at_..."},
+   "outbound_calls": {"ready": false, "missing": [
+     {"code": "NO_NUMBER", "who": "organization_admin", "message": "This company has no phone number yet. ..."}]}}}
+```
+
+The other fields of the company are shown above only in part.
+
+**Who may call it.** A **tenant-wide API key** that holds `companies:write` and `api_keys:admin`. A person can't, and
+neither can a company, workspace or project key, or a person's own sign-in key. Company keys must be switched on
+(`companies.company_keys_enabled`).
+
+**What this gives the caller.** The answer contains a **company key that reads and changes the company's data**, within
+its scopes and role. This is also true for a company that existed before, whatever it already holds. So a tenant key
+with `companies:write` and `api_keys:admin` can reach a company's data through activation: keep it as carefully as that.
+The tenant key itself still can't call work routes (`403 TENANT_GOVERNS_ONLY`), and the rest of the answer holds ids and
+variable names, not contents.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `external_ref` | yes | Your id for the customer. A repeat finds the company by it. |
+| `activation.template_id` | yes | A **private** blueprint of your organization's default company. Another company's, a public or a system blueprint is `404`. |
+| `activation.agent.name` | no | Left out, the template's name. |
+| `activation.agent.instructions` | no | Replaces the template's instructions. |
+| `activation.agent.language` | no | The caller's language (`ar`, `en`). |
+| `activation.agent.voice` | no | A voice of the template's voice engine. |
+| `activation.key.scopes` | yes | What the app needs, from the platform setting `companies.activation_key_scopes`. Each must be a scope your key may give. |
+| `activation.key.role` | no | `builder` (default) or `member`. A `member` key can read, run and edit agents, but **can't place calls**, delete agents or manage webhooks. The scopes limit both. |
+
+**The agent** is a copy of the template (`source_mode: forked`): changing the template later does not change agents
+already made. Its attached tools are not copied (attach tools inside the company). A template is refused with
+`422 TEMPLATE_NOT_PORTABLE` when it names a skill, memory space, saved speaking style, custom voice added in AuraTeam,
+or pinned phone system or helpdesk account that the new company may not use. A voice given as the voice provider's own
+id is not checked against companies. A template that is not a valid agent config is `422 TEMPLATE_INVALID`.
+
+**Secrets are not copied.** The template's `secret__*` defaults stay out of the new agent, because whoever holds the
+company key could make the agent send them anywhere. `activation.secrets_left_out` lists the **names** of those
+variables (never the values), on a repeat too. Give the agent the customer's own values (`PATCH /v1/agents/{id}`,
+`config.variables`) or send them with each call.
+
+**The key is shown once**, in the answer that made it. If that answer is lost, revoke the key and send the same request
+again; a new key is made, and no unused key stays behind:
+
+```bash
+curl "$AURATEAM_BASE_URL/v1/api-keys?company_id=<company id>" -H "Authorization: Bearer $TENANT_KEY"
+curl -X DELETE "$AURATEAM_BASE_URL/v1/api-keys/<key id>" -H "Authorization: Bearer $TENANT_KEY"
+# then the same POST /v1/companies again
+```
+
+If you don't know the company id, send the same request first: it answers `200` with the ids (`key` is `null`).
+Revoking a key also stops the automations made with it.
+
+**Repeating the request** makes only what is missing and answers `200` when there was nothing to make:
+
+| Found | What the repeat does |
+|---|---|
+| The company only (made earlier without `activation`) | Makes the workspace, agent and key. |
+| Everything | Answers the same ids (`workspace` is the agent's own); `key` is `null`. |
+| The key revoked or expired | Makes a new key. |
+| The agent archived or deleted | Makes a new one from `template_id`. |
+| Another `template_id` or `agent` values while the agent exists | `409 ACTIVATION_CONFLICT`. |
+| Another `name` or `metadata` | `409 EXTERNAL_REF_CONFLICT`. |
+| The company suspended or being deleted | `409 COMPANY_NOT_ACTIVE`; nothing is made. |
+
+A repeat does not change the scopes or role of the key that is already there (the answer shows what it holds).
+
+**What is still missing to call out.** `activation.outbound_calls.missing` lists it: no phone number, outbound calls
+off, the agent's outbound switch off (`AGENT_OUTBOUND_OFF`), or no credit (`CREDIT_EXHAUSTED`).
+
 ## Basic fields: names, language, time zone
 
 A company has three fields the platform itself uses; everything else (country, address, CR/VAT, contacts, plan, industry,
@@ -299,6 +392,14 @@ of the sidebar.
 | `422 COMPANY_NOT_FOUND` | Create workspace: the company is not one of your organization's. |
 | `409 COMPANY_NOT_ACTIVE` | Create workspace: the company is not active. |
 | `409 SLUG_EXISTS` | Create workspace: the company already has a workspace with this `slug`. |
+| `409 ACTIVATION_CONFLICT` | Activate: the company was activated with another template or other agent values. |
+| `409 COMPANY_NOT_ACTIVE` | Activate: the company is suspended or being deleted. |
+| `409 DEFAULT_COMPANY_NOT_ACTIVATABLE` | Activate: the reference is your own default company's. |
+| `409 AGENT_NAME_EXISTS` | Activate: the company already has another agent with this name; send another `agent.name`. |
+| `422 TEMPLATE_NOT_PORTABLE` | Activate: the template uses something the new company may not use. |
+| `422 TEMPLATE_INVALID` | Activate: the template is not a valid agent config. |
+| `422 INVALID_SCOPES` | Activate: a scope that an activation key may not have. |
+| `403 TENANT_GOVERNS_ONLY` | Activate: the caller is not a tenant-wide API key. |
 | `422 VALIDATION_ERROR` | An empty name or reference, a control character, an unknown field, or metadata over the limit. |
 | `403` | A workspace key, a company key, a member, or a key without the `companies` scope. |
 | `403` | A company key creating a tenant key, or changing the organization, its people, settings, providers or companies. |

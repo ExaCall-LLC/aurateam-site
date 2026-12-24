@@ -16,6 +16,7 @@
 | `ACCESS_DENIED` | The sign-in was refused in the browser | رُفض تسجيل الدخول في المتصفح |
 | `ACCESS_DENIED` | The workspace of this sign-in no longer exists | مساحة العمل الخاصة بتسجيل الدخول هذا لم تعد موجودة |
 | `ACCOUNT_NOT_FOUND` | This account cannot connect a computer | لا يمكن لهذا الحساب ربط حاسوب |
+| `ACTIVATION_CONFLICT` | This company was already activated with another template or other agent values. Change the agent itself, or send the first request's values | سبق تفعيل هذه الشركة بقالب آخر أو بقيم وكيل أخرى. غيّر الوكيل نفسه، أو أرسل قيم الطلب الأول |
 | `ACT_AS_FORBIDDEN` | Members always act as themselves: {what} needs an org owner or admin, or an API key | يتصرف الأعضاء دائمًا بصفتهم الشخصية: يتطلب {what} مالك المؤسسة أو مشرفها، أو مفتاح API |
 | `AGENT_ALREADY_HIRED` | This agent is already hired into this project | هذا الوكيل مُستقدَم بالفعل إلى هذا المشروع |
 | `AGENT_ALREADY_IN_WORKSPACE` | Agent is already available in this workspace | الوكيل متاح بالفعل في مساحة العمل هذه |
@@ -75,6 +76,7 @@
 | `CREDIT_UNAVAILABLE` | The credit balance could not be checked; retry shortly. | تعذّر التحقق من الرصيد؛ أعد المحاولة بعد قليل. |
 | `DECRYPTION_FAILED` | Failed to decrypt setting — encryption key may have changed | تعذّر فك تشفير الإعداد؛ ربما تغيّر مفتاح التشفير |
 | `DEFAULT_COMPANY_MISSING` | This organization has no default company | ليس لهذه المؤسسة شركة افتراضية |
+| `DEFAULT_COMPANY_NOT_ACTIVATABLE` | Your own default company is not activated this way | لا تُفعَّل شركتك الافتراضية بهذه الطريقة |
 | `DEVICE_LIMIT_REACHED` | You already have {live} connected devices (the most is {value}). Remove one in My devices first | لديك بالفعل {live} من الأجهزة المتصلة (الحد الأقصى {value}). أزل أحدها من «أجهزتي» أولًا |
 | `DEVICE_NODES_DISABLED` |  |  |
 | `DEVICE_OWNER_MUST_BE_PERSON` | A device acts as a person: sign in (or use your own login key) | يعمل الجهاز بصفة شخص: سجّل الدخول (أو استخدم مفتاح تسجيل الدخول الخاص بك) |
@@ -272,6 +274,7 @@
 | `INVALID_LAST_EVENT_ID` | Last-Event-ID must be the id of a stream event you received (a whole number from 0) | يجب أن يكون Last-Event-ID معرّف حدث بثّ استلمته (عددًا صحيحًا يبدأ من 0) |
 | `INVALID_ROLE` | role: must be one of admin, builder, member | role: يجب أن يكون أحد admin أو builder أو member |
 | `INVALID_ROLE` | role: must be one of {value} | role: يجب أن يكون أحد القيم التالية: {value} |
+| `INVALID_SCOPES` | activation.key.scopes: not available to an activation key: {value}. Available: {value2} | activation.key.scopes: غير متاح لمفتاح التفعيل: {value}. المتاح: {value2} |
 | `INVALID_SCOPES` | scopes: API key scopes cannot be empty. Use ['all:all'] for full access or omit to default to all:all. | scopes: لا يمكن أن تكون نطاقات صلاحية مفتاح API فارغة. استخدم ['all:all'] للوصول الكامل أو احذفها لتصبح all:all افتراضيًا. |
 | `INVALID_SCOPES` | scopes: a tenant-wide key holds governance scopes only (org, companies, api_keys, providers, audit). Make a key for a company, workspace or project to do work | scopes: يحمل المفتاح على مستوى المستأجر نطاقات الحوكمة فقط (org وcompanies وapi_keys وproviders وaudit). أنشئ مفتاحًا لشركة أو مساحة عمل أو مشروع لتنفيذ العمل |
 | `INVALID_SCOPES` | scopes: a tenant-wide key holds governance scopes only; not allowed on it: {value} | scopes: يحمل المفتاح على مستوى المستأجر نطاقات الحوكمة فقط؛ غير مسموح بها عليه: {value} |
@@ -490,6 +493,7 @@
 | `RESOURCE_NOT_FOUND` | Artifact '{slug}' not found | القطعة '{slug}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Artifact not found | الأداة المنتجة (Artifact) غير موجودة |
 | `RESOURCE_NOT_FOUND` | Blueprint '{blueprint_id}' not found | المخطط الأساسي '{blueprint_id}' غير موجود |
+| `RESOURCE_NOT_FOUND` | Blueprint '{template_id}' not found | المخطط الأساسي '{template_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Caller ID '{caller_id}' not found | معرّف المتصل '{caller_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found | لم يُعثر على الشركة '{company_id}' |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found in this organization | الشركة '{company_id}' غير موجودة في هذه المؤسسة |
@@ -720,6 +724,8 @@
 | `TELEPHONY_PROVIDER_UNSUPPORTED` | No telephony adapter '{key}' (setting voice.telephony_provider); available: {value} | لا يوجد محوّل اتصالات هاتفية '{key}' (الإعداد voice.telephony_provider). المتاح: {value} |
 | `TELEPHONY_PROVIDER_UNSUPPORTED` | The telephony provider '{key}' has no SIP trunk support (available: {value}) | مزوّد الاتصالات الهاتفية '{key}' لا يدعم خطوط SIP trunk (المتاح: {value}) |
 | `TELEPHONY_STREAM_URL_NOT_CONFIGURED` | Calls can't be connected: set voice.telephony_stream_base_url to AuraTeam's public wss:// address | تعذّر ربط المكالمات: اضبط voice.telephony_stream_base_url على عنوان AuraTeam العام wss:// |
+| `TEMPLATE_INVALID` | The template is not a valid agent config: {value}. Save it again with these fields corrected | القالب ليس إعداد وكيل صالحًا: {value}. احفظه من جديد بعد تصحيح هذه الحقول |
+| `TEMPLATE_NOT_PORTABLE` | The template uses things the new company can't use: {value}. Remove them from the template | يستخدم القالب ما لا يحق للشركة الجديدة استخدامه: {value}. أزِله من القالب |
 | `TEMPORARILY_UNAVAILABLE` | This could not be loaded just now. Please try again in a moment. | تعذّر التحميل الآن. أعد المحاولة بعد لحظات. |
 | `TEST_RUN_FINISHED` | The run is already {status} | حالة التشغيل بالفعل {status} |
 | `TEST_SCENARIO_LIMIT` | An agent may have at most {value} test scenarios | يُسمح للوكيل بما لا يزيد على {value} من سيناريوهات الاختبار |

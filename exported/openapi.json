@@ -2228,7 +2228,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CompanyCreate"
+                "$ref": "#/components/schemas/CompanyCreateRequest"
               }
             }
           }
@@ -38899,6 +38899,213 @@
         "type": "object",
         "title": "AcceptRequest"
       },
+      "ActivationAgent": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Left out = the template's name",
+            "example": "My Resource"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions",
+            "description": "Instructions",
+            "example": "You are a helpful assistant. Be concise and accurate."
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10,
+                "pattern": "^[a-z]{2,3}(-[A-Za-z]{2,4})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "Caller language (ar, en)"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice",
+            "description": "A voice of the agent's voice engine (GET /v1/voice/catalog)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ActivationAgent",
+        "description": "What the agent takes instead of the template's own values. Each one left out keeps the template's."
+      },
+      "ActivationKey": {
+        "properties": {
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Scopes",
+            "description": "From the platform setting companies.activation_key_scopes; you must be able to grant each one",
+            "example": []
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "builder",
+              "member"
+            ],
+            "title": "Role",
+            "description": "builder: may also place calls, manage webhooks and skills (still only within its scopes); member: reads, runs and edits agents",
+            "default": "builder",
+            "example": "member"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scopes"
+        ],
+        "title": "ActivationKey",
+        "description": "The company key made for the app: it reaches this company only."
+      },
+      "ActivationKeyResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "key_prefix": {
+            "type": "string",
+            "title": "Key Prefix",
+            "description": "Key prefix",
+            "example": "example_key_prefix"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Role",
+            "example": "member"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes",
+            "description": "Scopes",
+            "example": []
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created",
+            "description": "Created",
+            "example": true
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "The key, only in the answer that made it. Lost it? Revoke it (DELETE /v1/api-keys/{id}) and send the same request again: a new one is made",
+            "example": "setting_key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key_prefix",
+          "role",
+          "scopes",
+          "created"
+        ],
+        "title": "ActivationKeyResponse"
+      },
+      "ActivationRequest": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Template Id",
+            "description": "A private blueprint of your organization's default company",
+            "example": "abc123def456"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/ActivationAgent",
+            "description": "Agent"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ActivationKey",
+            "description": "Key",
+            "example": "setting_key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "key"
+        ],
+        "title": "ActivationRequest"
+      },
+      "ActivationResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created",
+            "description": "False: it was already there",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created"
+        ],
+        "title": "ActivationResource"
+      },
       "AgUiRunRequest": {
         "properties": {
           "threadId": {
@@ -59522,7 +59729,52 @@
         ],
         "title": "CloneSample"
       },
-      "CompanyCreate": {
+      "CompanyActivationResponse": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id",
+            "description": "Template id",
+            "example": "abc123def456"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/ActivationResource",
+            "description": "Workspace"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/ActivationResource",
+            "description": "Agent"
+          },
+          "api_key": {
+            "$ref": "#/components/schemas/ActivationKeyResponse",
+            "description": "Api key"
+          },
+          "secrets_left_out": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Secrets Left Out",
+            "description": "Names of the template's secret__* variables whose default was not copied into the agent; give the agent its own values",
+            "default": [],
+            "example": []
+          },
+          "outbound_calls": {
+            "$ref": "#/components/schemas/OutboundCallsState",
+            "description": "Whether the agent can call out now, and what is missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "workspace",
+          "agent",
+          "api_key",
+          "outbound_calls"
+        ],
+        "title": "CompanyActivationResponse"
+      },
+      "CompanyCreateRequest": {
         "properties": {
           "name": {
             "type": "string",
@@ -59609,6 +59861,17 @@
             ],
             "title": "Time Zone",
             "description": "IANA name (Asia/Riyadh); left out = the tenant's time zone"
+          },
+          "activation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivationRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Activation"
           }
         },
         "additionalProperties": false,
@@ -59616,8 +59879,8 @@
         "required": [
           "name"
         ],
-        "title": "CompanyCreate",
-        "description": "A company inside the caller's tenant. ``external_ref`` is your own id for it (opaque to AuraTeam) and makes the\ncall idempotent: the same body again returns the same company."
+        "title": "CompanyCreateRequest",
+        "description": "``POST /v1/companies``. With ``activation`` the company is also made ready to work: its default workspace, an\nagent from your template and a key limited to the company (a tenant API key only; needs ``external_ref``)."
       },
       "CompanyCreated": {
         "properties": {
@@ -59774,6 +60037,17 @@
             "default": true,
             "description": "Created",
             "example": true
+          },
+          "activation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyActivationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present when activation was asked"
           }
         },
         "type": "object",
@@ -68803,6 +69077,35 @@
         "type": "object",
         "title": "MessagingSettings"
       },
+      "MissingForCalls": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Code",
+            "example": "print('Hello, World!')"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who",
+            "description": "Who has to act: organization_admin or platform_operator",
+            "example": "example_who"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "who",
+          "message"
+        ],
+        "title": "MissingForCalls"
+      },
       "ModelAccessModel": {
         "properties": {
           "model_id": {
@@ -71440,6 +71743,31 @@
           "status"
         ],
         "title": "OutboundCallView"
+      },
+      "OutboundCallsState": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready",
+            "description": "Ready",
+            "example": true
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/MissingForCalls"
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": [],
+            "description": "Missing",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "title": "OutboundCallsState"
       },
       "OutboundCheckView": {
         "properties": {
