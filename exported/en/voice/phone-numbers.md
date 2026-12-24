@@ -7,11 +7,99 @@ it sees the numbers assigned to it, read only.
 This page is for the **tenant administrator** (an owner or admin working at the tenant level). Companies read their own
 numbers (see [A company's numbers](#a-companys-numbers)).
 
+## Add an ExaCall number (one request)
+
+ExaCall is a built-in phone provider: a number allotted to your organization needs **no connection details**. Name the
+number, the company that gets it and the agent that uses it:
+
+```bash
+curl -X POST https://api.aurateam.ai/v1/phone-numbers \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"provider": "exacall", "number": "966115062590", "company_id": "<company id>", "agent_id": "<agent id>"}'
+```
+
+```json
+{
+  "success": true,
+  "status": 201,
+  "message": "Number added",
+  "data": {
+    "provider": "exacall",
+    "state": "scheduled",
+    "reason": null,
+    "who": null,
+    "message": null,
+    "previous_agent_id": null,
+    "default_number": null,
+    "incoming_elsewhere": false,
+    "number": {"id": "<number id>", "number": "966115062590", "company_id": "<company id>", "agent_id": "<agent id>",
+               "is_default_outbound": true, "trunk_name": "Platform numbers", "enabled": true, "...": "..."}
+  }
+}
+```
+
+AuraTeam puts the number on the trunk `Platform numbers`, assigns it to the company and the agent, makes it the company's
+default outbound number if it has none (only a number that can call out), and sets up calling out. `provider` must be `exacall` (anything else is refused
+with 422); write the number with its country code, in any spelling (`+966 11 506 2590`, `00966115062590`). The national
+spelling (`011 506 2590`) is accepted when it can only mean one of your allotted numbers. **Read `state`, not the HTTP status:** 201 means this request gave the company the number, 200
+everything else, including a request that could not give it (`number` is `null`).
+
+| `state` | Meaning |
+|---|---|
+| `ready` | The agent can call out from the number now. It does not cover your [credit](../more/credit.md): a call can still be refused when the balance or a limit does not allow it. |
+| `scheduled` | The connection is being set up by itself, usually within a minute. Send the same request again to check. |
+| `needs_attention` | Something is missing: `reason` names it, `message` says what to do and `who` must act (`platform_operator`, `organization_admin` or `company_admin`). |
+
+**When the agent also has another number.** A call that names no `caller_id` leaves from one number only. If that is
+another, working number, the answer is still `ready` and `default_number` names it: send this number as `caller_id` to
+call from it. If that other number cannot call out, the answer is `needs_attention` with `DEFAULT_NUMBER_UNUSABLE`; if
+it is on a line that is not managed here, so it cannot be checked, `needs_attention` with `DEFAULT_NUMBER_NOT_CHECKED`.
+
+**Incoming calls.** `state` is about calling out. `incoming_elsewhere: true` means calls *to* this number are answered by
+another of your companies, which holds it in an older form (without its country code): remove that entry there.
+
+| `reason` | What it means | The number was given |
+|---|---|---|
+| `OUTBOUND_AGENT_DISABLED` | Outbound calls are off for the agent. They are **not** switched on for you: the company switches them on in the agent's voice settings and publishes it. | yes |
+| `AGENT_NOT_ACTIVE`, `COMPANY_NOT_ACTIVE` | The agent or the company is not active. | yes |
+| `OUTBOUND_OFF` | Outbound calls are off on the platform. | yes |
+| `OWN_PHONE_SYSTEM` | The number is already on a trunk of your own phone system. Unassign it, remove it from that trunk and send the request again. | yes (on that trunk) |
+| `ROUTE_NOT_DEFINED` | The number was already on a line set up outside this request, so readiness cannot be checked here. | yes (on that trunk) |
+| `NUMBER_OFF`, `TRUNK_OFF` | The number or its trunk is switched off. | yes |
+| `NO_ROUTE` | The number was already on one of your own trunks that cannot call out. Unassign it, remove it from that trunk and send the request again. Until then, calls without `caller_id` may be refused. | yes (on that trunk) |
+| `DEFAULT_NUMBER_UNUSABLE` | A call without `caller_id` would leave from another of the company's numbers, which cannot call out. Unassign that number from the agent, or choose another default outbound number. | yes |
+| `DEFAULT_NUMBER_NOT_CHECKED` | A call without `caller_id` leaves from another of the company's numbers, on a line that is not managed here. It may well work: test it, or send this number as `caller_id`. | yes |
+| `ON_OWN_TRUNK` | The company already had the number on one of your own trunks, written another way than it was allotted (or with another caller ID). Unassign it, remove it from that trunk and send the request again. Until then, calls without `caller_id` may be refused. | yes (on that trunk) |
+| `NOT_ALLOTTED`, `TRUNK_MISCONFIGURED`, `SETUP_FAILED` | The platform operator has to fix the number's setup. | yes |
+| `NO_DEFAULT_CARRIER` | Calling out from ExaCall numbers is not set up on the platform yet. | no, nothing changed |
+
+Sending the request again is safe. Sending the same number with **another agent of the same company** moves it to that
+agent (`previous_agent_id` names the earlier one). If the company also has the number on another trunk, only one entry
+gets the agent and a different agent is cleared from the others: incoming calls to the same number on that other line then
+no longer reach an agent. A number another of your companies has, however it is written, is
+**never moved** (`409 NUMBER_OF_ANOTHER_COMPANY`): take it back first. A request that would make another company show
+this number as its caller ID answers `409 CALLER_ID_OF_ANOTHER_COMPANY`. A refused request changes nothing.
+
+A number written **without its country code** is read in every country that uses a leading 0. So another company's local
+entry can refuse a number (and keep it out of the free list) although it is a different line, for example an entry of
+another country or a 9-digit extension of its phone system. Write that entry with its country code, or remove it. A number that is not allotted to your organization for calling out answers
+`422 NUMBER_NOT_ALLOTTED`. A company or agent that is not yours answers 404.
+
+**Free numbers.** The numbers allotted to you that no company has:
+
+```bash
+curl "https://api.aurateam.ai/v1/phone-numbers/available?provider=exacall" -H "Authorization: Bearer $AURATEAM_KEY"
+```
+
+**Take a number back** from a company by unassigning it: `PUT /v1/phone-numbers/{number_id}/assignment` with
+`{"company_id": null}`. The agent can no longer call from it and the number is free again.
+
 ## Trunks
 
 A **trunk** is one phone connection of the tenant: a phone system, a SIP provider or a carrier account. Today a trunk is
 `custom`: you type its numbers. (A trunk that fetches its numbers from an account, such as ExaCall, Plivo or Twilio, comes in a
-later version; creating one now answers 422.)
+later version; creating one now answers 422. ExaCall numbers need no trunk of yours: see
+[Add an ExaCall number](#add-an-exacall-number-one-request).)
 
 ```bash
 curl -X POST https://api.aurateam.ai/v1/phone-trunks \
@@ -151,7 +239,7 @@ The answer lists the company's numbers with `ready`, and for what is missing a `
 
 | `reason` | Meaning | Who |
 |---|---|---|
-| `NO_NUMBER` | The company has no number | platform operator |
+| `NO_NUMBER` | The company has no number. Add an allotted one with `POST /v1/phone-numbers` ([add an ExaCall number](#add-an-exacall-number-one-request)), or your own; if none is free, ask the platform operator for one | organization administrator |
 | `OUTBOUND_OFF` | Outbound calls are off on the platform | platform operator |
 | `NUMBER_OFF`, `TRUNK_OFF` | The number or its trunk is switched off | organization administrator |
 | `NO_ROUTE`, `NOT_ALLOTTED` | The number has no way out, or is not allotted for calling out | platform operator |
@@ -210,6 +298,8 @@ Another tenant's trunks and numbers are never visible (404).
 | `NUMBER_ASSIGNED`, `TRUNK_HAS_ASSIGNED_NUMBERS` (409) | Unassign first. |
 | `NO_CALLING_NUMBER` (422) | An outbound call named no number, the agent has none and the company has no default outbound number. |
 | `NUMBER_DISABLED` (409) | A disabled number cannot be a company's default outbound number. |
+| `NUMBER_NOT_ALLOTTED` (422) | The number is not allotted to your organization for calling out. |
+| `NUMBER_OF_ANOTHER_COMPANY` (409) | Another of your companies has the number. |
 | `TRUNK_HAS_NO_PASSWORD` (409) | Only a `password` trunk has a password to replace. |
 
 Studio shows the same screens under **Phone connections**: trunks with their numbers, bulk paste, labels, on and off,

@@ -223,7 +223,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/companies" \
                "scopes": ["agents:read", "agents:write", "voice:read", "voice:write", "recordings:read"],
                "created": true, "key": "at_..."},
    "outbound_calls": {"ready": false, "missing": [
-     {"code": "NO_NUMBER", "who": "organization_admin", "message": "This company has no phone number yet. ..."}]}}}
+     {"code": "NO_NUMBER", "who": "organization_admin", "message": "This company has no phone number yet. Add one of your organization's allotted numbers ..."}]}}}
 ```
 
 The other fields of the company are shown above only in part.

@@ -343,7 +343,10 @@ This page is generated from the code; it is not edited by hand.
 | `NUMBER_DISABLED` | A disabled number cannot be the default outbound number | لا يجوز أن يكون الرقم المعطّل هو الرقم الافتراضي للمكالمات الصادرة |
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
+| `NUMBER_EXISTS` | This number was just added; try again | أُضيف هذا الرقم للتو؛ حاول مرة أخرى |
+| `NUMBER_NOT_ACCEPTED` | This number could not be added | تعذّرت إضافة هذا الرقم |
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
+| `NUMBER_OF_ANOTHER_COMPANY` | Another company of your organization has this number | هذا الرقم لدى شركة أخرى في مؤسستك |
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already in use. If yours is a different number, write it with its country code | هذا الرقم مستخدم بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already with {names}. If yours is a different number, write it with its country code | هذا الرقم لدى {names} بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
