@@ -30942,7 +30942,7 @@
           "voice"
         ],
         "summary": "Start Outbound Call",
-        "description": "Place an outbound call now (an admin, an owner or a builder: it spends money; a plain ``voice:write`` key or a\nmember cannot). Refusals (all before anything is dialled): 403 ``OUTBOUND_DISABLED`` /\n``OUTBOUND_AGENT_DISABLED``; 422 ``OUTBOUND_DESTINATION_INVALID`` / ``OUTBOUND_DESTINATION_REFUSED`` /\n``OUTBOUND_DO_NOT_CALL`` / ``OUTBOUND_OUTSIDE_HOURS`` / ``OUTBOUND_CALLER_ID_NOT_ALLOWED`` /\n``OUTBOUND_CALLER_ID_REQUIRED``; 402 ``CREDIT_EXHAUSTED``; 429 ``OUTBOUND_COST_LIMIT`` /\n``OUTBOUND_CONCURRENCY_LIMIT`` / rate limit; 503 ``OUTBOUND_NOT_AVAILABLE``. Also 503 ``OUTBOUND_LINE_BUSY``\n(with ``Retry-After``): every phone line was busy, so nothing was dialled.",
+        "description": "Place an outbound call now (an admin, an owner or a builder: it spends money; a plain ``voice:write`` key or a\nmember cannot). Refusals (all before anything is dialled): 403 ``OUTBOUND_DISABLED`` /\n``OUTBOUND_AGENT_DISABLED``; 422 ``OUTBOUND_DESTINATION_INVALID`` / ``OUTBOUND_DESTINATION_REFUSED`` /\n``OUTBOUND_DO_NOT_CALL`` / ``OUTBOUND_OUTSIDE_HOURS`` / ``OUTBOUND_CALLER_ID_NOT_ALLOWED`` /\n``OUTBOUND_CALLER_ID_REQUIRED`` / ``OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT``; 402 ``CREDIT_EXHAUSTED``; 429\n``OUTBOUND_COST_LIMIT`` / ``OUTBOUND_CONCURRENCY_LIMIT`` / rate limit; 503 ``OUTBOUND_NOT_AVAILABLE``. Also 503\n``OUTBOUND_LINE_BUSY``\n(with ``Retry-After``): every phone line was busy, so nothing was dialled.",
         "operationId": "voice_outbound_calls_create",
         "security": [
           {
@@ -71095,6 +71095,19 @@
             "title": "Idempotency Key",
             "description": "A repeat with the same key returns the first call and dials nothing"
           },
+          "max_call_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Call Seconds",
+            "description": "The longest this one call may last, in seconds, counted from the answer; at least 30. Shortly before it, the agent says a short goodbye and hangs up. It only lowers the limits that already apply (the agent's, the company's, the platform's): a larger value changes nothing. Under 30: 422 OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -71198,6 +71211,19 @@
             "title": "Idempotency Key",
             "description": "A repeat with the same key returns the first call and dials nothing"
           },
+          "max_call_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Call Seconds",
+            "description": "The longest this one call may last, in seconds, counted from the answer; at least 30. Shortly before it, the agent says a short goodbye and hangs up. It only lowers the limits that already apply (the agent's, the company's, the platform's): a larger value changes nothing. Under 30: 422 OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT"
+          },
           "expires_at": {
             "anyOf": [
               {
@@ -71283,6 +71309,18 @@
             "description": "Whether the phone rang: `yes` and `no` only where proven, else `unknown`. It can turn from `unknown` to `yes` when the phone network reports late",
             "default": "unknown",
             "example": "yes"
+          },
+          "max_call_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Call Seconds",
+            "description": "The longest this call may last, in seconds from the answer: what applies once it is dialled; before that, what the request asked for (empty when it asked for nothing)"
           },
           "call_id": {
             "anyOf": [
@@ -71631,6 +71669,7 @@
           "OUTBOUND_VARIABLES_TOO_LARGE",
           "OUTBOUND_INSTRUCTIONS_INVALID",
           "OUTBOUND_INSTRUCTIONS_TOO_LONG",
+          "OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT",
           "unknown_if_dialled",
           "OUTBOUND_ROUTE_NOT_READY",
           "OUTBOUND_ROUTER_UNREACHABLE",
