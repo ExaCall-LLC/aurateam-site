@@ -195,6 +195,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | Sharing agents across workspaces needs an org-wide caller (JWT or org API key) | مشاركة الوكلاء بين مساحات العمل تتطلب مستدعيًا على مستوى المؤسسة (JWT أو مفتاح API للمؤسسة) |
 | `FORBIDDEN` | System spaces are immutable | مساحات النظام غير قابلة للتعديل |
 | `FORBIDDEN` | The break-glass account's password is set on the server only | كلمة مرور حساب الطوارئ (break-glass) تُضبط على الخادم فقط |
+| `FORBIDDEN` | The organization's credit is for its owners and admins, and for keys of the whole organization | رصيد المؤسسة لمالكيها ومسؤوليها، ولمفاتيح المؤسسة كلها |
 | `FORBIDDEN` | This API key belongs to another workspace | مفتاح API هذا يخص مساحة عمل أخرى |
 | `FORBIDDEN` | This API key is restricted to one project: only /v1/projects and /mcp | مفتاح API هذا مقيَّد بمشروع واحد: /v1/projects و/mcp فقط |
 | `FORBIDDEN` | This API key is restricted to one project: only the projects tools | مفتاح API هذا مقيّد بمشروع واحد: أدوات المشاريع فقط |
@@ -796,6 +797,7 @@ This page is generated from the code; it is not edited by hand.
 | `VALIDATION_ERROR` | agent_turn needs text | يتطلب agent_turn نصًا |
 | `VALIDATION_ERROR` | audio_b64 is required (or opening: true) | audio_b64 مطلوب (أو opening: true) |
 | `VALIDATION_ERROR` | kind must be one of: {value} | يجب أن تكون قيمة kind إحدى: {value} |
+| `VALIDATION_ERROR` | month must be YYYY-MM, for example 2026-12 | يجب أن يكون الشهر بصيغة YYYY-MM، مثل 2026-12 |
 | `VALIDATION_ERROR` | session_id must be 1-36 characters. | يجب أن يتكون session_id من 1 إلى 36 حرفًا. |
 | `VALIDATION_ERROR` | {count} validation error(s) | {count} من أخطاء التحقق |
 | `VOICE_ADDRESS_TAKEN` |  |  |
