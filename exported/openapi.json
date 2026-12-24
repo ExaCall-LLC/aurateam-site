@@ -34148,6 +34148,71 @@
           "data_schema": "PhoneNumberView",
           "data_list": true
         }
+      },
+      "post": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "Add Provider Number",
+        "description": "Tenant admin: give a company's agent one of your allotted numbers, ready to call out, with no connection details.\nRead ``state``: the status is 201 when this request gave the company the number and 200 otherwise, also when nothing\ncould be given (``number`` null). Sending it again is safe; with another agent of the same company the number moves\nto that agent. 422 ``NUMBER_NOT_ALLOTTED`` for a number that is not allotted to your organization for calling out;\n409 ``NUMBER_OF_ANOTHER_COMPANY`` for one another of your companies has (it is never moved). Outbound calls that are\noff for the agent are reported, not switched on. To take the number back, unassign it\n(``PUT /v1/phone-numbers/{number_id}/assignment`` with ``company_id`` null).",
+        "operationId": "phone_numbers_add",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneProviderNumberAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneProviderNumberResult_"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The company got the number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneProviderNumberResult_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.add",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneProviderNumberResult"
+        }
       }
     },
     "/v1/phone-numbers/agents": {
@@ -34226,6 +34291,114 @@
           "response": "json",
           "idempotent": false,
           "data_schema": "PhoneAgentOption",
+          "data_list": true
+        }
+      }
+    },
+    "/v1/phone-numbers/available": {
+      "get": {
+        "tags": [
+          "phone-numbers"
+        ],
+        "summary": "List Available Numbers",
+        "description": "Tenant admin: the numbers allotted to your organization for calling out that no company has yet.",
+        "operationId": "phone_numbers_available_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "description": "The built-in phone provider",
+              "default": "exacall",
+              "title": "Provider"
+            },
+            "description": "The built-in phone provider"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the number",
+              "title": "Search"
+            },
+            "description": "Part of the number"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneAvailableNumber_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "phone_numbers.available.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "numbers:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneAvailableNumber",
           "data_list": true
         }
       }
@@ -46824,6 +46997,60 @@
         ],
         "title": "ApiListResponse[PhoneAgentOption]"
       },
+      "ApiListResponse_PhoneAvailableNumber_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneAvailableNumber"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneAvailableNumber]"
+      },
       "ApiListResponse_PhoneCompanyNumberView_": {
         "properties": {
           "success": {
@@ -52790,6 +53017,45 @@
           "meta"
         ],
         "title": "ApiResponse[PhoneNumbersAdded]"
+      },
+      "ApiResponse_PhoneProviderNumberResult_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneProviderNumberResult",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneProviderNumberResult]"
       },
       "ApiResponse_PhoneReadiness_": {
         "properties": {
@@ -74238,6 +74504,29 @@
         ],
         "title": "PhoneAgentOption"
       },
+      "PhoneAvailableNumber": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Number",
+            "example": "example_number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "number"
+        ],
+        "title": "PhoneAvailableNumber"
+      },
       "PhoneCompanyNumberView": {
         "properties": {
           "id": {
@@ -74806,6 +75095,159 @@
           "problems"
         ],
         "title": "PhoneNumbersAdded"
+      },
+      "PhoneProviderNumberAdd": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "description": "The built-in phone provider of the number",
+            "example": "abc123def456"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Number",
+            "description": "A number allotted to your organization",
+            "example": "example_number"
+          },
+          "company_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Company Id",
+            "description": "The company that gets the number",
+            "example": "abc123def456"
+          },
+          "agent_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Agent Id",
+            "description": "The agent of that company that answers and calls with it",
+            "example": "agt_abc123def456"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "number",
+          "company_id",
+          "agent_id"
+        ],
+        "title": "PhoneProviderNumberAdd"
+      },
+      "PhoneProviderNumberResult": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "scheduled",
+              "needs_attention"
+            ],
+            "title": "State",
+            "description": "ready: the agent can call out from the number now; scheduled: the connection is being set up by itself (usually within a minute, send the same request again to check); needs_attention: see reason",
+            "example": "example_state"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "What is missing (null when ready or scheduled)"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "platform_operator",
+                  "organization_admin",
+                  "company_admin"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who",
+            "description": "Who has to act"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "What to do, in plain words",
+            "example": "Hello, how can you help me?"
+          },
+          "previous_agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Agent Id",
+            "description": "The agent of the same company the number was taken from, if it had another one"
+          },
+          "default_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Number",
+            "description": "Set when a call without caller_id would leave from another number of the company, not this one: that number. Send this number as caller_id to call from it"
+          },
+          "incoming_elsewhere": {
+            "type": "boolean",
+            "title": "Incoming Elsewhere",
+            "description": "true: calls to this number are answered by another company of your organization, which holds it in an older spelling. Whatever state says, which is about calling out",
+            "default": false,
+            "example": true
+          },
+          "number": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneNumberView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The number as it is now; null when nothing was given to the company"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "state"
+        ],
+        "title": "PhoneProviderNumberResult"
       },
       "PhoneReadiness": {
         "properties": {
