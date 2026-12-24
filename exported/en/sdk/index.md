@@ -238,6 +238,29 @@ const { data: found } = await client.GET("/v1/companies", { params: { query: { e
 await client.POST("/v1/workspaces", { body: { name: "Acme support", slug: "acme-support", company_id: company.data.id } });
 ```
 
+**Activate a customer in one call** (a tenant key with `companies:write` and `api_keys:admin`): the company, its
+workspace, an agent from your template and the company's key. The key is in the first answer only
+([how to get a new one](../more/companies.md#activate-a-customer-in-one-request)).
+
+```python
+company = aurateam.companies.create(
+    name="Acme Clinic",
+    external_ref="cust-1042",
+    activation={"template_id": blueprint_id, "key": {"scopes": ["agents:read", "agents:write", "voice:write"]}},
+)
+store_secretly(company.activation.api_key.key)  # None on a repeat
+```
+
+```typescript
+const { data: activated } = await client.POST("/v1/companies", {
+  body: {
+    name: "Acme Clinic",
+    external_ref: "cust-1042",
+    activation: { template_id: blueprintId, key: { scopes: ["agents:read", "agents:write"], role: "builder" } },
+  },
+});
+```
+
 ### Company API keys
 
 User docs: [Company API keys](../more/companies.md#company-api-keys). `api_keys.create` takes `company_id`
