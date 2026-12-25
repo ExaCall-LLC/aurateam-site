@@ -20,8 +20,8 @@ The one correction: `call.failed` with `result_unknown: true` means we do not kn
 | `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. On an [outbound call](../voice/outbound-calls.md), `result_unknown` says whether the outcome may still be corrected (whether the phone rang is in `rang`): see [the result of an outbound call](#the-result-of-an-outbound-call). A waiting outbound call whose dial ends with no clear result has `outbound_call_id` and no `call_id`. |
 | `call.analyzed` | The post-call analysis finished (automatically or after a manual re-run). Adds the full `analysis` and a temporary `recording` link. |
 | `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. For an `interrupted` call it goes out once with what was saved (`result_unknown: true`); a correction comes only as `call.ended`. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). An outbound call's `rang` is not on it: it is on the call itself and on its three result events, `call.failed`, `call.missed` and `call.ended`. |
-| `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at`. There is no `call_id` yet. |
-| `call.missed` | A waiting call reached `expires_at` without being dialled: `outbound_call_id`, `reason`. |
+| `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at`. `reason` is `null` for a call made by a schedule or a trigger. There is no `call_id` yet. |
+| `call.missed` | A waiting call reached `expires_at` without being dialled: `outbound_call_id`, `reason`. `reason` is `null` when none was recorded, as for a schedule's or trigger's call that was never tried. |
 | `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): caller name, callback number (full by default), message, urgency, call link. |
 | `run.queued`, `run.started`, `run.resumed` | A background run was accepted, started on a worker, or continued after a pause or a restart. |
 | `run.paused` | A run paused because a tool needs a person ([tool approvals](../agents/tool-approvals.md)). |
@@ -346,6 +346,8 @@ Each endpoint has an `api_version`, the format its events are sent in.
 
 - `context.sequence` orders the events of one subject (one call, one run). A gap can mean an event you did not
   subscribe to or filtered out, not a lost one.
+  An event of an outbound call with no `call_id` (`call.planned`, `call.missed`, and a `call.failed` whose dial
+  ended without a clear result) has a one-off `subject.id` (`evt:…`): match these by `data.outbound_call_id`.
 - `context.agent.slug` and `context.agent.version` are `null` for now; they are filled once agent slugs and versions
   ship.
 - On a dated version, a `call.analyzed` body larger than 256 KB carries `fetch_url` and `truncated: true` instead of
