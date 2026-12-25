@@ -149,6 +149,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | A workspace API key cannot {action}; use an org-scoped key or sign in | لا يستطيع مفتاح API الخاص بمساحة العمل تنفيذ الإجراء: {action}. استخدم مفتاحًا على مستوى المؤسسة أو سجّل الدخول |
 | `FORBIDDEN` | Agents cannot pin memories | لا يمكن للوكلاء تثبيت الذكريات |
 | `FORBIDDEN` | An API key cannot change a company's limits. An administrator signs in to change them. | لا يمكن لمفتاح API تغيير حدود الشركة. يسجّل مسؤول دخوله لتغييرها. |
+| `FORBIDDEN` | An API key cannot change the organization's starting call limits. An owner or administrator signs in to change them. | لا يستطيع مفتاح API تغيير حدود البداية للمكالمات في المؤسسة. يسجّل المالك أو المسؤول دخوله ليغيّرها. |
 | `FORBIDDEN` | An API key may only tighten the company's limits. A company administrator signs in and raises them with PATCH /v1/company/limits/outbound_calls. | لا يستطيع مفتاح API إلا تشديد حدود الشركة. يسجّل مسؤول الشركة دخوله ويرفعها عبر PATCH /v1/company/limits/outbound_calls. |
 | `FORBIDDEN` | An org-wide knowledge base can only be changed with an org-scoped key | لا يمكن تغيير قاعدة معرفة على مستوى المؤسسة إلا بمفتاح على مستوى المؤسسة |
 | `FORBIDDEN` | An org-wide {what} can only be changed by an org-wide caller | {what} على مستوى المؤسسة لا يغيّره إلا مستدعٍ على مستوى المؤسسة |
@@ -181,6 +182,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | Only an owner or admin may change end_user_read (it exposes memory to end users) | لا يغيّر end_user_read إلا المالك أو المشرف (فهو يتيح للمستخدمين النهائيين الاطلاع على الذاكرة) |
 | `FORBIDDEN` | Only its owner or an admin changes this subscription | لا يغيّر هذا الاشتراك إلا مالكه أو مسؤول |
 | `FORBIDDEN` | Only the org name can be changed here; plan and status are set by a platform admin | يمكن تغيير اسم المؤسسة فقط من هنا؛ أما الخطة والحالة فيضبطهما مشرف المنصّة |
+| `FORBIDDEN` | Only the platform operator can loosen these limits: {value}. An organization may set starting values that are no looser than the platform's, and may not raise or remove a daily cost limit. | لا يوسّع هذه الحدود إلا مشغّل المنصّة: {value}. للمؤسسة أن تضع قيم بداية لا تتجاوز اتساع قيم المنصّة، وليس لها أن ترفع حدّ التكلفة اليومي أو تزيله. |
 | `FORBIDDEN` | Organizations are created by a platform admin (POST /admin/orgs) | تُنشأ المؤسسات بواسطة مشرف المنصّة (POST /admin/orgs) |
 | `FORBIDDEN` | Pinning an entry requires 'review' access to the space | تثبيت إدخال يتطلب صلاحية 'review' على المساحة |
 | `FORBIDDEN` | Platform admin tokens cannot access org routes | لا يمكن لرموز مسؤول المنصّة الوصول إلى مسارات المؤسسة |

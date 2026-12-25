@@ -60622,7 +60622,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Values",
-            "description": "The limits to change; a name left out stays, null goes back to the starting value (no daily limit)",
+            "description": "The limits to change; a name left out stays, null goes back to the starting value: the organization's, else the platform's",
             "example": {}
           },
           "expected_version": {
@@ -66151,6 +66151,13 @@
             "title": "Source",
             "description": "Whose value it is: the company's own, the organization's guard over it, the starting value, or none (nobody set a limit)",
             "example": "example_source"
+          },
+          "organization_default": {
+            "type": "boolean",
+            "title": "Organization Default",
+            "description": "With source `default`: true when the starting value is the organization's, not the platform's",
+            "default": false,
+            "example": true
           }
         },
         "type": "object",
@@ -71707,7 +71714,7 @@
           "merge": {
             "type": "boolean",
             "title": "Merge",
-            "description": "Only for providers.model_lists: true = a partial update, the providers in value replace their entries (null removes one) and the others are kept; false (default) = value replaces all the lists.",
+            "description": "Only for providers.model_lists: true = a partial update, the providers in value replace their entries (null removes one) and the others are kept; false (default) = value replaces all the lists. Also for voice.outbound_starting_limits: true = change by name (a name left out stays, null removes it, two such changes at once both hold); false = value replaces all the limits, {} clears them.",
             "default": false,
             "example": true
           }
@@ -72313,6 +72320,21 @@
       },
       "OutboundCheckView": {
         "properties": {
+          "limits": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/LimitView"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limits",
+            "description": "The company's outbound limits and whose each one is, as GET /v1/company/limits/outbound_calls shows them; null when the check stopped before reading them"
+          },
           "allowed_now": {
             "type": "boolean",
             "title": "Allowed Now",
@@ -72405,7 +72427,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Effective",
-            "description": "What applies now: the company's values over the starting ones, within the organization's guard",
+            "description": "What applies now: the company's values over the organization's starting ones, else the platform's, within the organization's guard",
             "example": {}
           },
           "instructions_max_chars": {

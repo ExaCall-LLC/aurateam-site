@@ -218,11 +218,30 @@ A company never shows another company's number: a number your organization has a
 
 ## Guards
 
-Your company sets its own limits. A new company starts with the platform's values and can call at once; your company's administrator raises or lowers any of them in your company's limits (`PATCH /v1/company/limits/outbound_calls`), and your organization's owner or administrator can do it for any company (`PATCH /v1/companies/{company_id}/limits/outbound_calls`). API keys can read them but not change them. A change counts from the next call, not for one that is running.
+Your company sets its own limits. A new company starts with your organization's [starting values](#starting-values-for-all-your-companies), else the platform's, and can call at once; your company's administrator raises or lowers any of them in your company's limits (`PATCH /v1/company/limits/outbound_calls`), and your organization's owner or administrator can do it for any company (`PATCH /v1/companies/{company_id}/limits/outbound_calls`). API keys can read them but not change them. A change counts from the next call, not for one that is running.
 
-`GET /v1/company/limits/outbound_calls` shows what applies, whose value each one is (your company's, the organization's, or the starting value), and what was spent today. Send the `version` you read as `expected_version` with a change; if someone saved in the meantime you get 409 `VERSION_CONFLICT` with the newer values. A value of `null` goes back to the starting value.
+`GET /v1/company/limits/outbound_calls` shows what applies, whose value each one is, and what was spent today. `source` is `company` (your company's own), `organization` (the organization's upper bound), `default` (a starting value; with `organization_default: true` it is your organization's, else the platform's) or `none` (no limit). The [check](#check-before-you-call) answers the same `limits`. Send the `version` you read as `expected_version` with a change; if someone saved in the meantime you get 409 `VERSION_CONFLICT` with the newer values. A value of `null` goes back to the starting value: your organization's, else the platform's. When your organization has a starting daily cost limit, `null` brings that limit back, not "no limit".
 
-Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call, or what the call itself [asked for](#a-maximum-length-for-one-call). The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
+Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. It is not a starting value: a company cannot go past it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call, or what the call itself [asked for](#a-maximum-length-for-one-call). The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
+
+### Starting values for all your companies
+
+An organization with many companies sets their limits in one place, with the organization setting `voice.outbound_starting_limits`. For each limit, a call uses the company's own value, else the organization's starting value, else the platform's. The upper bound `voice.outbound_guards` and the platform's blocked numbers always apply. A change counts from the next call of every company that has no value of its own; nothing is copied to the companies.
+
+```
+PATCH /v1/settings/voice/outbound_starting_limits
+{"value": {"max_per_minute": 4, "calling_hours": {"timezone": "Asia/Riyadh", "sun": [["10:00", "20:00"]]}}, "merge": true}
+```
+
+The names are those of the [limits table](#guards). With `"merge": true` a change names only what it changes and `null` removes a starting value. Without it, `value` replaces all the starting values: a limit you leave out is removed, and `{}` removes them all. Note that `calling_hours` is replaced as a whole, and a day it does not list is closed.
+
+| Who | May |
+|---|---|
+| Your organization's owner or administrator, signed in | set values that are **not looser than the platform's**: fewer destinations, shorter hours, fewer calls at once or a minute, shorter calls and ringing, more blocked prefixes. Also set a daily cost limit or lower it. |
+| The platform operator | set any value, also looser ones (more countries, longer hours, more calls, longer calls, a higher cost limit or none) |
+| API keys | read it (an organization's admin key), never change it |
+
+A looser value from an organization answers 403. A value the operator made looser stays only while you leave it as it is: with `"merge": true` change other limits, or include it unchanged when you replace them all. Once you change or remove it, you cannot put it back; ask the operator. Ask the operator to raise or remove a daily cost limit. Calling hours in another time zone than the platform's count as looser. If the platform later tightens its own values, a value of yours that is now looser than the platform's is no longer applied; the platform's applies. A daily cost limit set for the first time counts calls already stored that day, but not calls still running, so the first day can go over by what those cost. A company's own administrator can still set its company's limits as described above.
 
 `/v1/voice/outbound-policy` still works on the same values; an API key may only tighten them there. A looser value now answers 403 and one outside the accepted range 422 (both used to be accepted and ignored): a company administrator signs in and uses `PATCH /v1/company/limits/outbound_calls`.
 

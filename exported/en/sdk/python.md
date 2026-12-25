@@ -323,6 +323,16 @@ The caller ID must be one the organization registered for the company (`aurateam
 organization admin). Refusals are `AuraTeamError`s with a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
 `OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).
 
+**Starting limits for all your companies.** An organization owner or administrator, signed in (not an API key), sets
+them once. With `merge=True` only what you name changes and `None` removes a starting value; without it `value`
+replaces them all. The check answers `limits`, each with the `value` that applies and its `source`; for these `source`
+is `default` and `organization_default` is true:
+
+```python
+aurateam.settings.update("voice", "outbound_starting_limits", value={"max_per_minute": 4, "max_concurrent": 2}, merge=True)
+limit = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567").limits["max_per_minute"]
+```
+
 ## Not in the client yet
 
 These are coming in later releases:
