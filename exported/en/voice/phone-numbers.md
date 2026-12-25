@@ -94,6 +94,91 @@ curl "https://api.aurateam.ai/v1/phone-numbers/available?provider=exacall" -H "A
 **Take a number back** from a company by unassigning it: `PUT /v1/phone-numbers/{number_id}/assignment` with
 `{"company_id": null}`. The agent can no longer call from it and the number is free again.
 
+## Numbers from your ExaCall telephony account
+
+If you buy your customers' numbers in ExaCall telephony, AuraTeam can read them and set them up there for you. You type no
+connection details and allot nothing by hand.
+
+1. **Set your key once**, as the organization's administrator. The key needs these rights in telephony:
+   `customers:read`, `numbers:read`, `numbers:route`, `sip-trunks:read`, `sip-trunks:read-code` and `sip-trunks:link`
+   (or `sip-trunks:manage`). It never needs to order or release numbers.
+
+   ```bash
+   curl -X PUT https://api.aurateam.ai/v1/providers/phone-operators/exacall \
+     -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+     -d '{"api_key": "<your telephony key>"}'
+   ```
+
+   A company may use its own key instead (`PUT /v1/voice/phone-operators/exacall/key`, with the company's key).
+2. **Say which customer each company is.** Only the organization's administrator (or an organization key with
+   `numbers:write`) can do this, because it decides whose numbers and phone balance the company uses.
+
+   ```bash
+   curl -X PUT https://api.aurateam.ai/v1/companies/<company id>/phone-account \
+     -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+     -d '{"provider": "exacall", "customer_id": "<customer id in telephony>"}'
+   ```
+
+   When you activate a company, send it as `activation.phone_account`.
+3. **See the customer's numbers**: `GET /v1/companies/<company id>/phone-account/numbers`. Every number is listed with
+   where its calls go now: `here`, `elsewhere` or `none`. Add `?refresh=true` to read telephony again. Listing changes
+   nothing.
+4. **Give a number to an agent** with `POST /v1/phone-numbers`, as below. AuraTeam then makes its connection in
+   telephony if there is none and points the number to it. The answer says `scheduled` while this is being done.
+
+A number that already goes somewhere else is refused with `NUMBER_ROUTED_ELSEWHERE`. To move it, send `take_over` with
+the `destination_seen` it was listed with. If the number has moved since you looked, you get the same refusal with the new
+value.
+Giving the number to another agent of the same company changes nothing in telephony. Unassigning it, or its agent, leaves
+it with no destination there, if it still pointed to AuraTeam. If you move a number in telephony later, AuraTeam leaves it
+there and shows it as going elsewhere.
+
+After a number is pointed to AuraTeam it shows as `scheduled` until telephony has set it up. If telephony cannot make the
+change, the number shows `needs_attention` with the reason `change_failed`; it is tried again by itself only when
+telephony says it can be.
+
+A number is `ready` only when the connection at telephony works and the change is confirmed. While the connection is being
+set up (`connection_setting_up`) or another change of the number runs there (`number_busy`), the request waits and is tried
+again. A connection that failed or is switched off (`connection_not_active`), or a suspend or resume that did not work
+(`number_needs_resume`), shows `needs_attention`: put it right in telephony and send the request again. Taking a number
+back that keeps failing also shows `needs_attention`, and is still tried, less and less often.
+
+### Calling out from a phone provider's number
+
+Once the platform has switched calling out on for the phone provider, an agent's outbound call can leave from any active
+number of the company's customer. It goes out through telephony and is charged to that customer. Nothing is typed or set
+up by you.
+
+- **Which number.** A number routed to AuraTeam is picked like any other: the request's `caller_id`, the agent's own
+  number, then the company's default outbound number. A number whose calls go **somewhere else** (your phone system,
+  people, nowhere) can call out too, but only when you choose it: name it in `caller_id`, or, if it is assigned in
+  AuraTeam, set it as the company's default outbound number. When a number is moved elsewhere in telephony it stops
+  being the default; set it again if you want calls to keep leaving from it.
+- **The company needs one number routed here once.** Routing the first number is what makes the connection in telephony
+  that calls go out on. Until then a call is refused with `OUTBOUND_PHONE_LINE_PENDING`.
+- **Where to.** Telephony takes numbers in Saudi Arabia (`966`) only; others are refused with
+  `OUTBOUND_DESTINATION_REFUSED`.
+- **Calls at once** are limited to what telephony allows your customer; over it a call answers `OUTBOUND_LINE_BUSY`.
+- Right after a number is set up, a call can answer `OUTBOUND_ROUTE_NOT_READY` for a minute.
+- If telephony cannot take the call just then, before anything rings, the call ends as failed with the reason
+  `OUTBOUND_LINE_BUSY`: try again later. A call that may wait goes back to waiting by itself, a few times (five unless the platform sets another number),
+  each pause twice the one before; then it fails with the same reason. Such a try does not count against your calls a
+  minute.
+
+Until calling out is switched on, or while telephony's side is not ready, a call from such a number is refused with
+`OUTBOUND_PHONE_LINE_PENDING`; incoming calls work. It is never sent over another line.
+
+A call on such a number, incoming or outgoing, cannot be
+forwarded or transferred to a phone number; the agent is told so and stays on the call. SIP addresses and extensions
+work as usual. A number released in telephony is taken away here.
+
+Numbers allotted to you by hand and numbers on your own SIP trunks work as before; AuraTeam asks telephony nothing about
+them. If you archive an agent, its number stays with the company with no agent, and callers hear what an unassigned
+number answers. Closing the organization takes its numbers back in telephony.
+
+Changing or removing a company's customer id takes its numbers back. If telephony does not answer, numbers already set up
+keep working; a request that cannot be carried out within an hour ends, and you send it again.
+
 ## Trunks
 
 A **trunk** is one phone connection of the tenant: a phone system, a SIP provider or a carrier account. Today a trunk is
@@ -248,6 +333,8 @@ The answer lists the company's numbers with `ready`, and for what is missing a `
 | `NUMBER_OFF`, `TRUNK_OFF` | The number or its trunk is switched off | organization administrator |
 | `NO_ROUTE`, `NOT_ALLOTTED` | The number has no way out, or is not allotted for calling out | platform operator |
 | `NOT_SET_UP_YET` | The connection is being set up | happens by itself |
+| `PHONE_PROVIDER_CALLS_OUT_OFF` | Calling out is switched off for the connection at the phone provider; giving a number to an agent switches it on | you |
+| `PHONE_PROVIDER_ROUTE_MISSING` | The phone network has no route to the phone provider yet | the platform operator |
 | `SETUP_FAILED` | Setting it up failed; the operator is alerted | platform operator |
 
 `ready: null` is a number whose connection you manage yourself (your own phone system). If the platform takes a number back, calls from it stop at once.

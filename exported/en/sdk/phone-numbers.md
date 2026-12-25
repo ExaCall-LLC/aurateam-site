@@ -68,3 +68,25 @@ Errors are the usual `AuraTeamError` with a `code`: `TRUNK_NAME_IN_USE`, `TRUNK_
 `TRUNK_NUMBER_LIMIT`, `TOO_MANY_NUMBERS`, `NUMBER_ASSIGNED`, `TRUNK_HAS_ASSIGNED_NUMBERS`, `TRUNK_HAS_NO_PASSWORD`,
 `NUMBER_NOT_ALLOTTED`, `NUMBER_OF_ANOTHER_COMPANY`. A
 trunk of `kind: "integration"` answers 422 for now. There are no breaking changes: every operation is new.
+
+## A company's phone operator account
+
+The organization sets its key once (`providers.phone_operator_keys.save`), says which customer each company is
+(`companies.phone_account.save`) and lists that customer's numbers (`companies.phone_account.numbers.list`). Giving a
+number to an agent is the existing `POST /v1/phone-numbers`, which now takes `take_over` (the `destination_seen` the number was listed with); so does the assignment route.
+
+```bash
+curl -X PUT "$AURATEAM_URL/v1/providers/phone-operators/exacall" -H "Authorization: Bearer $AURATEAM_KEY" \
+  -H "Content-Type: application/json" -d '{"api_key": "<telephony key>"}'
+curl -X PUT "$AURATEAM_URL/v1/companies/$COMPANY/phone-account" -H "Authorization: Bearer $AURATEAM_KEY" \
+  -H "Content-Type: application/json" -d '{"provider": "exacall", "customer_id": "<customer id>"}'
+curl "$AURATEAM_URL/v1/companies/$COMPANY/phone-account/numbers" -H "Authorization: Bearer $AURATEAM_KEY"
+```
+
+`DELETE` on the same paths removes a key or an account. A company's own key is
+`/v1/voice/phone-operators/{operator}/key`.
+
+Calling out from such a number needs no new operation: start the call as usual (`voice.outbound_calls`), with
+`caller_id` when the number's incoming calls go elsewhere. Until the way is ready the start answers
+`OUTBOUND_PHONE_LINE_PENDING` or, for a minute after setup, `OUTBOUND_ROUTE_NOT_READY`; see
+[Phone numbers](../voice/phone-numbers.md).

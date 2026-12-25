@@ -16,6 +16,7 @@ This page is generated from the code; it is not edited by hand.
 | `ACCESS_DENIED` | The sign-in was refused in the browser | رُفض تسجيل الدخول في المتصفح |
 | `ACCESS_DENIED` | The workspace of this sign-in no longer exists | مساحة العمل الخاصة بتسجيل الدخول هذا لم تعد موجودة |
 | `ACCOUNT_NOT_FOUND` | This account cannot connect a computer | لا يمكن لهذا الحساب ربط حاسوب |
+| `ACTIVATION_CONFLICT` | This company already has another customer id at this phone provider. Change it with PUT /v1/companies/{company_id}/phone-account | لهذه الشركة معرّف عميل آخر لدى مزوّد الهاتف. غيّره عبر PUT /v1/companies/{company_id}/phone-account |
 | `ACTIVATION_CONFLICT` | This company was already activated with another template or other agent values. Change the agent itself, or send the first request's values | سبق تفعيل هذه الشركة بقالب آخر أو بقيم وكيل أخرى. غيّر الوكيل نفسه، أو أرسل قيم الطلب الأول |
 | `ACT_AS_FORBIDDEN` | Members always act as themselves: {what} needs an org owner or admin, or an API key | يتصرف الأعضاء دائمًا بصفتهم الشخصية: يتطلب {what} مالك المؤسسة أو مشرفها، أو مفتاح API |
 | `AGENT_ALREADY_HIRED` | This agent is already hired into this project | هذا الوكيل مُستقدَم بالفعل إلى هذا المشروع |
@@ -346,11 +347,17 @@ This page is generated from the code; it is not edited by hand.
 | `NUMBER_EXISTS` | One of these numbers was just added to this trunk; try again | أُضيف أحد هذه الأرقام إلى هذا الخط للتو؛ حاول مرة أخرى |
 | `NUMBER_EXISTS` | This number is already on the trunk | هذا الرقم موجود بالفعل على الخط |
 | `NUMBER_EXISTS` | This number was just added; try again | أُضيف هذا الرقم للتو؛ حاول مرة أخرى |
+| `NUMBER_FROM_PHONE_PROVIDER` | Calling out from a phone provider's number is not available yet | الاتصال الصادر من رقم مزوّد الهاتف غير متاح بعد |
+| `NUMBER_FROM_PHONE_PROVIDER` | This number is already allotted from a phone provider's account and cannot be allotted by hand. Release that account first | هذا الرقم مخصّص بالفعل من حساب لدى مزوّد الهاتف ولا يمكن تخصيصه يدويًا. حرّر ذلك الحساب أولًا |
 | `NUMBER_NOT_ACCEPTED` | This number could not be added | تعذّرت إضافة هذا الرقم |
 | `NUMBER_NOT_ALLOTTED` | This number has not been allotted to your organization for calling out; ask the platform's support | لم تخصّص المنصة هذا الرقم لمؤسستك للاتصال الصادر؛ اطلب الدعم |
-| `NUMBER_OF_ANOTHER_COMPANY` | Another company of your organization has this number | هذا الرقم لدى شركة أخرى في مؤسستك |
+| `NUMBER_OF_ANOTHER_COMPANY` | Another company of your organization still holds this number. Unassign it there, then send the request again | لا تزال شركة أخرى في مؤسستك تحتفظ بهذا الرقم. ألغِ تعيينه هناك ثم أرسل الطلب من جديد |
+| `NUMBER_OF_ANOTHER_COMPANY` | The phone provider lists this number for another company of your organization. Give it to that company, or move it to this company's customer at the provider | يدرج مزوّد الهاتف هذا الرقم لشركة أخرى في مؤسستك. امنحه لتلك الشركة، أو انقله لدى المزوّد إلى عميل هذه الشركة |
+| `NUMBER_OF_ANOTHER_COMPANY` | This number belongs to another company at the phone provider | هذا الرقم يخص شركة أخرى لدى مزوّد الهاتف |
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already in use. If yours is a different number, write it with its country code | هذا الرقم مستخدم بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
 | `NUMBER_OF_ANOTHER_COMPANY` | This number is already with {names}. If yours is a different number, write it with its country code | هذا الرقم لدى {names} بالفعل. إن كان رقمك رقمًا مختلفًا فاكتبه مع رمز الدولة |
+| `NUMBER_OF_PHONE_PROVIDER` | This number belongs to a phone provider's account. Unassign it before changing it | هذا الرقم يخص حسابًا لدى مزوّد هاتف. ألغِ تعيينه قبل تغييره |
+| `NUMBER_ROUTED_ELSEWHERE` | This number does not go where you saw it go at the phone provider. To move it here, send take_over with the destination_seen given now | هذا الرقم لا يتجه حيث رأيته لدى مزوّد الهاتف. لنقله إلى هنا، أرسل take_over بقيمة destination_seen المعطاة الآن |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `ORGANIZATION_CLOSED` | This organization is closed | هذه المؤسسة مغلقة |
 | `ORGANIZATION_NOT_CLOSED` | Only an organization that is closed and not yet purged can be reopened. | لا يعاد فتح إلا مؤسسة مغلقة لم تُمحَ بياناتها بعد. |
@@ -391,6 +398,7 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_OUTSIDE_HOURS` | The organization's calling hours do not allow a call at this time. An organization owner can change them. | ساعات الاتصال في المؤسسة لا تسمح بمكالمة الآن. يستطيع مالك المؤسسة تغييرها. |
 | `OUTBOUND_OUTSIDE_HOURS` | Your company's calling hours do not allow a call at this time. A company administrator can change them. | ساعات الاتصال في شركتك لا تسمح بمكالمة الآن. يستطيع مسؤول الشركة تغييرها. |
 | `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |
+| `OUTBOUND_PHONE_LINE_PENDING` | Calling out from this phone provider's numbers is not available yet | الاتصال الصادر من أرقام مزوّد الهاتف هذا غير متاح بعد |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not end the call; it may still be running | تعذّر على شبكة الهاتف إنهاء المكالمة، وقد تكون لا تزال جارية |
 | `OUTBOUND_PROVIDER_ERROR` | The phone network could not place the call; retry shortly | تعذّر على شبكة الهاتف إجراء المكالمة؛ أعد المحاولة بعد قليل |
 | `OUTBOUND_RESULT_UNKNOWN` | It is not known whether the phone network placed this call; check the call before calling again | لا يُعرف إن كانت شبكة الهاتف قد أجرت هذه المكالمة؛ تحقّق من المكالمة قبل الاتصال مرة أخرى |
@@ -418,6 +426,9 @@ This page is generated from the code; it is not edited by hand.
 | `PEER_LABEL_TAKEN` | A peer labelled '{label}' already exists in this project | يوجد نظير بالتسمية '{label}' في هذا المشروع بالفعل |
 | `PEER_LIMIT` | This project holds the most peers and hired agents allowed (projects settings) | بلغ هذا المشروع الحد الأقصى المسموح به من النظراء والوكلاء الموظَّفين (إعدادات المشاريع) |
 | `PERSON_ONLY` | A person acts with their own sign-in: send no {PEER_HEADER} | يعمل الشخص بتسجيل دخوله الخاص: لا ترسل {PEER_HEADER} |
+| `PHONE_CUSTOMER_IN_USE` | Another company already has this customer id | معرّف العميل هذا مستخدم لدى شركة أخرى |
+| `PHONE_KEY_EXISTS` | The key was just set; send it again to replace it | تم ضبط المفتاح للتو؛ أرسله مرة أخرى لاستبداله |
+| `PHONE_KEY_IS_COMPANY_LEVEL` | This key belongs to the company: use a company key | هذا المفتاح يخص الشركة: استخدم مفتاح الشركة |
 | `PLATFORM_ADMIN_DISABLED` | This platform admin account is disabled | حساب مشرف المنصّة هذا معطّل |
 | `PREFERENCE_LIMIT` | A person may keep at most {limit} preferences. | يجوز للشخص الاحتفاظ بـ {limit} تفضيلاً على الأكثر. |
 | `PREFERENCE_TOO_LARGE` | A preference may hold at most {limit} bytes of JSON ({size} bytes). | يجوز أن يحمل التفضيل {limit} بايت من JSON على الأكثر (حجمه {size} بايت). |
@@ -548,8 +559,10 @@ This page is generated from the code; it is not edited by hand.
 | `RESOURCE_NOT_FOUND` | Person '{user_id}' not found | الشخص '{user_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Person '{wanted}' not found | الشخص '{wanted}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Person not found | الشخص غير موجود |
+| `RESOURCE_NOT_FOUND` | Phone account '{account_id}' not found | حساب الهاتف '{account_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Phone number '{number_id}' is not assigned to this company | رقم الهاتف '{number_id}' غير مُسند إلى هذه الشركة |
 | `RESOURCE_NOT_FOUND` | Phone number '{number_id}' not found | رقم الهاتف '{number_id}' غير موجود |
+| `RESOURCE_NOT_FOUND` | Phone operator '{operator}' not found | مزوّد الهاتف '{operator}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Phone trunk '{trunk_id}' not found | خط الهاتف '{trunk_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Platform admin '{admin_id}' not found | لم يُعثر على مسؤول المنصّة '{admin_id}' |
 | `RESOURCE_NOT_FOUND` | Preference '{key}' not found | لم يُعثر على التفضيل '{key}' |
@@ -595,6 +608,7 @@ This page is generated from the code; it is not edited by hand.
 | `RESOURCE_NOT_FOUND` | Test scenario '{value}' not found | سيناريو الاختبار '{value}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Test template '{template_id}' not found | قالب الاختبار '{template_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | This company has no call control webhook | لا يوجد للشركة webhook للتحكم في المكالمات |
+| `RESOURCE_NOT_FOUND` | This company has no phone account | لا يوجد حساب هاتف لهذه الشركة |
 | `RESOURCE_NOT_FOUND` | This project has no knowledge base yet | ليس لهذا المشروع قاعدة معرفة بعد |
 | `RESOURCE_NOT_FOUND` | This project no longer exists | هذا المشروع لم يعد موجودًا |
 | `RESOURCE_NOT_FOUND` | This style has no starter template (or the template no longer exists) | ليس لهذا النمط قالب بداية (أو لم يعد القالب موجودًا) |
