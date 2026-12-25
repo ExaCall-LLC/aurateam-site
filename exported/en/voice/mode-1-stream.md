@@ -87,7 +87,7 @@ You receive:
 | 4422 | Required variables missing and the agent refuses calls without them (`VARIABLES_MISSING`). |
 | 4429 | Your org reached its concurrent-call limit. |
 | 1011 | The voice engine is unavailable. |
-| 1013 | Temporary problem issuing tickets; retry. |
+| 1013 | Temporary: the ticket could not be read, or the service is busy (reason `VOICE_BUSY`, see [When the service is busy](../limits.md#when-the-service-is-busy)); retry shortly. |
 
 ## During and after the call
 
