@@ -74,6 +74,6 @@ The agent's [rules](../more/blueprints-rules-inbox.md#rules) apply on calls as t
 
 ## Limits
 
-- Up to 5 concurrent calls per org by default (`429 VOICE_CALL_LIMIT`).
+- Calls at once per organization: 5 to start with; your platform operator sets another value for your organization (`429 VOICE_CALL_LIMIT`). See [Calls at once](../limits.md#calls-at-once).
 - Calls end at the agent's `max_duration_seconds`, or 10 minutes by default, and never last more than 15 minutes by default.
 - See [Limits and quotas](../limits.md).
