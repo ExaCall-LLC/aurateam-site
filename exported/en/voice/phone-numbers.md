@@ -164,6 +164,10 @@ answers `409 NUMBER_OF_ANOTHER_COMPANY`. To move a number, assign it to the othe
 different number, write it with its country code. Numbers that two companies already share keep working, and extensions
 (fewer than 7 digits) belong to their own phone system.
 
+A trunk holds up to 50,000 numbers (the platform can set another limit); beyond it, adding answers
+`409 TRUNK_NUMBER_LIMIT`. Add large lists in several requests. A change is set up in the phone network only
+for the numbers and companies it concerns.
+
 ```bash
 curl -X POST https://api.aurateam.ai/v1/phone-trunks/$TRUNK/numbers \
   -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
