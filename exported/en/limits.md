@@ -46,6 +46,20 @@ This value counts phone calls coming in, voice streams, GPT-Live browser calls a
 - **One company can use all of them:** there is no separate limit per company for incoming calls yet.
 - **Calls you place** are not counted here. Each company has its own [calls at once and calls a minute](voice/outbound-calls.md) for those.
 
+## When the service is busy
+
+Apart from your own limits, the service as a whole has a capacity. If it is full, a new call may not be taken. Calls already running go on, and somebody who answered a call you placed is never cut off because of it. Try again shortly.
+
+| Where | What you see |
+|---|---|
+| A call coming in on a phone number | The caller hears busy |
+| A voice stream | Close code `1013`, reason `VOICE_BUSY` |
+| A GPT-Live browser call | `503 VOICE_BUSY` with a `Retry-After` header |
+| Starting a call without `expires_at` | `503 OUTBOUND_BUSY` with a `Retry-After` header. Nothing was dialled and nothing is held: retry, with the same `idempotency_key` |
+| A call with `expires_at` | It waits with `wait_reason` `OUTBOUND_DELAYED_OUR_SIDE` and is dialled when there is room |
+
+A refused call coming in, stream or GPT-Live call is in your [audit log](more/audit-log.md) as `voice.call_refused` with the reason `busy`.
+
 ## Sizes
 
 | Item | Limit |

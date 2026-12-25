@@ -356,6 +356,7 @@ This page is generated from the code; it is not edited by hand.
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |
 | `OUTBOUND_ALREADY_RANG` | Not dialled again: the phone already rang | لن يُعاد طلب المكالمة: فقد رنّ الهاتف من قبل |
+| `OUTBOUND_BUSY` | Calls can't be placed right now, so nothing was dialled; retry shortly | لا يمكن إجراء المكالمات الآن، فلم يُطلب أي رقم؛ أعد المحاولة بعد قليل. |
 | `OUTBOUND_CALLER_ID_INVALID` | This caller ID cannot be used: set the number's or the trunk's caller ID to digits with the country code, or to a name with fewer than 7 digits | لا يمكن استخدام معرّف المتصل هذا: اضبط معرّف المتصل للرقم أو للخط على أرقام مع رمز الدولة، أو على اسم يحوي أقل من 7 أرقام |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not one of your company's numbers; name one of them | معرّف المتصل هذا ليس من أرقام شركتك؛ سمِّ أحدها |
 | `OUTBOUND_CALLER_ID_NOT_ALLOWED` | This caller ID is not registered for your company; ask your administrator to add it | معرّف المتصل هذا غير مسجَّل لشركتك؛ اطلب من المسؤول إضافته |
@@ -804,8 +805,10 @@ This page is generated from the code; it is not edited by hand.
 | `VALIDATION_ERROR` | session_id must be 1-36 characters. | يجب أن يتكون session_id من 1 إلى 36 حرفًا. |
 | `VALIDATION_ERROR` | {count} validation error(s) | {count} من أخطاء التحقق |
 | `VOICE_ADDRESS_TAKEN` |  |  |
+| `VOICE_BUSY` | Calls can't be taken right now; retry shortly | لا يمكن استقبال المكالمات الآن؛ أعد المحاولة بعد قليل. |
 | `VOICE_CALL_CAP` | Too many concurrent voice calls for this organization. | عدد المكالمات الصوتية المتزامنة لهذه المؤسسة كبير جدًا. |
 | `VOICE_CALL_LIMIT` | Too many concurrent calls for this organization. | عدد المكالمات المتزامنة كبير جدًا لهذه المؤسسة. |
+| `VOICE_CAPACITY_UNAVAILABLE` | The capacity cannot be read right now; retry | تعذّرت قراءة السعة الآن؛ أعد المحاولة. |
 | `VOICE_CLONING_DISABLED` | Cloned voices are off on this platform (voice.custom_voice_cloning_enabled) | الأصوات المستنسخة معطّلة على هذه المنصّة (voice.custom_voice_cloning_enabled) |
 | `VOICE_ENGINE_STREAM_ONLY` | The pipeline engine runs over /v1/agents/{agent_id}/voice/stream. | يعمل محرّك السلسلة عبر /v1/agents/{agent_id}/voice/stream. |
 | `VOICE_ENGINE_UNKNOWN` | Unknown realtime voice engine '{LIVE_ENGINE}'. | محرّك الصوت المباشر '{LIVE_ENGINE}' غير معروف. |

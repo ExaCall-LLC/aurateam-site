@@ -106,6 +106,8 @@ Sometimes the phone network gives no clear answer (for example it takes too long
 
 `OUTBOUND_LINE_BUSY` (503) on a start means every line that carries your company's outgoing calls was in use: nothing was dialled and nothing is held, so try again shortly.
 
+`OUTBOUND_BUSY` (503) on a start means the service as a whole is full: nothing was dialled and nothing is held, so try again shortly ([When the service is busy](../limits.md#when-the-service-is-busy)). A call with `expires_at` waits instead.
+
 `OUTBOUND_PROVIDER_ERROR` on a start means the call was not placed: you can retry with the same key. A canceled call keeps its key for good: use a new key to call again.
 
 A cancel answers 502 `OUTBOUND_PROVIDER_ERROR` when nothing could hang the call up: **the call may still be running**. Read the call again and cancel it again. A call of unknown result that you cancel is hung up as soon as the phone network names it, and if it is answered. Once the longest time such a call could last has passed, cancelling it answers 200 with the call.
