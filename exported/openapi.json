@@ -34634,6 +34634,654 @@
         }
       }
     },
+    "/v1/providers/phone-operators/{operator}": {
+      "get": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Get Organization Key",
+        "description": "Whether the organization's key for this phone operator is set.",
+        "operationId": "providers_phone_operator_keys_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.phone_operator_keys.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      },
+      "put": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Set Organization Key",
+        "description": "Set or replace the organization's managing key; every company without its own key is read with it.",
+        "operationId": "providers_phone_operator_keys_save",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneOperatorKeySet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.phone_operator_keys.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      },
+      "delete": {
+        "tags": [
+          "providers"
+        ],
+        "summary": "Remove Organization Key",
+        "description": "Remove the organization's key. Companies left without any key lose the operator's numbers here.",
+        "operationId": "providers_phone_operator_keys_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "providers.phone_operator_keys.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "providers:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      }
+    },
+    "/v1/voice/phone-operators/{operator}/key": {
+      "get": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Get Company Key",
+        "description": "Whether the company has its own key for this phone operator.",
+        "operationId": "voice_phone_operator_keys_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "voice.phone_operator_keys.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      },
+      "put": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Set Company Key",
+        "description": "Set the company's own key. The customer id is still set by the organization.",
+        "operationId": "voice_phone_operator_keys_save",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneOperatorKeySet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "voice.phone_operator_keys.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      },
+      "delete": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Remove Company Key",
+        "description": "Remove the company's own key: the organization's applies again.",
+        "operationId": "voice_phone_operator_keys_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operator",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "title": "Operator"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PhoneOperatorKey_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "voice.phone_operator_keys.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "voice:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneOperatorKey"
+        }
+      }
+    },
+    "/v1/companies/{company_id}/phone-account": {
+      "get": {
+        "tags": [
+          "phone-operators"
+        ],
+        "summary": "Get Phone Account",
+        "description": "The company's accounts at phone operators, and what is pending or wrong.",
+        "operationId": "companies_phone_account_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyPhoneAccounts_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.phone_account.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyPhoneAccounts"
+        }
+      },
+      "put": {
+        "tags": [
+          "phone-operators"
+        ],
+        "summary": "Set Phone Account",
+        "description": "Say which customer of the phone operator the company is. Saved at once; the numbers are read after. Repeating it\nreads again. Another id takes the old one's numbers back.",
+        "operationId": "companies_phone_account_save",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneAccountSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyPhoneAccounts_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.phone_account.save",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyPhoneAccounts"
+        }
+      },
+      "delete": {
+        "tags": [
+          "phone-operators"
+        ],
+        "summary": "Remove Phone Account",
+        "description": "Remove the company's account: its numbers are taken back, here and (where they still point to the platform) at\nthe operator.",
+        "operationId": "companies_phone_account_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "exacall",
+              "type": "string",
+              "default": "exacall",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CompanyPhoneAccounts_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.phone_account.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "CompanyPhoneAccounts"
+        }
+      }
+    },
+    "/v1/companies/{company_id}/phone-account/numbers": {
+      "get": {
+        "tags": [
+          "phone-operators"
+        ],
+        "summary": "List Phone Account Numbers",
+        "description": "Every number of the company's customer, also those that go elsewhere. Listing changes nothing at the operator.",
+        "operationId": "companies_phone_account_numbers_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "company_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Company Id"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Read the phone operator again first (reads only)",
+              "default": false,
+              "title": "Refresh"
+            },
+            "description": "Read the phone operator again first (reads only)"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_PhoneAccountNumber_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aura-sdk": {
+          "name": "companies.phone_account.numbers.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "companies:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "PhoneAccountNumber",
+          "data_list": true
+        }
+      }
+    },
     "/v1/voice/addresses": {
       "get": {
         "tags": [
@@ -39295,6 +39943,31 @@
         ],
         "title": "ActivationKeyResponse"
       },
+      "ActivationPhoneAccount": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "default": "exacall",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "customer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Customer Id",
+            "description": "The customer's id at the phone provider",
+            "example": "abc123def456"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "customer_id"
+        ],
+        "title": "ActivationPhoneAccount"
+      },
       "ActivationRequest": {
         "properties": {
           "template_id": {
@@ -39313,6 +39986,17 @@
             "$ref": "#/components/schemas/ActivationKey",
             "description": "Key",
             "example": "setting_key"
+          },
+          "phone_account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivationPhoneAccount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which customer of a phone provider the company is (needs numbers:write). Saved with the activation; the numbers are read after it"
           }
         },
         "additionalProperties": false,
@@ -46943,6 +47627,60 @@
         ],
         "title": "ApiListResponse[OutboundCallView]"
       },
+      "ApiListResponse_PhoneAccountNumber_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneAccountNumber"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[PhoneAccountNumber]"
+      },
       "ApiListResponse_PhoneAgentOption_": {
         "properties": {
           "success": {
@@ -50600,6 +51338,45 @@
         ],
         "title": "ApiResponse[CompanyMemberResponse]"
       },
+      "ApiResponse_CompanyPhoneAccounts_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CompanyPhoneAccounts",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[CompanyPhoneAccounts]"
+      },
       "ApiResponse_CompanyResponse_": {
         "properties": {
           "success": {
@@ -53017,6 +53794,45 @@
           "meta"
         ],
         "title": "ApiResponse[PhoneNumbersAdded]"
+      },
+      "ApiResponse_PhoneOperatorKey_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PhoneOperatorKey",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[PhoneOperatorKey]"
       },
       "ApiResponse_PhoneProviderNumberResult_": {
         "properties": {
@@ -60879,6 +61695,24 @@
         ],
         "title": "CompanyMemberUpdate",
         "description": "Change a member's company role."
+      },
+      "CompanyPhoneAccounts": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/PhoneAccount"
+            },
+            "type": "array",
+            "title": "Accounts",
+            "description": "Accounts",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "accounts"
+        ],
+        "title": "CompanyPhoneAccounts"
       },
       "CompanyResponse": {
         "properties": {
@@ -72548,6 +73382,7 @@
           "CALLER_ID_OF_ANOTHER_COMPANY",
           "NO_CALLING_NUMBER",
           "NUMBER_NOT_ALLOTTED",
+          "OUTBOUND_PHONE_LINE_PENDING",
           "OUTBOUND_PBX_NOT_ALLOWED",
           "OUTBOUND_AGENT_DISABLED",
           "OUTBOUND_AGENT_MOVED",
@@ -74504,6 +75339,243 @@
         ],
         "title": "PersonSend"
       },
+      "PhoneAccount": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "customer_id": {
+            "type": "string",
+            "title": "Customer Id",
+            "description": "Customer id",
+            "example": "abc123def456"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "attention"
+            ],
+            "title": "State",
+            "description": "State",
+            "example": "example_state"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Reason"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who",
+            "description": "Who has to act: organization_admin or platform_operator"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "Checked at"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "customer_id",
+          "state"
+        ],
+        "title": "PhoneAccount"
+      },
+      "PhoneAccountNumber": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "Number",
+            "example": "example_number"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "Whether the phone provider lists the number as active",
+            "example": true
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "here",
+              "elsewhere",
+              "none"
+            ],
+            "title": "Destination",
+            "description": "Where its incoming calls go now: to this platform, somewhere else, or nowhere",
+            "example": "example_destination"
+          },
+          "destination_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Name",
+            "description": "What the phone provider calls that place"
+          },
+          "destination_seen": {
+            "type": "string",
+            "title": "Destination Seen",
+            "description": "Send it as take_over to move the number here from where it is now",
+            "example": "example_destination_seen"
+          },
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id",
+            "description": "The agent it is given to here; null: no agent",
+            "example": "agt_abc123def456"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "scheduled",
+                  "ready",
+                  "needs_attention"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State",
+            "description": "Of the last routing request; null when none was made"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Reason"
+          },
+          "who": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Who",
+            "description": "Who"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "number",
+          "active",
+          "destination",
+          "destination_seen"
+        ],
+        "title": "PhoneAccountNumber"
+      },
+      "PhoneAccountSet": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "exacall",
+            "title": "Provider",
+            "default": "exacall",
+            "description": "Provider",
+            "example": "abc123def456"
+          },
+          "customer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Customer Id",
+            "description": "The customer's id at the phone provider",
+            "example": "abc123def456"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "customer_id"
+        ],
+        "title": "PhoneAccountSet"
+      },
       "PhoneAgentOption": {
         "properties": {
           "id": {
@@ -74796,6 +75868,19 @@
             "title": "Agent Id",
             "description": "One of that company's agents; null: no agent yet",
             "example": "agt_abc123def456"
+          },
+          "take_over": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Take Over",
+            "description": "For a number of a phone provider's account that goes somewhere else there: its destination_seen"
           }
         },
         "type": "object",
@@ -75118,6 +76203,74 @@
         ],
         "title": "PhoneNumbersAdded"
       },
+      "PhoneOperatorKey": {
+        "properties": {
+          "key_set": {
+            "type": "boolean",
+            "title": "Key Set",
+            "description": "Whether a key is stored (it is never returned)",
+            "example": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key_set",
+          "enabled"
+        ],
+        "title": "PhoneOperatorKey"
+      },
+      "PhoneOperatorKeySet": {
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key",
+            "description": "The key (needed the first time; write-only)"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PhoneOperatorKeySet"
+      },
       "PhoneProviderNumberAdd": {
         "properties": {
           "provider": {
@@ -75148,6 +76301,19 @@
             "title": "Agent Id",
             "description": "The agent of that company that answers and calls with it",
             "example": "agt_abc123def456"
+          },
+          "take_over": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Take Over",
+            "description": "To move here a number that goes somewhere else at the phone provider: the destination_seen it was listed with. Without it, or when the number has moved since, the request is refused (409 NUMBER_ROUTED_ELSEWHERE, with the value to send now)"
           }
         },
         "type": "object",

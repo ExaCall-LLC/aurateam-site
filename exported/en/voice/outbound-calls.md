@@ -35,6 +35,10 @@ The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/out
 
 `status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`, and for a call that may wait `waiting` and `missed` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
 
+A call from a number of a phone provider's account is refused with `OUTBOUND_PHONE_LINE_PENDING`: calling out from
+those numbers is not available yet ([phone numbers](phone-numbers.md)). A waiting or scheduled call from such a number
+ends `failed` with the same reason.
+
 A call that was answered but could not run (the voice engine refused or was unavailable) is `failed`, with the reason; you also get `call.failed`. It keeps its idempotency key: the person was rung, so calling again is a new request with a new key.
 
 ### A maximum length for one call
