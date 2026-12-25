@@ -99375,10 +99375,16 @@
             "description": "Call seconds"
           },
           "max_concurrent_calls": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Max Concurrent Calls",
-            "description": "Max concurrent calls",
-            "example": 1
+            "description": "Calls at once of the organization; null for a caller who is not an organization admin or a tenant-wide key"
           },
           "tools": {
             "$ref": "#/components/schemas/VoiceCatalogTools",

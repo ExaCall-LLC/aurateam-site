@@ -20,7 +20,7 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 
 | Resource | Limit | Error |
 |---|---|---|
-| Concurrent voice calls | 5 per org | `429 VOICE_CALL_LIMIT` (GPT-Live browser calls: `429 VOICE_CALL_CAP`); stream close code `4429` |
+| [Calls at once](#calls-at-once) (calls coming in, GPT-Live and gateway sessions) | 5 per org to start with; your operator sets your organization's value | `429 VOICE_CALL_LIMIT` (GPT-Live browser calls: `429 VOICE_CALL_CAP`); stream close code `4429` |
 | Call length | the agent's `max_duration_seconds`, else 10 min; never more than 15 min | The call ends with `ended_by: "max_duration"` |
 | Live sandboxes | 10 per org | `429 SANDBOX_LIMIT_REACHED` |
 | Transcriptions: recording length, file size | 2 hours, 100 MB (platform settings, per-org overrides) | `422 AUDIO_TOO_LONG`, `413 AUDIO_TOO_LARGE` |
@@ -35,6 +35,16 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 | Test scenarios | 200 per agent; 30 checks and 30 caller turns each | `409 TEST_SCENARIO_LIMIT`, `422` |
 | Test runs | `repeat` up to 20; 200 conversations per run | `422` |
 | Projects | 200 per workspace; per project 50 instruction docs, 5,000 memories, 100 secrets, 100 peers | `422 PROJECT_LIMIT`, `DOC_LIMIT`, `MEMORY_LIMIT`, `SECRET_LIMIT`, `PEER_LIMIT` |
+
+## Calls at once
+
+This value counts phone calls coming in, voice streams, GPT-Live browser calls and the sessions your own voice gateway composes (mode 2), of **all your companies together**. Browser calls on OpenAI Realtime or Eleven Realtime that the browser connects itself, and turn-based voice, are not counted. It starts at 5. Your platform operator sets the value of your organization; you read it, you do not change it.
+
+- **See it:** organization admins, acting for the organization, read the number that applies in `max_concurrent_calls` of `GET /v1/voice/catalog` (null for everyone else). The organization setting `voice.max_concurrent_calls_per_org` (`GET /v1/settings/voice/max_concurrent_calls_per_org`, organization admins and tenant-wide keys) holds your own value, and is empty while you follow the platform's. Company and workspace keys and members do not see the value.
+- **A change** applies to the next call. Lowering the value never ends a call that is running: new calls are refused until enough have ended.
+- **A refused call** is kept in your [audit log](more/audit-log.md) as `voice.call_refused`, with the reason (`calls_at_once`) and the company of the refused call (`GET /v1/audit?action=voice.call_refused`). The first 10 refused calls of a company in a minute each get an entry; after that one entry is written at the 100th, one at the 1,000th and so on, so a caller that retries in a loop does not fill the log. `refused_this_minute` in each entry is the company's count in that minute up to and including that call. Organization admins (acting for the organization) and tenant-wide keys also read in it the limit, whether it is your own value or the platform's, and how many calls that company was running. The `429` itself, and everyone else, say only that the limit is reached. The platform keeps watch: its operator can be alerted before your organization reaches its value and when a call is refused.
+- **One company can use all of them:** there is no separate limit per company for incoming calls yet.
+- **Calls you place** are not counted here. Each company has its own [calls at once and calls a minute](voice/outbound-calls.md) for those.
 
 ## Sizes
 

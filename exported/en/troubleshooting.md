@@ -71,7 +71,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Socket closes with `4401` | Ticket missing, used twice or older than 60 s. | Mint a new ticket right before connecting. |
-| Socket closes with `4429` / `429 VOICE_CALL_LIMIT` | Too many calls at once for your org. | Wait for calls to end; in mode 2, always call `/complete`. |
+| Socket closes with `4429` / `429 VOICE_CALL_LIMIT` | Too many calls at once for your org. | Wait for calls to end; in mode 2, always call `/complete`. Refused calls are in the audit log (`voice.call_refused`). For more calls at once, ask your platform operator ([Calls at once](limits.md#calls-at-once)). |
 | Socket closes with `4422` | Required variables are missing and the agent refuses such calls. | Send the variables, or change `variables_unknown`. |
 | Garbled or noisy audio | Wrong audio format. | Send 16-bit linear PCM and declare `format` and `sampleRate`. G.711 must be converted first. |
 | The agent talks over the caller, or stops too easily | Interruption level. | Set `conversation.interruption` to `low` or `high`. |

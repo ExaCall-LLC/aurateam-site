@@ -1,6 +1,6 @@
 # Audit log
 
-AuraTeam records security-relevant actions in an audit log: sign-ins, API keys created and revoked, users added and removed, project secrets read and changed, project files, artifacts, MCP writes, webhook endpoints switched off, voice addresses (phone numbers and SIP addresses) created, changed, turned on or off and deleted, and API-key requests refused for a missing scope. Read it with `GET /v1/audit`.
+AuraTeam records security-relevant actions in an audit log: sign-ins, API keys created and revoked, users added and removed, project secrets read and changed, project files, artifacts, MCP writes, webhook endpoints switched off, voice addresses (phone numbers and SIP addresses) created, changed, turned on or off and deleted, API-key requests refused for a missing scope, and calls refused because the organization was at its [calls at once](../limits.md#calls-at-once) (`voice.call_refused`). Read it with `GET /v1/audit`.
 
 ## Who can read it
 
