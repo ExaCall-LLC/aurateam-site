@@ -55,10 +55,13 @@ Apart from your own limits, the service as a whole has a capacity. If it is full
 | A call coming in on a phone number | The caller hears busy |
 | A voice stream | Close code `1013`, reason `VOICE_BUSY` |
 | A GPT-Live browser call | `503 VOICE_BUSY` with a `Retry-After` header |
+| Your voice gateway opening a session (`POST /v1/voice/sessions`) | `503 VOICE_BUSY` with a `Retry-After` header. No session was opened and no call place is held: retry |
 | Starting a call without `expires_at` | `503 OUTBOUND_BUSY` with a `Retry-After` header. Nothing was dialled and nothing is held: retry, with the same `idempotency_key` |
 | A call with `expires_at` | It waits with `wait_reason` `OUTBOUND_DELAYED_OUR_SIDE` and is dialled when there is room |
 
-A refused call coming in, stream or GPT-Live call is in your [audit log](more/audit-log.md) as `voice.call_refused` with the reason `busy`.
+Very many calls starting at the same moment take turns for a few seconds. A new call that cannot get its turn in time is refused as above. For a call coming in on a phone number this is decided before it is answered: the caller hears busy instead of being picked up and cut off. A call somebody already answered is not refused for this reason.
+
+A refused call coming in, stream, gateway session or GPT-Live call is in your [audit log](more/audit-log.md) as `voice.call_refused` with the reason `busy`.
 
 ## Sizes
 
