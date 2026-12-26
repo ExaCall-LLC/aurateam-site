@@ -516,6 +516,9 @@
 | `REALTIME_UPSTREAM_ERROR` | {provider} rejected the session ({status_code}): {detail} | رفض {provider} الجلسة ({status_code}): {detail} |
 | `RECORDING_EXPIRED` | The recording was deleted when its retention ended | حُذف التسجيل عند انتهاء مدة الاحتفاظ به |
 | `RECORDING_NOT_FOUND` | This call has no stored recording | لا يوجد تسجيل محفوظ لهذه المكالمة |
+| `REPOINT_ALREADY_UNDONE` | This change was undone already | سبق التراجع عن هذا التغيير |
+| `REPOINT_BLOCKED` | Nothing was changed: {codes}. Run a dry run to see each row. | لم يتغيّر شيء: {codes}. شغّل التجربة دون تغيير لترى كل سطر. |
+| `REPOINT_CONFLICT` | Nothing was changed: the rows changed while it ran. Run it again. | لم يتغيّر شيء: تغيّرت الأسطر أثناء التنفيذ. أعد المحاولة. |
 | `REQUEST_NOT_OPEN` | Step '{step_id}' was already answered | تمت الإجابة عن الخطوة '{step_id}' بالفعل |
 | `REQUEST_NOT_OPEN` | Step '{step_id}' was already answered differently | سبقت الإجابة عن الخطوة '{step_id}' إجابة مختلفة |
 | `REQUEST_NOT_OPEN` | The question was asked in an earlier attempt of the run | طُرح السؤال في محاولة سابقة من التشغيل |
@@ -542,6 +545,7 @@
 | `RESOURCE_NOT_FOUND` | Blueprint '{blueprint_id}' not found | المخطط الأساسي '{blueprint_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Blueprint '{template_id}' not found | المخطط الأساسي '{template_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Caller ID '{caller_id}' not found | معرّف المتصل '{caller_id}' غير موجود |
+| `RESOURCE_NOT_FOUND` | Change {change_id} not found | التغيير {change_id} غير موجود |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found | لم يُعثر على الشركة '{company_id}' |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found in this organization | الشركة '{company_id}' غير موجودة في هذه المؤسسة |
 | `RESOURCE_NOT_FOUND` | Company not found | الشركة غير موجودة |
@@ -552,6 +556,7 @@
 | `RESOURCE_NOT_FOUND` | Event type '{name}' ({api_version}) not found | نوع الحدث '{name}' ({api_version}) غير موجود |
 | `RESOURCE_NOT_FOUND` | File '{file_id}' not found | الملف '{file_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Function '{function_name}' not found on tool '{tool_id}' | الدالة '{function_name}' غير موجودة في الأداة '{tool_id}' |
+| `RESOURCE_NOT_FOUND` | Identity provider {provider_id} not found | مزوّد الدخول {provider_id} غير موجود |
 | `RESOURCE_NOT_FOUND` | Inbox item '{item_id}' not found | لم يُعثر على عنصر الوارد '{item_id}' |
 | `RESOURCE_NOT_FOUND` | Instruction doc '{name}' not found in this project | مستند التعليمات '{name}' غير موجود في هذا المشروع |
 | `RESOURCE_NOT_FOUND` | Knowledge base '{kb_id}' is not attached to agent '{agent_id}' | قاعدة المعرفة '{kb_id}' غير مرفقة بالوكيل '{agent_id}' |
@@ -582,6 +587,7 @@
 | `RESOURCE_NOT_FOUND` | Organization '{invited_org_id}' not found | لم يُعثر على المؤسسة '{invited_org_id}' |
 | `RESOURCE_NOT_FOUND` | Organization '{org_id}' not found | المؤسسة '{org_id}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Organization not found | المؤسسة غير موجودة |
+| `RESOURCE_NOT_FOUND` | Organization {org_id} not found | المؤسسة {org_id} غير موجودة |
 | `RESOURCE_NOT_FOUND` | Outbound call '{call_id}' not found | المكالمة الصادرة '{call_id}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Peer '{peer_id}' not found in this project | النظير '{peer_id}' غير موجود في هذا المشروع |
 | `RESOURCE_NOT_FOUND` | Person '{asked}' not found | لم يُعثر على الشخص '{asked}' |
