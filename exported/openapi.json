@@ -24957,6 +24957,1464 @@
         }
       }
     },
+    "/v1/agents/{agent_id}/organizer/topics": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "List Topics",
+        "operationId": "agents_organizer_topics_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "paused",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_OrganizerTopicResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List Topics",
+        "x-aura-sdk": {
+          "name": "agents.organizer.topics.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTopicResponse",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Create Topic",
+        "operationId": "agents_organizer_topics_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerTopicCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTopicResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create Topic",
+        "x-aura-sdk": {
+          "name": "agents.organizer.topics.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTopicResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/topics/{topic_id}": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Get Topic",
+        "operationId": "agents_organizer_topics_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTopicResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get Topic",
+        "x-aura-sdk": {
+          "name": "agents.organizer.topics.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTopicResponse"
+        }
+      },
+      "patch": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Update Topic",
+        "operationId": "agents_organizer_topics_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerTopicUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTopicResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update Topic",
+        "x-aura-sdk": {
+          "name": "agents.organizer.topics.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTopicResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/tasks": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "List Tasks",
+        "operationId": "agents_organizer_tasks_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "waiting",
+                    "done",
+                    "dropped"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_OrganizerTaskResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List Tasks",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTaskResponse",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Create Task",
+        "operationId": "agents_organizer_tasks_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerTaskCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTaskResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create Task",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTaskResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Get Task",
+        "operationId": "agents_organizer_tasks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTaskDetail_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get Task",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTaskDetail"
+        }
+      },
+      "patch": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Update Task",
+        "operationId": "agents_organizer_tasks_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerTaskUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerTaskResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update Task",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerTaskResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/tasks/{task_id}/history": {
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Add History",
+        "operationId": "agents_organizer_tasks_history_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerHistoryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerHistoryEntryResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Add History",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.history.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerHistoryEntryResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/tasks/{task_id}/actions": {
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Create Action",
+        "operationId": "agents_organizer_tasks_actions_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerActionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerActionResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create Action",
+        "x-aura-sdk": {
+          "name": "agents.organizer.tasks.actions.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerActionResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/actions/{action_id}/cancel": {
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Cancel Action",
+        "operationId": "agents_organizer_actions_cancel",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerActionResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Cancel Action",
+        "x-aura-sdk": {
+          "name": "agents.organizer.actions.cancel",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerActionResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/notes": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "List Notes",
+        "operationId": "agents_organizer_notes_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_OrganizerNoteResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List Notes",
+        "x-aura-sdk": {
+          "name": "agents.organizer.notes.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerNoteResponse",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Create Note",
+        "operationId": "agents_organizer_notes_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerNoteCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerNoteResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create Note",
+        "x-aura-sdk": {
+          "name": "agents.organizer.notes.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerNoteResponse"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/organizer/notes/{note_id}": {
+      "get": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Get Note",
+        "operationId": "agents_organizer_notes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Note Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerNoteResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get Note",
+        "x-aura-sdk": {
+          "name": "agents.organizer.notes.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerNoteResponse"
+        }
+      },
+      "patch": {
+        "tags": [
+          "organizer"
+        ],
+        "summary": "Update Note",
+        "operationId": "agents_organizer_notes_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Note Id"
+            }
+          },
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 36
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the key's, else the agent's",
+              "title": "Workspace Id"
+            },
+            "description": "Default: the key's, else the agent's"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganizerNoteUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OrganizerNoteResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update Note",
+        "x-aura-sdk": {
+          "name": "agents.organizer.notes.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "inbox:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "OrganizerNoteResponse"
+        }
+      }
+    },
     "/v1/requests": {
       "get": {
         "tags": [
@@ -40355,6 +41813,7 @@
               "enable_agentic_memory": true,
               "search_knowledge": true,
               "expose_thinking": false,
+              "organizer": false,
               "inbox_tools": false,
               "trace_runs": false,
               "inspect_requests": false,
@@ -40535,6 +41994,7 @@
                 "markdown": true,
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
+                "organizer": false,
                 "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
@@ -41127,6 +42587,13 @@
             "title": "Expose Thinking",
             "default": false,
             "description": "Expose thinking",
+            "example": true
+          },
+          "organizer": {
+            "type": "boolean",
+            "title": "Organizer",
+            "description": "Give the agent its Organizer: its own topics, tasks and notes, actions it plans (wake itself, remind, call) and a short brief at the start of every run. Each person it works for has their own",
+            "default": false,
             "example": true
           },
           "inbox_tools": {
@@ -47573,6 +49040,168 @@
         ],
         "title": "ApiListResponse[OrgSettingResponse]"
       },
+      "ApiListResponse_OrganizerNoteResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizerNoteResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[OrganizerNoteResponse]"
+      },
+      "ApiListResponse_OrganizerTaskResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizerTaskResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[OrganizerTaskResponse]"
+      },
+      "ApiListResponse_OrganizerTopicResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizerTopicResponse"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[OrganizerTopicResponse]"
+      },
       "ApiListResponse_OutboundCallView_": {
         "properties": {
           "success": {
@@ -53209,6 +54838,240 @@
           "meta"
         ],
         "title": "ApiResponse[OrgSettingUpdated]"
+      },
+      "ApiResponse_OrganizerActionResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerActionResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerActionResponse]"
+      },
+      "ApiResponse_OrganizerHistoryEntryResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerHistoryEntryResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerHistoryEntryResponse]"
+      },
+      "ApiResponse_OrganizerNoteResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerNoteResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerNoteResponse]"
+      },
+      "ApiResponse_OrganizerTaskDetail_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerTaskDetail",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerTaskDetail]"
+      },
+      "ApiResponse_OrganizerTaskResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerTaskResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerTaskResponse]"
+      },
+      "ApiResponse_OrganizerTopicResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OrganizerTopicResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[OrganizerTopicResponse]"
       },
       "ApiResponse_OutboundCallView_": {
         "properties": {
@@ -59539,6 +61402,7 @@
                 "markdown": true,
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
+                "organizer": false,
                 "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
@@ -72711,6 +74575,1011 @@
         },
         "type": "object",
         "title": "OrgUpdate"
+      },
+      "OrganizerActionCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "wake",
+              "remind",
+              "call"
+            ],
+            "title": "Kind",
+            "description": "wake (start the agent again with `note`), remind (tell the person) or call (phone `to`)",
+            "example": "example_kind"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Note",
+            "default": "",
+            "description": "Note",
+            "example": "example_note"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At",
+            "description": "Once, at this time (ISO 8601)"
+          },
+          "in_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Minutes",
+            "description": "Once, this many minutes from now"
+          },
+          "cron": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron",
+            "description": "Repeating: 5-field cron"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Timezone",
+            "description": "IANA time zone, e.g. Asia/Riyadh",
+            "default": "UTC",
+            "example": "example_timezone"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until",
+            "description": "A repeating action's last date"
+          },
+          "max_times": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Times",
+            "description": "A repeating action's most times"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To",
+            "description": "call only: the number, with its country code"
+          },
+          "caller_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Id",
+            "description": "call only: the number to show"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "OrganizerActionCreate",
+        "description": "Give exactly one of ``at``, ``in_minutes`` or ``cron``."
+      },
+      "OrganizerActionResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "task_id": {
+            "type": "string",
+            "title": "Task Id",
+            "description": "Task id",
+            "example": "abc123def456"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "scheduled, ended or cancelled",
+            "example": "active"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "description": "Note",
+            "example": "example_note"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At",
+            "description": "At"
+          },
+          "cron": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron",
+            "description": "Cron"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Timezone",
+            "example": "example_timezone"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until",
+            "description": "Until"
+          },
+          "max_times": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Times",
+            "description": "Max times"
+          },
+          "times": {
+            "type": "integer",
+            "title": "Times",
+            "description": "How many times it has happened",
+            "example": 1
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To",
+            "description": "To"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "task_id",
+          "kind",
+          "status",
+          "note",
+          "timezone",
+          "times"
+        ],
+        "title": "OrganizerActionResponse"
+      },
+      "OrganizerHistoryCreate": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Note",
+            "description": "What happened; history is only added to",
+            "example": "example_note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "OrganizerHistoryCreate"
+      },
+      "OrganizerHistoryEntryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At",
+            "description": "At"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event",
+            "description": "Event",
+            "example": "example_event"
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "description": "agent, person, app or platform",
+            "example": "example_by"
+          },
+          "action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Id",
+            "description": "Action id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id",
+            "description": "Run id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Text",
+            "example": "example_text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event",
+          "by",
+          "text"
+        ],
+        "title": "OrganizerHistoryEntryResponse"
+      },
+      "OrganizerNoteCreate": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content",
+            "description": "Content",
+            "example": "Important information to remember"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Topic id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "OrganizerNoteCreate"
+      },
+      "OrganizerNoteResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Topic id"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "Content",
+            "example": "Important information to remember"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "content"
+        ],
+        "title": "OrganizerNoteResponse"
+      },
+      "OrganizerNoteUpdate": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content",
+            "description": "Content",
+            "example": "Important information to remember"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Empty makes it a general note"
+          }
+        },
+        "type": "object",
+        "title": "OrganizerNoteUpdate"
+      },
+      "OrganizerTaskCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Goal",
+            "description": "What done means",
+            "default": "",
+            "example": "example_goal"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Its topic; none for a general task"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At",
+            "description": "ISO 8601 date and time; without an offset it is UTC"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "waiting"
+            ],
+            "title": "Status",
+            "default": "open",
+            "description": "Status",
+            "example": "active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "OrganizerTaskCreate"
+      },
+      "OrganizerTaskDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Topic id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal",
+            "description": "Goal",
+            "example": "example_goal"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At",
+            "description": "Due at"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizerHistoryEntryResponse"
+            },
+            "type": "array",
+            "title": "History",
+            "description": "The newest 50 entries, oldest first",
+            "example": []
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizerActionResponse"
+            },
+            "type": "array",
+            "title": "Actions",
+            "description": "Actions",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "status",
+          "history",
+          "actions"
+        ],
+        "title": "OrganizerTaskDetail"
+      },
+      "OrganizerTaskResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Topic id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal",
+            "description": "Goal",
+            "example": "example_goal"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At",
+            "description": "Due at"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "status"
+        ],
+        "title": "OrganizerTaskResponse"
+      },
+      "OrganizerTaskUpdate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Title"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal",
+            "description": "Goal"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "waiting",
+                  "done",
+                  "dropped"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "done and dropped cancel its planned actions",
+            "example": "active"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At",
+            "description": "ISO 8601 date and time; without an offset it is UTC; empty removes it"
+          },
+          "topic_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id",
+            "description": "Empty makes it a general task"
+          }
+        },
+        "type": "object",
+        "title": "OrganizerTaskUpdate"
+      },
+      "OrganizerTopicCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Goal",
+            "default": "",
+            "description": "Goal",
+            "example": "example_goal"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "People",
+            "description": "Names of the people it concerns",
+            "example": []
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Summary",
+            "description": "Where the topic stands",
+            "default": "",
+            "example": "example_summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "OrganizerTopicCreate"
+      },
+      "OrganizerTopicResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Title",
+            "example": "example_title"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal",
+            "description": "Goal",
+            "example": "example_goal"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "people": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "People",
+            "description": "People",
+            "example": []
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Summary",
+            "example": "example_summary"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "goal",
+          "status",
+          "people",
+          "summary"
+        ],
+        "title": "OrganizerTopicResponse"
+      },
+      "OrganizerTopicUpdate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "Title"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal",
+            "description": "Goal"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "closed cancels its tasks' planned actions",
+            "example": "active"
+          },
+          "people": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People",
+            "description": "People"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary",
+            "description": "Summary"
+          }
+        },
+        "type": "object",
+        "title": "OrganizerTopicUpdate"
       },
       "OutboundCallCheck": {
         "properties": {
