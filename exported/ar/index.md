@@ -32,6 +32,7 @@
 - [الذاكرة](agents/memory.md)
 - [البيئات المعزولة](agents/sandboxes.md)
 - [الإصدارات والأسماء المستعارة والرجوع إلى إصدار سابق](agents/versions.md)
+- [المنظّم: المهام والمتابعات](agents/organizer.md)
 
 ## الصوت
 

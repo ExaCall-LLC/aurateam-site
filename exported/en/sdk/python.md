@@ -333,6 +333,20 @@ aurateam.settings.update("voice", "outbound_starting_limits", value={"max_per_mi
 limit = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567").limits["max_per_minute"]
 ```
 
+## An agent's Organizer
+
+With the agent setting `organizer` on, `aurateam.agents.organizer` reads and changes your own topics, tasks, actions and
+notes with that agent ([guide](../agents/organizer.md)).
+
+```python
+topic = aurateam.agents.organizer.topics.create(agent_id, title="Launch", workspace_id=ws)
+task = aurateam.agents.organizer.tasks.create(agent_id, title="Publish the page", topic_id=topic.id, workspace_id=ws)
+aurateam.agents.organizer.tasks.history.create(agent_id, task.id, note="Draft is ready", workspace_id=ws)
+aurateam.agents.organizer.tasks.actions.create(agent_id, task.id, kind="wake", note="Check the page", in_minutes=60, workspace_id=ws)
+full = aurateam.agents.organizer.tasks.get(agent_id, task.id, workspace_id=ws)   # with history and actions
+aurateam.agents.organizer.tasks.update(agent_id, task.id, status="done", workspace_id=ws)
+```
+
 ## Not in the client yet
 
 These are coming in later releases:

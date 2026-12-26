@@ -134,6 +134,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | A key limited to a company can only create keys limited to that company | لا يمكن لمفتاح مقيَّد بشركة إلا إنشاء مفاتيح مقيَّدة بالشركة نفسها |
 | `FORBIDDEN` | A project key cannot rename its peer; register a new label | لا يمكن لمفتاح المشروع إعادة تسمية نظيره؛ سجّل تسمية جديدة |
 | `FORBIDDEN` | A project key cannot start calls | لا يمكن لمفتاح المشروع بدء المكالمات |
+| `FORBIDDEN` | A project key has no Organizer | ليس لمفتاح المشروع منظّم |
 | `FORBIDDEN` | A project-restricted API key cannot add agents; use agents/register for itself | لا يستطيع مفتاح API المقيَّد بمشروع إضافة وكلاء. استخدم agents/register لتسجيل الوكيل نفسه |
 | `FORBIDDEN` | A project-restricted API key cannot archive or reopen its project | لا يمكن لمفتاح API المقيّد بمشروع أن يؤرشف مشروعه أو يعيد فتحه |
 | `FORBIDDEN` | A project-restricted API key cannot create projects | لا يمكن لمفتاح API مقيَّد بمشروع إنشاء مشاريع |
@@ -213,6 +214,7 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | Voice needs an admin API key or one with the voice:write scope | يتطلب الصوت مفتاح API لمشرف، أو مفتاحًا يملك نطاق الصلاحية voice:write |
 | `FORBIDDEN` | Voice needs the voice:write permission in this context | تتطلب الميزة الصوتية صلاحية voice:write في هذا السياق |
 | `FORBIDDEN` | You cannot subscribe to this workspace's events: {why} | لا يمكنك الاشتراك في أحداث مساحة العمل هذه: {why} |
+| `FORBIDDEN` | You may not start calls with this agent | لا يُسمح لك ببدء مكالمات بهذا الوكيل |
 | `FORBIDDEN` | Your access is limited to a workspace or project, and this target is outside it | صلاحيتك محصورة في مساحة عمل أو مشروع، وهذا الهدف خارج نطاقها |
 | `FORBIDDEN` | Your role may not run this operation | لا يسمح دورك بتنفيذ هذه العملية |
 | `FORBIDDEN` | Your role may read page data but not change it (artifacts.data_write_roles) | يتيح لك دورك قراءة بيانات الصفحة دون تغييرها (artifacts.data_write_roles) |
@@ -361,6 +363,19 @@ This page is generated from the code; it is not edited by hand.
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `ORGANIZATION_CLOSED` | This organization is closed | هذه المؤسسة مغلقة |
 | `ORGANIZATION_NOT_CLOSED` | Only an organization that is closed and not yet purged can be reopened. | لا يعاد فتح إلا مؤسسة مغلقة لم تُمحَ بياناتها بعد. |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | A reminder needs a signed-in person to be told | التذكير يحتاج إلى شخص مسجّل الدخول ليُبلَّغ به |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | A run an automation started for itself cannot plan actions | لا يمكن لتشغيل بدأته أتمتة لنفسها أن يخطط إجراءات |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | Calls cannot be planned for this conversation | لا يمكن تخطيط مكالمات لهذه المحادثة |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | The API key this is for may not start runs (agents:run) | مفتاح API المعني لا يُسمح له ببدء التشغيلات (agents:run) |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | The person or API key this is for is not a member of the agent's company, or may no longer act | الشخص أو مفتاح API المعني ليس عضواً في شركة الوكيل، أو لم يعد مسموحاً له بالتصرف |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | The person or API key this is for may not start calls with this agent | الشخص أو مفتاح API المعني لا يُسمح له ببدء مكالمات بهذا الوكيل |
+| `ORGANIZER_ACTION_NOT_ALLOWED` | The task is {status} | حالة المهمة: {status} |
+| `ORGANIZER_FULL` | The Organizer is full here (organizer.{setting} is {most}) | المنظّم ممتلئ هنا (organizer.{setting} يساوي {most}) |
+| `ORGANIZER_FULL` | This agent has too many repeating actions already (organizer.max_repeating_per_agent) | لدى هذا الوكيل إجراءات متكررة كثيرة بالفعل (organizer.max_repeating_per_agent) |
+| `ORGANIZER_FULL` | Too many actions are planned already (organizer.max_pending_actions) | الإجراءات المخططة كثيرة بالفعل (organizer.max_pending_actions) |
+| `ORGANIZER_OFF` | This agent has no Organizer | ليس لهذا الوكيل منظّم |
+| `ORGANIZER_OFF` | This agent's Organizer is switched off | المنظّم متوقف لهذا الوكيل |
+| `ORGANIZER_WAKE_CHAIN` | Woken runs have planned too many actions in a row without a person (organizer.max_wake_chain) | خططت التشغيلات الموقَظة إجراءات متتالية كثيرة دون تدخل شخص (organizer.max_wake_chain) |
 | `OUTBOUND_AGENT_DISABLED` | This agent is not set up to place outbound calls | هذا الوكيل غير مُعدّ لإجراء مكالمات صادرة |
 | `OUTBOUND_AGENT_MOVED` | The agent is no longer in this workspace | لم يعد الوكيل في مساحة العمل هذه |
 | `OUTBOUND_ALREADY_BEING_PLACED` | This call is already being placed | يجري إجراء هذه المكالمة بالفعل |

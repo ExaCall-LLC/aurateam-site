@@ -65,6 +65,7 @@ Each saved change becomes a new version of the agent, and the next run uses it (
 | `num_history_runs` | `5` | How many earlier runs to include. |
 | `markdown` | `true` | Allow Markdown formatting in replies. |
 | `add_datetime_to_context` | `true` | Tell the agent the current date and time. |
+| `organizer` | `false` | Give the agent its [Organizer](organizer.md): its own tasks, notes, planned actions and a brief at the start of every run. |
 | `enable_agentic_memory` | `true` | Give the agent memory tools when memory spaces are attached. |
 | `search_knowledge` | `true` | Give the agent a knowledge search tool when knowledge bases are attached. |
 | `expose_thinking` | `false` | Stream the model's reasoning as `thinking_delta` events. |

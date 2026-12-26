@@ -457,3 +457,17 @@ if (run.agent_version !== "draft") throw new Error("the run is on live, not on t
 
 The call is a real call (tools act, webhooks fire, it is billed). It needs `agents:test`. See the user guide on agent
 versions.
+
+## An agent's Organizer
+
+With the agent setting `organizer` on, `aurateam.agents.organizer` reads and changes your own topics, tasks, actions and
+notes with that agent ([guide](../agents/organizer.md)).
+
+```ts
+const topic = await aurateam.agents.organizer.topics.create(agentId, { title: "Launch", workspace_id: ws });
+const task = await aurateam.agents.organizer.tasks.create(agentId, { title: "Publish the page", topic_id: topic.id, workspace_id: ws });
+await aurateam.agents.organizer.tasks.history.create(agentId, task.id, { note: "Draft is ready", workspace_id: ws });
+await aurateam.agents.organizer.tasks.actions.create(agentId, task.id, { kind: "wake", note: "Check the page", in_minutes: 60, workspace_id: ws });
+const full = await aurateam.agents.organizer.tasks.get(agentId, task.id, { workspace_id: ws }); // with history and actions
+await aurateam.agents.organizer.tasks.update(agentId, task.id, { status: "done", workspace_id: ws });
+```
