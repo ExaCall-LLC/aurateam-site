@@ -48,9 +48,9 @@ The answer keeps the organization fields at the top level of `data` and adds `on
 | `POST /admin/orgs/{id}/onboarding/retry` | Run the missing steps again. |
 | `POST /admin/orgs/{id}/invitation` | Send the invitation now (made with `send_invitation: false`, or cancelled). |
 | `POST /admin/orgs/{id}/invitation/resend` | A new link for the pending invitation. |
-| `DELETE /admin/orgs/{id}/invitation` | Withdraw the pending invitation. |
+| `DELETE /admin/orgs/{id}/invitation` | Withdraw the pending or held invitation. To withdraw an invitation that is somebody else's, add `?waiting_invitation_id=` with `invitation.waiting.id`. |
 
-Errors: `409 SLUG_EXISTS`; `409 NO_FIRST_ADMIN` (this organization was made without one); `409 NO_PENDING_INVITATION`; `409 INVITATION_ACCEPTED`; `409 IDENTITY_UNAVAILABLE` (the sign-in service can't be reached: try again shortly).
+Errors: `409 SLUG_EXISTS`; `409 NO_FIRST_ADMIN` (this organization was made without one); `409 NO_PENDING_INVITATION`; `409 INVITATION_ACCEPTED`; `409 IDENTITY_UNAVAILABLE` (the sign-in service can't be reached: try again shortly); `409 FIRST_ADMIN_CHANGE_RUNNING`; `409 ANOTHER_INVITATION_WAITING`; `409 SIGN_IN_LINK_RETIRED`.
 
 ## Three ways to create an organization
 
@@ -66,7 +66,35 @@ On the organization's **Overview** tab, **Sign-in organizations** lists what it 
 
 **Confirm before linking.** A wrong organization would let its people into this tenant, so the portal shows the tenant, the provider and the organization id (with its name where the platform may read it) and asks you to confirm; in the API, `confirm` echoes the tenant id and the organization id (`POST /admin/orgs/{id}/sign-in-links/preview` shows them first). The platform's own organizations are refused (`ORGANIZATION_RESERVED`). A second provider on a tenant is refused while `provider_aware_checks` is off (`PROVIDER_CHECKS_OFF`), unless you say `allow_unchecked_second_link: true`, after which removed people of that tenant are not noticed until you turn it on. After a link, nothing of the organization's onboarding runs by itself: the company is shared only if you chose it, and the first admin is invited only if you press **Send**.
 
-**Retire** ends a tenant link (and the company's shared one). Nobody signs in through it any more. Linking it again undoes it, except for the platform's own organizations, which are refused once the tenant has no link to them (`ORGANIZATION_RESERVED`). Personal API keys and devices of people who signed in through it keep working, and once that provider has no active link they are no longer checked for removal: revoke them. It is refused while the platform admin sign-in works in that organization. Every link and retirement is written to the platform's audit events and the organization's audit log. **Looking up a person's organizations (draft).** `POST /admin/sign-in-organizations/search` with `{"email": "..."}` lists the organizations that person already owns, to link one instead of making another; an unknown email and an owner of nothing both give an empty list. It answers `409 ORGANIZATION_SEARCH_NOT_CONFIGURED` until the organization search key is stored (it is not today), and linking and creating work without it. With the key, a link can also carry `level_ids` to bring the organization into the app first, with `owner_confirmed: true`: confirm it is the person's, above all when the search says `owner_email_proven: false` (`409 ORGANIZATION_HAS_PARENT` when another parent holds it, `ORGANIZATION_NOT_OFFERED` when it can't be brought in). Search only when someone asks: the sign-in service limits it per hour (`429`, try again later). An organization brought in this way can be deleted or moved only by its own signed-in owners; AuraTeam never deletes it there, and retiring the link here stays possible. The sign-in service's side of this is a draft and may change. It is API only for now.
+**Retire** ends a tenant link (and the company's shared one). Nobody signs in through it any more. Linking it again undoes it, except for the platform's own organizations, which are refused once the tenant has no link to them (`ORGANIZATION_RESERVED`). Personal API keys and devices of people who signed in through it keep working, and once that provider has no active link they are no longer checked for removal: revoke them. It is refused while the platform admin sign-in works in that organization. Every link and retirement is written to the platform's audit events and the organization's audit log.
+
+## A person who already has an organization
+
+When you create an organization, **Sign-in organization** offers **New** or **One they already have**. Choose the second and press **Search by the admin's email**: it lists the organizations that person owns. Nothing is searched while you type, because the sign-in service limits searches per hour. An unknown address and a person who owns nothing both give an empty list.
+
+Pick one and confirm that it belongs to the person (if their email address is not verified, check with them first). It is brought into AuraTeam when it is not already under it, keeping what it already has, and then linked. No new organization is made and nobody is invited: the person is already its owner. An organization that another organization holds in this app cannot be picked. If linking fails, the organization is created anyway, its page says why, and no second sign-in organization is made for it: press **Retry**, or link one yourself.
+
+When you create the organization, the person is searched again and the chosen organization must be in the answer (`ORGANIZATION_NOT_THE_PERSONS`). An organization another tenant is linked to, is being set up with, or was linked to before can't be picked: link it from the **Sign-in organizations** card instead. Who confirmed the ownership is recorded.
+
+An organization brought in this way can be deleted or moved only by its own signed-in owners. AuraTeam never deletes it there, and retiring the link here stays possible.
+
+The search and this choice need the organization search key. Without it the search says it is not set up, and creating a new organization and linking by id work as before.
+
+## A first admin who is not told yet
+
+With **Send the invitation now** off, and with the organization search key stored, the person is registered at the sign-in service and **nobody is emailed or given access**. The page shows **Named, not told yet**. **Send** emails the invitation; **Cancel** withdraws it. Without the key, the details are only saved here until you send.
+
+**Change the first admin** (or **Name the first admin**) corrects the name or address while no invitation is out; nothing is emailed. Once an invitation is out, cancel it first.
+
+Naming a first admin works without the search key too. For an organization that has no sign-in organization yet it creates one and links it. It is refused when the organization's own company has members kept in AuraTeam, who would lose their access (`COMPANY_HAS_MEMBERS`): link a sign-in organization under **Sign-in organizations** first. It is also refused after its sign-in link was retired and nothing replaced it (`SIGN_IN_LINK_RETIRED`): link it again yourself.
+
+**One change at a time.** While the first admin is being saved, sent, resent or cancelled, another such action on the same organization is answered `FIRST_ADMIN_CHANGE_RUNNING`: try again shortly.
+
+**Another invitation is waiting.** AuraTeam sends or withdraws an invitation only after the sign-in service says it is the first admin's. When somebody else's is waiting there (sent from outside this screen), the page shows whose it is, with **Withdraw that invitation** and a confirmation.
+
+Naming, changing, sending, resending and cancelling are each recorded in the platform's audit events.
+
+In the API: `PUT /admin/orgs/{id}/first-admin`, and `sign_in_organization` in `POST /admin/orgs` (`409 ORGANIZATION_OWNER_NOT_CONFIRMED`, `ORGANIZATION_SEARCH_NOT_CONFIGURED`, `ORGANIZATION_RESERVED`, `IDP_ORG_ALREADY_LINKED`: nothing is created; `ORGANIZATION_HAS_PARENT` or `ORGANIZATION_NOT_OFFERED` after it: see the onboarding status). `POST /admin/sign-in-organizations/search` with `{"email": "..."}` is the search (`429`: try again later).
 
 | Call | What |
 |---|---|

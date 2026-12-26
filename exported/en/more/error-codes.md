@@ -31,6 +31,7 @@ This page is generated from the code; it is not edited by hand.
 | `AGENT_RUN_FAILED` | This run stopped because its next approval could not be prepared. Tools that already ran stay done; nothing is waiting for approval. | توقف هذا التشغيل لأن طلب الموافقة التالي تعذّر تجهيزه. ما نُفّذ من الأدوات يبقى منفَّذًا، ولا شيء بانتظار الموافقة. |
 | `AGENT_SANDBOX_EXISTS` | This agent already has a sandbox ({existing}): use that one, or delete it first. | لدى هذا الوكيل بيئة معزولة بالفعل ({existing}): استخدمها، أو احذفها أولاً. |
 | `ALIAS_REQUIRED` | The live alias always exists; move it instead | الاسم المستعار live موجود دائمًا؛ انقله بدلًا من إنشاء غيره |
+| `ANOTHER_INVITATION_WAITING` | Another invitation is waiting at the organization: cancel it by naming it (waiting_invitation_id) | توجد دعوة أخرى قائمة لدى المؤسسة: ألغِها بتسميتها (waiting_invitation_id) |
 | `ANSWERER_NOT_ALLOWED` | Only a person or an application answers an agent's request | لا يجيب عن طلب الوكيل إلا شخص أو تطبيق |
 | `APPROVAL_EXPIRED` | The run waited too long for a decision and can no longer continue | انتظر التشغيل قرارًا لفترة طويلة جدًا ولم يعد بالإمكان متابعته |
 | `APPROVAL_EXPIRED` | The run waited too long for approval and can no longer continue | انتظر التشغيل الموافقة وقتًا طويلًا ولم يعد بالإمكان متابعته |
@@ -60,6 +61,7 @@ This page is generated from the code; it is not edited by hand.
 | `COMPANY_ALREADY_LINKED` | The company already has an active link under this provider | للشركة ارتباط نشط بالفعل لدى هذا المزوّد |
 | `COMPANY_DELETING` | The company is being deleted | الشركة قيد الحذف |
 | `COMPANY_HAS_MEMBERS` | The company has {count} local member(s) that linking removes for good: send remove_local_members: true to link anyway | في الشركة {count} من الأفراد المحليين الذين سيُحذفون نهائيًا عند الربط. أرسل remove_local_members: true لإتمام الربط |
+| `COMPANY_HAS_MEMBERS` | The company has {count} local member(s) who would lose access: first link the tenant under Sign-in links, sharing the company only if they may be removed (remove_local_members) | في الشركة {count} من الأفراد المحليين الذين سيفقدون وصولهم: اربط المؤسسة أولًا من روابط تسجيل الدخول، ولا تشارك الشركة إلا إن جاز حذفهم (remove_local_members) |
 | `COMPANY_KEYS_DISABLED` | API keys limited to a company are not switched on yet (companies.company_keys_enabled) | مفاتيح API المقيّدة بشركة غير مفعّلة بعد (companies.company_keys_enabled) |
 | `COMPANY_KEY_NEEDED` | Ending a call needs a company key, not one limited to a workspace | إنهاء المكالمة يحتاج إلى مفتاح شركة وليس مفتاحًا مقيَّدًا بمساحة عمل |
 | `COMPANY_MISMATCH` | This would put the resource in another company than its workspace's; moving between companies is not supported | سيضع هذا المورد في شركة غير شركة مساحة العمل التابع لها؛ والنقل بين الشركات غير مدعوم |
@@ -126,6 +128,7 @@ This page is generated from the code; it is not edited by hand.
 | `FILE_TYPE_MISMATCH` | The file's content is not of the announced type {mime_type} | محتوى الملف ليس من النوع المعلن {mime_type} |
 | `FILE_UPLOAD_CONFLICT` | A concurrent upload of this file failed; retry the upload | فشل رفع متزامن لهذا الملف. أعد محاولة الرفع |
 | `FILE_UPLOAD_DENIED` | You may no longer upload this file | لم يعد مسموحًا لك برفع هذا الملف |
+| `FIRST_ADMIN_CHANGE_RUNNING` | Another change to the first admin is running: try again shortly | يجري الآن تغيير آخر للمشرف الأول: أعد المحاولة بعد قليل |
 | `FOLDER_TOO_LARGE` | The folder holds more than {cap} files; delete smaller folders | يحتوي المجلد على أكثر من {cap} ملف؛ احذف مجلدات أصغر |
 | `FOLDER_TOO_LARGE` | The folder holds more than {cap} files; move smaller folders | يضم المجلد أكثر من {cap} ملف؛ انقل مجلدات أصغر |
 | `FORBIDDEN` | '{path}' was written by someone else; agents change only their own files | كتب '{path}' شخص آخر؛ ولا يغيّر الوكلاء إلا ملفاتهم الخاصة |
@@ -227,8 +230,10 @@ This page is generated from the code; it is not edited by hand.
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used before with another amount | استُخدم مفتاح التكرار هذا من قبل بمبلغ مختلف |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used for a different call | استُخدم مفتاح منع التكرار هذا لمكالمة مختلفة |
 | `IDENTITY_UNAVAILABLE` | The sign-in service can't be reached; try again shortly | تعذّر الوصول إلى خدمة الدخول؛ أعد المحاولة بعد قليل |
+| `IDP_ORG_ALREADY_LINKED` | That organization is already being set up for another tenant | يجري إعداد هذه المؤسسة لمؤسسة أخرى |
 | `IDP_ORG_ALREADY_LINKED` | That organization is already linked to another tenant | هذه المؤسسة مرتبطة بمؤسسة أخرى بالفعل |
 | `IDP_ORG_ALREADY_LINKED` | That organization or company is already linked | المؤسسة أو الشركة مرتبطة بالفعل |
+| `IDP_ORG_ALREADY_LINKED` | That organization was linked before: link it from the tenant's sign-in links instead | سبق ربط هذه المؤسسة: اربطها من روابط تسجيل الدخول الخاصة بالمؤسسة |
 | `INTERNAL_ERROR` | Something went wrong on our end. | حدث خطأ من جانبنا. |
 | `INVALID_ALIAS` | An alias is 1-63 lower-case letters, digits or dashes, starting with a letter | الاسم المستعار مكوّن من 1 إلى 63 حرفًا لاتينيًا صغيرًا أو رقمًا أو شرطة، ويبدأ بحرف |
 | `INVALID_CHUNK_CONFIG` | chunk_overlap ({merged_overlap}) must be less than chunk_size ({merged_size}) | يجب أن تكون قيمة chunk_overlap ({merged_overlap}) أقل من chunk_size ({merged_size}) |
@@ -293,6 +298,7 @@ This page is generated from the code; it is not edited by hand.
 | `INVALID_TRANSITION` | Cannot transition from '{status}' to '{new_status}' | لا يمكن الانتقال من '{status}' إلى '{new_status}' |
 | `INVALID_VERSION` | version must be a positive number or 'draft' | يجب أن يكون version رقمًا موجبًا أو 'draft' |
 | `INVITATION_ACCEPTED` | The first admin has already accepted | قبل المدير الأول الدعوة بالفعل |
+| `INVITATION_PENDING` | An invitation is out: cancel it first | هناك دعوة مرسلة: ألغِها أولًا |
 | `KB_HAS_DOCUMENTS` | Cannot change {value} on a knowledge base that already holds {document_count} document(s): existing chunks were built with the current settings and would no longer match. Reindex the knowledge base explicitly instead. | لا يمكن تغيير {value} في قاعدة معرفة تحتوي بالفعل على {document_count} مستند(ات): فقد بُنيت المقاطع الحالية بالإعدادات الحالية ولن تتطابق بعد التغيير. أعد فهرسة قاعدة المعرفة صراحةً بدلًا من ذلك. |
 | `KB_IN_PROJECT` | This knowledge base belongs to a project; change it through the project's files (/v1/projects/{p}/files) | قاعدة المعرفة هذه تابعة لمشروع؛ عدّلها من خلال ملفات المشروع (/v1/projects/{p}/files) |
 | `KB_SOURCE_LIMIT` | This knowledge base already has {cap} website sources (knowledge.website_max_sources_per_kb). Delete one first. | تضم قاعدة المعرفة هذه بالفعل {cap} مصدرًا من مواقع الويب (knowledge.website_max_sources_per_kb). احذف أحدها أولًا. |
@@ -363,12 +369,16 @@ This page is generated from the code; it is not edited by hand.
 | `NUMBER_OF_PHONE_PROVIDER` | This number belongs to a phone provider's account. Unassign it before changing it | هذا الرقم يخص حسابًا لدى مزوّد هاتف. ألغِ تعيينه قبل تغييره |
 | `NUMBER_ROUTED_ELSEWHERE` | This number does not go where you saw it go at the phone provider. To move it here, send take_over with the destination_seen given now | هذا الرقم لا يتجه حيث رأيته لدى مزوّد الهاتف. لنقله إلى هنا، أرسل take_over بقيمة destination_seen المعطاة الآن |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
+| `ORGANIZATION_BROUGHT_IN` | Only the organization's own owners can delete or move it | لا يحذف المؤسسة أو ينقلها إلا مالكوها |
 | `ORGANIZATION_CLOSED` | This organization is closed | هذه المؤسسة مغلقة |
 | `ORGANIZATION_HAS_PARENT` | Another parent holds this organization in this app | تتبع هذه المؤسسة مؤسسة أمًّا أخرى في هذا التطبيق |
 | `ORGANIZATION_NOT_BROUGHT_IN` | The organization could not be brought in | تعذّر إدخال المؤسسة إلى التطبيق |
 | `ORGANIZATION_NOT_CLOSED` | Only an organization that is closed and not yet purged can be reopened. | لا يعاد فتح إلا مؤسسة مغلقة لم تُمحَ بياناتها بعد. |
 | `ORGANIZATION_NOT_OFFERED` | This organization can't be brought into this app | لا يمكن إدخال هذه المؤسسة إلى هذا التطبيق |
+| `ORGANIZATION_NOT_THE_PERSONS` | The search does not list this organization for the first admin's email | لا يُظهر البحث هذه المؤسسة لبريد المشرف الأول |
 | `ORGANIZATION_OWNER_NOT_CONFIRMED` | Confirm that this organization belongs to the person first | أكّد أولًا أن هذه المؤسسة تخص الشخص |
+| `ORGANIZATION_PICK_REPLACED` | The chosen organization was changed meanwhile | تغيّرت المؤسسة المختارة في الأثناء |
+| `ORGANIZATION_PICK_UNFINISHED` | Finish linking the chosen sign-in organization first | أكمل ربط مؤسسة الدخول المختارة أولًا |
 | `ORGANIZATION_RESERVED` | That organization is the platform's own and can't be a tenant's | هذه مؤسسة المنصّة نفسها ولا يمكن أن تكون لمؤسسة |
 | `ORGANIZATION_SEARCH_NOT_CONFIGURED` | The organization search is not configured | البحث عن المؤسسات غير مُعدّ |
 | `ORGANIZATION_SEARCH_REFUSED` | The organization search key may not do this | مفتاح البحث عن المؤسسات لا يملك صلاحية ذلك |
@@ -754,6 +764,7 @@ This page is generated from the code; it is not edited by hand.
 | `SIGNUP_REQUEST_DUPLICATE` | This email has another open request | لهذا البريد طلب آخر مفتوح |
 | `SIGNUP_REQUEST_INVITED` | An invited request cannot go back to new | لا يعود الطلب المدعو إلى حالة جديد |
 | `SIGNUP_UNAVAILABLE` | Sign-up is not available right now. Try again later. | التسجيل غير متاح حاليًا. حاول مرة أخرى لاحقًا. |
+| `SIGN_IN_LINK_RETIRED` | The tenant's sign-in link was retired: link it again under Sign-in links first | أُلغي ربط تسجيل الدخول للمؤسسة: أعد ربطها من روابط تسجيل الدخول أولًا |
 | `SIP_IDENTIFIERS_EXHAUSTED` | No free SIP identifier could be made; try again later | تعذّر إنشاء معرّف SIP متاح؛ حاول مرة أخرى لاحقًا |
 | `SKILL_IN_USE_ELSEWHERE` | {users} agent(s) outside the target workspace use this skill; detach it from them first | {users} وكيل خارج مساحة العمل المستهدفة يستخدم هذه المهارة؛ افصلها عنهم أولًا |
 | `SKILL_NAME_EXISTS` | Skill '{name}' already exists | المهارة '{name}' موجودة بالفعل |
