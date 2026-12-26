@@ -227,7 +227,8 @@
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used before with another amount | استُخدم مفتاح التكرار هذا من قبل بمبلغ مختلف |
 | `IDEMPOTENCY_KEY_REUSED` | This idempotency key was used for a different call | استُخدم مفتاح منع التكرار هذا لمكالمة مختلفة |
 | `IDENTITY_UNAVAILABLE` | The sign-in service can't be reached; try again shortly | تعذّر الوصول إلى خدمة الدخول؛ أعد المحاولة بعد قليل |
-| `IDP_ORG_ALREADY_LINKED` |  |  |
+| `IDP_ORG_ALREADY_LINKED` | That organization is already linked to another tenant | هذه المؤسسة مرتبطة بمؤسسة أخرى بالفعل |
+| `IDP_ORG_ALREADY_LINKED` | That organization or company is already linked | المؤسسة أو الشركة مرتبطة بالفعل |
 | `INTERNAL_ERROR` | Something went wrong on our end. | حدث خطأ من جانبنا. |
 | `INVALID_ALIAS` | An alias is 1-63 lower-case letters, digits or dashes, starting with a letter | الاسم المستعار مكوّن من 1 إلى 63 حرفًا لاتينيًا صغيرًا أو رقمًا أو شرطة، ويبدأ بحرف |
 | `INVALID_CHUNK_CONFIG` | chunk_overlap ({merged_overlap}) must be less than chunk_size ({merged_size}) | يجب أن تكون قيمة chunk_overlap ({merged_overlap}) أقل من chunk_size ({merged_size}) |
@@ -300,6 +301,7 @@
 | `KNOWLEDGE_INDEXING_INTERRUPTED` | Indexing stopped before it finished. Add the file again or sync the website again. | توقفت الفهرسة قبل أن تكتمل. أضف الملف من جديد أو زامن الموقع من جديد. |
 | `KNOWLEDGE_SEARCH_NOT_CONFIGURED` | Text indexing is not set up on this platform. Ask the platform administrator, then add the file again or sync the website again. | فهرسة النصوص غير مُعدّة في هذه المنصة. اطلب ذلك من مسؤول المنصة، ثم أضف الملف من جديد أو زامن الموقع من جديد. |
 | `LINK_NOT_ACTIVE` | The link is already retired | الرابط متقاعد بالفعل |
+| `LINK_NOT_CONFIRMED` | Confirm the tenant id and the organization id to link them | أكّد معرّف المؤسسة ومعرّف مؤسسة الدخول لربطهما |
 | `LIVE_TICKET_INVALID` | A GPT-Live connect ticket (Bearer vlt_...) is required. | مطلوب تذكرة اتصال GPT-Live (Bearer vlt_...). |
 | `LIVE_TICKET_INVALID` | The connect ticket is invalid, expired or already used. | تذكرة الاتصال غير صالحة أو منتهية أو سبق استخدامها. |
 | `MCP_AUTH_FAILED` | The MCP server rejected the credentials (HTTP {status}). Check the key and try again | رفض خادم MCP بيانات الاعتماد (HTTP {status}). تحقق من المفتاح وحاول مرة أخرى |
@@ -362,7 +364,14 @@
 | `NUMBER_ROUTED_ELSEWHERE` | This number does not go where you saw it go at the phone provider. To move it here, send take_over with the destination_seen given now | هذا الرقم لا يتجه حيث رأيته لدى مزوّد الهاتف. لنقله إلى هنا، أرسل take_over بقيمة destination_seen المعطاة الآن |
 | `OPENAPI_UNAVAILABLE` | The API description is not available on this server. | وصف الواجهة البرمجية غير متاح على هذا الخادم. |
 | `ORGANIZATION_CLOSED` | This organization is closed | هذه المؤسسة مغلقة |
+| `ORGANIZATION_HAS_PARENT` | Another parent holds this organization in this app | تتبع هذه المؤسسة مؤسسة أمًّا أخرى في هذا التطبيق |
+| `ORGANIZATION_NOT_BROUGHT_IN` | The organization could not be brought in | تعذّر إدخال المؤسسة إلى التطبيق |
 | `ORGANIZATION_NOT_CLOSED` | Only an organization that is closed and not yet purged can be reopened. | لا يعاد فتح إلا مؤسسة مغلقة لم تُمحَ بياناتها بعد. |
+| `ORGANIZATION_NOT_OFFERED` | This organization can't be brought into this app | لا يمكن إدخال هذه المؤسسة إلى هذا التطبيق |
+| `ORGANIZATION_OWNER_NOT_CONFIRMED` | Confirm that this organization belongs to the person first | أكّد أولًا أن هذه المؤسسة تخص الشخص |
+| `ORGANIZATION_RESERVED` | That organization is the platform's own and can't be a tenant's | هذه مؤسسة المنصّة نفسها ولا يمكن أن تكون لمؤسسة |
+| `ORGANIZATION_SEARCH_NOT_CONFIGURED` | The organization search is not configured | البحث عن المؤسسات غير مُعدّ |
+| `ORGANIZATION_SEARCH_REFUSED` | The organization search key may not do this | مفتاح البحث عن المؤسسات لا يملك صلاحية ذلك |
 | `ORGANIZER_ACTION_NOT_ALLOWED` | A reminder needs a signed-in person to be told | التذكير يحتاج إلى شخص مسجّل الدخول ليُبلَّغ به |
 | `ORGANIZER_ACTION_NOT_ALLOWED` | A run an automation started for itself cannot plan actions | لا يمكن لتشغيل بدأته أتمتة لنفسها أن يخطط إجراءات |
 | `ORGANIZER_ACTION_NOT_ALLOWED` | Calls cannot be planned for this conversation | لا يمكن تخطيط مكالمات لهذه المحادثة |
@@ -445,6 +454,7 @@
 | `PHONE_KEY_EXISTS` | The key was just set; send it again to replace it | تم ضبط المفتاح للتو؛ أرسله مرة أخرى لاستبداله |
 | `PHONE_KEY_IS_COMPANY_LEVEL` | This key belongs to the company: use a company key | هذا المفتاح يخص الشركة: استخدم مفتاح الشركة |
 | `PLATFORM_ADMIN_DISABLED` | This platform admin account is disabled | حساب مشرف المنصّة هذا معطّل |
+| `PLATFORM_LINK_DEPENDS` | The platform admin sign-in works in this organization: move it first | دخول مشرف المنصّة يعمل داخل هذه المؤسسة: انقله أولًا |
 | `PREFERENCE_LIMIT` | A person may keep at most {limit} preferences. | يجوز للشخص الاحتفاظ بـ {limit} تفضيلاً على الأكثر. |
 | `PREFERENCE_TOO_LARGE` | A preference may hold at most {limit} bytes of JSON ({size} bytes). | يجوز أن يحمل التفضيل {limit} بايت من JSON على الأكثر (حجمه {size} بايت). |
 | `PREFIX_REPLACEMENT_LIMIT` | This company has replaced technical prefixes or passwords too often today; try tomorrow | استبدلت هذه الشركة البادئات التقنية أو كلمات المرور مرات كثيرة اليوم؛ حاول غدًا |
@@ -458,7 +468,9 @@
 | `PROJECT_WRITE_DENIED` | This organization is not active | هذه المؤسسة غير نشطة |
 | `PROJECT_WRITE_DENIED` | You no longer have write access to this project | لم تعد لديك صلاحية الكتابة في هذا المشروع |
 | `PROVIDER_BINDING` | This identity provider cannot be linked to this company | لا يمكن ربط موفّر الهوية هذا بهذه الشركة |
+| `PROVIDER_BINDING` | This sign-in provider can't be linked to this tenant | لا يمكن ربط مزوّد تسجيل الدخول هذا بهذه المؤسسة |
 | `PROVIDER_CAPABILITY_MISMATCH` | Provider type '{provider_type}' does not support '{capability}'. | نوع المزوّد '{provider_type}' لا يدعم '{capability}'. |
+| `PROVIDER_CHECKS_OFF` | The tenant is linked under another provider: turn on identity.provider_aware_checks first, or removed people stop being noticed | المؤسسة مرتبطة بمزوّد آخر: شغّل identity.provider_aware_checks أولًا، وإلا فلن يُلاحَظ من أُزيلوا |
 | `PROVIDER_CLASS_MISSING` | Agno module '{module}' no longer exports '{cls}'. This is a platform integration bug — file an issue against the Providers & Models engine. | وحدة Agno '{module}' لم تعد تصدّر '{cls}'. هذا خلل في تكامل المنصّة؛ يُرجى فتح بلاغ على محرّك المزوّدين والنماذج. |
 | `PROVIDER_DEPENDENCY_MISSING` | Provider '{provider_type}' requires the Python package for Agno's `{cls}` class but it isn't importable: {exc}.{extra} | يتطلب المزوّد '{provider_type}' حزمة Python الخاصة بفئة `{cls}` في Agno، لكن تعذّر استيرادها: {exc}.{extra} |
 | `PROVIDER_HAS_MODELS` | Provider still has {model_count} model(s). Delete the models first. | لا يزال لدى المزوّد {model_count} نموذج(نماذج). احذف النماذج أولًا. |
@@ -467,6 +479,7 @@
 | `PROVIDER_KEY_SOURCE_INVALID` | Org setting providers.key_source is '{source}' (expected one of: {value}). | قيمة إعداد المؤسسة providers.key_source هي '{source}' (القيم المتوقعة: {value}). |
 | `PROVIDER_KEY_SOURCE_IN_USE` | This organization's key source is '{source}': set providers.key_source to 'managed' before turning off own provider keys. | مصدر المفاتيح لهذه المؤسسة هو '{source}': اضبط providers.key_source على 'managed' قبل إيقاف مفاتيح المزوّدين الخاصة. |
 | `PROVIDER_NOT_ACTIVE` | This identity provider is not active | مزوّد الهوية هذا غير نشط |
+| `PROVIDER_NOT_ACTIVE` | This sign-in provider is not active | مزوّد تسجيل الدخول هذا غير نشط |
 | `PROVIDER_NOT_CONFIGURED` | The voice pipeline needs an active STT and TTS provider (admin portal). | يحتاج خط الصوت إلى مزوّد STT ومزوّد TTS نشطين (بوابة الإدارة). |
 | `PROVIDER_NOT_LLM` | Provider '{provider_type}' is not an LLM provider (capabilities: {value}); it cannot back an agent model. | المزوّد '{provider_type}' ليس مزوّد نماذج لغوية (القدرات: {value})، ولا يمكنه دعم نموذج وكيل. |
 | `PROVIDER_OWN_KEYS_NOT_ALLOWED` | This organization may not use its own provider keys (org setting providers.own_keys_allowed, set by a platform admin): key source must stay 'managed'. | لا يجوز لهذه المؤسسة استخدام مفاتيح المزوّدين الخاصة بها (إعداد المؤسسة providers.own_keys_allowed الذي يضبطه مشرف المنصّة): يجب أن يبقى مصدر المفاتيح 'managed'. |
@@ -489,6 +502,7 @@
 | `RATE_LIMIT_EXCEEDED` | Too many node requests from this address ({limit}/min) | عدد طلبات العقدة من هذا العنوان كبير جدًا ({limit}/دقيقة) |
 | `RATE_LIMIT_EXCEEDED` | Too many node token requests from this address ({limit}/min) | طلبات رموز العُقد من هذا العنوان كثيرة جدًا ({limit}/دقيقة) |
 | `RATE_LIMIT_EXCEEDED` | Too many requests from your address. Try again later. | عدد الطلبات من عنوانك كبير جدًا. حاول مرة أخرى لاحقًا. |
+| `RATE_LIMIT_EXCEEDED` | Too many requests to the sign-in service; try again later | طلبات كثيرة إلى خدمة تسجيل الدخول؛ أعد المحاولة لاحقًا |
 | `RATE_LIMIT_EXCEEDED` | Too many sign-in attempts. Try again in a minute. | محاولات تسجيل دخول كثيرة جدًا. حاول مرة أخرى بعد دقيقة. |
 | `RATE_LIMIT_EXCEEDED` | Too many sign-ins are open. Try again in a few minutes. | عدد كبير جدًا من عمليات تسجيل الدخول المفتوحة. حاول مرة أخرى بعد بضع دقائق. |
 | `RATE_LIMIT_EXCEEDED` | Too many sign-ins from your address are waiting for approval. Approve one, or try again in a few minutes. | هناك عدد كبير جدًا من عمليات تسجيل الدخول من عنوانك بانتظار الموافقة. وافق على إحداها، أو حاول مرة أخرى بعد بضع دقائق. |
@@ -607,6 +621,7 @@
 | `RESOURCE_NOT_FOUND` | Session '{session_id}' not found | الجلسة '{session_id}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Session '{value}' not found | الجلسة '{value}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Setting '{category}.{key}' not found | لم يُعثر على الإعداد '{category}.{key}' |
+| `RESOURCE_NOT_FOUND` | Sign-in provider not found | مزوّد تسجيل الدخول غير موجود |
 | `RESOURCE_NOT_FOUND` | Sign-up request '{request_id}' not found | لم يُعثر على طلب التسجيل '{request_id}' |
 | `RESOURCE_NOT_FOUND` | Skill '{skill_id}' not found | المهارة '{skill_id}' غير موجودة |
 | `RESOURCE_NOT_FOUND` | Skill '{skill_id}' not found in this agent's workspace | المهارة '{skill_id}' غير موجودة في مساحة عمل هذا الوكيل |
@@ -763,6 +778,7 @@
 | `TEMPLATE_INVALID` | The template is not a valid agent config: {value}. Save it again with these fields corrected | القالب ليس إعداد وكيل صالحًا: {value}. احفظه من جديد بعد تصحيح هذه الحقول |
 | `TEMPLATE_NOT_PORTABLE` | The template uses things the new company can't use: {value}. Remove them from the template | يستخدم القالب ما لا يحق للشركة الجديدة استخدامه: {value}. أزِله من القالب |
 | `TEMPORARILY_UNAVAILABLE` | This could not be loaded just now. Please try again in a moment. | تعذّر التحميل الآن. أعد المحاولة بعد لحظات. |
+| `TENANT_ALREADY_LINKED` | The tenant has a link to another organization of this provider: retire it first | للمؤسسة ربط بمؤسسة أخرى لدى هذا المزوّد: ألغِه أولًا |
 | `TEST_RUN_FINISHED` | The run is already {status} | حالة التشغيل بالفعل {status} |
 | `TEST_SCENARIO_LIMIT` | An agent may have at most {value} test scenarios | يُسمح للوكيل بما لا يزيد على {value} من سيناريوهات الاختبار |
 | `TEST_TEMPLATE_INVALID` | The template does not fit the scenario schema: {exc} | القالب لا يطابق مخطط السيناريو: {exc} |
