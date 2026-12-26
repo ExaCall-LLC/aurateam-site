@@ -10,7 +10,7 @@ One action in the admin portal (or one API call) creates an organization that ca
 | Its own company | The organization's default company, named after the organization. Customer companies are made later and never sign in. |
 | A default workspace | Where the starter agent lives. |
 | A starter agent (`config.starter: true`) | Ready to talk to at once: prefilled instructions, a greeting that says the organization's name, and, for an Arabic-speaking admin, the Saudi speaking style. It speaks with GPT-Live and the voice `marin`, may end the call and press keypad digits, and has the automatic call briefing on (all from the starter template, below). Edit it in Studio. |
-| The organization's org in the sign-in service | A direct child of AuraTeam's own org. Its `externalId` is the AuraTeam organization id, so a retry finds it and never makes a second one. |
+| The organization's org in the sign-in service | A direct child of AuraTeam's own org. By default its `externalId` is the AuraTeam organization id, so a retry finds it and never makes a second one (`identity.onboarding_write_external_id`, below). |
 | The trial credit | When prepaid credit is on, the organization starts with the trial credit loaded (`credit.trial_credit_sar`), once. |
 | The first admin's invitation | Name, email, preferred language (Arabic or English) and an optional phone. The sign-in service emails the invitation. AuraTeam sends no email. |
 
@@ -51,6 +51,43 @@ The answer keeps the organization fields at the top level of `data` and adds `on
 | `DELETE /admin/orgs/{id}/invitation` | Withdraw the pending invitation. |
 
 Errors: `409 SLUG_EXISTS`; `409 NO_FIRST_ADMIN` (this organization was made without one); `409 NO_PENDING_INVITATION`; `409 INVITATION_ACCEPTED`; `409 IDENTITY_UNAVAILABLE` (the sign-in service can't be reached: try again shortly).
+
+## Three ways to create an organization
+
+| Way | How |
+|---|---|
+| With a first admin and the invitation | Fill in the first admin; the invitation is sent now. |
+| With a first admin, no invitation (backfill, tests) | Switch "Send the invitation now" off (`send_invitation: false`). |
+| Without an admin | Leave the first admin out. Nothing is made at the sign-in service; link an existing sign-in organization later, below. |
+
+## Linking an organization that already exists
+
+On the organization's **Overview** tab, **Sign-in organizations** lists what it is linked to. To link one that already exists, choose the sign-in provider and type the organization's **id** at that provider (never its name). "Also let the organization's own company sign in through it" shares it with the default company; a company that already signs in through another provider admits nobody of the new one until you do. If the company has local members, linking it removes them for good and needs its own confirmation.
+
+**Confirm before linking.** A wrong organization would let its people into this tenant, so the portal shows the tenant, the provider and the organization id (with its name where the platform may read it) and asks you to confirm; in the API, `confirm` echoes the tenant id and the organization id (`POST /admin/orgs/{id}/sign-in-links/preview` shows them first). The platform's own organizations are refused (`ORGANIZATION_RESERVED`). A second provider on a tenant is refused while `provider_aware_checks` is off (`PROVIDER_CHECKS_OFF`), unless you say `allow_unchecked_second_link: true`, after which removed people of that tenant are not noticed until you turn it on. After a link, nothing of the organization's onboarding runs by itself: the company is shared only if you chose it, and the first admin is invited only if you press **Send**.
+
+**Retire** ends a tenant link (and the company's shared one). Nobody signs in through it any more. Linking it again undoes it, except for the platform's own organizations, which are refused once the tenant has no link to them (`ORGANIZATION_RESERVED`). Personal API keys and devices of people who signed in through it keep working, and once that provider has no active link they are no longer checked for removal: revoke them. It is refused while the platform admin sign-in works in that organization. Every link and retirement is written to the platform's audit events and the organization's audit log. **Looking up a person's organizations (draft).** `POST /admin/sign-in-organizations/search` with `{"email": "..."}` lists the organizations that person already owns, to link one instead of making another; an unknown email and an owner of nothing both give an empty list. It answers `409 ORGANIZATION_SEARCH_NOT_CONFIGURED` until the organization search key is stored (it is not today), and linking and creating work without it. With the key, a link can also carry `level_ids` to bring the organization into the app first, with `owner_confirmed: true`: confirm it is the person's, above all when the search says `owner_email_proven: false` (`409 ORGANIZATION_HAS_PARENT` when another parent holds it, `ORGANIZATION_NOT_OFFERED` when it can't be brought in). Search only when someone asks: the sign-in service limits it per hour (`429`, try again later). An organization brought in this way can be deleted or moved only by its own signed-in owners; AuraTeam never deletes it there, and retiring the link here stays possible. The sign-in service's side of this is a draft and may change. It is API only for now.
+
+| Call | What |
+|---|---|
+| `GET /admin/orgs/{id}/sign-in-links` | The links (retired ones too) and the providers a link can name. |
+| `POST /admin/orgs/{id}/sign-in-links` | `{"provider": "<id or name>", "organization_id": "...", "share_with_default_company": false}`. `201` when linked, `200` when already linked. |
+| `POST /admin/orgs/{id}/sign-in-links/{link_id}/retire` | Retire it (optional `reason`). |
+
+Errors: `409 TENANT_ALREADY_LINKED` (another organization of this provider: retire it first), `IDP_ORG_ALREADY_LINKED`, `COMPANY_ALREADY_LINKED`, `COMPANY_HAS_MEMBERS`, `PROVIDER_NOT_ACTIVE`, `PROVIDER_BINDING`, `PLATFORM_LINK_DEPENDS`, `ORGANIZATION_CLOSED`.
+
+## Changing the sign-in provider (operators)
+
+All of these keep the platform as it is until you set them.
+
+| Setting (`identity`) | Default | What |
+|---|---|---|
+| `onboarding_identity_provider` | empty (the oldest platform-wide provider) | The provider new organizations are linked to. The management token, sign-in address and root organization must belong to it. If it is missing or disabled, new organizations stay **Pending**. An organization set up under another provider keeps it: its invitation actions answer `IDENTITY_UNAVAILABLE`. |
+| `onboarding_write_external_id` | on | Turn off when the sign-in tenant is shared with another app that uses the organization's external id. A retry whose first answer was lost is then protected only by the request's idempotency key. |
+| `provider_aware_checks` | off | Turn on while an organization or company is linked under two providers: the member check reads each provider with its own token, device checks use the person's own provider, and records are kept in every linked organization that has a key. A provider with no token is not checked (shown in the member check's state). |
+| `previous_identity_provider` and the previous management token (Settings) | empty | The second provider and its token for the member check. |
+
+A company linked under two providers has one record key per link; name the provider when storing it.
 
 ## Closing an organization
 
