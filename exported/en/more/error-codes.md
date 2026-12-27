@@ -463,7 +463,21 @@ This page is generated from the code; it is not edited by hand.
 | `PHONE_CUSTOMER_IN_USE` | Another company already has this customer id | معرّف العميل هذا مستخدم لدى شركة أخرى |
 | `PHONE_KEY_EXISTS` | The key was just set; send it again to replace it | تم ضبط المفتاح للتو؛ أرسله مرة أخرى لاستبداله |
 | `PHONE_KEY_IS_COMPANY_LEVEL` | This key belongs to the company: use a company key | هذا المفتاح يخص الشركة: استخدم مفتاح الشركة |
+| `PLATFORM_ADMIN_APPROVAL_NEEDED` | Your sign-in is waiting for approval. A platform administrator on the list has to confirm that it is yours. | تسجيل دخولك بانتظار الموافقة. يجب أن يؤكد أحد مشرفي المنصّة المدرجين في القائمة أنه يخصك. |
+| `PLATFORM_ADMIN_APPROVER_NEEDED` | Only an approved platform administrator, or a password administrator, can approve somebody | لا يعتمد أحدًا إلا مشرف منصّة معتمد أو مشرف بكلمة مرور |
+| `PLATFORM_ADMIN_BREAK_GLASS` | The emergency account is managed from the server's command line only | لا يُدار حساب الطوارئ إلا من سطر أوامر الخادم |
 | `PLATFORM_ADMIN_DISABLED` | This platform admin account is disabled | حساب مشرف المنصّة هذا معطّل |
+| `PLATFORM_ADMIN_ENTRY_EXISTS` | An entry with this email address or sign-in is already on the list: restore or approve it there | في القائمة قيد بعنوان البريد أو تسجيل الدخول هذا بالفعل: استعده أو اعتمده هناك |
+| `PLATFORM_ADMIN_LAST` | This is the last administrator who can sign in: add another one first | هذا آخر مشرف يستطيع تسجيل الدخول: أضف مشرفًا آخر أولًا |
+| `PLATFORM_ADMIN_LIST_CHANGED` | The list changed since you read it: read it again, then repeat your change | تغيّرت القائمة منذ قرأتها: اقرأها من جديد ثم أعد التغيير |
+| `PLATFORM_ADMIN_LIST_NEEDS_ENTRY` | To turn this on, sign in through single sign-on with an entry of your own on the administrators list | لتشغيل هذا الإعداد سجّل الدخول عبر تسجيل الدخول الموحّد بقيد خاص بك في قائمة المشرفين |
+| `PLATFORM_ADMIN_LIST_REVIEW` | Turn this on from the Administrators screen, where you confirm who keeps access | شغّل هذا الإعداد من شاشة المشرفين حيث تؤكد من يحتفظ بالوصول |
+| `PLATFORM_ADMIN_NOT_LISTED` | You are not on this platform's list of administrators. Ask a platform administrator to add you by your email address, which must be verified at sign-in. | لست ضمن قائمة مشرفي هذه المنصّة. اطلب من أحد مشرفي المنصّة إضافتك بعنوان بريدك الإلكتروني، ويجب أن يكون البريد موثَّقًا عند تسجيل الدخول. |
+| `PLATFORM_ADMIN_OWN_PROPOSAL` | You cannot confirm your own sign-in: another administrator has to do it | لا يمكنك تأكيد تسجيل دخولك أنت: يجب أن يقوم بذلك مشرف آخر |
+| `PLATFORM_ADMIN_POOL_UNKNOWN` | Which account pool this sign-in belongs to is not recorded yet: with the list off, have the person sign in once, then approve | لم يُسجَّل بعد إلى أي مجموعة حسابات ينتمي تسجيل الدخول هذا: أوقف القائمة واطلب من الشخص تسجيل الدخول مرة واحدة ثم اعتمده |
+| `PLATFORM_ADMIN_REMOVED` | This entry is removed: restore it first | هذا القيد مُزال: استعده أولًا |
+| `PLATFORM_ADMIN_SELF_REMOVAL` | You cannot remove yourself: another administrator has to do it | لا يمكنك إزالة نفسك: يجب أن يقوم بذلك مشرف آخر |
+| `PLATFORM_ADMIN_SIGN_IN_NEEDS_ADMIN` | Another listed administrator, signed in with single sign-on, or the emergency account has to approve this sign-in | يجب أن يعتمد تسجيلَ الدخول هذا مشرف آخر مدرج دخل بتسجيل الدخول الموحّد، أو حساب الطوارئ |
 | `PLATFORM_LINK_DEPENDS` | The platform admin sign-in works in this organization: move it first | دخول مشرف المنصّة يعمل داخل هذه المؤسسة: انقله أولًا |
 | `PREFERENCE_LIMIT` | A person may keep at most {limit} preferences. | يجوز للشخص الاحتفاظ بـ {limit} تفضيلاً على الأكثر. |
 | `PREFERENCE_TOO_LARGE` | A preference may hold at most {limit} bytes of JSON ({size} bytes). | يجوز أن يحمل التفضيل {limit} بايت من JSON على الأكثر (حجمه {size} بايت). |
@@ -610,6 +624,7 @@ This page is generated from the code; it is not edited by hand.
 | `RESOURCE_NOT_FOUND` | Phone operator '{operator}' not found | مزوّد الهاتف '{operator}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Phone trunk '{trunk_id}' not found | خط الهاتف '{trunk_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Platform admin '{admin_id}' not found | لم يُعثر على مسؤول المنصّة '{admin_id}' |
+| `RESOURCE_NOT_FOUND` | Platform admin '{entry_id}' not found | لم يُعثر على مسؤول المنصّة '{entry_id}' |
 | `RESOURCE_NOT_FOUND` | Preference '{key}' not found | لم يُعثر على التفضيل '{key}' |
 | `RESOURCE_NOT_FOUND` | Project '{project_id}' not found in this company | المشروع '{project_id}' غير موجود في هذه الشركة |
 | `RESOURCE_NOT_FOUND` | Project '{project_id}' not found in this organization | المشروع '{project_id}' غير موجود في هذه المؤسسة |
