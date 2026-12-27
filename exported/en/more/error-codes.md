@@ -464,10 +464,12 @@ This page is generated from the code; it is not edited by hand.
 | `PHONE_KEY_EXISTS` | The key was just set; send it again to replace it | تم ضبط المفتاح للتو؛ أرسله مرة أخرى لاستبداله |
 | `PHONE_KEY_IS_COMPANY_LEVEL` | This key belongs to the company: use a company key | هذا المفتاح يخص الشركة: استخدم مفتاح الشركة |
 | `PLATFORM_ADMIN_APPROVAL_NEEDED` | Your sign-in is waiting for approval. A platform administrator on the list has to confirm that it is yours. | تسجيل دخولك بانتظار الموافقة. يجب أن يؤكد أحد مشرفي المنصّة المدرجين في القائمة أنه يخصك. |
+| `PLATFORM_ADMIN_APPROVER_NEEDED` | Only an approved platform administrator can turn admin password sign-in off | لا يوقف دخول المشرفين بكلمة المرور إلا مشرف منصّة معتمد |
 | `PLATFORM_ADMIN_APPROVER_NEEDED` | Only an approved platform administrator, or a password administrator, can approve somebody | لا يعتمد أحدًا إلا مشرف منصّة معتمد أو مشرف بكلمة مرور |
 | `PLATFORM_ADMIN_BREAK_GLASS` | The emergency account is managed from the server's command line only | لا يُدار حساب الطوارئ إلا من سطر أوامر الخادم |
 | `PLATFORM_ADMIN_DISABLED` | This platform admin account is disabled | حساب مشرف المنصّة هذا معطّل |
 | `PLATFORM_ADMIN_ENTRY_EXISTS` | An entry with this email address or sign-in is already on the list: restore or approve it there | في القائمة قيد بعنوان البريد أو تسجيل الدخول هذا بالفعل: استعده أو اعتمده هناك |
+| `PLATFORM_ADMIN_LAST` | Nobody could sign in and approve without a password. First approve an administrator's single sign-on | لن يبقى من يستطيع الدخول والاعتماد دون كلمة مرور: اعتمد أولًا تسجيل الدخول الموحّد لأحد المشرفين |
 | `PLATFORM_ADMIN_LAST` | This is the last administrator who can sign in: add another one first | هذا آخر مشرف يستطيع تسجيل الدخول: أضف مشرفًا آخر أولًا |
 | `PLATFORM_ADMIN_LIST_CHANGED` | The list changed since you read it: read it again, then repeat your change | تغيّرت القائمة منذ قرأتها: اقرأها من جديد ثم أعد التغيير |
 | `PLATFORM_ADMIN_LIST_NEEDS_ENTRY` | To turn this on, sign in through single sign-on with an entry of your own on the administrators list | لتشغيل هذا الإعداد سجّل الدخول عبر تسجيل الدخول الموحّد بقيد خاص بك في قائمة المشرفين |
