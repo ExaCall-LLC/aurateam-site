@@ -23,7 +23,7 @@ Each entry shows the person, its status, its sign-in id and provider, how it was
 | Not connected | Has no sign-in account and no password. |
 | Removed | Refused. **Restore** brings it back. |
 
-Entries made at first sign-in, password accounts that existed before and everything made by an older version start **Not approved**. Approve only the ones you know.
+Entries made at first sign-in, password accounts that existed before and everything made by an older version start **Not approved**. Approve only the ones you know, after the person has read you the code of the sign-in you are approving. While the list is off nobody is refused, so there is no refusal page to read it from: ask the person to sign in with single sign-on (**not** with a password), open **Administrators** and read you the code on their own row, marked **You**.
 
 Only a platform admin who may change platform settings can change the list. Only an approved administrator, or somebody signed in with a password account, can approve, confirm, restore or add by sign-in id.
 
@@ -59,4 +59,4 @@ A page saying their account is not on the list, or that it is waiting for approv
 
 ## Password accounts and the emergency account
 
-With the setting on, password sign-in follows the list too: an account that is not approved, or removed, cannot sign in. The emergency account keeps working inside its window, cannot be removed here, can approve people and can turn the setting off if everyone is locked out. You cannot turn admin password sign-in off unless somebody else can still sign in. A change to the sign-in provider made with the server command line only prints a warning, so check the list before making one.
+With the setting on, password sign-in follows the list too: an account that is not approved, or removed, cannot sign in. The emergency account keeps working inside its window, cannot be removed here, can approve people and can turn the setting off if everyone is locked out. Only an approved administrator can turn admin password sign-in off, also while this list is off, and only while an approved single sign-on administrator remains who can approve others without a password. A change to the sign-in provider made with the server command line only prints a warning, so check the list before making one.
