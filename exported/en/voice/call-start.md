@@ -10,6 +10,8 @@ GPT-Live needs about 2.5 to 2.8 seconds to start. On a phone call that is silenc
 
 Ringing works on GPT-Live calls that come in over the phone network. On other engines the call is answered as before.
 
+A phone call always uses the agent's **published** version: changes you saved but did not publish affect neither how the call starts nor what the agent says. If you publish or roll back while a phone is ringing, the answered call uses the new live version; it may start a little more slowly.
+
 ## The recorded greeting
 
 The recording is made by the agent's own engine voice and cached. Change the greeting text, the voice, the engine or its model and a new recording is made; nothing needs to be cleared. The first call after a change has no recording yet: it gets the fallback sound and the agent greets as usual, and the next call is instant. The recording notice (when your settings announce recording) is part of the recording, so it is said once.
