@@ -8,6 +8,34 @@ It is off unless you switch it on for the agent, with the setting `organizer`:
 { "settings": { "organizer": true } }
 ```
 
+## Incoming phone calls
+
+Someone who phones in is identified by caller ID only, and a caller ID can be faked. If the entries should never be open to whoever shows a number, switch them off for incoming calls:
+
+```json
+{ "settings": { "organizer": true, "organizer_incoming_calls": false } }
+```
+
+It is on by default. When it is off:
+
+- A phone call that comes in has no Organizer: no tools, no brief, and nothing can be planned from it. This covers AuraTeam's phone service, your own telephony webhook or voice gateway, SIP addresses, a call transferred to the agent and a call that goes on after keys or a sound. A voice call whose direction is not known has none either.
+- Chats, your own signed-in browser and calls you place with [`called_person_organizer`](../voice/outbound-calls.md#the-called-persons-organizer) are unchanged.
+- A wake-up that was planned earlier still runs.
+- The agent can offer to call the person back: a call you place to their number can have their entries.
+
+An update that leaves the field out keeps its value, and so does going back to a version published before the field existed.
+
+### What the call leaves behind
+
+With the switch off, a call that has the Organizer (a call you place with `called_person_organizer`, or your own signed-in browser), and a woken run for a phone number, teach the agent nothing by themselves: no automatic learning into any memory space, shared ones included, and the agent cannot save a memory on them. So an entry spoken on such a call does not come back to a later incoming call that way.
+
+Not covered:
+
+- Memories stored before you switched it off, or while it was on. Remove them in the memory space.
+- Chats and app requests that are not for a phone number.
+- The call's own record, transcript and analysis. A later call is not given them, but your app can read them and could pass them back as call variables.
+- Work a woken run hands to another agent, and what your own tools or connected apps store.
+
 ## What it holds
 
 | Part | What it is |
@@ -21,7 +49,7 @@ It is off unless you switch it on for the agent, with the setting `organizer`:
 
 Each entry belongs to the agent **and** to whom the conversation is for: a signed-in person, an API key, or the end user the key speaks for (`X-AuraTeam-End-User`, or the other party of a phone call). A conversation sees only that owner's entries. What one person told the agent is not shown in another person's conversation.
 
-- A call the agent places is given only the task it is about, never the rest of the Organizer.
+- A call the agent places is given only the task it is about, never the rest of the Organizer. The one exception: whoever starts an [outbound call](../voice/outbound-calls.md#the-called-persons-organizer) through the API may ask for the **called person's** own entries on that call (`called_person_organizer`).
 - A voice conversation gets the Organizer when you speak from your own browser, signed in, or on a phone call that came in to AuraTeam's phone service. Calls and turns sent by your own voice gateway do not get it.
 - On a voice call, or on an agent marked `serves_end_users`, an API key that names no end user gets no Organizer.
 - **Known limit:** someone who phones in is identified by caller ID only, and a caller ID can be faked. Whoever calls showing a number gets that number's entries. Until there is a way to prove who is calling, do not keep secrets in the entries of people who phone in.

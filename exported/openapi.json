@@ -32466,7 +32466,7 @@
           "voice"
         ],
         "summary": "Start Outbound Call",
-        "description": "Place an outbound call now (an admin, an owner or a builder: it spends money; a plain ``voice:write`` key or a\nmember cannot). Refusals (all before anything is dialled): 403 ``OUTBOUND_DISABLED`` /\n``OUTBOUND_AGENT_DISABLED``; 422 ``OUTBOUND_DESTINATION_INVALID`` / ``OUTBOUND_DESTINATION_REFUSED`` /\n``OUTBOUND_DO_NOT_CALL`` / ``OUTBOUND_OUTSIDE_HOURS`` / ``OUTBOUND_CALLER_ID_NOT_ALLOWED`` /\n``OUTBOUND_CALLER_ID_REQUIRED`` / ``OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT``; 402 ``CREDIT_EXHAUSTED``; 429\n``OUTBOUND_COST_LIMIT`` / ``OUTBOUND_CONCURRENCY_LIMIT`` / rate limit; 503 ``OUTBOUND_NOT_AVAILABLE``. Also 503\n``OUTBOUND_LINE_BUSY``\n(with ``Retry-After``): every phone line was busy, so nothing was dialled.",
+        "description": "Place an outbound call now (an admin, an owner or a builder: it spends money; a plain ``voice:write`` key or a\nmember cannot). Refusals (all before anything is dialled): 403 ``OUTBOUND_DISABLED`` /\n``OUTBOUND_AGENT_DISABLED``; 422 ``OUTBOUND_DESTINATION_INVALID`` / ``OUTBOUND_DESTINATION_REFUSED`` /\n``OUTBOUND_DO_NOT_CALL`` / ``OUTBOUND_OUTSIDE_HOURS`` / ``OUTBOUND_CALLER_ID_NOT_ALLOWED`` /\n``OUTBOUND_CALLER_ID_REQUIRED`` / ``OUTBOUND_MAX_CALL_SECONDS_TOO_SHORT``; 402 ``CREDIT_EXHAUSTED``; 429\n``OUTBOUND_COST_LIMIT`` / ``OUTBOUND_CONCURRENCY_LIMIT`` / rate limit; 503 ``OUTBOUND_NOT_AVAILABLE``. Also 503\n``OUTBOUND_LINE_BUSY``\n(with ``Retry-After``): every phone line was busy, so nothing was dialled. With ``called_person_organizer``: 403\n``ACT_AS_FORBIDDEN`` / ``INSUFFICIENT_SCOPE``, 409 ``ORGANIZER_OFF``, 422 ``OUTBOUND_ORGANIZER_NUMBER``.",
         "operationId": "voice_outbound_calls_create",
         "security": [
           {
@@ -41814,6 +41814,7 @@
               "search_knowledge": true,
               "expose_thinking": false,
               "organizer": false,
+              "organizer_incoming_calls": true,
               "inbox_tools": false,
               "trace_runs": false,
               "inspect_requests": false,
@@ -41995,6 +41996,7 @@
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
                 "organizer": false,
+                "organizer_incoming_calls": true,
                 "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
@@ -42594,6 +42596,13 @@
             "title": "Organizer",
             "description": "Give the agent its Organizer: its own topics, tasks and notes, actions it plans (wake itself, remind, call) and a short brief at the start of every run. Each person it works for has their own",
             "default": false,
+            "example": true
+          },
+          "organizer_incoming_calls": {
+            "type": "boolean",
+            "title": "Organizer Incoming Calls",
+            "description": "Whether a phone call that comes in to the agent has its Organizer (when `organizer` is on). Off: such a call has none (no tools, no brief), and neither has a voice call whose direction is not known; calls you place with called_person_organizer, chats and a signed-in person's own browser are unchanged. A caller's number can be faked. Left out of an update = kept",
+            "default": true,
             "example": true
           },
           "inbox_tools": {
@@ -61403,6 +61412,7 @@
                 "max_tool_calls_from_history": 5,
                 "num_history_runs": 5,
                 "organizer": false,
+                "organizer_incoming_calls": true,
                 "rules": "all",
                 "search_knowledge": true,
                 "tool_call_limit": 25,
@@ -75676,6 +75686,13 @@
             "title": "Expires At",
             "description": "How long the call may wait. With it, a call that may not go out right now (calling hours, the limits, the day's cost, no free line) is stored as `waiting` instead of refused, dialled as soon as it may, and `missed` after this time. Without it, the call goes out now or is refused"
           },
+          "called_person_organizer": {
+            "type": "boolean",
+            "title": "Called Person Organizer",
+            "description": "For this one call, the person who is called gets their own Organizer with this agent: the tasks and notes kept for that number under the caller of this request, never the caller's own and never another number's. The agent's `organizer` setting must be on (409 `ORGANIZER_OFF`). Also needs `inbox:read` and `inbox:write`; not together with `X-AuraTeam-End-User`; the number needs its country code (422 `OUTBOUND_ORGANIZER_NUMBER`). The agent is told not to read anything out unasked (an instruction, not a guarantee). The caller ID of a phone call is the only proof of who answers, and whoever picks up hears what they ask for: keep no secrets there",
+            "default": false,
+            "example": true
+          },
           "at": {
             "anyOf": [
               {
@@ -75791,6 +75808,13 @@
             ],
             "title": "Expires At",
             "description": "How long the call may wait. With it, a call that may not go out right now (calling hours, the limits, the day's cost, no free line) is stored as `waiting` instead of refused, dialled as soon as it may, and `missed` after this time. Without it, the call goes out now or is refused"
+          },
+          "called_person_organizer": {
+            "type": "boolean",
+            "title": "Called Person Organizer",
+            "description": "For this one call, the person who is called gets their own Organizer with this agent: the tasks and notes kept for that number under the caller of this request, never the caller's own and never another number's. The agent's `organizer` setting must be on (409 `ORGANIZER_OFF`). Also needs `inbox:read` and `inbox:write`; not together with `X-AuraTeam-End-User`; the number needs its country code (422 `OUTBOUND_ORGANIZER_NUMBER`). The agent is told not to read anything out unasked (an instruction, not a guarantee). The caller ID of a phone call is the only proof of who answers, and whoever picks up hears what they ask for: keep no secrets there",
+            "default": false,
+            "example": true
           }
         },
         "type": "object",
@@ -75983,6 +76007,13 @@
             ],
             "title": "Source Id",
             "description": "The schedule or trigger that made it"
+          },
+          "called_person_organizer": {
+            "type": "boolean",
+            "title": "Called Person Organizer",
+            "description": "Whether the called person's own Organizer applies to this call: what the first request with this idempotency key asked. It turns false if the right to ask was lost while the call waited",
+            "default": false,
+            "example": true
           }
         },
         "type": "object",

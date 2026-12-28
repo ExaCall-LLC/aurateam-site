@@ -310,6 +310,13 @@ call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4
                                             idempotency_key="order-7783")
 ```
 
+The called person's own Organizer on this one call (needs `inbox:read` and `inbox:write`):
+
+```python
+aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", called_person_organizer=True,
+                                     idempotency_key="brief-42")
+```
+
 Ask first, without dialling (the same body, plus `at` for a later time):
 
 ```python
