@@ -34,6 +34,8 @@ Turn detection for OpenAI Realtime and Eleven Realtime: `turn_detection` (`seman
 
 The voice config is checked when you save the agent; invalid values return `422`.
 
+For the Pipeline, choose `stt_provider` + `stt_model` and `tts_provider` + `tts_model` from what `GET /v1/voice/catalog` lists for you. A choice it does not list is refused with `422` when you save or publish an agent or create one from a template. A call of an already published agent that names such a choice still goes on: that step runs the platform default (or another listed option), so the caller may hear a different voice. The call record's `models` shows what ran, with `stt_note` or `tts_note` saying the chosen option was not available. To fix it, pick a listed option (or leave the fields empty), save and publish.
+
 ## Two ways to connect
 
 | | Mode 1: AuraTeam carries the audio | Mode 2: you carry the audio |
