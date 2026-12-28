@@ -16,6 +16,8 @@ Set the engine with `config.voice.provider`. If it is empty, the platform defaul
 
 Each engine needs its provider configured on the platform (ElevenLabs for Eleven Realtime, OpenAI for OpenAI Realtime and GPT-Live, the chosen STT and TTS providers for the Pipeline). `GET /v1/voice/catalog` shows which engines are ready for your org, and their models and voices. An owner or admin acting for the whole organization (not inside one company) can read it too, for the Providers screen: it then lists the engines, models and built-in voices only, never a company's custom voices, and it cannot name an agent or a workspace.
 
+**GPT-Live, when the caller goes on talking.** GPT-Live sometimes passes a sentence to the agent before the caller has finished. On calls over the audio stream and in direct browser sessions, what the caller adds while the answer is being prepared is taken in: the agent starts again with the whole sentence, once the caller is quiet. Short words that only show they are listening ("okay", "uh huh", «ايه», «طيب») change nothing. If the agent has already started something that cannot be taken back (a booking, a message), it gives that answer and then deals with the addition. A ready answer waits briefly while the caller is still speaking. If the addition comes when the answer is already finished, the caller may hear that answer first, with the addition answered right after. A platform administrator sets the quiet time, the longest wait and the listening words under platform settings, Voice, GPT-Live. This does not apply to a voice gateway of your own ([mode 2](mode-2-sessions.md)).
+
 ### Per-engine settings on the agent
 
 | Engine | Fields in `config.voice` |
