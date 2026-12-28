@@ -393,6 +393,14 @@ await aurateam.voice.outboundCalls.create({
 });
 ```
 
+The called person's own [Organizer](../agents/organizer.md) on this one call (needs `inbox:read` and `inbox:write`):
+
+```ts
+await aurateam.voice.outboundCalls.create({
+  agent_id: agentId, to: "+966 50 123 4567", called_person_organizer: true, idempotency_key: "brief-42",
+});
+```
+
 Ask first, without dialling (the same body, plus `at` for a later time):
 
 ```ts

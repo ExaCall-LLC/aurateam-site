@@ -429,6 +429,7 @@
 | `OUTBOUND_MISSED_OUR_SIDE` | Missed because of a problem on our side. | فاتت المكالمة بسبب مشكلة عندنا. |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up for this company yet | لم تُجهَّز المكالمات الصادرة لهذه الشركة بعد |
 | `OUTBOUND_NOT_AVAILABLE` | Outbound calls are not set up on this platform yet | لم تُجهَّز المكالمات الصادرة على هذه المنصّة بعد |
+| `OUTBOUND_ORGANIZER_NUMBER` | The called person's Organizer needs a destination with its country code | منظّم الشخص المتصَل به يحتاج إلى رقم وجهة مع رمز البلد |
 | `OUTBOUND_OUTSIDE_HOURS` | The organization's calling hours do not allow a call at this time. An organization owner can change them. | ساعات الاتصال في المؤسسة لا تسمح بمكالمة الآن. يستطيع مالك المؤسسة تغييرها. |
 | `OUTBOUND_OUTSIDE_HOURS` | Your company's calling hours do not allow a call at this time. A company administrator can change them. | ساعات الاتصال في شركتك لا تسمح بمكالمة الآن. يستطيع مسؤول الشركة تغييرها. |
 | `OUTBOUND_PBX_NOT_ALLOWED` | A private phone system trunk can only call out through a route marked private to your organization | لا يستطيع خط نظام الهاتف الخاص الاتصال الصادر إلا عبر مسار مخصَّص لمؤسستك وحدها |

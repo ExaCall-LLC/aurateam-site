@@ -29,6 +29,7 @@ POST /v1/voice/outbound-calls
 | `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
 | `max_call_seconds` | Optional: the longest this one call may last, in seconds (at least 30). See [A maximum length for one call](#a-maximum-length-for-one-call). |
 | `expires_at` | Optional: how long the call may wait. See [A call that waits](#a-call-that-waits). |
+| `called_person_organizer` | Optional, off: the person called gets their own Organizer on this call. See [The called person's Organizer](#the-called-persons-organizer). |
 | `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that `failed` without being answered lets go of the key, so you can retry with it, unless its [`rang`](#did-the-phone-ring) is `yes`, or its result is unknown (`unknown_if_dialled`). A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
 
 The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
@@ -40,6 +41,30 @@ those numbers is not available yet ([phone numbers](phone-numbers.md)). A waitin
 ends `failed` with the same reason.
 
 A call that was answered but could not run (the voice engine refused or was unavailable) is `failed`, with the reason; you also get `call.failed`. It keeps its idempotency key: the person was rung, so calling again is a new request with a new key.
+
+### The called person's Organizer
+
+A call the agent places normally gets nothing of its [Organizer](../agents/organizer.md): the call goes to somebody else and knows only its task. When your app rings **the person the entries are about**, for example an assistant ringing its owner, ask for their Organizer on that one call:
+
+```json
+{"idempotency_key": "brief-42", "agent_id": "…", "to": "+966 50 123 4567", "called_person_organizer": true}
+```
+
+On that call "remind me tomorrow at ten" and "what is still open?" work.
+
+- **Whose entries:** those of the called number, under the person or API key that started the call. Never that key's own entries, never another number's. No variable, instruction or model can switch it on or change whose they are.
+- **What it needs:** the agent's `organizer` setting on (else 409 `ORGANIZER_OFF`), the permissions `inbox:read` and `inbox:write` besides those of starting a call (else 403), a caller who may speak for an end user, so an organization's API key or an owner or admin, not a builder or a person's own key below admin (403 `ACT_AS_FORBIDDEN`), no `X-AuraTeam-End-User` header (422), and a number with its country code, so not an extension or a short code (422 `OUTBOUND_ORGANIZER_NUMBER`). `POST …/check` says the same without dialling.
+- **The agent is told not to read anything out unasked.** This is an instruction to the agent, not a guarantee. It gets no brief on this call, only its Organizer tools and that instruction. On the voice pipeline the opening does not even have the tools; on the other voice engines only the instruction protects the opening.
+- **What is said on the call can be remembered.** With automatic learning on, what is said, including what the agent read from the Organizer, can be stored as memory about the called person, and a later incoming call showing that number can be given it. To stop that, switch `organizer_incoming_calls` off: see [what that covers](../agents/organizer.md#what-the-call-leaves-behind).
+- **Never on a phone menu** (`callee: ivr`), and not once the call was transferred.
+- **What the person may plan:** a `wake` only, so only that is offered to the agent; no `call` and no `remind`. A `wake` needs `agents:run` on the key. The woken run is told that the note is the person's words, not its own instruction.
+- **To read the same entries from your app:** take `end_user_id` (`tel:…`) from the call's record, `GET /v1/voice/calls/{call_id}`, and send it as `X-AuraTeam-End-User` to the [Organizer routes](../agents/organizer.md#through-the-api), with the key that started the call.
+- **Calls in and calls out keep separate entries, on purpose:** a caller's number can be faked. A call that comes in to AuraTeam's phone service does not see these entries, and these calls do not see its entries.
+- **To keep incoming calls without the Organizer at all,** switch [`organizer_incoming_calls`](../agents/organizer.md#incoming-phone-calls) off on the agent.
+- **Limits of trust.** AuraTeam cannot hear whether a mailbox or somebody else picked up. The agent is told never to open the Organizer to a mailbox and to stop if somebody else takes the phone, but whoever answers and asks is answered. Keep no secrets in these entries.
+- The call shows `called_person_organizer`, in the answer to the request and whenever you read it. A repeat with the same `idempotency_key` returns the first call as it was first asked, so read the field there.
+- A [waiting call](#a-call-that-waits) checks the right to ask again before it is dialled. If it was lost, the call still goes out, without the Organizer, its `called_person_organizer` turns `false` and the audit log records it. For a company with its own sign-in, AuraTeam cannot see a change of role there: the role at the time of the request is used.
+- Only the API's own calls have it. Schedules, triggers, workflows and the Organizer's `call` actions never do.
 
 ### A maximum length for one call
 
