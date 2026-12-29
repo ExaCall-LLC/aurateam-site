@@ -18,6 +18,8 @@ Each engine needs its provider configured on the platform (ElevenLabs for Eleven
 
 **GPT-Live, when the caller goes on talking.** GPT-Live sometimes passes a sentence to the agent before the caller has finished. On calls over the audio stream and in direct browser sessions, what the caller adds while the answer is being prepared is taken in: the agent starts again with the whole sentence, once the caller is quiet. Short words that only show they are listening ("okay", "uh huh", «ايه», «طيب») change nothing. If the agent has already started something that cannot be taken back (a booking, a message), it gives that answer and then deals with the addition. A ready answer waits briefly while the caller is still speaking. If the addition comes when the answer is already finished, the caller may hear that answer first, with the addition answered right after. A platform administrator sets the quiet time, the longest wait and the listening words under platform settings, Voice, GPT-Live. This does not apply to a voice gateway of your own ([mode 2](mode-2-sessions.md)).
 
+**GPT-Live, when an answer is expected.** While the agent is working on an answer, the call does not ask whether the caller is still there and does not end by itself. If the work fails, or there is no answer within the longest wait (90 seconds, and never less than the agent time limit plus 15 seconds), the caller is told that the lookup failed, and a later question is still answered. A platform administrator sets the longest wait under platform settings, Voice, GPT-Live. This covers requests GPT-Live passes to the agent: if the voice says it is checking and never passes the request on, no answer comes.
+
 ### Per-engine settings on the agent
 
 | Engine | Fields in `config.voice` |
