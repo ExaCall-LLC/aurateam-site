@@ -46,6 +46,26 @@ On calls over the audio stream, a voice engine sometimes hears a short word or t
 
 Interrupting the agent works as before. A platform administrator can turn this off or change the times under platform settings, Voice, Conversation: "Never stay silent" (on), "Stop waiting after" (6500 ms), "Then speak after" (500 ms), "Longest caller turn" (120 seconds) and the instruction the agent is given. On a voice gateway of your own ([mode 2](mode-2-sessions.md)), the composed session's `conversation` object gives you the same values; your gateway applies them.
 
+### What the agent remembers after an interruption (pipeline engine)
+
+On the pipeline engine (speech to text, model, text to speech), the transcript and the agent's memory of the conversation keep only the part of an answer the caller heard, followed by `[cut off]` in the agent's memory. This applies to every speech-to-text option, with no setting to turn on:
+
+- "Go on" continues from where the caller stopped hearing.
+- The run record's output is the heard text. The unheard rest of the answer is not kept anywhere.
+- Results of tools the agent used stay. If none of the answer was heard and no tool ran, the question is taken together with the caller's next words.
+- An answer the caller hangs up on is stored as far as it was heard.
+- If a sentence cannot be turned into speech, the transcript and memory stop before it.
+- What the agent learns from a turn (memory, the session summary) is taken after the answer has played, from the heard text.
+- A transcript with no words ("…") no longer stops an answer.
+
+How much was heard is an estimate: the platform has no exact playback position, so it works it out from what it has sent and when, and rounds down to a whole word. Expect it to be off by about a word, more on a slow connection. The live `transcript` event of an answer may already have been sent in full when the caller interrupts; the stored transcript is corrected.
+
+### After a sound without words (pipeline engine)
+
+Some speech-to-text options interrupt the agent as soon as they hear a sound ("interrupt on speech start"). A cough or a door then pauses the agent. If no words follow, it goes on from the start of the sentence it was saying: 1.5 seconds after the sound ends when the speech service has answered with no words (or said it could not transcribe the sound), and 4.5 seconds after it when no transcript of the sound ever comes. Any word counts as the caller speaking, including "yes", "ok" or a repeated number, and stops the answer, also when the words arrive after the agent has gone on. A tool that had not started yet waits until this is known. The agent waits for a transcript that is still being made, of this sound or an earlier one, up to three times the set time, so that it does not talk over the caller; words that arrive later than that can find it speaking again. If the speech service never reports that a sound has ended and sends no transcript, the wait ends with the longest-turn limit (120 seconds).
+
+A platform administrator sets, under platform settings, Voice, Pipeline: "Go on after a sound without words" (1500 ms; 0 makes a sound stop the answer for good), "Pauses per answer" (3; after that the next sound over the agent's voice stops the answer for good, as before) and "Cut-off mark". The call record counts these under `false_interruptions`, apart from `interruptions`; a sound while nothing could be heard is not counted, and the field is absent when there were none.
+
 ## Smooth playback
 
 On phone and browser calls over the audio stream, the platform collects a little of the agent's audio before it starts to play, and keeps the listener's side supplied slightly ahead of time, so that audio arriving unevenly is not heard as small breaks. An answer therefore starts up to 0.2 seconds later than it would without this. Two amounts decide this, in milliseconds (0 to 1000): the **start buffer**, collected before the agent starts to speak (default 200), and the **refill buffer**, collected again when the audio runs out in the middle of speech and more arrives within a second (default 100; 0 collects as much as at the start). A start buffer of 0 holds nothing back. Less answers sooner; more avoids breaks. The platform settings give the defaults (`voice.stream_start_buffer_ms`, `voice.stream_refill_buffer_ms`), the organization setting `voice.stream_playout` (`{"start_buffer_ms": 200, "refill_buffer_ms": 100}`) replaces them for its calls, and an agent's `config.voice.playout` (the same two names) replaces both; each call's `metadata.quality` shows the amounts it used. Interrupting still stops the agent at once. A gateway of your own must handle the `clear_event` it named and drop the audio it holds: the platform sends it ahead of time, so without that the agent keeps talking for a moment after an interruption. It should also judge whether the agent is still speaking by the audio it has left to play: judged by when audio arrives, "quiet" can come about 0.3 seconds early, or silent frames can be counted as speech.
