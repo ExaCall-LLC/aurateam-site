@@ -284,6 +284,8 @@ A looser value from an organization answers 403. A value the operator made loose
 | `daily_cost_limit` | The most the company's outbound calls may cost in a day (none unless your organization or the company sets one; 0 = none). A call counts on the day it is dialled (UTC). Each call reserves its longest possible cost when it starts and gives it back when it ends, so a burst of calls cannot overspend. | `OUTBOUND_COST_LIMIT` (429) |
 | `max_call_seconds`, `ring_timeout_seconds` | Longest call, and how long the phone rings. | |
 
+**Writing a prefix.** `966`, `+966` and `00966` are the same: `+` and `00` in front are left out when a list is saved, for the platform's, the organization's and a company's lists, and the saved answer shows the value as it is used. Lists saved earlier with `00` are read the same way. An entry with no digits left (`00`, `+`) is refused; in the platform's lists, so is one with anything but digits, spaces, dashes and that `+`.
+
 Also checked: the number must be a phone number (`OUTBOUND_DESTINATION_INVALID`), AuraTeam credit must not be used up (`CREDIT_EXHAUSTED`), and the number must not be on your **do-not-call list**.
 
 ## Do-not-call list
