@@ -34,6 +34,23 @@ The answer is `201` with the new version. If the draft is the same as the versio
 
 See the draft and whether it differs from `live` with `GET /v1/agents/{agent_id}/versions/draft`.
 
+### Publish only what you checked
+
+Publishing takes the draft as it is at that moment, so a change somebody saved after you looked goes live too. To prevent that, send the `content_hash` you got from `…/versions/draft`:
+
+```bash
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/versions" \
+  -H "Authorization: Bearer $AURATEAM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"expected_content_hash": "'"$CONTENT_HASH"'"}'
+```
+
+If the draft now has another hash, the answer is `409` `DRAFT_CHANGED`, `data.content_hash` is the draft's current hash and nothing is published. Read the draft again, check it, and publish with the new hash. Renaming a resource the agent uses changes the hash too, because resources are compared by name. Without the field, publishing works as before.
+
+The hash describes what the agent does, not its bytes: a change only to spaces or line breaks in a text keeps the hash, and it covers a resource only by its type and name, plus the agent's own overrides and approval on that link. So replacing a tool or knowledge base with another of the same name keeps the hash, whatever the other's settings or content.
+
+This check applies to publishing. In `auto` mode every save is published at once. Switching a `manual` agent to `auto` publishes its pending draft **immediately**, in the same request. When the mode comes from the workspace or platform setting and that setting changes to `auto`, the draft is published with the agent's next saved change, or by the sweep that runs after a platform update. Alias moves and rollbacks point at a version you name by number.
+
 ## Listing versions
 
 - `GET /v1/agents/{agent_id}/versions` lists versions, newest first. Each one shows the aliases that point at it.

@@ -4487,7 +4487,7 @@
           "agent-versions"
         ],
         "summary": "Publish Agent Version",
-        "description": "Publish the draft as a new version and point ``live`` at it (201). A draft equal to the version ``live``\npoints to publishes nothing: that version is returned (200, ``created`` false).",
+        "description": "Publish the draft as a new version and point ``live`` at it (201). A draft equal to the version ``live``\npoints to publishes nothing: that version is returned (200, ``created`` false). With ``expected_content_hash``,\na draft that no longer has that hash is refused (409 ``DRAFT_CHANGED``, ``data.content_hash`` is the draft's) and\nnothing is published.",
         "operationId": "agents_versions_publish",
         "security": [
           {
@@ -84893,6 +84893,19 @@
             ],
             "title": "Notes",
             "description": "What changed, shown in the version list"
+          },
+          "expected_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Content Hash",
+            "description": "Publish only if the draft still has this content_hash (from GET \u2026/versions/draft); else 409"
           }
         },
         "type": "object",
