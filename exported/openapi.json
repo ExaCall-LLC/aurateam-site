@@ -73838,7 +73838,7 @@
             },
             "type": "array",
             "title": "Prefixes",
-            "description": "The only prefixes a number may start with (digits, `+` for international). They limit what an agent may dial and are not secret",
+            "description": "The only prefixes a number may start with (digits, country code first, without `+` or `00`). They limit what an agent may dial and are not secret",
             "example": []
           }
         },
