@@ -97,6 +97,7 @@
 | `DOCUMENT_TOO_MANY_PAGES` | This PDF has more than {limit} pages. Split it and upload the parts. | يتجاوز ملف PDF هذا {limit} صفحة. قسّمه وارفع الأجزاء. |
 | `DOC_LIMIT` | This project holds the most instruction docs allowed (projects settings) | يضم هذا المشروع الحد الأقصى المسموح به من مستندات التعليمات (إعدادات المشاريع) |
 | `DO_NOT_CALL_TENANT` | This number was added by your organization and cannot be removed here | أضافت مؤسستك هذا الرقم ولا يمكن إزالته من هنا |
+| `DRAFT_CHANGED` | The draft has changed since it was checked, so nothing was published: read it again, then publish | تغيّرت المسودة بعد فحصها، فلم يُنشر شيء: اقرأها من جديد ثم انشر |
 | `EMAIL_EXISTS` | Platform admin with email '{email}' already exists | يوجد مسؤول منصّة بالبريد الإلكتروني '{email}' بالفعل |
 | `EMAIL_EXISTS` | User with email '{email}' already exists in this org | يوجد مستخدم بالبريد الإلكتروني '{email}' في هذه المؤسسة بالفعل |
 | `ENCRYPTION_NOT_CONFIGURED` | ENCRYPTION_KEY is not set | لم يُضبط ENCRYPTION_KEY |

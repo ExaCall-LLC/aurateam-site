@@ -578,7 +578,8 @@ Every saved change to an agent is a new version in `auto` publish mode (the defa
 aurateam.agents.versions.list(agent_id)                          # newest first, each with its aliases
 v = aurateam.agents.versions.get(agent_id, 3)                    # one version and its snapshot
 aurateam.agents.versions.publish(agent_id, notes="Shorter greeting")  # manual mode: publish the draft
-aurateam.agents.drafts.get(agent_id)                             # the draft, and whether it differs from live
+draft = aurateam.agents.drafts.get(agent_id)                     # the draft, and whether it differs from live
+aurateam.agents.versions.publish(agent_id, expected_content_hash=draft.content_hash)  # only what you checked
 aurateam.agents.versions.restore(agent_id, version=3)            # roll live back to version 3
 aurateam.agents.aliases.save(agent_id, "staging", version=4)     # create or move an alias
 aurateam.agents.aliases.list(agent_id)
@@ -589,6 +590,8 @@ aurateam.agents.sessions.segments.list(agent_id, session_id)    # which versions
 ```
 
 ```typescript
+const draft = await aurateam.agents.drafts.get(agentId);
+await aurateam.agents.versions.publish(agentId, { expected_content_hash: draft.content_hash });
 await aurateam.agents.versions.restore(agentId, { version: 3 });
 await aurateam.agents.aliases.save(agentId, "staging", { version: 4 });
 await aurateam.agents.messages.send(agentId, { message: "Hi", alias: "staging" });
@@ -596,7 +599,8 @@ await aurateam.agents.messages.send(agentId, { message: "Hi", alias: "staging" }
 
 Errors: `404 VERSION_NOT_FOUND` / `ALIAS_NOT_FOUND` (no fallback to `live`), `409 VERSION_REFERENCES_MISSING` (the
 version uses a resource that no longer exists or is archived; `data.missing` lists them), `409 ALIAS_REQUIRED`
-(deleting `live`), `422 INVALID_VERSION` / `INVALID_ALIAS` / `TOO_MANY_ALIASES`. Runs carry `agent_version_id` and
+(deleting `live`), `409 DRAFT_CHANGED` (publishing with `expected_content_hash` while the draft has another hash;
+`data.content_hash` is the current one), `422 INVALID_VERSION` / `INVALID_ALIAS` / `TOO_MANY_ALIASES`. Runs carry `agent_version_id` and
 `resolved_via`. Publishing, alias moves and rollback need an owner/admin (a member key gets 403 whatever its scopes);
 running any version but `live` (a number, `draft`, a non-live alias, the `AuraTeam-Agent-Version` header) needs
 `agents:test`, else 403 `INSUFFICIENT_SCOPE`. In manual mode, a safety save's answer carries `publish_warning`.
