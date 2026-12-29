@@ -6,7 +6,7 @@ riyals (SAR)**. Work that uses **your own provider keys** is never charged here.
 ## What is charged
 
 - **Runs and voice turns**: the model's cost in US dollars × the exchange rate (3.75 SAR per USD) × (1 + the provider fee).
-- **Calls**: the voice cost in the same way, plus a **platform fee per second** of the call (shown per minute). The platform fee covers AuraTeam's infrastructure, so it is charged on **every** call, also when your own keys serve it; only the model and voice cost is skipped for own keys.
+- **Calls**: the voice cost in the same way, plus a **platform fee per second** of the call (shown per minute), counted on the smaller of the voice provider's reported usage, when it reports one, and the call's `duration_seconds`: closing connections is never counted. The voice cost charged counts no engine time beyond that length. The platform fee covers AuraTeam's infrastructure, so it is charged on **every** call, also when your own keys serve it; only the model and voice cost is skipped for own keys.
 - Each charge is one **ledger** line that names the run or call that caused it. A run or call is never charged twice.
 - **A call that was cut off** (a platform restart, a crash, or a failure while saving it) is charged from its start to its last saved moment, never for longer. It shows as `interrupted`, and its `interrupted_charge` says what was charged. If the call is completed afterwards, only the difference is added, so the credit history can then show two booking lines for that call.
 - New organizations get a **trial credit** once. Your platform administrator sets the rate, the fee, the call fee and

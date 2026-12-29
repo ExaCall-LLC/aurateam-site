@@ -103,6 +103,8 @@ Multipart upload with field `file` (two channels: caller left, agent right; WAV,
 
 Optional fields: `usage` (engine token usage, so realtime token cost can be priced), `error` (marks the call failed), `silence_actions` (`check_in`, `hold_check_in`, `end` counts), `conversation_stats` (`noise_turns_dropped`, `vad_counted`, `response_resets` counts, and `vad_failing`: 1 if transcription was failing at the end), `loudness`, `transcript`, `recording_url`. Completing stores the call and its cost, starts the analysis and frees the call slot.
 
+`duration_seconds` is the call's length. The platform fee is charged on the smaller of it and the voice provider's reported usage (GPT-Live's `billed_seconds`), when there is one. Send the time from the start of the call until the other party hung up, or until you ended it, without the time spent closing connections or uploading the recording. `ended_at` is the session's start plus this value. Without it the length runs until your `/complete` request arrives, so always send it. On GPT-Live, `usage.openai_live.billed_seconds` also prices the voice engine when `usage_confirmed` is true, and you are never charged for engine seconds beyond `duration_seconds`.
+
 ## Your gateway's responsibilities
 
 - Run the silence timers described in `conversation` and report what happened in `silence_actions`. See [Conversation behaviour](conversation.md).

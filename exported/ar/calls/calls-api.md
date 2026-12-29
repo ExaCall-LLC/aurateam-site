@@ -36,7 +36,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 - `agent_id` و`workspace_id` و`session_id` و`end_user_id`: الجهة المعنية بالمكالمة ومكانها.
 - `state`: إحدى القيم `in_progress`، أو `completed`، أو `failed` (لم يبدأ المحرّك إطلاقًا، راجع `error`)، أو `interrupted` (أُعيد تشغيل المنصة أثناء المكالمة، أو تعذّر حفظها عند انتهائها، ويُحتفظ بما حُفظ منها).
 - `engine` و`channel` و`direction` و`language` و`models`: طريقة سير المكالمة. وقيمة `channel` هي `voice_phone` أو `voice_stream` (مكالمة هاتفية، وأيهما يتوقف على المحرّك) أو `voice_browser` أو `voice_live`.
-- `started_at` و`ended_at` و`duration_seconds`: التوقيت.
+- `started_at` و`ended_at` و`duration_seconds`: التوقيت. تنتهي مدة المكالمة حين تنتهي عند الطرف الآخر: عندما يقفل الخط، أو، إذا أنهاها وكيلك أو AuraTeam، بعد سماع آخر كلماته وإنهاء المكالمة. ولا يُحتسب الوقت الذي يستغرقه إغلاق الاتصالات أو حفظ السجل. وعند انتهاء مهلة الخمول تنتهي المكالمة عند آخر نشاط من أي من الطرفين: آخر ما وصل من الطرف الآخر، أو آخر ما أُرسل إليه من صوت الوكيل. وقيمة `ended_at` هي `started_at` مضافًا إليها `duration_seconds` (وللمكالمة `interrupted` راجع `state`).
 - `ended_by`: من أنهى المكالمة أو ما الذي أنهاها، مثل `hangup` أو `agent` أو `no_response` أو `max_duration` أو `idle_timeout` أو `engine_unavailable` أو `credit_exhausted`.
 - `end_reason`: السبب الذي ذكره الوكيل حين أنهى المكالمة، أو سبب إنهاء المنصة لها (مثل نفاد الرصيد).
 - `agent_version`: في المكالمات التي بدأت على [إصدار مختار أو على المسودة](../agents/versions.md) فقط: ‏`"draft"` أو رقم الإصدار.

@@ -38,7 +38,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID" -H "Authorization: Bearer $AUR
 | `agent_id`, `workspace_id`, `session_id`, `end_user_id` | Who and where. |
 | `state` | `in_progress`, `completed`, `failed` (the engine never started; see `error`), `interrupted` (the platform restarted mid-call, or could not save the call at its end; what was saved is kept). |
 | `engine`, `channel`, `direction`, `language`, `models` | How the call ran. `channel` is `voice_phone` or `voice_stream` (a phone call; which one depends on the engine), `voice_browser` or `voice_live`. |
-| `started_at`, `ended_at`, `duration_seconds` | Timing. |
+| `started_at`, `ended_at`, `duration_seconds` | Timing. The length ends when the call is over for the other party: when they hang up, or, when your agent or AuraTeam ends the call, once its last words are played and the call is ended. Time spent closing connections or saving the record is not counted. After an idle timeout the call ends at the last activity of either side: the last thing received from the other side, or the last of the agent's audio sent to it. `ended_at` is `started_at` plus `duration_seconds` (an `interrupted` call: see `state`). |
 | `ended_by` | Who or what ended it, for example `hangup`, `agent`, `no_response`, `max_duration`, `idle_timeout`, `engine_unavailable`, `credit_exhausted`. |
 | `end_reason` | The agent's reason when it ended the call, or why the platform ended it (such as no credit left). |
 | `agent_version` | Only on a call started on a [chosen version or the draft](../agents/versions.md#try-another-version-or-the-draft-on-a-browser-call): `"draft"` or the version number. |
