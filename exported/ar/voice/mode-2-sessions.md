@@ -103,6 +103,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 
 الحقول الاختيارية: `usage` (استهلاك الرموز في المحرّك، ليُحتسب سعر الرموز في المحرّكات الفورية)، و`error` (يَسِم المكالمة بالفشل)، و`silence_actions` (أعداد `check_in` و`hold_check_in` و`end`)، و`conversation_stats` (أعداد `noise_turns_dropped` و`vad_counted` و`response_resets`، و`vad_failing`: القيمة 1 إذا كان التفريغ النصي معطّلًا في النهاية)، و`loudness`، و`transcript`، و`recording_url`. ويؤدي الإنهاء إلى حفظ المكالمة وتكلفتها، وبدء التحليل، وتحرير خانة المكالمة.
 
+الحقل `duration_seconds` هو مدة المكالمة. وتُحتسب رسوم المنصة على الأقل منها ومن الاستهلاك الذي يبلّغ عنه مزوّد الصوت (قيمة `billed_seconds` في GPT-Live) إن وُجد. أرسل الزمن من بداية المكالمة حتى أقفل الطرف الآخر الخط، أو حتى أنهيتَها أنت، دون وقت إغلاق الاتصالات أو رفع التسجيل. وقيمة `ended_at` هي بداية الجلسة مضافًا إليها هذه القيمة. وإذا لم ترسله امتدت المدة حتى وصول طلب `/complete`، لذلك أرسله دائمًا. وفي GPT-Live تُستخدم `usage.openai_live.billed_seconds` أيضًا لتسعير محرّك الصوت عندما تكون قيمة `usage_confirmed` صحيحة، ولا يُخصم منك أي وقت للمحرّك يتجاوز `duration_seconds`.
+
 ## مسؤوليات بوابتك
 
 - تشغيل مؤقتات الصمت الموضّحة في `conversation`، والإبلاغ عمّا حدث في `silence_actions`. راجع [سلوك المحادثة](conversation.md).
