@@ -54,6 +54,16 @@ Each entry belongs to the agent **and** to whom the conversation is for: a signe
 - On a voice call, or on an agent marked `serves_end_users`, an API key that names no end user gets no Organizer.
 - **Known limit:** someone who phones in is identified by caller ID only, and a caller ID can be faked. Whoever calls showing a number gets that number's entries. Until there is a way to prove who is calling, do not keep secrets in the entries of people who phone in.
 
+## In Studio
+
+Switch it on in the agent's **Settings**, under **Tools and MCP**, with the **Organizer** switch. If the agent is published by hand, it starts once the change is published.
+
+The agent's **Organizer** tab shows your own entries with that agent in four views, with a count on each when it is known: **Coming up**, **Tasks** (overdue first, each with its history), **Topics** (click one to see its tasks and notes) and **Notes**. There you can cancel a planned action, mark a task done, and add a task or a note. Marking a task done also cancels what is planned for it. The page asks first when something planned would be cancelled; if it cannot read what is planned, the task is not changed.
+
+Each person sees only their own entries. Entries made on phone calls or through an API key belong to that caller, so they are not shown on your tab. What a call or wake-up reports back is marked unverified.
+
+To change entries you need permission to change the inbox (`inbox:write`). Company members can read their entries but not change them. A person who holds only a workspace role cannot see the tab's entries.
+
 ## Actions
 
 | Kind | What happens |
@@ -84,7 +94,7 @@ curl -X POST "https://api.aurateam.ai/v1/agents/$AGENT_ID/organizer/tasks" \
   -d '{"title": "Send the offer", "due_at": "2027-03-01T09:00:00+03:00"}'
 ```
 
-The other routes are under `/v1/agents/{agent_id}/organizer`: `topics`, `tasks`, `tasks/{task_id}/history`, `tasks/{task_id}/actions`, `actions/{action_id}/cancel` and `notes`. They use the `inbox:read` and `inbox:write` permissions; planning a `wake` also needs `agents:run`. An entry of someone else is answered as not found. An agent with the Organizer off answers `409 ORGANIZER_OFF`. Studio has no Organizer screen yet.
+The other routes are under `/v1/agents/{agent_id}/organizer`: `topics`, `tasks`, `tasks/{task_id}/history`, `tasks/{task_id}/actions`, `actions/{action_id}/cancel` and `notes`. They use the `inbox:read` and `inbox:write` permissions; planning a `wake` also needs `agents:run`. An entry of someone else is answered as not found. An agent with the Organizer off answers `409 ORGANIZER_OFF`.
 
 ## Limits
 
