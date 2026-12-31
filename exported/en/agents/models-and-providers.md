@@ -140,7 +140,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
 
 | Field | Meaning |
 |---|---|
-| `type` | One of: `anthropic`, `openai`, `google`, `deepseek`, `xai`, `perplexity`, `openrouter`, `fireworks`, `together`, `deepinfra` (language models), `elevenlabs`, `deepgram` (voice). |
+| `type` | One of: `anthropic`, `openai`, `google`, `deepseek`, `xai`, `perplexity`, `openrouter`, `fireworks`, `together`, `deepinfra` (language models), `elevenlabs`, `deepgram`, `humain` (voice). |
 | `display_name` | A label. |
 | `api_key` | Stored encrypted and never returned. |
 | `base_url` | Optional; a public `https` address. Empty = the provider's default. For an OpenAI-compatible server, use type `openai` with that server's address (the Studio's **Server address**). |

@@ -84998,6 +84998,17 @@
             "$ref": "#/components/schemas/ReadyWorker",
             "description": "Worker"
           },
+          "humain_voice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadyHumainVoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Humain voice"
+          },
           "member_sweep": {
             "anyOf": [
               {
@@ -85163,6 +85174,33 @@
         ],
         "title": "ReadyDbRoles",
         "description": "Whether the database roles still hold the rights the API needs. No secret is ever in it."
+      },
+      "ReadyHumainVoice": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "not_checked, ok or failed; it does not gate readiness",
+            "example": "active"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReadyHumainVoice"
       },
       "ReadyIdentity": {
         "properties": {
@@ -102755,6 +102793,161 @@
         ],
         "title": "VoiceCatalogElevenLabs"
       },
+      "VoiceCatalogHumain": {
+        "properties": {
+          "provider_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Provider Types",
+            "description": "The provider types whose key runs this engine",
+            "example": []
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages",
+            "description": "The language codes the engine serves",
+            "example": []
+          },
+          "arabic_note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCatalogArabicNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How well it speaks Arabic, written by the platform operator (`voice.engine_notes`)"
+          },
+          "price_per_minute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Per Minute",
+            "description": "USD per connected minute; null when the engine is not priced per minute"
+          },
+          "billing": {
+            "type": "string",
+            "enum": [
+              "per_minute",
+              "tokens",
+              "stages"
+            ],
+            "title": "Billing",
+            "description": "per_minute | tokens (no per-minute price) | stages (the pipeline's stage prices)",
+            "example": "example_billing"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "Configured",
+            "example": true
+          },
+          "offered": {
+            "type": "boolean",
+            "title": "Offered",
+            "description": "Offered",
+            "example": true
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "ready | provider_not_configured",
+            "example": "active"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Reason"
+          },
+          "transport": {
+            "type": "string",
+            "title": "Transport",
+            "description": "Transport",
+            "example": "sse"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceCatalogModel"
+            },
+            "type": "array",
+            "title": "Models",
+            "description": "Models",
+            "example": []
+          },
+          "voices": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceCatalogVoice"
+            },
+            "type": "array",
+            "title": "Voices",
+            "description": "Voices",
+            "example": []
+          },
+          "default_voice": {
+            "type": "string",
+            "title": "Default Voice",
+            "description": "Default voice",
+            "example": "example_default_voice"
+          },
+          "dialects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dialects",
+            "description": "Dialect ids HUMAIN is told; others are left to its default Arabic",
+            "example": []
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Label",
+            "example": "example_label"
+          },
+          "short_label": {
+            "type": "string",
+            "title": "Short Label",
+            "description": "Short label",
+            "example": "example_short_label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider_types",
+          "languages",
+          "billing",
+          "configured",
+          "offered",
+          "status",
+          "transport",
+          "models",
+          "voices",
+          "default_voice",
+          "dialects",
+          "label",
+          "short_label"
+        ],
+        "title": "VoiceCatalogHumain",
+        "description": "HUMAIN's hosted voice agent (over the stream WebSocket)."
+      },
       "VoiceCatalogLanguage": {
         "properties": {
           "code": {
@@ -103351,6 +103544,10 @@
             "$ref": "#/components/schemas/VoiceCatalogLive",
             "description": "Openai live"
           },
+          "humain": {
+            "$ref": "#/components/schemas/VoiceCatalogHumain",
+            "description": "Humain"
+          },
           "turn": {
             "$ref": "#/components/schemas/VoiceCatalogTurn",
             "description": "Turn"
@@ -103369,6 +103566,7 @@
           "elevenlabs",
           "openai",
           "openai_live",
+          "humain",
           "turn",
           "cascade",
           "openrouter"
@@ -104670,6 +104868,19 @@
             ],
             "title": "Elevenlabs Voice",
             "description": "Realtime voice name or voice_id"
+          },
+          "humain_voice": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humain Voice",
+            "description": "HUMAIN voice id (GET /v1/voice/catalog providers.humain.voices)"
           },
           "voice": {
             "anyOf": [

@@ -225,6 +225,12 @@ This page is generated from the code; it is not edited by hand.
 | `FORBIDDEN` | Your role may read this page's data but not change it | يمكن لدورك قراءة بيانات هذه الصفحة لكن لا يمكنه تغييرها |
 | `FORBIDDEN` | Your sign-in comes from the identity provider: password and email are set there | تسجيل دخولك قادم من مزوّد الهوية؛ وتُعيَّن كلمة المرور والبريد الإلكتروني هناك |
 | `GATEWAY_IS_COMPANY_LEVEL` | The voice gateway belongs to the company: use a company key | بوابة الصوت تتبع الشركة: استخدم مفتاحًا على مستوى الشركة |
+| `HUMAIN_BUSY` | HUMAIN has no free place for another call | لا يوجد لدى HUMAIN مكان شاغر لمكالمة أخرى |
+| `HUMAIN_KEY_REJECTED` | The HUMAIN key was refused | رُفض مفتاح HUMAIN |
+| `HUMAIN_NO_CREDIT` | The HUMAIN account has no credit left | لم يبقَ رصيد في حساب HUMAIN |
+| `HUMAIN_PREPAID_REQUIRED` | The HUMAIN account needs prepaid credit to run voice agents | يحتاج حساب HUMAIN إلى رصيد مدفوع مسبقًا لتشغيل الوكلاء الصوتيين |
+| `HUMAIN_SCOPE_MISSING` | The HUMAIN key is not allowed to run voice agents (enable the agent scope on the key) | لا يُسمح لمفتاح HUMAIN بتشغيل الوكلاء الصوتيين (فعّل صلاحية agent على المفتاح) |
+| `HUMAIN_UNAVAILABLE` | The HUMAIN voice engine is unavailable | محرك HUMAIN الصوتي غير متاح |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another request; use a new key | استُخدم Idempotency-Key هذا بالفعل لطلب آخر؛ استخدم مفتاحًا جديدًا |
@@ -893,6 +899,7 @@ This page is generated from the code; it is not edited by hand.
 | `VOICE_CALL_LIMIT` | Too many concurrent calls for this organization. | عدد المكالمات المتزامنة كبير جدًا لهذه المؤسسة. |
 | `VOICE_CAPACITY_UNAVAILABLE` | The capacity cannot be read right now; retry | تعذّرت قراءة السعة الآن؛ أعد المحاولة. |
 | `VOICE_CLONING_DISABLED` | Cloned voices are off on this platform (voice.custom_voice_cloning_enabled) | الأصوات المستنسخة معطّلة على هذه المنصّة (voice.custom_voice_cloning_enabled) |
+| `VOICE_ENGINE_STREAM_ONLY` | HUMAIN runs over /v1/agents/{agent_id}/voice/stream. | يعمل HUMAIN عبر /v1/agents/{agent_id}/voice/stream. |
 | `VOICE_ENGINE_STREAM_ONLY` | The pipeline engine runs over /v1/agents/{agent_id}/voice/stream. | يعمل محرّك السلسلة عبر /v1/agents/{agent_id}/voice/stream. |
 | `VOICE_ENGINE_UNKNOWN` | Unknown realtime voice engine '{LIVE_ENGINE}'. | محرّك الصوت المباشر '{LIVE_ENGINE}' غير معروف. |
 | `VOICE_ENGINE_UNKNOWN` | Unknown realtime voice engine '{chosen}'. | محرّك الصوت الفوري '{chosen}' غير معروف. |
