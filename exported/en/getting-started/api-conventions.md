@@ -80,8 +80,10 @@ Exceptions: the streaming reply of `POST /v1/agents/{agent_id}/messages` (Server
 |---|---|---|
 | 401 | `INVALID_CREDENTIALS` | Missing, unknown or expired token or key. |
 | 403 | `FORBIDDEN` | Your role or workspace does not allow this. |
-| 403 | `TENANT_GOVERNS_ONLY` | A tenant-level caller (a tenant admin, or a tenant-wide key) called a route that is work. Work inside a company you belong to: name it in `X-AuraTeam-Context`, or use a key of that company. See [Companies](../more/companies.md). |
-| 403 | `SELF_ADD_REFUSED` | A tenant admin tried to make themselves a member of a company. See [Company members](../more/company-members.md). |
+| 403 | `TENANT_GOVERNS_ONLY` | A tenant-level caller (a person in the organization context, or a tenant-wide key) called a route that is work. Work inside a company: name it in `X-AuraTeam-Context` (a member, or an owner or admin of the organization), or use a key of that company. See [Companies](../more/companies.md#work-in-a-company-of-your-organization). |
+| 403 | `ORGANIZATION_ACCESS_NO_KEY` | A single sign-on owner or admin asked for a computer connection (`aurateam login`) or a node key in a company they enter only through the organization role. See [Companies](../more/companies.md#who-can-do-what-where). |
+| 403 | `SELF_ADD_REFUSED` | Somebody without the organization owner or admin role tried to add or change their own membership of a company. |
+| 403 | `ORGANIZATION_ROLE_REQUIRED` | Only an owner or admin of the organization may make somebody a company admin from the organization level. |
 | 403 | `FIRST_ADMIN_ONLY` | A tenant-wide key may only add the first admin of a company that has no admin. |
 | 404 | `RESOURCE_NOT_FOUND` | Not found, or in a workspace you cannot see. |
 | 409 | `CONFLICT` or a specific code | Duplicate name, limit reached, wrong state. `VERSION_CONFLICT` adds `data` (see below). |

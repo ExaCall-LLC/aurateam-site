@@ -371,9 +371,10 @@ manages who may work in any company with `aurateam.companies.members` (same four
 scopes `companies:read` / `companies:write`): a governance act that gives no access to the company's data. The tenant
 admin's `.add` takes exactly one of `user_id` or `email`; a company admin's `.add` takes the exact `email` only (no
 `user_id`) and returns the membership without the person's name or email; both take a `role` (default `member`). Errors:
-`409 MEMBER_EXISTS`, `409 LAST_COMPANY_ADMIN` (the last admin cannot be removed or demoted), `403 SELF_ADD_REFUSED` (a tenant admin adding themselves, except as
-the first admin of a company with none) and `403 FIRST_ADMIN_ONLY` (a tenant-wide key adding anyone but that first
-admin).
+`409 MEMBER_EXISTS`, `409 LAST_COMPANY_ADMIN` (the last admin cannot be removed or demoted), and `403 FIRST_ADMIN_ONLY` (a tenant-wide key adding anyone but the first
+admin of a company with none). A tenant owner or admin works in every company without being added (and may add
+themselves): name any company as the context. Find one with `GET /v1/companies?search=`; each company says
+`can_enter` and, when false, `enter_blocked_reason`.
 
 ```python
 # THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
