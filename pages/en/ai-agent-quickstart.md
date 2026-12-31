@@ -26,7 +26,7 @@ A person creates the key once; an agent then reads it from the environment.
    - **Organization (tenant-wide) key:** for managing the organization only. **It cannot run the calls on this page**:
      they answer `403 TENANT_GOVERNS_ONLY`.
 3. Pick the **scopes**. A scope is `<resource>:<action>`. For this page: `workspaces:read`, `agents:read`,
-   `agents:write` and `agents:run`. A call that needs a scope the key lacks answers `403 INSUFFICIENT_SCOPE` and the
+   `agents:write` and `agents:run`. Give the key the role `builder` if it will also archive agents. A call that needs a scope the key lacks answers `403 INSUFFICIENT_SCOPE` and the
    message names the scope.
 4. Copy the key (it starts with `at_`). **It is shown once.** Store it in a secret manager and export it:
 
