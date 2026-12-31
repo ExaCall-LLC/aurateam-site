@@ -34,7 +34,7 @@ Out of the box the agent speaks first with a short generated greeting ("Greet th
 | `medium` (default) | The engine's own settings are used unchanged. |
 | `high` | The agent stops as soon as the caller speaks. |
 
-`low` and `high` override the agent's own `eagerness` or `vad_threshold` on OpenAI Realtime and Eleven Realtime.
+`low` and `high` override the agent's own `eagerness` or `vad_threshold` on OpenAI Realtime and Eleven Realtime. On [HUMAIN](overview.md#humain) this setting has no effect: HUMAIN handles interruptions itself.
 
 ### When the engine misses the end of a sound
 
@@ -108,11 +108,11 @@ How it works:
 }
 ```
 
-### Fine-tuning (advanced)
+### Fine-tuning (platform settings)
 
-These fields sit in the same `config.voice.conversation` object. The platform defaults apply when you leave them out.
+These are **platform-wide settings** (`voice.conversation_<name>`) that a platform administrator sets. They are **not** agent fields: if you put them in an agent's `config.voice.conversation`, they are dropped without an error.
 
-| Field | Values | Default | Meaning |
+| Setting | Values | Default | Meaning |
 |---|---|---|---|
 | `check_in_from` | `playout_end` / `last_word` | `playout_end` | When the silence clock starts after the agent spoke. `playout_end`: when the caller has heard the agent's last word. `last_word`: the earlier timing, a short quiet gap after the engine's last audio. |
 | `vad_fallback` | `auto` / `always` / `off` | `auto` | Normally only the caller's transcribed words reset the clock. If transcription fails, detected speech can count instead. `auto`: only after missed transcripts or a transcription error. `always`: for an engine without transcription. `off`: words only. |
@@ -123,7 +123,7 @@ These fields sit in the same `config.voice.conversation` object. The platform de
 | `drop_noise_turn_engines` | list of engines | `["elevenlabs"]` | On these engines, a turn transcribed without words ("…", empty, punctuation only) is dropped before the model answers it. Eleven Realtime can hear silence on phone lines. |
 | `line_language` | `caller_turn` / `call` | `caller_turn` | The language of fixed lines (Pipeline check-ins and goodbyes). `caller_turn` follows the language of the caller's last turn, among the call's languages. |
 
-A turn transcribed without words never counts as the caller speaking. When a noise turn is dropped, the engine's answer is cancelled only if it is answering that turn, never a later real one, and it is not counted as an interruption. Eleven Realtime's turn detection on phone calls can be tuned with `config.voice.elevenlabs_phone_turn_detection` (for example `{"eagerness": "low"}`); the interruption level still applies on top.
+A turn transcribed without words never counts as the caller speaking. When a noise turn is dropped, the engine's answer is cancelled only if it is answering that turn, never a later real one, and it is not counted as an interruption. A platform administrator can also tune Eleven Realtime's turn detection on phone calls (`voice.elevenlabs_phone_turn_detection`); this is not an agent field, and the interruption level still applies on top.
 
 These behaviours run on stream calls ([mode 1](mode-1-stream.md)) on every engine. In [mode 2](mode-2-sessions.md) AuraTeam sends the policy and your gateway runs the timers. They are not available on direct browser sessions or turn-based calls.
 
@@ -141,7 +141,7 @@ When the agent needs time (a knowledge search, a long tool call), it can tell th
 | `messages` | Up to 10 phrases, each up to 300 characters. |
 | `filler_before_tool` | Say a short filler before a tool starts (on by default). |
 
-Voice-model engines treat your phrases as instructions and say them in their own words; the Pipeline speaks them exactly. A line that has not been spoken yet is dropped once the answer is ready. The Pipeline uses quicker defaults (first line after 1.2 s, up to 2 lines).
+Voice-model engines treat your phrases as instructions and say them in their own words; the Pipeline speaks them exactly. [HUMAIN](overview.md#humain) says its own waiting lines: only `enabled`, `first_ms` and `filler_before_tool` apply there. A line that has not been spoken yet is dropped once the answer is ready. The Pipeline uses quicker defaults (first line after 1.2 s, up to 2 lines).
 
 ## Ending the call
 
@@ -158,7 +158,7 @@ The agent can hang up with the `end_call` tool. It is **off by default**. `confi
 "end_call": {"enabled": true, "min_call_seconds": 20, "instruction": "Only after confirming the booking.", "farewell": "Thanks for calling, goodbye!"}
 ```
 
-The tool is meant only for when the caller clearly asks to end the call, or your instruction allows it. A "goodbye" is not a request to hang up. The call record shows `ended_by: "agent"` and the agent's `end_reason`. In mode 2, the tool answers `action: "hangup"` and your gateway hangs up.
+The tool is meant only for when the caller clearly asks to end the call, or your instruction allows it. A "goodbye" is not a request to hang up. On [HUMAIN](overview.md#humain) the hang-up is HUMAIN's own action, so `min_call_seconds` cannot be enforced. The call record shows `ended_by: "agent"` and the agent's `end_reason`. In mode 2, the tool answers `action: "hangup"` and your gateway hangs up.
 
 ## When the agent cannot answer
 

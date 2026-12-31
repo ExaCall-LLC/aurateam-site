@@ -44,7 +44,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions" \
 
 > **Engine names differ in mode 2.** Use `openai_live`, `openai_realtime`, `elevenlabs`, `cascade` or `turn`. OpenAI Realtime is `openai_realtime` here (not `openai`).
 
-`overrides` may set `style_id`, `style`, `dialect_policy`, `delegate_output`, `voice` and `recording_notice` for this call.
+`overrides` may set `style_id`, `style`, `dialect_policy`, `delegate_output`, `voice` and `recording_notice` for this call. Two optional top-level fields are `direction` (`inbound` or `outbound`) and `called_number`.
+
+No session is opened when there is no credit (`402 CREDIT_EXHAUSTED`) or the concurrent-call limit is reached (`429 VOICE_CALL_LIMIT`).
 
 The response (`201`) contains everything your gateway needs:
 
@@ -71,12 +73,13 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 | `ask_agent` | `question` | Realtime and turn engines |
 | `mcp_…` | the tool's own | The agent's [MCP tools](mcp-tools-in-calls.md), listed in the session's `tool_names` |
 | `calculate` | `expression` | When the agent enables the calculator |
-| `delegate` | `message` | GPT-Live: returns the agent's answer split into `parts` |
+| `delegate` | `message`, optional `heard` (the caller's words) | GPT-Live: returns the agent's answer split into `parts` |
 | `agent_turn` | `text` | Pipeline: the agent stage |
-| `waiting_line` | — | A generated waiting line |
+| `waiting_line` | all optional: `caller`, `query`, `tool`, `prior`, `index` | A generated waiting line |
 | `end_call` | `reason`, `farewell` | When the agent ends the call |
+| `transfer_call`, `send_dtmf`, `play_audio`, `take_message`, `open_ticket` | as in the tool's schema in `tools` | The agent's [call actions](call-actions.md). A step your gateway must carry out is answered with `action` (`transfer`, `dtmf` or `play`) and `control_event`. `send_dtmf` and `play_audio` work only with a `gateway_id` registered for them; else they answer `ok: false` |
 
-Send `"stream": true` to receive Server-Sent Events with `progress` lines (what to say while waiting), then `result` or `error`. A tool that is not offered returns `404 VOICE_TOOL_NOT_FOUND`. A failed lookup returns `ok: false` with a short apology line for the engine to say.
+Send `"stream": true` to receive Server-Sent Events: `progress` (what to say while waiting), for `agent_turn` also `delta`, `tool_start` and `tool_end` (`{"text": …}`), then `result` or `error` (`{code, message}`). A tool that is not offered returns `404 VOICE_TOOL_NOT_FOUND`. A failed lookup returns `ok: false` with a short apology line for the engine to say.
 
 ## 3. Save progress
 
@@ -89,7 +92,7 @@ Send `"stream": true` to receive Server-Sent Events with `progress` lines (what 
 ]}
 ```
 
-Event types: `transcript`, `barge_in`, `metrics`, `dtmf`, `call`. `at` is seconds since the call started. If nothing about the call arrives for 300 seconds (events, a tool request or the recording), the call is marked `interrupted` and charged. You can still upload the recording and send `complete` once: the call is then stored as completed and only the difference is charged. Send `duration_seconds` with it; without it the call ends at the last moment its events date with `at`, else at your last request. A cut call is charged only up to the latest `at` you sent (or your latest tool request), so send `at` with your events. Events and tool requests for an interrupted call get `409`. When the call is marked, webhooks send `call.ended` with `state: "interrupted"` and `result_unknown: true`; completing it sends one more `call.ended`, which is the truth.
+Up to 200 events in one request. Event types: `transcript`, `barge_in`, `metrics`, `dtmf`, `call`. `at` is seconds since the call started. If nothing about the call arrives (events, a tool request or the recording) for 300 seconds by default (`limits.stale_after_seconds`), the call is marked `interrupted` and charged. You can still upload the recording and send `complete` once: the call is then stored as completed and only the difference is charged. Send `duration_seconds` with it; without it the call ends at the last moment its events date with `at`, else at your last request. A cut call is charged only up to the latest `at` you sent (or your latest tool request), so send `at` with your events. Events and tool requests for an interrupted call get `409 VOICE_SESSION_ENDED`. When the call is marked, webhooks send `call.ended` with `state: "interrupted"` and `result_unknown: true`; completing it sends one more `call.ended`, which is the truth.
 
 ## 4. Upload the recording (optional)
 

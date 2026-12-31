@@ -66,21 +66,26 @@ every decision, which is useful for a live dashboard or a log, but it cannot dec
 ---
 
 *The rest of this page is for developers. The [SDK guide](../sdk/call-control.md) has the same material with TypeScript
-and Python examples and the SDK helpers.*
+and Python examples and SDK helpers. The published TypeScript SDK 0.6.0 does not include them yet: use the WebSocket as described here.*
 
 ## The connection
 
 Connect a WebSocket to `wss://api.aurateam.ai/v1/voice/call-control` and send the API key in the `Authorization: Bearer`
 header (never in the URL). Add `?role=observer` to join as an observer. Messages are JSON text frames.
 
-If the connection is refused, the close code says why:
+A refusal **before the connection opens** is a failed WebSocket handshake: your client gets **HTTP 403** and no close code. That is so for a missing or invalid key, a key that is not one whole company's with `voice:write`, call control switched off, connecting too often, and a passing fault on AuraTeam's side. The company's connection limit is checked **after** the connection opens: it closes with `4429`. Handle both a failed handshake and a close code for any refusal, because which of the two you get may change.
+
+After the connection opens, the close code says why AuraTeam ended it:
 
 | Code | Meaning |
 |---|---|
-| 4401 | Unauthorized: the key is missing or wrong |
-| 4403 | Forbidden: the key cannot use the channel (no `voice:write`, or a key of the whole organization) |
-| 4429 | Too many connections for the company |
+| 4401 | The key is no longer valid |
+| 4403 | The key can no longer use the channel |
+| 4429 | The company already has as many connections as it may |
+| 1008 | Too many messages |
 | 1009 | A message was too large |
+| 1011 | Server error |
+| 1013 | Your app reads too slowly |
 
 A connection that decides keeps its place by heartbeats. If the server that holds it dies, the place expires after a short time
 and another connection takes over.
@@ -135,7 +140,7 @@ Answer a `call.incoming` with a `decision` that carries its `request_id`:
 
 | Decision | Fields |
 |---|---|
-| `connect` | `agent_id`: an active agent of the call's company that the call's key may reach |
+| `connect` | `agent_id`: an active agent of the call's company that the call's key may reach; `variables` (optional): data about this call, `{name: text}` |
 | `reject` | `reason`: `busy` (SIP 486, the default) or `declined` (SIP 603) |
 | `play_and_hangup` | exactly one of `text` (with `language`: `ar` or `en`) and `audio_url` (https) |
 | `forward` | `to`: a number or a `sip:` address |
@@ -158,12 +163,13 @@ The URL must be https. The first time, the answer contains `webhook.secret` **on
 replaces it (the old one stops working at once). The call is sent as a webhook:
 
 ```json
-{"event": "call.incoming", "event_id": "ccr_3f2a...", "timestamp": 1766170000, "data": {"...": "the call.incoming message"}, "meta": {}}
+{"event": "call.incoming", "event_id": "ccr_3f2a...", "timestamp": "2026-12-31T09:00:00+00:00", "data": {"...": "the call.incoming message"},
+ "meta": {"api_version": "...", "webhook_id": "...", "attempt": 1, "idempotency_key": "ccr_3f2a..."}}
 ```
 
 It is signed like every AuraTeam webhook: the header `X-AuraTeam-Signature: t=<unix time>,v1=<signature>`, where the signature
 is the HMAC-SHA256, in hex, of `"<t>." + the raw body` with the secret. Check it with the raw body, compare in constant time and
-refuse an old timestamp; the SDKs do this for you (`verifyWebhookSignature` / `verify_webhook_signature`). Your answer is HTTP 200
+refuse an old `t`. (The published TypeScript SDK 0.6.0 has no helper for this. The Python SDK has `verify_webhook_signature`, but it is not published yet.) Your answer is HTTP 200
 with the decision as JSON:
 
 ```json
@@ -198,11 +204,11 @@ A call of another company answers like an unknown one. Once a forward is bridged
   credit like an outbound call. A forward that goes over any of them is refused and the default decision applies. The do-not-call
   list and calling hours of outbound calls do not apply to an incoming call you forward.
 - **Connections are limited.** A connection that sends too many messages, or a message that is too large, is closed.
-- Only an **admin or owner** can end a call (`POST /v1/voice/calls/{call_id}/end`), and only with a company key.
+- Only an **admin or owner** (or a company builder) can end a call (`POST /v1/voice/calls/{call_id}/end`), and only with a company key.
 
 ## Good to know
 
-- Calls that your app forwards are dialled by the phone network, which bills them; AuraTeam does not meter them.
+- Calls that your app forwards are dialled by the phone network, which bills them; AuraTeam does not measure their length (the fixed chunk above only counts toward the limits).
 - Every decision is recorded in the [audit log](../more/audit-log.md): what was decided, who decided (`app`, `webhook` or
   `default`), and why the default was used (`no_app`, `no_answer`, `refused`, `disabled`). Phone numbers are masked there, and
   no keys or secrets are written.

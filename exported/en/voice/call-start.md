@@ -4,11 +4,11 @@ GPT-Live needs about 2.5 to 2.8 seconds to start. On a phone call that is silenc
 
 | Option | What the caller hears | Setting |
 |---|---|---|
-| **Ring until the agent is ready** | Ringing while the agent starts. The call is answered only when the agent is ready, and the agent speaks at once. If the agent is not ready within the longest ringing time (8 seconds by default) the call is answered anyway and falls back to the options below. Each ringing call starts a billed agent session, so a company can have at most 20 waiting at once (`voice.late_answer_max_warm_sessions`); calls above that are answered the usual way. | `voice.late_answer_enabled`, `voice.late_answer_max_seconds`, `voice.late_answer_max_warm_sessions` |
+| **Ring until the agent is ready** | Ringing while the agent starts. The call is answered only when the agent is ready, and the agent speaks at once. If the agent is not ready within the longest ringing time (8 seconds by default) the call is answered anyway and falls back to the options below. Each ringing call starts a billed agent session, so by default a company can have at most 20 waiting at once (`voice.late_answer_max_warm_sessions`); calls above that are answered the usual way. | `voice.late_answer_enabled`, `voice.late_answer_max_seconds`, `voice.late_answer_max_warm_sessions` |
 | **Instant greeting** | When the agent's opening is **fixed**, the greeting is recorded once in the agent's own voice and played the moment the call is answered, while the agent starts. The agent does not say it again, and what the caller says meanwhile is kept and given to the agent. | `voice.instant_greeting_enabled` |
 | **Fallback sound** | A short neutral tone, or the agent saying "one moment" (in English or Arabic), when there is no greeting to play. Never music. | `voice.fallback_sound` (`tone`, `one_moment`, `none`) |
 
-Ringing works on GPT-Live calls that come in over the phone network. On other engines the call is answered as before.
+Ringing works on incoming GPT-Live calls over the phone network. The instant greeting and the fallback sound work on GPT-Live and HUMAIN calls ([HUMAIN's greeting rules](overview.md)). On other engines the call starts as before.
 
 A phone call always uses the agent's **published** version: changes you saved but did not publish affect neither how the call starts nor what the agent says. If you publish or roll back while a phone is ringing, the answered call uses the new live version; it may start a little more slowly.
 
@@ -40,4 +40,4 @@ curl -X PUT https://api.aurateam.ai/v1/voice/call-start-policy \
   -d '{"config": {"instant_greeting_enabled": true, "fallback_sound": "tone"}}'
 ```
 
-An agent sets `config.voice.call_start` with the same four fields. An empty value follows the next level up.
+The fields are `late_answer_enabled`, `late_answer_max_seconds` (1 to 25), `instant_greeting_enabled`, `fallback_sound` and, for HUMAIN, `greeting_delay_ms` (0 to 5000: the quiet after the answer before the recorded greeting). `PUT` replaces the company's earlier values, and fields it does not know or cannot accept are dropped without an error: check `config` in the answer. An agent sets the same fields in `config.voice.call_start`. A field left out follows the next level up.

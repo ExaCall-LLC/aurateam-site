@@ -5,7 +5,7 @@ riyals (SAR)**. Work that uses **your own provider keys** is never charged here.
 
 ## What is charged
 
-- **Runs and voice turns**: the model's cost in US dollars × the exchange rate (3.75 SAR per USD) × (1 + the provider fee).
+- **Runs and voice turns**: the model's cost in US dollars × the exchange rate (3.75 SAR per USD by default) × (1 + the provider fee).
 - **Calls**: the voice cost in the same way, plus a **platform fee per second** of the call (shown per minute), counted on the smaller of the voice provider's reported usage, when it reports one, and the call's `duration_seconds`: closing connections is never counted. The voice cost charged counts no engine time beyond that length. The platform fee covers AuraTeam's infrastructure, so it is charged on **every** call, also when your own keys serve it; only the model and voice cost is skipped for own keys.
 - Each charge is one **ledger** line that names the run or call that caused it. A run or call is never charged twice.
 - **A call that was cut off** (a platform restart, a crash, or a failure while saving it) is charged from its start to its last saved moment, never for longer. It shows as `interrupted`, and its `interrupted_charge` says what was charged. If the call is completed afterwards, only the difference is added, so the credit history can then show two booking lines for that call.
@@ -26,7 +26,8 @@ curl "$AURATEAM_BASE_URL/v1/credit" -H "Authorization: Bearer $AURATEAM_API_KEY"
 curl "$AURATEAM_BASE_URL/v1/credit/ledger?kind=deduction&limit=20" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-The answer holds `balance`, `credit_line` (0 for a prepaid organization), `available` (the balance plus the line,
+The result is in `data`, and every amount is a decimal **string** (for example `"120.500000"`), not a number;
+`enabled: false` means credit is switched off and nothing is deducted. The answer holds `balance`, `credit_line` (0 for a prepaid organization), `available` (the balance plus the line,
 never below 0) and `level`: `0` fine, `1` low, `2` urgent, `3` nothing left. `available` does not take off credit held
 by running calls or charges not booked yet. The last run that finishes may take the balance a little past the limit.
 
@@ -72,7 +73,7 @@ A call that is already connected finishes even if the balance reaches zero (unle
 
 A platform switch, **off** unless your administrator turned it on for your organization. With it on, an outbound call only uses credit that is there:
 
-- A call is dialled only when what is available (the balance, plus the credit line) covers its first two minutes on top of what running calls still need. Otherwise it is refused with `402 CREDIT_EXHAUSTED` (the message says whether the credit is used up, or in use by running calls), or `503 CREDIT_UNAVAILABLE` when the balance could not be checked.
+- A call is dialled only when what is available (the balance, plus the credit line) covers its first two minutes (by default) on top of what running calls still need. Otherwise it is refused with `402 CREDIT_EXHAUSTED` (the message says whether the credit is used up, or in use by running calls), or `503 CREDIT_UNAVAILABLE` when the balance could not be checked.
 - A charge that could not be booked yet is already counted: a new call cannot use that part of the balance.
 - A running call is checked while it goes on. When the balance can no longer carry it, the agent says a short goodbye and hangs up. The person called is told nothing about money or your account. The call's record and `call.ended` say `ended_by: "credit_exhausted"`.
 - A call that [waits](../voice/outbound-calls.md#a-call-that-waits) (`expires_at`) is different. A new one without credit is still refused at once. One already accepted that finds no credit when its turn comes (or whose credit is all taken by running calls) stays `waiting` with `wait_reason: CREDIT_EXHAUSTED`, is checked again like any waiting call, and becomes `missed` with that reason when `expires_at` passes. Without the switch, a waiting call that finds no credit ends `failed`.

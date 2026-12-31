@@ -44,7 +44,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions" \
 
 > **أسماء المحرّكات تختلف في الوضع 2.** استخدم `openai_live` أو `openai_realtime` أو `elevenlabs` أو `cascade` أو `turn`. فمحرّك OpenAI Realtime هنا اسمه `openai_realtime` (وليس `openai`).
 
-يمكن أن يضبط `overrides` الحقول `style_id` و`style` و`dialect_policy` و`delegate_output` و`voice` و`recording_notice` لهذه المكالمة.
+يمكن أن يضبط `overrides` الحقول `style_id` و`style` و`dialect_policy` و`delegate_output` و`voice` و`recording_notice` لهذه المكالمة. وهناك حقلان اختياريان في المستوى الأعلى: `direction` (‏`inbound` أو `outbound`) و`called_number`.
+
+ولا تُفتح جلسة إذا لم يبقَ رصيد (`402 CREDIT_EXHAUSTED`) أو بُلغ حد المكالمات المتزامنة (`429 VOICE_CALL_LIMIT`).
 
 تتضمن الاستجابة (`201`) كل ما تحتاجه بوابتك:
 
@@ -71,12 +73,13 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 - `ask_agent` (المعامل `question`): تستخدمها المحرّكات الفورية والمحرّك بالأدوار.
 - `mcp_…` (معاملات الأداة نفسها): أدوات [MCP](mcp-tools-in-calls.md) الخاصة بالوكيل، وتظهر في `tool_names` للجلسة.
 - `calculate` (المعامل `expression`): متاحة عندما يفعّل الوكيل الآلة الحاسبة.
-- `delegate` (المعامل `message`): في GPT-Live، تعيد إجابة الوكيل مقسَّمة إلى `parts`.
+- `delegate` (المعامل `message`، واختياريًا `heard`: كلام المتصل): في GPT-Live، تعيد إجابة الوكيل مقسَّمة إلى `parts`.
 - `agent_turn` (المعامل `text`): في محرّك السلسلة، وهي مرحلة الوكيل.
-- `waiting_line` (بلا معاملات): عبارة انتظار مولَّدة.
+- `waiting_line` (كلها اختيارية: `caller` و`query` و`tool` و`prior` و`index`): عبارة انتظار مولَّدة.
 - `end_call` (المعاملان `reason` و`farewell`): عندما ينهي الوكيل المكالمة.
+- `transfer_call` و`send_dtmf` و`play_audio` و`take_message` و`open_ticket` (معاملاتها كما في مخطط الأداة ضمن `tools`): [إجراءات المكالمة](call-actions.md) الخاصة بالوكيل. والخطوة التي على بوابتك تنفيذها يأتي جوابها بـ `action` (‏`transfer` أو `dtmf` أو `play`) و`control_event`. ولا تعمل `send_dtmf` و`play_audio` إلا مع `gateway_id` مسجَّل لهما، وإلا أعادتا `ok: false`.
 
-أرسل `"stream": true` لتستقبل أحداث Server-Sent Events تتضمن أسطر `progress` (ما يُقال أثناء الانتظار)، ثم `result` أو `error`. وتعيد الأداة غير المتاحة الخطأ `404 VOICE_TOOL_NOT_FOUND`. أما البحث الذي يفشل فيعيد `ok: false` مع عبارة اعتذار قصيرة ينطقها المحرّك.
+أرسل `"stream": true` لتستقبل أحداث Server-Sent Events: ‏`progress` (ما يُقال أثناء الانتظار)، ولأداة `agent_turn` أيضًا `delta` و`tool_start` و`tool_end` (‏`{"text": …}`)، ثم `result` أو `error` (‏`{code, message}`). وتعيد الأداة غير المتاحة الخطأ `404 VOICE_TOOL_NOT_FOUND`. أما البحث الذي يفشل فيعيد `ok: false` مع عبارة اعتذار قصيرة ينطقها المحرّك.
 
 ## 3. حفظ التقدّم
 
@@ -89,7 +92,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 ]}
 ```
 
-أنواع الأحداث: `transcript` و`barge_in` و`metrics` و`dtmf` و`call`. والحقل `at` هو عدد الثواني منذ بدء المكالمة. وإذا لم يصل أي شيء عن المكالمة لمدة 300 ثانية (أحداث، أو طلب أداة، أو التسجيل)، تُوسَم المكالمة بالحالة `interrupted` وتُحتسب تكلفتها. ويظل بإمكانك رفع التسجيل ثم إرسال `complete` مرة واحدة: عندها تُحفظ المكالمة مكتملة ويُحتسب الفرق فقط. أما الأحداث وطلبات الأدوات للمكالمة المنقطعة فتعود بالرمز `409`. وعند وسم المكالمة ترسل الويب هوك `call.ended` مع `state: "interrupted"` و`result_unknown: true`، وإكمالها يرسل `call.ended` واحدًا آخر، وهو الصحيح. أرسل `duration_seconds` مع `complete`؛ فبدونه تنتهي المكالمة عند آخر لحظة يؤرّخها الحقل `at` في أحداثها، وإلا فعند آخر طلب منك. والمكالمة المنقطعة تُحتسب فقط حتى أحدث قيمة `at` أرسلتها (أو آخر طلب أداة)، لذا أرسل `at` مع أحداثك.
+حتى 200 حدث في الطلب الواحد. أنواع الأحداث: `transcript` و`barge_in` و`metrics` و`dtmf` و`call`. والحقل `at` هو عدد الثواني منذ بدء المكالمة. وإذا لم يصل أي شيء عن المكالمة (أحداث، أو طلب أداة، أو التسجيل) لمدة 300 ثانية افتراضيًا (`limits.stale_after_seconds`)، تُوسَم المكالمة بالحالة `interrupted` وتُحتسب تكلفتها. ويظل بإمكانك رفع التسجيل ثم إرسال `complete` مرة واحدة: عندها تُحفظ المكالمة مكتملة ويُحتسب الفرق فقط. أما الأحداث وطلبات الأدوات للمكالمة المنقطعة فتعود بالخطأ `409 VOICE_SESSION_ENDED`. وعند وسم المكالمة ترسل الويب هوك `call.ended` مع `state: "interrupted"` و`result_unknown: true`، وإكمالها يرسل `call.ended` واحدًا آخر، وهو الصحيح. أرسل `duration_seconds` مع `complete`؛ فبدونه تنتهي المكالمة عند آخر لحظة يؤرّخها الحقل `at` في أحداثها، وإلا فعند آخر طلب منك. والمكالمة المنقطعة تُحتسب فقط حتى أحدث قيمة `at` أرسلتها (أو آخر طلب أداة)، لذا أرسل `at` مع أحداثك.
 
 ## 4. رفع التسجيل (اختياري)
 
@@ -121,4 +124,4 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/sessions/$SESSION_ID/tools/ask_agent" 
 
 ## عندما يتعذّر فتح المحرّك
 
-يختار التوجيه المصدر عند تركيب الجلسة. إذا لم تستطع بوابتك فتح المحرّك بالبيانات التي أُعطيت لها فاستدعِ `POST /v1/voice/sessions` من جديد مع `failed_source` (قيمة `routing.source` في الإجابة: ‏`aurateam` أو `own:<provider id>`، وليس حساب AuraTeam أبداً) و`failed_session_id` (قيمة `session_id` التي تعذّر فتحها؛ تُنهى كمكالمة فاشلة وتُحرَّر خانتها). تحصل على المصدر التالي الذي لم يُعطَ بعد، أو `503 VOICE_NO_SOURCE_LEFT` إذا لم يبقَ مصدر؛ وإذا لم يكن `failed_source` مما أُعطي للمكالمة فالرد `422`. و`routing.price_per_minute` في الإجابة هو سعر الكتالوج للمصدر، وتسجّله مكالمة التشغيل مع الدقائق التي خدمها. راجع [التوجيه في الصوت الفوري](routing.md). وإذا بدأت مكالمات كثيرة جدًا في اللحظة نفسها فقد يرد هذا الطلب بـ `503 VOICE_BUSY` مع ترويسة `Retry-After`: لم يُفتح شيء، فأعد المحاولة ([عندما تكون الخدمة مشغولة](../limits.md#عندما-تكون-الخدمة-مشغولة)).
+يختار التوجيه المصدر عند تركيب الجلسة. إذا لم تستطع بوابتك فتح المحرّك بالبيانات التي أُعطيت لها فاستدعِ `POST /v1/voice/sessions` من جديد مع `failed_source` (قيمة `routing.source` في الإجابة: ‏`aurateam` أو `own:<provider id>`، وليس حساب AuraTeam أبداً) و`failed_session_id` (قيمة `session_id` التي تعذّر فتحها؛ تُنهى كمكالمة فاشلة وتُحرَّر خانتها). تحصل على المصدر التالي الذي لم يُعطَ بعد، أو `503 VOICE_NO_SOURCE_LEFT` إذا لم يبقَ مصدر؛ وإذا لم يكن `failed_source` مما أُعطي للمكالمة فالرد `422`. و`routing.price_per_minute` في الإجابة هو سعر الكتالوج للمصدر، ويسجّله سجل تشغيل المكالمة مع الدقائق التي خدمها. راجع [التوجيه في الصوت الفوري](routing.md). وإذا بدأت مكالمات كثيرة جدًا في اللحظة نفسها فقد يرد هذا الطلب بـ `503 VOICE_BUSY` مع ترويسة `Retry-After`: لم يُفتح شيء، فأعد المحاولة ([عندما تكون الخدمة مشغولة](../limits.md#عندما-تكون-الخدمة-مشغولة)).

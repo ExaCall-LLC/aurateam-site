@@ -6,7 +6,7 @@ alert. The request needs no API key; it is signed with the trigger's own secret.
 
 ## Create a trigger
 
-Owners and admins create triggers. API keys also need `triggers:write` and `agents:run` (for a workflow target,
+Owners, admins and company builders create triggers. API keys also need `triggers:write` and `agents:run` (for a workflow target,
 `workflows:write`).
 
 ```bash
@@ -109,7 +109,7 @@ def send_trigger(base_url: str, trigger_id: str, secret: str, payload: dict) -> 
         return json.load(response)
 ```
 
-A good request answers `202` with `{trigger_id, run_id, status: "queued"}`. A `run.queued` and a `trigger.received`
+A good request answers `202` with `data: {trigger_id, run_id, status: "queued"}`. A `run.queued` and a `trigger.received`
 event are sent.
 
 ## A trigger that makes a phone call
@@ -144,7 +144,7 @@ is **not** in anyone's chat list. Read it from the trigger instead:
   built and the agent's reply), read-only. Owners and admins can add `include=tool_calls` for the tool calls.
 
 Anyone who can read the trigger can read its runs: every person of the organization (members too; the Studio shows
-the triggers of the workspace you are in), and API keys of the trigger's workspace, or org-wide keys, holding
+the triggers of the workspace you are in), and API keys of the trigger's workspace, or company keys, holding
 `triggers:read`. Another workspace's key or another organization gets
 `404`. A key without `triggers:read` gets `403 INSUFFICIENT_SCOPE`. A call that speaks for an end user
 (`X-AuraTeam-End-User`) gets `404`.
@@ -162,6 +162,8 @@ Org owners and admins can also open the conversation as before: `GET /v1/runs/{r
 `GET /v1/agents/{agent_id}/sessions/{session_id}/messages`. A schedule's runs are the creator's own conversations while they are there, then the schedule's.
 
 ## Rules
+
+The numbers below are the defaults; the platform operator can change them.
 
 - **Time window:** `t` must be within 5 minutes of the server's clock.
 - **Each signature works once.** Sending the same signed request again gets `409 TRIGGER_REPLAYED`. To retry, sign
@@ -204,4 +206,4 @@ shown only in that dialog.
 **Recent runs** on a trigger's card opens the trigger's page. It lists the trigger's runs: time, status, the start of
 the message it sent and the start of the answer (owners and admins also see a failed run's error). Select a run to
 read its whole conversation (owners and admins also see its tool calls). The conversation is
-read-only: you cannot reply in it. Members see the runs too; only owners and admins change the trigger.
+read-only: you cannot reply in it. Members see the runs too; only owners, admins and company builders change the trigger.

@@ -31,11 +31,66 @@ curl -X POST "$AURATEAM_BASE_URL/v1/workflows" \
   على عُقد الخطوات وحدها، لا على الموجِّهات (router). اترك `review_timeout_seconds` دون قيمة إن لم تُرد مهلة.
 - `on_error`: القيمة `fail` أو `skip` أو `pause`. والافتراضية `fail` مع `data_version` بقيمة 2، و`skip` مع 1.
   و`max_retries` (القيمة الافتراضية 3).
-- `output.schema`: لطلب [مخرجات منظَّمة](../agents/structured-output.md) من عقدة وكيل.
+- `skip_on_failure`: تخطي الخطوة التي فشلت. و`on_reject`: ما يفعله رفض تأكيد الخطوة. القيمة `skip` (الافتراضية) **تتخطى الخطوة ويستمر التشغيل**، و`cancel` توقف التشغيل. ويذكر وصف الواجهة أيضًا `else_branch`: لا تستخدمها، فلا يمكن بناء التشغيل بها.
+- عُقد خطاف الويب: `url`، و`timeout_seconds` (من 5 إلى 300، والافتراضي 30)، و`on_failure` (الافتراضي `fail`، أو
+  `default` مع `default_output`، أو `cancel` أو `pause`).
+- `output`: الكائن `{"name", "description", "schema"}` يطلب من عقدة وكيل
+  [مخرجات منظَّمة](../agents/structured-output.md).
 
 يمكن أن يتضمن نص العقدة `{{input}}` و`{{prev.output}}` و`{{steps.<Name>.output}}` و`{{user_input}}`.
 
 وتقرأ نصوص الخطوات أيضًا [`{{start.…}}`](#ما-يعرفه-التشغيل-عن-بدايته) وأي [حقل من مخرجات خطوة](#البيانات-بين-الخطوات). تُقرأ العناصر النائبة من نصك مرة واحدة: القيمة التي تحتوي هي نفسها على `{{…}}` تبقى كما هي.
+
+### وصل العُقد
+
+للرسم عقدة بداية واحدة فقط، ولا دورات فيه (للتكرار استخدم عقدة `loop`). كل وصلة هي `{"from", "output", "to"}`،
+وقيمة `output` هي `default` إلا للعُقد التالية:
+
+- `condition`: حقلها `condition_rule` (انظر [التفرع بحسب الحقول](#التفرع-بحسب-الحقول)) أو `condition` (مثل
+  `prev.output contains 'yes'`). وصلتاها `then` و`else`، وكلتاهما مطلوبة.
+- `counter`: حقلها `max_count`. وصلتاها `reached` و`not_reached`، وكلتاهما مطلوبة.
+- `router`: حقلها `choices`، وهو قائمة من `{"name", "node_id", "when"}`. لكل خيار وصلة قيمة `output` فيها اسم
+  الخيار، ووصلة `default` لما يأتي بعد الموجِّه.
+- `parallel`: حقلها `children` (معرّفات العُقد التي تعمل معًا). وصلتها `default`.
+- `loop`: حقولها `children` و`max_iterations` (من 1 إلى 10، والافتراضي 3) و`end_rule` أو `end_condition`. وصلتها
+  `default`.
+- `team`: حقلها `team`: `{"members": [agent ids], "mode"}`، وقيمة `mode` هي `coordinate` (الافتراضية) أو `route`
+  أو `broadcast` أو `tasks`. وصلتها `default`.
+
+العقدة المذكورة في `children` لا تحتاج إلى وصلة. هذا مثال يجمع شرطًا وموجِّهًا ومخرجات منظَّمة:
+
+```json
+{
+  "name": "Route an order",
+  "workspace_id": "<workspace id>",
+  "nodes": [
+    {"id": "classify", "name": "Classify", "type": "agent", "agent_id": "<agent id>",
+     "output": {"name": "ticket", "description": "The ticket", "schema": {"type": "object",
+       "properties": {"kind": {"type": "string"}, "total": {"type": "number"}}, "required": ["kind", "total"]}}},
+    {"id": "big", "name": "Big order", "type": "condition",
+     "condition_rule": {"field": "steps.Classify.output.total", "op": "greater_than", "value": 500}},
+    {"id": "check", "name": "Check", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "pass", "name": "Pass", "type": "function", "function_name": "passthrough"},
+    {"id": "route", "name": "Route", "type": "router", "choices": [
+      {"name": "Billing", "node_id": "billing",
+       "when": {"field": "steps.Classify.output.kind", "op": "equals", "value": "billing"}},
+      {"name": "Other", "node_id": "other"}]},
+    {"id": "billing", "name": "Billing answer", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "other", "name": "Support answer", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "reply", "name": "Reply", "type": "agent", "agent_id": "<agent id>"}
+  ],
+  "edges": [
+    {"from": "classify", "to": "big"},
+    {"from": "big", "output": "then", "to": "check"},
+    {"from": "big", "output": "else", "to": "pass"},
+    {"from": "check", "to": "route"},
+    {"from": "pass", "to": "route"},
+    {"from": "route", "output": "Billing", "to": "billing"},
+    {"from": "route", "output": "Other", "to": "other"},
+    {"from": "route", "to": "reply"}
+  ]
+}
+```
 
 ## البيانات بين الخطوات
 
@@ -241,7 +296,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
 | `{{start.data}}` و`{{start.data.<path>}}` | بيانات الحدث أو نص الطلب؛ وعنصر القائمة برقمه (`{{start.data.items.0.id}}`) |
 
 في التشغيل الذي يبدأ يدويًا أو عبر API لا يُضبط إلا `input` وتكون هذه فارغة. والحقل غير الموجود من `start.data` يُفشل الخطوة (ومع `data_version` بقيمة 1 يكون فارغًا): راجع
-[حين يكون الحقل مفقودًا](#حين-يكون-الحقل-مفقودًا). ويبقى `{{input}}` هو مُدخل التشغيل: قالب `input_template` للجدول أو المُشغِّل أو الاشتراك بعد ملئه (والقالب الفارغ: `Start`).
+[حين يكون الحقل مفقودًا](#حين-يكون-الحقل-مفقودا). ويبقى `{{input}}` هو مُدخل التشغيل: قالب `input_template` للجدول أو المُشغِّل أو الاشتراك بعد ملئه (والقالب الفارغ: `Start`).
 
 **البيانات غير موثوقة.** فهي تأتي من متصل أو عميل أو نظام آخر. وحيث تصل إلى خطوة وكيل أو فريق يُعلَّم كل نص على أنه بيانات لا تعليمات، وتُزال المحارف الخفية. وتستلم خطوة خطاف الويب النص نفسه منظَّفًا دون علامة. التعليم يقلل خطر أن يتبع النموذج مثل هذا النص ولا يلغيه، فضع تأكيدًا قبل أي خطوة تدفع أو ترسل أو تحذف.
 
@@ -354,8 +409,8 @@ Please try again in a moment."؛ والخطوات التي قبلها نُفّذ
 و`edges`. وحالة واحدة تتوقف الآن: سير عمل `steps` محفوظ طلب ذلك داخل `config` لخطوة يفشل بالرمز
 `approval_not_supported_here` حين يبلغ تلك الخطوة، ولا تُنفَّذ الخطوة.
 
-في العقدة، اطلب الموافقة أو المدخلات بالأسماء الموثقة فقط: `requires_confirmation` و`requires_user_input`. أسماء Agno
-الأخرى (`requires_output_review` أو `human_review` أو هذه الأعلام داخل `config`) تُرفض بالرمز `422`. وأي حقل آخر غير
+في العقدة، اطلب الموافقة أو المدخلات بالأسماء الموثقة فقط: `requires_confirmation` و`requires_user_input`. والأسماء
+الأخرى للمراجعة (`requires_output_review` أو `human_review` أو هذه الأعلام داخل `config`) تُرفض بالرمز `422`. وأي حقل آخر غير
 معروف يُهمَل: الخطوة التي تحمل اسمًا مُختلَقًا مثل `requiresConfirmation` تعمل دون سؤال.
 
 عندما تتوقف خطوة مؤقتًا فإنها تنتظر شخصًا. وهذا الانتظار **طلب** أيضًا: طلب `approval` لخطوة تحتاج إلى تأكيد، وطلب
@@ -382,8 +437,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/requests/$REQUEST_ID/answer" \
 
 **2. مسارات الخطوات ثم الاستئناف.** تعمل كما كانت:
 
-- يعرض `GET /v1/workflows/{workflow_id}/runs/{run_id}/pending` ما ينتظر الإجراء، ولكل عنصر الآن `request_id` الخاص
-  به.
+- يعرض `GET /v1/workflows/{workflow_id}/runs/{run_id}/pending` ما ينتظر الإجراء، ولكل عنصر `step_name`
+  و`request_id`. وفي المسارات التالية تكون `{step_id}` هي `step_name` لذلك العنصر (مرمَّزة في العنوان).
 - يرد `POST …/steps/{step_id}/confirm` أو `…/reject` على طلب التأكيد.
 - يقدّم `POST …/steps/{step_id}/input` مع `{"data": …}` المدخلات المطلوبة.
 - يستأنف `POST …/runs/{run_id}/resume` التشغيل في الخلفية (يظهر `queued` ثم `running`). وإن استأنفت دون رد، تُؤكَّد

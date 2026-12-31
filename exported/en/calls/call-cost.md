@@ -29,6 +29,7 @@ On `GET /v1/voice/calls/{call_id}`:
 | `components.analysis` | The post-call analysis (and accent check). |
 | `components.storage` | Storing the recording. |
 | `components.other` | Present only if the engine reported cost not covered above. |
+| `unpriced` | Present only when a part of the call ran without a price: its cost counts as 0, so `total` is too low. |
 | `breakdown` | The engine's own detail: per stage on the Pipeline; realtime token usage on realtime engines. |
 
 ## What changed (November 2026)

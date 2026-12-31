@@ -6,7 +6,7 @@ restart, and can be cancelled.
 
 ## Create a schedule
 
-Owners and admins create schedules. API keys also need `schedules:write` and `agents:run` (for a workflow target,
+Owners, admins and company builders create schedules. API keys also need `schedules:write` and `agents:run` (for a workflow target,
 `workflows:write` instead of `agents:run`).
 
 ```bash
@@ -31,7 +31,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/schedules" \
 | `timezone` | IANA name, such as `Asia/Riyadh` (default `UTC`). The cron, or a `run_at` without an offset, is read in this zone. |
 | `target` | `{"type": "agent", "agent_id": …}` or `{"type": "workflow", "workflow_id": …}`, in the schedule's workspace. |
 | `input_template` | The run's message (a workflow's input). Placeholders: `{{schedule.name}}`, `{{due_at}}`, `{{fired_at}}`. |
-| `workspace_id` | Required for org-wide keys and people; a workspace key uses its own workspace. |
+| `workspace_id` | Required for a company key and for people; a workspace key uses its own workspace. |
 | `enabled` | Default `true`. |
 
 The response shows `next_run_at`. A cron that can never fire (such as `0 0 31 2 *`), a field count other than five,
@@ -105,7 +105,7 @@ sent (subscribe to them on a [webhook](../calls/webhooks.md)), and the schedule 
   run is going.
 - Nothing starts while the company is suspended. A fire whose target is gone or no longer in the workspace is skipped
   (`last_status: "skipped"`, reason in `last_error`).
-- A repeating schedule's due time that is found more than 10 minutes late (for example after an outage) is not run late: it is recorded as
+- A repeating schedule's due time that is found more than 10 minutes late by default (for example after an outage) is not run late: it is recorded as
   `missed`, a `schedule.missed` event is sent, and the schedule moves on to the next time.
 - Each due time fires once, even when several servers are running.
 

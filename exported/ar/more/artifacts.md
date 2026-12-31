@@ -22,7 +22,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/chief-sa/artifacts" \
 
 ```html
 <script src="/_sdk/artifact.js"></script>
-<script>
+<script type="module">
   const { items } = await aura.data.query("rows", { where: { status: "open" }, limit: 100 });
   await aura.data.set("rows", "r1", { title: "First", status: "open" });   // إنشاء أو استبدال
   await aura.data.update("rows", "r1", { status: "done" });               // دمج الحقول
@@ -53,7 +53,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/chief-sa/artifacts" \
 الصفحات محتوى غير موثوق، لذلك لا تعمل أبدًا على عنوان Studio ولا على عنوان الواجهة البرمجية. يطلب Studio تذكرة
 تُستخدم مرة واحدة (`POST …/artifacts/{a}/view-ticket`) ويعرض الصفحة من `apps.aurateam.ai` داخل إطار معزول.
 تحصل الصفحة على مفتاح قصير العمر لا يفتح إلا مجموعاتها هي، ويجدّده المساعد عبر Studio. ويمكن للصفحة تحميل
-المكتبات من شبكات التوزيع المذكورة في `artifacts.extra_sources`، ولا يمكنها إرسال البيانات إلا إلى AuraTeam.
+المكتبات من شبكات التوزيع المذكورة في `artifacts.extra_sources`، ولا ترسل سكربتاتها طلبات (`fetch` وXHR وWebSocket)
+إلا إلى AuraTeam.
 
 ## أدوات MCP
 
@@ -63,5 +64,5 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/chief-sa/artifacts" \
 
 ## الحدود
 
-حجم الصفحة وحجم السجل وعدد السجلات لكل مستند وحجم الدفعة وحجم الصفحة الواحدة من النتائج كلها إعدادات منصة ضمن
+حجم صفحة HTML وحجم السجل وعدد السجلات لكل مستند وحجم الدفعة وأكبر عدد للعناصر في صفحة واحدة من القوائم، كلها إعدادات منصة ضمن
 الفئة `artifacts` (انظر [الإعدادات](../settings.md)).

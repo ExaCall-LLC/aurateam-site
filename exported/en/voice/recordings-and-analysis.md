@@ -17,7 +17,7 @@ Which calls have recordings:
 | Field | Meaning |
 |---|---|
 | `enabled` | `false` turns recording off for this agent. An agent cannot turn recording on if the platform has it off. |
-| `retention_days` | How long to keep recordings. Default 90 days; maximum 365 (a higher value is rejected with `422`). |
+| `retention_days` | How long to keep recordings. Default 90 days; maximum 365 (a higher value is rejected with `422`). Both are platform settings. |
 | `notice_enabled` | Announce the recording at the start of the call (off by default). |
 | `notice` | The announcement text (up to 500 characters). |
 
@@ -29,7 +29,7 @@ The default notice is "This call may be recorded for quality and training purpos
 curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/recording" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-The response contains a temporary `url` (valid 5 minutes by default) and details: `format`, `content_type`, `sample_rate`, `channels`, `duration_seconds`, `size_bytes`, `retention_days`, `truncated`, `expires_at`. The default format is Ogg/Opus (`audio/ogg`); always use the returned `content_type`.
+The response contains a temporary `url`, its lifetime `expires_in` in seconds (5 minutes by default) and details of the recording: `format`, `content_type`, `sample_rate`, `channels`, `duration_seconds`, `size_bytes`, `retention_days`, `truncated`, `expires_at` (when the recording itself is deleted, not when the link stops working). The default format is Ogg/Opus (`audio/ogg`); always use the returned `content_type`.
 
 - `404 RECORDING_NOT_FOUND`: the call has no recording.
 - `410 RECORDING_EXPIRED`: it was deleted when its retention ended.
@@ -43,6 +43,7 @@ The result is in `analysis` on `GET /v1/voice/calls/{call_id}`:
 | Field | Meaning |
 |---|---|
 | `status` | `completed`, `failed` (timeout or model error) or `skipped` (no transcript). |
+| `error` | Why it `failed` or was `skipped`. |
 | `summary` | Two or three sentences: why the caller called, what happened, what comes next. |
 | `sentiment` | `positive`, `neutral` or `negative`. |
 | `frustration` | `low`, `moderate` or `high`. |
@@ -67,7 +68,7 @@ The result is in `analysis` on `GET /v1/voice/calls/{call_id}`:
 }
 ```
 
-- `data_fields`: up to 20 in total. `name` is lower-case letters, digits and underscores; `type` is `string`, `number`, `integer` or `boolean`.
+- `data_fields`: up to 20 in total by default. `name` is lower-case letters, digits and underscores; `type` is `string`, `number`, `integer` or `boolean`.
 - `model`: a model id for the analysis. Empty = the platform's analysis model, else the agent's model.
 - `accent_judge`: also score the agent's accent by listening to the recording.
 
@@ -77,6 +78,6 @@ The result is in `analysis` on `GET /v1/voice/calls/{call_id}`:
 curl -X POST "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/analyze" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-This re-runs the analysis with the agent's current settings, even if automatic analysis is off (up to 30 per minute per org). Every analysis sends a [`call.analyzed` webhook](../calls/webhooks.md).
+This re-runs the analysis with the agent's current settings, even if automatic analysis is off (by default up to 30 per minute per org). Every analysis sends a [`call.analyzed` webhook](../calls/webhooks.md).
 
 You can filter the call list by `sentiment`, `frustration` and `success`. See [Calls API](../calls/calls-api.md).

@@ -17,15 +17,15 @@ The one correction: `call.failed` with `result_unknown: true` means we do not kn
 |---|---|
 | `call.started` | A call record was opened (`state: "in_progress"`). |
 | `call.ended` | A call was stored as `completed` or `interrupted`. Includes duration, `ended_by`, `end_reason`, cost and variables. An `interrupted` call (cut off before its end was saved) has `result_unknown: true`: if its real end arrives afterwards, one more `call.ended` follows, and that is the truth. |
-| `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. On an [outbound call](../voice/outbound-calls.md), `result_unknown` says whether the outcome may still be corrected (whether the phone rang is in `rang`): see [the result of an outbound call](#the-result-of-an-outbound-call). A waiting outbound call whose dial ends with no clear result has `outbound_call_id` and no `call_id`. |
+| `call.failed` | Sent instead of `call.ended` when the call failed (engine unavailable, voice unavailable, variables refused). Includes `error`. On an [outbound call](../voice/outbound-calls.md), `result_unknown` says whether the outcome may still be corrected (whether the phone rang is in `rang`): see [the result of an outbound call](#the-result-of-an-outbound-call). A waiting outbound call that ends with no stored call record has [another shape](#events-with-no-call_id): `outbound_call_id` and `reason`, with no `call_id` and no `error`. |
 | `call.analyzed` | The post-call analysis finished (automatically or after a manual re-run). Adds the full `analysis` and a temporary `recording` link. |
 | `call.completed` | Once per call, after `call.ended` or `call.failed`, when the transcript, recording and analysis are settled. For an `interrupted` call it goes out once with what was saved (`result_unknown: true`); a correction comes only as `call.ended`. Everything about the call in one event: see [Which call event to use](#which-call-event-to-use). An outbound call's `rang` is not on it: it is on the call itself and on its three result events, `call.failed`, `call.missed` and `call.ended`. |
-| `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at`. `reason` is `null` for a call made by a schedule or a trigger. There is no `call_id` yet. |
+| `call.planned` | An outbound call was stored to wait ([a call that waits](../voice/outbound-calls.md#a-call-that-waits)): `outbound_call_id`, `reason`, `expires_at` ([all fields](#events-with-no-call_id)). `reason` is `null` for a call made by a schedule or a trigger. There is no `call_id` yet. |
 | `call.missed` | A waiting call reached `expires_at` without being dialled: `outbound_call_id`, `reason`. `reason` is `null` when none was recorded, as for a schedule's or trigger's call that was never tried. |
-| `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): caller name, callback number (full by default), message, urgency, call link. |
+| `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): `call_id`, `call_link`, and `message` with `caller_name`, `callback_number` (full by default), `message` and `urgency`. |
 | `run.queued`, `run.started`, `run.resumed` | A background run was accepted, started on a worker, or continued after a pause or a restart. |
 | `run.paused` | A run paused because a tool needs a person ([tool approvals](../agents/tool-approvals.md)). |
-| `run.completed`, `run.failed`, `run.cancelled` | A background run finished, failed after its last attempt, or was cancelled. |
+| `run.completed`, `run.failed`, `run.cancelled` | A background run finished, failed after its last attempt, or was cancelled. Their fields are listed [below](#fields-of-run-events). Read the answer and its cost from the run. |
 | `approval.requested`, `approval.decided`, `approval.expired` | A tool call waits for approval, was answered, or expired (`reason`: expired or superseded). |
 | `request.created`, `request.answered`, `request.expired`, `request.cancelled` | A [request](../agents/tool-approvals.md#everything-waiting-for-you-the-requests-list) was created, answered (`outcome`, `answered_by`), expired, or cancelled (`reason`, such as `run_ended`). Each `approval.*` event of a tool call is followed by its `request.*` twin. Ids, kinds and statuses only: read the request itself through the API. |
 | `automation.stopped` | A schedule, trigger or subscription was switched off because the API key it acts for was revoked (`kind`, `id`, `name`, `reason`). |
@@ -33,10 +33,29 @@ The one correction: `call.failed` with `result_unknown: true` means we do not kn
 | `schedule.missed` | A schedule's run did not happen; `due_at`, `outcome` and `reason` say which and why. |
 | `automation.loop_stopped` | An automation did not start work because its chain reached a [loop limit](../more/schedules.md#automation-loops). |
 | `trigger.received` | A signed [trigger](../more/triggers.md) request started its run. |
-| `webhook.disabled` | Another endpoint in the workspace was switched off after repeated failures. Sent only to workspace-wide endpoints. |
+| `webhook.disabled` | Another endpoint in the workspace was switched off after repeated failures: `webhook_id`, `url`, `reason`, `failures`. Sent only to workspace-wide endpoints. |
+| `agent.version_published` | A new [version](../agents/versions.md) of an agent was published: `agent_id`, `version` (number), `content_hash`, `reason`. |
+| `agent.alias_moved` | An alias now points to another version: `agent_id`, `alias`, `from_version` (`null` the first time), `to_version`, `reason`. |
+| `transcription.completed`, `transcription.failed` | A [transcription](../more/transcriptions.md#webhooks) finished or failed. |
+| `transcription.speaker_roles.completed`, `transcription.speaker_roles.failed` | Naming the speakers of a transcription finished or failed. |
 
 Background runs (from schedules and triggers) send every `run.*` event. Chat runs send `run.paused` and the
 `approval.*` and `request.*` events.
+
+### Fields of run events
+
+Every `run.*` event carries `run_id`, `agent_id` and `session_id`. The rest differs:
+
+| Event | Also in `data` |
+|---|---|
+| `run.queued` | nothing else (no `attempt`) |
+| `run.started`, `run.resumed`, `run.completed` | `attempt` |
+| `run.failed` | `attempt`, and `error` when a reason is known |
+| `run.cancelled` | `attempt`, and `cancelled_by` or `reason` when known |
+| `run.paused` of a background run | `attempt`; for a tool approval also `reason`, `pause_reason`, `pending_approvals`, `expires_at` |
+| `run.paused` of a chat run | `pending_approvals`, `expires_at` (no `attempt`) |
+
+Treat every field other than the first three as optional.
 
 ### Which call event to use
 
@@ -173,14 +192,22 @@ Masking has limits:
 ### Outbound calls
 
 Every event of an [outbound call](../voice/outbound-calls.md) carries `outbound_call_id` (the id returned when you
-started the call) and `source` (`null` for now), also when the call never connected; its `variables` then hold the
-public variables of your request. On `v1` endpoints these two new fields are on `call.completed` only, so that the
+started the call) and `source`, also when the call never connected (when such a call has a record, its `variables` hold
+the public variables of your request). On an event with a `call_id`, `source` is `null`. On `v1` endpoints these two new fields are on `call.completed` only, so that the
 bodies of the older events do not change; dated versions have them on every event of the call. One exception: an event
 with no `call_id` carries them on `v1` too, as nothing else names the call. Those are `call.planned`, `call.missed`, and
-a `call.failed` whose dial ended without a clear result (every other `call.failed` has a `call_id`). `call.failed` of an
+a `call.failed` of a waiting call that has no call record (every other `call.failed` has a `call_id`). `call.failed` of an
 outbound call also adds `result_unknown`, on `v1` too. `call.failed`, `call.missed` and `call.ended` of an outbound
 call add `rang` (`yes`, `no` or `unknown`: [did the phone ring](../voice/outbound-calls.md#did-the-phone-ring)), on
 `v1` too.
+
+#### Events with no `call_id`
+
+`call.planned`, `call.missed` and a `call.failed` of a waiting call that has no call record carry only these fields in
+`data`: `outbound_call_id`, `agent_id`, `workspace_id`, `direction` (`"outbound"`), `state` (`waiting`, `missed` or
+`failed`), `reason`, `expires_at`, `source` (`"api"`, `"schedule"` or `"trigger"`: what made the call) and `source_id`
+(the schedule or trigger, else `null`). `call.missed` adds `rang`; this `call.failed` adds `rang` and `result_unknown`.
+A receiver that expects `call_id` on every `call.*` event breaks on these: read `outbound_call_id`.
 
 ### Calls on a chosen version
 
@@ -203,11 +230,11 @@ and the signature format.
 - `deprecated` events still work until their `sunset_at` date.
 
 You can subscribe to a family with a wildcard, such as `run.*`, when that family has an active event. An endpoint
-takes up to 100 event names.
+takes up to 100 event names (a platform setting).
 
 ## Create an endpoint
 
-Admins and owners create endpoints:
+Admins, owners and a company's builders create endpoints (an API key also needs the `webhooks:write` scope; `webhooks:read` to list them):
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/webhooks" \
@@ -224,7 +251,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/webhooks" \
 | Field | Meaning |
 |---|---|
 | `url` | Required; a public `http(s)` address. Private and internal addresses are refused. |
-| `events` | Required; at least one event name or family wildcard (`run.*`), up to 100. |
+| `events` | Required; at least one event name or family wildcard (`run.*`), up to 100 by default. |
 | `api_version` | The [event format](#event-formats-and-versions): `v1` (default) or a dated version such as `2026-12-01`. |
 | `include` | Optional: `transcript`, `tool_calls` ([call content](#transcript-and-tool-calls)). |
 | `agent_id` | Only this agent's events (calls, runs, approvals and the rest). Without it: every agent in the workspace. |
@@ -240,9 +267,9 @@ Other operations:
 - `GET /v1/webhooks`, `GET/PATCH/DELETE /v1/webhooks/{webhook_id}`
 - `POST /v1/webhooks/{webhook_id}/rotate-secret`: a new secret that takes effect **immediately** (the old one stops working at once).
 - `POST /v1/webhooks/{webhook_id}/test`: send a `webhook.test` event now (one attempt, no retries).
-- `GET /v1/webhooks/{webhook_id}/deliveries`: the delivery log (filter by `status`, `event`), kept 30 days.
+- `GET /v1/webhooks/{webhook_id}/deliveries`: the delivery log (filter by `status`, `event`), kept 30 days by default.
 
-Up to 20 endpoints per workspace (`409 WEBHOOK_LIMIT`).
+Up to 20 endpoints per workspace by default, initiation webhooks included (`409 WEBHOOK_LIMIT`).
 
 ### Call events need `voice:read`
 
@@ -346,11 +373,11 @@ Each endpoint has an `api_version`, the format its events are sent in.
 
 - `context.sequence` orders the events of one subject (one call, one run). A gap can mean an event you did not
   subscribe to or filtered out, not a lost one.
-  An event of an outbound call with no `call_id` (`call.planned`, `call.missed`, and a `call.failed` whose dial
-  ended without a clear result) has a one-off `subject.id` (`evt:…`): match these by `data.outbound_call_id`.
+  An event of an outbound call with no `call_id` (`call.planned`, `call.missed`, and a `call.failed` of a waiting
+  call with no call record) has a one-off `subject.id` (`evt:…`): match these by `data.outbound_call_id`.
 - `context.agent.slug` and `context.agent.version` are `null` for now; they are filled once agent slugs and versions
   ship.
-- On a dated version, a `call.analyzed` body larger than 256 KB carries `fetch_url` and `truncated: true` instead of
+- On a dated version, a `call.analyzed` body larger than 256 KB (a platform setting) carries `fetch_url` and `truncated: true` instead of
   `analysis`; fetch the call for the full analysis.
 - On every version, a `call.completed` body, or a body with `include`d content, that is larger than 256 KB leaves out
   `transcript` and `tool_calls` first, then `analysis`, and carries `fetch_url` and `truncated: true`. Fetch the call
@@ -417,7 +444,7 @@ function verifyAuraTeamSignature(secret, header, rawBody, toleranceSeconds = 300
 
 - Success means an HTTP `2xx` answer. Redirects are not followed.
 - Each attempt times out after `timeout_ms` (5 seconds by default).
-- Up to 6 attempts, waiting about 5 s, 20 s, 80 s, 320 s and 1280 s between them (about 28 minutes in total).
+- By default up to 6 attempts, waiting about 5 s, 20 s, 80 s, 320 s and 1280 s between them (about 28 minutes in total). These are platform settings.
 - The body changes between retries (`meta.attempt` goes up), so **de-duplicate on `event_id`** (also sent as `meta.idempotency_key`).
 - Events may arrive out of order. Use `timestamp` and the call's `state`.
 - A webhook failure never affects the call.

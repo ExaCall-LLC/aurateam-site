@@ -31,11 +31,66 @@ Useful node options:
   in time. Step nodes only, not routers. Leave `review_timeout_seconds` out for no limit.
 - `on_error`: `fail`, `skip` or `pause`. The default is `fail` with `data_version` 2 and `skip` with 1.
   `max_retries` (default 3).
-- `output.schema`: ask an agent node for [structured output](../agents/structured-output.md).
+- `skip_on_failure`: skip a step that failed. `on_reject`: what rejecting the step's confirmation does. `skip` (the
+  default) **leaves the step out and the run goes on**; `cancel` stops the run. The API description also lists
+  `else_branch`: don't use it, the run cannot be built with it.
+- Webhook nodes: `url`, `timeout_seconds` (5 to 300, default 30), `on_failure` (`fail` by default, `default` with
+  `default_output`, `cancel` or `pause`).
+- `output`: `{"name", "description", "schema"}` asks an agent node for
+  [structured output](../agents/structured-output.md).
 
 Node text can use `{{input}}`, `{{prev.output}}`, `{{steps.<Name>.output}}`, `{{user_input}}`,
 [`{{start.…}}`](#what-the-run-knows-about-its-start) and any [field of a step](#data-between-steps). Placeholders are
 read from your text once: a value that itself contains `{{…}}` stays as it is.
+
+### Connect the nodes
+
+The graph has exactly one start node, and no cycles (repeat with a `loop` node). Each edge is
+`{"from", "output", "to"}`; `output` is `default` unless the node is one of these:
+
+| Node | Its fields | Edges out |
+|---|---|---|
+| `condition` | `condition_rule` (see [Branch on fields](#branch-on-fields)) or `condition` (such as `prev.output contains 'yes'`) | `then` and `else`, both required |
+| `counter` | `max_count` | `reached` and `not_reached`, both required |
+| `router` | `choices`: a list of `{"name", "node_id", "when"}` | one edge per choice, its `output` the choice's name; a `default` edge for what comes after the router |
+| `parallel` | `children`: node ids run at the same time | `default` |
+| `loop` | `children`, `max_iterations` (1 to 10, default 3), `end_rule` or `end_condition` | `default` |
+| `team` | `team`: `{"members": [agent ids], "mode"}`; `mode` is `coordinate` (default), `route`, `broadcast` or `tasks` | `default` |
+
+A node listed in `children` needs no edge. A condition, a router and typed output together:
+
+```json
+{
+  "name": "Route an order",
+  "workspace_id": "<workspace id>",
+  "nodes": [
+    {"id": "classify", "name": "Classify", "type": "agent", "agent_id": "<agent id>",
+     "output": {"name": "ticket", "description": "The ticket", "schema": {"type": "object",
+       "properties": {"kind": {"type": "string"}, "total": {"type": "number"}}, "required": ["kind", "total"]}}},
+    {"id": "big", "name": "Big order", "type": "condition",
+     "condition_rule": {"field": "steps.Classify.output.total", "op": "greater_than", "value": 500}},
+    {"id": "check", "name": "Check", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "pass", "name": "Pass", "type": "function", "function_name": "passthrough"},
+    {"id": "route", "name": "Route", "type": "router", "choices": [
+      {"name": "Billing", "node_id": "billing",
+       "when": {"field": "steps.Classify.output.kind", "op": "equals", "value": "billing"}},
+      {"name": "Other", "node_id": "other"}]},
+    {"id": "billing", "name": "Billing answer", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "other", "name": "Support answer", "type": "agent", "agent_id": "<agent id>"},
+    {"id": "reply", "name": "Reply", "type": "agent", "agent_id": "<agent id>"}
+  ],
+  "edges": [
+    {"from": "classify", "to": "big"},
+    {"from": "big", "output": "then", "to": "check"},
+    {"from": "big", "output": "else", "to": "pass"},
+    {"from": "check", "to": "route"},
+    {"from": "pass", "to": "route"},
+    {"from": "route", "output": "Billing", "to": "billing"},
+    {"from": "route", "output": "Other", "to": "other"},
+    {"from": "route", "to": "reply"}
+  ]
+}
+```
 
 ## Data between steps
 
@@ -382,7 +437,7 @@ If you sent these fields in `steps` before, they were ignored and the step ran w
 with `nodes` and `edges`. One case stops now instead: a saved `steps` workflow that asked inside a step's `config`
 fails with `approval_not_supported_here` when it reaches that step, and the step does not run.
 
-In a node, ask only with the documented names, `requires_confirmation` and `requires_user_input`. Agno's other names
+In a node, ask only with the documented names, `requires_confirmation` and `requires_user_input`. Other names for a review
 (`requires_output_review`, `human_review`, or these flags inside `config`) are refused with `422`. Any other unknown
 field is ignored: a step with an invented name such as `requiresConfirmation` runs without asking.
 
@@ -411,8 +466,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/requests/$REQUEST_ID/answer" \
 
 **2. Use the step routes, then resume.** These work as before:
 
-- `GET /v1/workflows/{workflow_id}/runs/{run_id}/pending` shows what is waiting. Each item now also has its
-  `request_id`.
+- `GET /v1/workflows/{workflow_id}/runs/{run_id}/pending` shows what is waiting. Each item has `step_name` and
+  `request_id`. In the routes below, `{step_id}` is that item's `step_name` (URL-encoded).
 - `POST …/steps/{step_id}/confirm` or `…/reject` answers a confirmation.
 - `POST …/steps/{step_id}/input` with `{"data": …}` provides input.
 - `POST …/runs/{run_id}/resume` continues the run in the background (it shows `queued`, then `running`). If you

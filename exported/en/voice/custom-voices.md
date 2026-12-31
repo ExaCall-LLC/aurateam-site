@@ -2,7 +2,7 @@
 
 A custom voice is a voice designed for your org from a written description, for example "a warm adult female voice with a Najdi accent". You reference it by its AuraTeam id in agents, styles and calls; AuraTeam creates and manages the matching voice at each voice provider.
 
-Creating and changing voices needs the `admin` or `owner` role.
+Creating and changing voices needs the `admin` or `owner` role (a company builder may too).
 
 ## Where custom voices work
 
@@ -11,9 +11,9 @@ Creating and changing voices needs the `admin` or `owner` role.
 | `openai` | GPT-Live |
 | `elevenlabs` | Eleven Realtime, and the Pipeline's ElevenLabs text-to-speech |
 
-OpenAI Realtime and the turn-based engine cannot use custom voices (`VOICE_ENGINE_INCOMPATIBLE`).
+OpenAI Realtime and the turn-based engine cannot use custom voices (`VOICE_ENGINE_INCOMPATIBLE`). [HUMAIN](overview.md#humain) speaks only its own voices: a custom voice is not used there, and the call takes a HUMAIN voice without an error.
 
-Each provider gets its own **version** of the voice (the API calls it a *realisation*). A call never falls back silently to a stock voice: if the engine's provider has no ready version, the call fails with `VOICE_REALISATION_MISSING`.
+Each provider gets its own **version** of the voice (the API calls it a *realisation*). On the engines in the table, a call never falls back silently to a stock voice: if the engine's provider has no ready version, the call fails with `VOICE_REALISATION_MISSING`.
 
 ## Consent
 
@@ -91,7 +91,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/voices/$VOICE_ID/realisations/elevenla
 - Listen with `POST …/realisations/{provider}/sample` (`realisation_id` selects a take; ElevenLabs only — OpenAI voices play only in GPT-Live calls).
 - Put a take in use with `POST …/candidates/{candidate_id}/activate`. Calls switch to it at once, and its text becomes the voice's text. The previous version stays as a take.
 - Discard one with `DELETE …/candidates/{candidate_id}`. You cannot discard the version in use (`409 VOICE_CANDIDATE_ACTIVE`).
-- Up to 3 takes per provider besides the one in use (`409 VOICE_CANDIDATE_LIMIT`).
+- By default, up to 3 takes per provider besides the one in use (`409 VOICE_CANDIDATE_LIMIT`).
 
 ## Stale versions
 
@@ -123,11 +123,11 @@ A stale version still works. To bring it up to date, create a take with the curr
 - `DELETE /v1/voice/voices/{voice_id}` hides the voice at once and deletes each provider copy. Calls that name it then fail with `VOICE_NOT_FOUND`.
 - `DELETE /v1/voice/voices/{voice_id}/realisations/{provider}` removes all versions for one provider.
 - `POST /v1/voice/voices/cleanup` retries provider deletions that did not finish (also runs daily).
-- `POST /v1/voice/voices/reconcile` compares your provider account with AuraTeam's records; without `delete_ids` it is a dry run. Both need an org-wide key.
+- `POST /v1/voice/voices/reconcile` compares your provider account with AuraTeam's records. Send `provider` (`openai` or `elevenlabs`); without `delete_ids` it is a dry run. Both need a company API key that is not limited to one workspace (a workspace key gets 403).
 
 ## Limits
 
-- 50 custom voices per org (`409 VOICE_LIMIT`).
+- 50 custom voices per org by default (`409 VOICE_LIMIT`).
 - Each take counts toward the provider's own quota (OpenAI: 100 by default; `409 VOICE_PROVIDER_QUOTA`).
 
 ## Voice cloning

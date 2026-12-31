@@ -24,6 +24,8 @@ curl -X POST https://api.aurateam.ai/v1/voice/addresses \
   -d '{"kind": "number", "value": "+966 11 510 2635", "agent_id": "<agent id>", "label": "Riyadh support", "enabled": true}'
 ```
 
+Creating, changing and deleting an address needs an admin or owner of the company.
+
 Write the number the way your gateway sends it: spaces, dashes, a leading `+` or `00` are ignored, so `+966 11 510 2635` and `00966115102635` are the same number. A local form (`0115102635`) and the international form are **different** numbers.
 
 ## How a call is routed

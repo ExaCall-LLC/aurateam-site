@@ -81,7 +81,7 @@ When a run needs a closer look, AuraTeam offers two tools:
 
 ## Tracing
 
-A trace is a run's span tree: the agent run, each model call (with its messages and token counts) and each tool call (with its arguments and result), all with timings. Tracing is built on Agno's tracing.
+A trace is a run's span tree: the agent run, each model call (with its messages and token counts) and each tool call (with its arguments and result), all with timings.
 
 ### Which runs are traced
 
@@ -189,4 +189,4 @@ Server-Timing: app;dur=18.4, db;dur=6.1, dbq;desc="4 statements"
 - `db`: milliseconds of that spent in the database.
 - `dbq`: how many database statements the request ran.
 
-If your own measurement is much higher than `app`, the rest is the network between you and AuraTeam. A platform admin can also see the slowest routes and the slowest database statements in the admin portal. Requests slower than the platform setting **Slow request threshold** (default 300 ms) are logged once, without ids or content.
+If your own measurement is much higher than `app`, the rest is the network between you and AuraTeam.

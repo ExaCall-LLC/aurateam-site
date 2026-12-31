@@ -129,6 +129,16 @@ connection details and allot nothing by hand.
 A number that already goes somewhere else is refused with `NUMBER_ROUTED_ELSEWHERE`. To move it, send `take_over` with
 the `destination_seen` it was listed with. If the number has moved since you looked, you get the same refusal with the new
 value.
+
+```bash
+curl -X POST https://api.aurateam.ai/v1/phone-numbers \
+  -H "Authorization: Bearer $AURATEAM_KEY" -H "Content-Type: application/json" \
+  -d '{"provider": "exacall", "number": "966115062590", "company_id": "<company id>", "agent_id": "<agent id>", "take_over": "<destination_seen>"}'
+```
+
+The refusal is 409 and its `data` carries `destination` (`elsewhere`, `none` or `here`), `destination_name` and the
+`destination_seen` to send. `PUT /v1/phone-numbers/{number_id}/assignment` takes `take_over` too.
+
 Giving the number to another agent of the same company changes nothing in telephony. Unassigning it, or its agent, leaves
 it with no destination there, if it still pointed to AuraTeam. If you move a number in telephony later, AuraTeam leaves it
 there and shows it as going elsewhere.
@@ -261,13 +271,15 @@ curl -X POST https://api.aurateam.ai/v1/phone-trunks/$TRUNK/numbers \
 
 Paste a block (one number per line, or separated by commas) or send a list. The answer lists what was `added`, what
 already existed (`existing`) and what could not be used (`problems`, with the reason); nothing is dropped silently. A
-number can carry its own `caller_id`, a `label`, and be switched off. On a `custom` trunk the caller ID is: the number's
+number can carry its own `caller_id`, a `label`, and be switched off: change one with
+`PATCH /v1/phone-trunks/{trunk_id}/numbers/{number_id}` (`number`, `label`, `caller_id`, `enabled`; the add request takes only
+`numbers` and `label`), and remove it with `DELETE` on the same address. On a `custom` trunk the caller ID is: the number's
 own, else the trunk's default, else the number itself.
 
 `GET /v1/phone-numbers` lists every number of the tenant (filter by `trunk_id`, `company_id` or `unassigned=true`). Every
 number carries `routing`: `{"state": "routed" | "not_routed", "reason": ..., "message": ...}`, whether a call to it reaches
 its agent now. The `reason` of a number that is not routed is one of `trunk_off`, `trunk_not_ready` (the connection is not
-ready yet), `number_off`, `not_assigned`, `no_agent`, `not_allotted` (the trunk is on a carrier connection shared with other accounts, so a number works only after the platform has allotted it to your account: typing a number does not claim it; a trunk the platform has marked as your own phone system, `shared_carrier: false`, needs no allotment), `network_rules_pending` (the phone network is still being set up for the number) or `network_rules_failed` (the phone network could not be set up for
+ready yet), `number_off`, `not_assigned`, `no_agent`, `not_allotted` (the trunk is on a carrier connection shared with other accounts, so a number works only after the platform has allotted it to your account: typing a number does not claim it; a trunk with `shared_carrier: false` needs no allotment: an `ip` or `password` trunk, or one the platform has marked as your own phone system), `network_rules_pending` (the phone network is still being set up for the number) or `network_rules_failed` (the phone network could not be set up for
 the number yet; it is tried again by itself).
 
 ## Assign a number to a company and an agent
@@ -314,14 +326,16 @@ curl -X PUT https://api.aurateam.ai/v1/phone-numbers/companies/$COMPANY/default-
   -d '{"number_id": "<number id>"}'
 ```
 
-It must be one of that company's own enabled numbers (404 otherwise); `null` clears it.
+It must be one of that company's own numbers (404 otherwise) and enabled (409 `NUMBER_DISABLED`); `null` clears it.
 
 ### Is calling out ready?
 
 When the platform allots you a number and names your company, the number is put on a trunk called `Platform numbers`, assigned to the company and, if the company has none, made its default outbound number. The connection to the carrier is then set up by itself, normally within a minute. There is nothing else to configure; the agent that calls still needs outbound calls switched on.
 
+This read is the company's own: use that company's API key.
+
 ```bash
-curl https://api.aurateam.ai/v1/voice/phone-readiness -H "Authorization: Bearer $AURATEAM_KEY"
+curl https://api.aurateam.ai/v1/voice/phone-readiness -H "Authorization: Bearer $COMPANY_KEY"
 ```
 
 The answer lists the company's numbers with `ready`, and for what is missing a `reason`, a `message` and `who` has to act (`organization_admin` or `platform_operator`):
@@ -364,7 +378,7 @@ use and for your own phone system.
 
 ## A company's numbers
 
-A company reads the numbers assigned to it with `GET /v1/voice/numbers`: the number, its label, the trunk's name, the agent
+A company reads the numbers assigned to it with `GET /v1/voice/numbers` (with its own API key): the number, its label, the trunk's name, the agent
 it is given to, whether it is the default outbound number and the caller ID it shows. It cannot add, change or claim one.
 Ask your tenant administrator.
 

@@ -2,7 +2,7 @@
 
 A speaking style describes **how** an agent speaks on calls: the dialect, vocabulary, tone, formality, pronunciation and preferred voices. You write the content once; AuraTeam sends each part to the engines that can use it, and measures after the call how well the agent kept to the dialect.
 
-Styles belong to your org. A style with no `workspace_id` is shared by every workspace. Creating and changing styles needs the `admin` or `owner` role.
+Styles belong to your org. A style with no `workspace_id` is shared by every workspace. Creating and changing styles needs the `admin` or `owner` role (a company builder may too).
 
 ## Start from a template
 
@@ -36,7 +36,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/styles" \
     "dialect": "Saudi Najdi",
     "language": "ar",
     "instruction": "تكلّم نجدي محترم.",
-    "vocabulary": [{"word": "تفضّل", "standard": "سمّ"}],
+    "vocabulary": [{"word": "سمّ", "standard": "تفضّل"}],
     "formality": "formal"
   }'
 ```
@@ -59,7 +59,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/voice/styles" \
 - `PATCH /v1/voice/styles/{style_id}` changes only the fields you send. Each change adds 1 to `version`.
 - Reads return `engine_instruction`, the text the engines actually receive.
 - Each call stores a snapshot of the style it used, so later edits do not change past calls.
-- Up to 200 styles per org (`409 STYLE_LIMIT`).
+- Up to 200 styles per org by default (`409 STYLE_LIMIT`).
 
 ## Per-engine rules
 
@@ -72,7 +72,7 @@ Engines differ. For example, one voice model may spell a sound one way, and a te
 
 - Untargeted `pronunciation` and `spelling_rules` go to every engine.
 - A targeted rule applies when its `engines` list is empty or names the call's engine, **and** its `providers` list is empty or names the call's provider. For "either/or", add two rules.
-- Engine names: `openai_live`, `openai`, `elevenlabs`, `cascade`, `turn`. Unknown names are rejected with `422`, so a typo never goes unnoticed.
+- Engine names: `openai_live`, `openai`, `elevenlabs`, `cascade`, `turn`, `humain`. Unknown names are rejected with `422`, so a typo never goes unnoticed.
 - `pronunciation_lexicon` is applied only by the Pipeline's text-to-speech. The transcript keeps the written word.
 - A field that does not apply to an engine is simply not sent. This is not an error.
 

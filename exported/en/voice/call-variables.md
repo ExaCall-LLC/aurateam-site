@@ -16,6 +16,8 @@ Later sources win:
 4. The start message's `variables` (mode 1) or the session's `variables` ([mode 2](mode-2-sessions.md))
 5. Your [initiation webhook](#initiation-webhook)'s answer
 
+One exception: the built-in names below (and `company_name`, `company_language`) cannot be overridden by a ticket, a start message, a session or the initiation webhook. Their values there are ignored.
+
 ## Built-in variables
 
 | Variable | Value |
@@ -71,7 +73,7 @@ You can save a server or tool address with a variable in the host; it is checked
 
 ## Limits
 
-Up to 50 variables per call; each value is cut at 500 characters. In call records and webhooks, phone numbers are masked (for example `+9665•••678`); the model always gets the full number.
+By default up to 50 variables per call (extra ones are dropped), and each value is cut at 500 characters. In call records and webhooks, phone numbers are masked (for example `+9665•••678`); the model always gets the full number.
 
 ## Initiation webhook
 
@@ -109,6 +111,6 @@ Your answer may contain:
 
 `overrides.opening` can also be a plain string (a fixed line).
 
-Answer quickly: AuraTeam waits 1.5 seconds by default (your endpoint's `timeout_ms` can change this, from 100 to 10000 ms). On a timeout, an error status, invalid JSON or an answer over 64 KB, the call goes ahead with its defaults. The outcome is shown in the call record's `initiation` field and in the webhook's delivery log.
+Answer quickly: AuraTeam waits 1.5 seconds by default (your endpoint's `timeout_ms` can change this, from 100 to 60000 ms). On a timeout, an error status, invalid JSON or an answer over 64 KB, the call goes ahead with its defaults. The outcome is shown in the call record's `initiation` field and in the webhook's delivery log.
 
 Verify the signature as described in [Webhooks](../calls/webhooks.md#verify-the-signature). Test with `POST /v1/webhooks/{webhook_id}/test`, which sends a sample request with `test: true`.

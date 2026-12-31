@@ -23,7 +23,7 @@ Add the helper and use `aura.data`:
 
 ```html
 <script src="/_sdk/artifact.js"></script>
-<script>
+<script type="module">
   const { items } = await aura.data.query("rows", { where: { status: "open" }, limit: 100 });
   await aura.data.set("rows", "r1", { title: "First", status: "open" });   // create or replace
   await aura.data.update("rows", "r1", { status: "done" });               // merge fields
@@ -54,7 +54,8 @@ setting; it must be an `https` address on Studio's own site (one of `artifacts.f
 Pages are untrusted content, so they never run on the Studio or API address. Studio asks for a one-time ticket
 (`POST …/artifacts/{a}/view-ticket`) and shows the page from `apps.aurateam.ai` in a sandboxed frame. The page gets
 a short-lived key that opens only its own collections; the helper renews it through Studio. Pages may load
-libraries from the CDNs in `artifacts.extra_sources` and may only send data to AuraTeam.
+libraries from the CDNs in `artifacts.extra_sources`, and their scripts can send requests (`fetch`, XHR, WebSocket)
+only to AuraTeam.
 
 ## MCP tools
 
@@ -64,5 +65,5 @@ libraries from the CDNs in `artifacts.extra_sources` and may only send data to A
 
 ## Limits
 
-Page size, record size, records per artifact, batch size and page size are platform settings in the `artifacts`
+Page (HTML) size, record size, records per artifact, batch size and the most items in one list page are platform settings in the `artifacts`
 category (see [Settings](../settings.md)).
