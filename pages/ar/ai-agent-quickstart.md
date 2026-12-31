@@ -4,8 +4,8 @@
 تشغيلها كما هي. لا تقرأ الصفحات الأخرى إلا حين تشير إليها خطوة.
 
 - **حزمة TypeScript:** `@aurateam.ai/sdk` على npm (Node 20.3 أو أحدث). استخدم هذه الحزمة.
-- **حزمة Python:** `aurateam-sdk` **غير منشورة على PyPI بعد**، فالأمر `pip install aurateam-sdk` لا يعمل اليوم. إلى أن
-  تُنشر، استخدم حزمة TypeScript أو استدعِ واجهة REST مباشرة.
+- **حزمة Python:** لا يمكن تثبيتها بعد (`aurateam-sdk` غير منشورة)، فلا تُضِفها إلى اعتمادياتك. من Python استدعِ واجهة
+  REST عبر HTTP.
 - **واجهة REST:** `https://api.aurateam.ai`، وكل المسارات تحت `/v1`. المواصفة المقروءة آليًا:
   [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (المسارات العامة فقط).
 

@@ -4,8 +4,8 @@ Everything an AI agent or a developer needs to install the AuraTeam SDK and make
 command or a few lines you can run as they are. Read the other pages only when a step points to them.
 
 - **TypeScript SDK:** `@aurateam.ai/sdk` on npm (Node 20.3 or newer). Use this one.
-- **Python SDK:** `aurateam-sdk` is **not on PyPI yet**, so `pip install aurateam-sdk` does not work today. Until it is
-  published, use the TypeScript SDK or call the REST API directly.
+- **Python SDK:** cannot be installed yet (`aurateam-sdk` is not published), so do not add it as a dependency. From
+  Python, call the REST API over HTTP.
 - **REST API:** `https://api.aurateam.ai`, every route under `/v1`. The machine-readable spec is
   [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (public routes only).
 
