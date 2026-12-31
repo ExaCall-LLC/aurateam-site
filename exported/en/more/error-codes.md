@@ -230,6 +230,8 @@ This page is generated from the code; it is not edited by hand.
 | `HUMAIN_NO_CREDIT` | The HUMAIN account has no credit left | لم يبقَ رصيد في حساب HUMAIN |
 | `HUMAIN_PREPAID_REQUIRED` | The HUMAIN account needs prepaid credit to run voice agents | يحتاج حساب HUMAIN إلى رصيد مدفوع مسبقًا لتشغيل الوكلاء الصوتيين |
 | `HUMAIN_SCOPE_MISSING` | The HUMAIN key is not allowed to run voice agents (enable the agent scope on the key) | لا يُسمح لمفتاح HUMAIN بتشغيل الوكلاء الصوتيين (فعّل صلاحية agent على المفتاح) |
+| `HUMAIN_TOO_MANY_TOOLS` | HUMAIN takes at most {limit} tools and this agent has {total}: {count} built in ({names}) and {own} of its own, with room for {places} of its own. Remove tools or choose another voice engine. | يقبل HUMAIN {limit} أداة على الأكثر، ولدى هذا الوكيل {total}: {count} مدمجة ({names}) و{own} خاصة به، والمتاح لأدواته {places}. احذف بعض الأدوات أو اختر محركًا صوتيًا آخر. |
+| `HUMAIN_TOO_MANY_TOOLS` | This agent has more tools than HUMAIN takes | لدى هذا الوكيل أدوات أكثر مما يقبله HUMAIN |
 | `HUMAIN_UNAVAILABLE` | The HUMAIN voice engine is unavailable | محرك HUMAIN الصوتي غير متاح |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |
