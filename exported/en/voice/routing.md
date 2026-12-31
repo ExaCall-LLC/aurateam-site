@@ -45,7 +45,7 @@ When your own gateway opens the engine connection, routing chooses the source wh
 | Setting | Default | Meaning |
 |---|---|---|
 | `routing.voice_connect_timeout_seconds` | 5 | Longest wait for one source to open a session |
-| `routing.time_budget_voice_seconds` | | All attempts before the call starts |
+| `routing.time_budget_voice_seconds` | 6 | All attempts before the call starts |
 | `routing.voice_reconnect_enabled` | off | Reconnect a dropped session |
 | `routing.voice_reconnect_budget_seconds` | 6 | Longest wait while reconnecting |
 | `routing.voice_reconnect_max_per_call` | 1 | Most reconnects of one call |

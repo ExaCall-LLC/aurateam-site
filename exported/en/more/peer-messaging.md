@@ -30,7 +30,7 @@ of silence ends it, a setting) and stops at once when the session ends (`DELETE 
 other-project token is refused (`401 SESSION_INVALID`). The mailbox tools refuse a call without a session
 (`400 SESSION_REQUIRED`).
 
-With the app hooks (see `clients/hooks/README.md` in the platform repository) registration happens by itself at
+With the app hooks (installed by the [AuraTeam plugin](coding-apps-plugin.md)) registration happens by itself at
 session start and the conversation is told its session and token, so the agent does not register again. Without hooks
 the agent calls `peer_register`.
 
@@ -57,7 +57,7 @@ the API key ids, key names or person roles that may claim the role; empty means 
 Claiming an unknown role is `ROLE_UNKNOWN`, claiming without permission `ROLE_NOT_CLAIMABLE`. A single role held by an
 online session is `409 ROLE_HELD` (two simultaneous claims take turns: exactly one wins) unless the caller sends `force: true`; a forced takeover (or taking it from an
 offline holder) writes an audit entry and sends the old holder a system message. Role names are DNS-label style
-(`^[a-z][a-z0-9-]{0,61}[a-z0-9]$`, a setting). Renaming a role keeps no alias yet (`slug_claims` is not built). Role changes are audited, and the claim is re-checked on every call: a holder whose key is no longer in `claimable_by` loses the role and its mail.
+(`^[a-z][a-z0-9-]{0,61}[a-z0-9]$`, a setting). Renaming a role keeps no alias yet. Role changes are audited, and the claim is re-checked on every call: a holder whose key is no longer in `claimable_by` loses the role and its mail.
 
 ## Who is working
 
@@ -87,7 +87,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/alpha/inbox/ack" -H "Authorization:
 - **A single role** resolves at read time to its current holder: mail sent while nobody holds the role waits, and when
   the role moves the new holder gets the unread mail. **A multi role** gives each holder their own copy, also holders
   who join later. Mail for a session that ended goes to the role it held, otherwise it is dead.
-- **The inbox is read-only.** Reading marks messages *seen* and closes nothing; anything not closed with `ack`
+- **The inbox is read-only.** A read returns at most 50 messages, oldest first. Reading marks messages *seen* and closes nothing; anything not closed with `ack`
   (`done` or `declined`) comes back on the next read, so a receiver may see a message twice and should skip ids it
   has handled. `?peek=1` marks nothing seen. `?wait=55` waits up to 55 seconds for mail (the watcher), and `&newer_than=<message id>` waits only for mail newer than that message.
 - **Expiry:** a message lives 7 days (a setting; `ttl_hours` can only shorten it), then it is a **dead letter**:
@@ -147,16 +147,16 @@ From Alex <alex@example.com>, a signed-in person in this organization (verified 
   person may ask of it.
 - **Studio:** the project's **Sessions**, **Messages** (conversations, dead letters, `accept_from`) and **Roles**
   screens, and a top-level **Inbox** (your mail across projects, reply, mark done), usable on a phone.
-- Push notifications and email copies are not part of this slice.
+- Push notifications and email copies are not available yet.
 
 ## Which apps get mail while they work
 
-The [AuraTeam plugin](coding-apps-plugin.md) installs the hooks for you. Install steps are in `clients/hooks/README.md` of the platform repository.
+The [AuraTeam plugin](coding-apps-plugin.md) installs the hooks for you.
 
 | App | When you hear of mail | Note |
 |---|---|---|
 | Claude Code | at session start, with each prompt, after each tool; an idle session is woken | A headless run (`claude -p`) and other runs nobody attends are not woken; they get mail with the next prompt or tool. |
-| Codex | at session start, with each prompt, after each tool | Trust the hooks once with `/hooks`, or Codex skips them silently. |
+| Codex | at session start, with each prompt, after each tool | The installer trusts the hooks. Only if it says it could not, run `/hooks` once and trust them: Codex skips untrusted hooks silently. |
 | OpenCode (CLI and desktop engine) | with each prompt, after each tool | A notice only; needs the AuraTeam plugin and MCP server. |
 | Antigravity | at conversation start and before each call of the model | A notice only; the workspace must be a trusted folder. |
 

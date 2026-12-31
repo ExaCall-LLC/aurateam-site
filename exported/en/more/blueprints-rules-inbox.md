@@ -40,7 +40,11 @@ curl -X POST "$AURATEAM_BASE_URL/v1/rules" \
   -d '{"title": "Refund promises", "body": "Never promise a refund before checking the order status.", "effective_from": "2026-12-01T00:00:00Z", "priority": 10}'
 ```
 
-- Leave out `workspace_id` for an org-wide rule.
+- Leave out `workspace_id` for a rule of the whole company (the whole organization, if it has no other companies).
+  A policy for every company is a **tenant rule**: `POST /v1/tenant-rules` with `title`, `body` and `effective_from`
+  (and `mandatory`), sent by an owner or admin of the organization with a tenant-wide key; `GET` lists them.
+- `mandatory: true` (default `false`; owners and admins only) makes a rule that is never cut by a size limit and that
+  a lower level cannot override or switch off.
 - `PATCH /v1/rules/{rule_id}` creates a new version (`body`, `scope`, `effective_to`, `priority`); the title cannot change. `GET /v1/rules/{rule_id}/versions` shows the history.
 - Every rule that applies is added, mandatory ones first, unless a size limit is set, so keep rules short and use `priority` for the most important ones.
 - An agent can be set to follow only the mandatory rules (`config.settings.rules`: `mandatory_only`), for an agent that judges others instead of serving customers. See [Configure an agent](../agents/configure-an-agent.md#settings).

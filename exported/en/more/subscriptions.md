@@ -35,8 +35,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/subscriptions" \
 | `name` | Your label. |
 | `workspace_id` | The workspace whose events it listens to. A workspace key uses its own workspace. |
 | `event_types` | Event names (`run.completed`) or a whole family (`run.*`). Names come from the [event catalogue](event-log.md). A reserved name is refused with `422 EVENT_RESERVED`. |
-| `data_match` | The event's `data` must contain these fields with these values, for example `{"run_id": "…"}`. At most 8 fields. |
-| `fire_at` | Instead of events: fire once at this time (a timer). A timer has no `event_types`. To run an agent or a workflow once at a time, a [one-time schedule](schedules.md#run-once) does the same with its own states. |
+| `data_match` | The event's `data` must contain these fields with these values, for example `{"run_id": "…"}`. At most 8 fields by default. |
+| `fire_at` | Instead of events: fire once at this time (a timer). A timer has no `event_types`, and its `mode` is `once`. To run an agent or a workflow once at a time, a [one-time schedule](schedules.md#run-once) does the same with its own states. |
 | `action` | What to do. See below. |
 | `mode` | `once` (the default: it fires once, then it is `fired`) or `every` (it fires for every matching event). |
 | `expires_at` | After this time it no longer fires. Its status becomes `expired`. |
@@ -100,7 +100,7 @@ A cancelled subscription does not restart: create it again.
 
 - It runs for the end user `subscription:<subscription id>`, with end-user rules. Your profile, your memory and your
   conversations are never loaded into it.
-- You only authorise it: the run records you as `authorised_by`.
+- You only authorise it: the run records you as `authorised_by`, and your rights are checked when the subscription is saved.
 - Each run also records the subscription as the one who started it.
 
 No request may name the end user `subscription:…` in `X-AuraTeam-End-User` (`422`), the same as `trigger:…`.
@@ -143,7 +143,7 @@ you cannot change or cancel them here (`409 SUBSCRIPTION_NOT_EDITABLE`).
 | `subscriptions:read` | List and read. |
 | `subscriptions:write` | Create, change and cancel. |
 | `events:read` | Needed too: a subscription reads the events it listens to. |
-| `agents:run` | Needed too for `start_run` (with an admin key). |
+| `agents:run` | Needed too for `start_run` (with an admin or builder key). |
 
 ## Errors
 
@@ -155,7 +155,7 @@ you cannot change or cancel them here (`409 SUBSCRIPTION_NOT_EDITABLE`).
 | `409 SUBSCRIPTION_LIMIT` | The workspace already has 500 subscriptions (`subscriptions.max_per_workspace`), or the organization 5,000 (`subscriptions.max_per_org`). |
 | `409 SUBSCRIPTION_NOT_LIVE` | It is already fired, expired, cancelled or failed. |
 | `409 SUBSCRIPTION_NOT_EDITABLE` | It was made by the platform (a wait, a template, a trigger or a schedule). |
-| `404 NOT_FOUND` | No such subscription in your workspace. |
+| `404 RESOURCE_NOT_FOUND` | No such subscription in your workspace. |
 
 ## Settings
 

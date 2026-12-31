@@ -46,7 +46,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/transcriptions/uploads" \
 | `diarize` | القيمة `true` تفصل المتحدّثين (`speaker_0`، `speaker_1`). للنماذج التي تدعمه فقط، وغيرها يردّ بـ `422`. الافتراضي `false`. |
 | `channels` | `auto` (الافتراضي): التسجيل ثنائي القناة يُقسَّم وتصير كل قناة متحدّثًا (`channel_0`، `channel_1`)، وغيره يُرسل كما هو. `mono`: لا تقسيم أبدًا. `stereo-split`: تقسيم دائمًا، ويُرفض التسجيل غير الستيريو. |
 | `provider`، `model` | اختر أحد النماذج المعروضة (مثلًا `openai` و`whisper-1`). اترك الاثنين فارغين لتستخدم الافتراضي لديك. |
-| `workspace_id` | مساحة العمل. مفتاح مساحة العمل يستخدم مساحته، ومفتاح المؤسسة يجب أن يحدد واحدة. |
+| `workspace_id` | مساحة العمل. مفتاح مساحة العمل يستخدم مساحته، ومفتاح الشركة يجب أن يحدد واحدة. |
 | `metadata` | كائن JSON صغير يعود مع المهمة ومع أحداث webhook الخاصة بها. |
 
 أرسل الترويسة `Idempotency-Key` (حتى 200 حرف) ليعيد الطلب المكرَّر المهمةَ التي أنشأتها بالفعل بدل إنشاء مهمة ثانية.
@@ -57,7 +57,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/transcriptions/uploads" \
 curl "$AURATEAM_BASE_URL/v1/transcriptions/$ID" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-قيمة `status` هي `queued` أو `processing` أو `completed` أو `failed`. عندما تكون `completed`:
+قيمة `status` هي `queued` أو `processing` أو `completed` أو `failed`. عندما تكون `completed` (والمهمة داخل `data`):
 
 ```json
 {
@@ -147,8 +147,11 @@ curl -X POST "$AURATEAM_BASE_URL/v1/transcriptions/$ID/speaker-roles" \
 ## Webhooks
 
 اشترك بـ [webhook](../calls/webhooks.md) في `transcription.completed` و`transcription.failed`. ولتسمية المتحدّثين هناك
-`transcription.speaker_roles.completed` و`transcription.speaker_roles.failed` (النتيجة في `speaker_roles`). يحمل الحدث معرّف المهمة وحالتها
-والمزوّد والنموذج واللغة والاستهلاك والخطأ و`metadata` الخاصة بك. لا يحمل النص نفسه: اقرأه بـ `GET /v1/transcriptions/{id}`.
+`transcription.speaker_roles.completed` و`transcription.speaker_roles.failed` (النتيجة في `speaker_roles`). تحمل بيانات الحدث
+`transcription_id` (معرّف المهمة) و`workspace_id` و`status` و`provider` و`model` و`language` و`usage` و`error`
+و`completed_at` و`metadata` الخاصة بك. أما بيانات حدث أدوار المتحدّثين فتحمل `transcription_id` و`workspace_id`
+و`status` (حالة التصنيف) و`speaker_roles` و`metadata`. ولا يحمل أيٌّ منهما النص: اقرأه بـ
+`GET /v1/transcriptions/{id}`.
 
 ## النص المكرَّر والمخترَع
 

@@ -45,7 +45,7 @@
 | الإعداد | الافتراضي | المعنى |
 |---|---|---|
 | `routing.voice_connect_timeout_seconds` | 5 | أطول انتظار لفتح جلسة على مصدر واحد |
-| `routing.time_budget_voice_seconds` | | كل المحاولات قبل بدء المكالمة |
+| `routing.time_budget_voice_seconds` | 6 | كل المحاولات قبل بدء المكالمة |
 | `routing.voice_reconnect_enabled` | متوقف | إعادة اتصال الجلسة المنقطعة |
 | `routing.voice_reconnect_budget_seconds` | 6 | أطول انتظار أثناء إعادة الاتصال |
 | `routing.voice_reconnect_max_per_call` | 1 | أقصى عدد لإعادة الاتصال في المكالمة |

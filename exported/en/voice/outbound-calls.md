@@ -2,19 +2,19 @@
 
 Your app can ask an agent to call someone now: `POST /v1/voice/outbound-calls`. The agent speaks to the person like on any phone call, and the call is billed per second like an inbound one. Campaigns, call lists and multi-step retries are your app's job, on top of this API.
 
-Starting or cancelling a call needs an admin, an owner or a builder (a plain `voice:write` key or a member cannot: a call spends money). A person starts calls from Studio, or your app starts them through the API. No agent can start a call by itself, so nobody can talk an agent into calling a number.
+Starting or cancelling a call needs an admin, an owner or a builder (a plain `voice:write` key or a member cannot: a call spends money). Use your company's own API key: the voice routes belong to a company. A person starts calls from Studio, or your app starts them through the API. No agent can start a call by itself, so nobody can talk an agent into calling a number.
 
 ## Switch it on
 
 1. The platform operator turns outbound calls on (platform setting `voice.outbound_enabled`, off by default) and has set the carrier (platform settings `voice.outbound_carrier_trunk` and the carrier's address in `voice.carrier_trunk`: AuraTeam then makes the carrier connection on each company's phone network account by itself; without a carrier, outbound calls are unavailable), and, when the carrier does not accept a leading `+` on numbers, how it wants numbers written (platform setting `voice.outbound_number_formats`, per carrier name: `plus`, `prefix`, `national`, and `from` for the caller ID; a carrier not listed gets `+` and the digits), and your company must have its phone network account (see [Phone numbers and SIP](phone-and-sip.md)).
 2. An agent must allow it. In Studio, open the agent's **Voice settings** and turn on **This agent can make phone calls** (`config.voice.outbound` = `{"enabled": true}`), then publish if the agent publishes by hand.
-3. Your organization registers the numbers your company may show as its **caller ID** (below).
+3. Your company has a number to call from: a [phone number assigned to it](phone-numbers.md#outbound-calls-the-number-decides-the-route), or a **caller ID** your organization registered for it (below).
 
 In Studio, **Calls > Outbound calls** shows a "Get ready to call" checklist while something is missing. An owner, admin or builder can allow an agent there (where changes go live by publishing, an owner or admin). An organization administrator adds the caller ID from the same checklist. An agent with unpublished changes is never published from that page.
 
 ## Start a call
 
-```json
+```http
 POST /v1/voice/outbound-calls
 
 {"idempotency_key": "order-7781", "agent_id": "…", "to": "+966 50 123 4567", "caller_id": "+966 11 555 0000", "variables": {"customer_name": "Sara"}}
@@ -23,22 +23,23 @@ POST /v1/voice/outbound-calls
 | Field | Meaning |
 |---|---|
 | `agent_id` | The agent that makes the call. |
-| `to` | The number, with its country code. |
-| `caller_id` | The number the person sees. Optional: your company's default is used. It must be one of your company's registered numbers. |
+| `to` | The number, with its country code: `+966501234567`, `00966501234567` or `966501234567`. Spaces and hyphens are ignored; brackets, dots and Arabic digits are refused (422 `OUTBOUND_DESTINATION_INVALID`), and a local form such as `0501234567` is not dialled. On a [`pbx` trunk](phone-numbers.md#outbound-calls-the-number-decides-the-route) it is sent as written and may be an extension. |
+| `caller_id` | The number the person sees. Optional. It must be one of your company's numbers: an [assigned phone number](phone-numbers.md#outbound-calls-the-number-decides-the-route) or a registered caller ID. Left out: the agent's own number, else the company's default. |
 | `variables` | `{{variables}}` of this call, like on inbound calls. `secret__…` values never reach the model. |
 | `instructions` | Optional: what the agent is told for this call only. See [Instructions for one call](#instructions-for-one-call). |
 | `max_call_seconds` | Optional: the longest this one call may last, in seconds (at least 30). See [A maximum length for one call](#a-maximum-length-for-one-call). |
 | `expires_at` | Optional: how long the call may wait. See [A call that waits](#a-call-that-waits). |
 | `called_person_organizer` | Optional, off: the person called gets their own Organizer on this call. See [The called person's Organizer](#the-called-persons-organizer). |
-| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that `failed` without being answered lets go of the key, so you can retry with it, unless its [`rang`](#did-the-phone-ring) is `yes`, or its result is unknown (`unknown_if_dialled`). A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. |
+| `idempotency_key` | A repeat with the same key returns the first call and dials nothing. A call that `failed` without being answered lets go of the key, so you can retry with it, unless its [`rang`](#did-the-phone-ring) is `yes`, or its result is unknown (`unknown_if_dialled`). A canceled call never does: the repeat returns it with `status: canceled` and dials nothing, so a new call needs a new key. The same key with another agent or another number is refused: 409 `IDEMPOTENCY_KEY_REUSED`. |
 
-The answer is the call as it stands (`status: dialling`). Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status` or `agent_id`) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
+The answer is the call as it stands, in `data` (`data.id`, `data.status: dialling`), as in every AuraTeam answer. Use `GET /v1/voice/outbound-calls/{id}` (or the list, filtered by `status`, `agent_id` or `source_id`, with `page` and `limit`, 50 by default and at most 200) to follow it, and `POST …/{id}/cancel` to cancel a call that is still ringing or hang up one in progress.
 
 `status`: `queued`, `dialling`, `answered`, `completed`, `not_answered`, `busy`, `failed`, `canceled`, and for a call that may wait `waiting` and `missed` (more can be added: do not fail on a value you do not know). `not_answered` means that no answer reached us; in rare cases a call that was picked up for a moment can show it. When the person answers, the stored call is the same `voice_call` as an inbound one (`call_id` on the record, `direction: outbound`).
 
-A call from a number of a phone provider's account is refused with `OUTBOUND_PHONE_LINE_PENDING`: calling out from
-those numbers is not available yet ([phone numbers](phone-numbers.md)). A waiting or scheduled call from such a number
-ends `failed` with the same reason.
+A call from a number of a phone provider's account goes out once calling out is switched on for that provider and
+one of your company's numbers is routed ([calling out from a phone provider's number](phone-numbers.md#calling-out-from-a-phone-providers-number)).
+Until then it is refused with `OUTBOUND_PHONE_LINE_PENDING`, and a waiting or scheduled call from such a number ends
+`failed` with the same reason.
 
 A call that was answered but could not run (the voice engine refused or was unavailable) is `failed`, with the reason; you also get `call.failed`. It keeps its idempotency key: the person was rung, so calling again is a new request with a new key.
 
@@ -103,7 +104,7 @@ Without `expires_at` a call goes out now or is refused. With it, a call that can
 - A waiting call that is dialled and then ends with no clear result, or whose time runs out during an attempt, gets no call record at that moment: its `call.failed` or `call.missed` carries `outbound_call_id`, not `call_id`.
 - A waiting call is dialled **at most once**. If it is not known whether the phone rang, it is not dialled again.
 - Who may place calls is checked when you ask. A waiting call still goes out if that person or key loses the right afterwards; cancel it if it should not.
-- `expires_at` needs its UTC offset and may be at most 168 hours ahead (platform setting `voice.outbound_wait_max_hours`), else 422 `OUTBOUND_EXPIRES_AT_INVALID`.
+- `expires_at` needs its UTC offset and may be at most 168 hours ahead (platform setting `voice.outbound_wait_max_hours`), else 422 `OUTBOUND_EXPIRES_AT_INVALID`. The date in the example is only an example: send one of your own, inside that limit.
 - There is no start time: the call goes out as soon as it may.
 
 ### Instructions for one call
@@ -188,7 +189,7 @@ The person on the line: the number you called, never whoever started the call. T
 
 `POST /v1/voice/outbound-calls/check` answers "may this call be made?" and dials nothing. Send the body you would send to start the call. Add `at` (a date and time with its UTC offset) to ask about a later time.
 
-```json
+```http
 POST /v1/voice/outbound-calls/check
 
 {"agent_id": "…", "to": "+966 50 123 4567", "at": "2026-12-24T23:30:00+03:00", "variables": {"customer_name": "Sara"}}
@@ -213,7 +214,7 @@ POST /v1/voice/outbound-calls/check
 }
 ```
 
-Every problem is listed at once, with the `code` a start would be refused with and the request field it concerns.
+The object above is what `data` of the answer holds (it also has `limits`, see [Guards](#guards)). Every problem is listed at once, with the `code` a start would be refused with and the request field it concerns.
 
 | `severity` | Meaning |
 |---|---|
@@ -237,7 +238,9 @@ The check needs the same rights as starting a call and is limited per company (p
 | `call.started` | The person answered and the agent's call began. |
 | `call.ended`, `call.analyzed` | As for any call: duration, cost, analysis. |
 | `call.completed` | Once per call, also when it never connected: everything about the call ([webhooks](../calls/webhooks.md#which-call-event-to-use)). Its events carry `outbound_call_id` ([which versions](../calls/webhooks.md#outbound-calls)). |
-| `call.failed` | The call never connected. `ended_by` is `no_answer`, `busy` or `failed`; nothing is billed. The call also shows in the call log. |
+| `call.failed` | The call never connected. `ended_by` is `no_answer`, `busy`, `failed` or `canceled`; nothing is billed. The call also shows in the call log. A waiting call that ends with no call record has [another shape](../calls/webhooks.md#events-with-no-call_id). |
+| `call.planned` | The call was stored to [wait](#a-call-that-waits). There is no `call_id` yet. |
+| `call.missed` | A waiting call reached `expires_at` without being dialled. |
 
 ## Caller ID: only numbers your company holds
 
@@ -251,7 +254,7 @@ Your company sets its own limits. A new company starts with your organization's 
 
 `GET /v1/company/limits/outbound_calls` shows what applies, whose value each one is, and what was spent today. `source` is `company` (your company's own), `organization` (the organization's upper bound), `default` (a starting value; with `organization_default: true` it is your organization's, else the platform's) or `none` (no limit). The [check](#check-before-you-call) answers the same `limits`. Send the `version` you read as `expected_version` with a change; if someone saved in the meantime you get 409 `VERSION_CONFLICT` with the newer values. A value of `null` goes back to the starting value: your organization's, else the platform's. When your organization has a starting daily cost limit, `null` brings that limit back, not "no limit".
 
-Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. It is not a starting value: a company cannot go past it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization, A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call, or what the call itself [asked for](#a-maximum-length-for-one-call). The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
+Your organization may set an upper bound over all its companies (organization setting `voice.outbound_guards`); it is empty unless the organization fills it. It is not a starting value: a company cannot go past it. Premium-rate and satellite numbers are blocked for everyone. Calls you place count only against your own calls at once, not against the calls coming in to your organization. A call lasts as long as the agent's own longest call, or the platform's default when it sets none (10 minutes to start with), and never longer than your company's longest call, or what the call itself [asked for](#a-maximum-length-for-one-call). The phone line can have technical limits of its own: when every line is in use the call is refused with `OUTBOUND_LINE_BUSY`, never as your limit. You are responsible for the calling rules that apply to you, including the hours.
 
 ### Starting values for all your companies
 
@@ -300,4 +303,4 @@ An outbound call has the keypad and sounds like an inbound one (over the call's 
 
 ## Answering-machine detection
 
-Not available: AuraTeam does not detect answering machines on outbound calls. The agent hears whatever answers.
+Not available: AuraTeam does not detect answering machines on outbound calls. The agent hears whatever answers. The agent is given a rule for voicemail: by default it ends the call without a message, or it leaves your message once ([call briefing](call-briefing.md#turn-items-off-or-reword-them), `voicemail`).

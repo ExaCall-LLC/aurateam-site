@@ -46,7 +46,7 @@ Both answer `202` with the job:
 | `diarize` | `true` separates speakers (`speaker_0`, `speaker_1`). Only models that support it; others answer `422`. Default `false`. |
 | `channels` | `auto` (default): a two-channel recording is split and each channel is one speaker (`channel_0`, `channel_1`); anything else is sent as it is. `mono`: never split. `stereo-split`: always split, and a recording that is not stereo is refused. |
 | `provider`, `model` | Pick one of the offered models (for example `openai` and `whisper-1`). Leave both out for your default. |
-| `workspace_id` | The workspace. A workspace key uses its own; an organization key must name one. |
+| `workspace_id` | The workspace. A workspace key uses its own; a company key must name one. |
 | `metadata` | A small JSON object that comes back with the job and in its webhook events. |
 
 Send an `Idempotency-Key` header (up to 200 characters) so that a retried request returns the job you already created
@@ -120,7 +120,7 @@ may switch the feature off for an organization (`422 SPEAKER_ROLES_DISABLED`).
 curl "$AURATEAM_BASE_URL/v1/transcriptions/$ID" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-`status` is `queued`, `processing`, `completed` or `failed`. When it is `completed`:
+`status` is `queued`, `processing`, `completed` or `failed`. When it is `completed` (the job is in `data`):
 
 ```json
 {
@@ -157,9 +157,11 @@ The cost is also recorded in your organization's usage (the runs list, with chan
 
 Subscribe a [webhook](../calls/webhooks.md) to `transcription.completed` and `transcription.failed`. For speaker roles
 there are `transcription.speaker_roles.completed` and `transcription.speaker_roles.failed` (the outcome is in
-`speaker_roles`). The event has the
-job's id, status, provider, model, language, usage, error and your `metadata`. It does not carry the transcript: read it
-with `GET /v1/transcriptions/{id}`.
+`speaker_roles`). The event's data has
+`transcription_id` (the job's id), `workspace_id`, `status`, `provider`, `model`, `language`, `usage`, `error`,
+`completed_at` and your `metadata`. A speaker-role event's data has `transcription_id`, `workspace_id`, `status` (of
+the labelling), `speaker_roles` and `metadata`. Neither carries the transcript: read it with
+`GET /v1/transcriptions/{id}`.
 
 ## Repeated and invented text
 

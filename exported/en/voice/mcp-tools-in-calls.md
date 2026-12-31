@@ -5,6 +5,7 @@ During a call, the voice model can use the agent's MCP tools directly (for examp
 | Engine | How the tools are used |
 |---|---|
 | ElevenLabs Realtime, OpenAI Realtime | Session tools, run by the platform (phone, mode 1 and mode 2). Browser sessions relay them to `POST /v1/agents/{agent_id}/voice/tools/mcp` |
+| [HUMAIN](overview.md#humain) | Session tools, run by the platform (calls over the audio stream). They count toward HUMAIN's tool limit |
 | Pipeline and turn engine | Tools of the model's turn |
 | GPT-Live | Has no function tools. Its delegated agent uses the same MCP servers |
 

@@ -37,7 +37,8 @@ The briefing has two parts: *platform facts* (what AuraTeam itself knows) and *c
 
   `GET` also returns the platform's default items and every text key you can reword.
 - **One agent:** the same shape under `config.voice.briefing`. The agent's choice wins over the company's, and the company's over the platform's.
-- `"enabled": false` turns the whole briefing off.
+- `"enabled": false` turns the whole briefing off (locked items stay).
+- `PUT` replaces the company's earlier rules; an empty `config` goes back to the platform's.
 - Voicemail: `mode` `hangup` (default) ends the call without a message; `leave` says your message once, then ends. AuraTeam gives the agent this rule but does not detect voicemail itself.
 
 ## See what a call was told

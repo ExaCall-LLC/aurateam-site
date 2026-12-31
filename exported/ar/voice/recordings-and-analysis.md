@@ -15,7 +15,7 @@
 الإعداد `config.voice.recording`:
 
 - `enabled`: القيمة `false` تعطّل التسجيل لهذا الوكيل. ولا يستطيع الوكيل تفعيل التسجيل إذا كانت المنصة قد عطّلته.
-- `retention_days`: مدة الاحتفاظ بالتسجيلات. الافتراضي 90 يومًا، والحد الأقصى 365 (وتُرفض القيمة الأعلى بالخطأ `422`).
+- `retention_days`: مدة الاحتفاظ بالتسجيلات. الافتراضي 90 يومًا، والحد الأقصى 365 (وتُرفض القيمة الأعلى بالخطأ `422`). وكلاهما إعداد في المنصة.
 - `notice_enabled`: الإعلان عن التسجيل في بداية المكالمة (معطّل افتراضيًا).
 - `notice`: نص الإعلان (حتى 500 حرف).
 
@@ -27,7 +27,7 @@
 curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/recording" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-تتضمن الاستجابة رابطًا مؤقتًا `url` (صالحًا 5 دقائق افتراضيًا)، إلى جانب التفاصيل: `format` و`content_type` و`sample_rate` و`channels` و`duration_seconds` و`size_bytes` و`retention_days` و`truncated` و`expires_at`. والصيغة الافتراضية هي Ogg/Opus (`audio/ogg`)؛ واعتمد دائمًا على `content_type` المُعاد.
+تتضمن الاستجابة رابطًا مؤقتًا `url`، ومدة صلاحيته `expires_in` بالثواني (5 دقائق افتراضيًا)، إلى جانب تفاصيل التسجيل: `format` و`content_type` و`sample_rate` و`channels` و`duration_seconds` و`size_bytes` و`retention_days` و`truncated` و`expires_at` (موعد حذف التسجيل نفسه، لا موعد توقف الرابط). والصيغة الافتراضية هي Ogg/Opus (`audio/ogg`)؛ واعتمد دائمًا على `content_type` المُعاد.
 
 - `404 RECORDING_NOT_FOUND`: لا يوجد تسجيل لهذه المكالمة.
 - `410 RECORDING_EXPIRED`: حُذف التسجيل بانتهاء مدة الاحتفاظ به.
@@ -39,6 +39,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/recording" -H "Authorization: B
 تجد النتيجة في `analysis` ضمن استجابة `GET /v1/voice/calls/{call_id}`:
 
 - `status`: القيمة `completed`، أو `failed` (انتهاء المهلة أو خطأ في النموذج)، أو `skipped` (لا يوجد نص مفرَّغ).
+- `error`: سبب الحالة `failed` أو `skipped`.
 - `summary`: جملتان أو ثلاث: سبب الاتصال، وما حدث، وما الخطوة التالية.
 - `sentiment`: القيمة `positive` أو `neutral` أو `negative`.
 - `frustration`: القيمة `low` أو `moderate` أو `high`.
@@ -63,7 +64,7 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/recording" -H "Authorization: B
 }
 ```
 
-- `data_fields`: حتى 20 حقلًا في المجموع. يتكوّن `name` من أحرف لاتينية صغيرة وأرقام وشرطات سفلية، وقيمة `type` هي `string` أو `number` أو `integer` أو `boolean`.
+- `data_fields`: حتى 20 حقلًا في المجموع افتراضيًا. يتكوّن `name` من أحرف لاتينية صغيرة وأرقام وشرطات سفلية، وقيمة `type` هي `string` أو `number` أو `integer` أو `boolean`.
 - `model`: معرّف النموذج المستخدم في التحليل. إذا تُرك فارغًا يُستخدم نموذج التحليل الخاص بالمنصة، وإلا فنموذج الوكيل.
 - `accent_judge`: تقييم لكنة الوكيل أيضًا بالاستماع إلى التسجيل.
 
@@ -73,6 +74,6 @@ curl "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/recording" -H "Authorization: B
 curl -X POST "$AURATEAM_BASE_URL/v1/voice/calls/$CALL_ID/analyze" -H "Authorization: Bearer $AURATEAM_API_KEY"
 ```
 
-يعيد هذا الطلب تشغيل التحليل بإعدادات الوكيل الحالية، حتى لو كان التحليل التلقائي معطّلًا (حتى 30 مرة في الدقيقة لكل مؤسسة). ويُرسل كل تحليل [webhook `call.analyzed`](../calls/webhooks.md).
+يعيد هذا الطلب تشغيل التحليل بإعدادات الوكيل الحالية، حتى لو كان التحليل التلقائي معطّلًا (افتراضيًا حتى 30 مرة في الدقيقة لكل مؤسسة). ويُرسل كل تحليل [webhook `call.analyzed`](../calls/webhooks.md).
 
 يمكنك تصفية قائمة المكالمات حسب `sentiment` و`frustration` و`success`. راجع [واجهة المكالمات](../calls/calls-api.md).

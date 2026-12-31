@@ -1,6 +1,6 @@
 # Keypad and sounds during a call: how it works
 
-During a phone call an agent can **press keypad keys** (for example to answer an automatic phone menu: "press 1 for sales") and **play a sound** to the other side (for example hold music). This page explains what happens behind those two actions, which limits apply, and what you see afterwards. To turn them on, see [Call actions](call-actions.md#press-keypad-digits-and-play-sounds-phone-network-calls); the same actions for browser calls are in [Call actions in a browser](browser-actions.md).
+During a phone call an agent can **press keypad keys** (for example to answer an automatic phone menu: "press 1 for sales") and **play a sound** to the other side (for example hold music). This page explains what happens behind those two actions, which limits apply, and what you see afterwards. To turn them on, see [Call actions](call-actions.md#press-keypad-digits-and-play-sounds); the same actions for browser calls are in [Call actions in a browser](browser-actions.md).
 
 ## What the caller and the agent experience
 
