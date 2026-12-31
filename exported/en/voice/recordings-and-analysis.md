@@ -6,7 +6,7 @@ Calls are recorded by default as one stereo file: the caller on the left channel
 
 Which calls have recordings:
 
-- Phone stream calls on Eleven Realtime, OpenAI Realtime and the Pipeline.
+- Phone stream calls on Eleven Realtime, OpenAI Realtime, HUMAIN and the Pipeline.
 - Mode 2 calls, if your gateway uploads the file.
 - Not: direct browser sessions and GPT-Live calls, whose audio never reaches AuraTeam.
 

@@ -5135,7 +5135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_AgentCreated_"
+                  "$ref": "#/components/schemas/ApiResponse_AgentResponse_"
                 }
               }
             }
@@ -5160,7 +5160,7 @@
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "AgentCreated"
+          "data_schema": "AgentResponse"
         }
       },
       "get": {
@@ -42037,164 +42037,6 @@
           }
         ]
       },
-      "AgentCreated": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id",
-            "description": "Id",
-            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-          },
-          "org_id": {
-            "type": "string",
-            "title": "Org Id",
-            "description": "Org id",
-            "example": "org_abc123def456"
-          },
-          "workspace_id": {
-            "type": "string",
-            "title": "Workspace Id",
-            "description": "Workspace id",
-            "example": "ws_abc123def456"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name",
-            "description": "Name",
-            "example": "My Resource"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description",
-            "description": "Description",
-            "example": "A helpful description"
-          },
-          "source_blueprint_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Blueprint Id",
-            "description": "Source blueprint id"
-          },
-          "source_mode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Mode",
-            "description": "Source mode"
-          },
-          "config": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Config",
-            "description": "Config",
-            "example": {}
-          },
-          "status": {
-            "type": "string",
-            "title": "Status",
-            "description": "Status",
-            "example": "active"
-          },
-          "sip_uri": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sip Uri",
-            "description": "The agent's SIP address, sip:<number>@<company host>.<SIP domain>. A phone system recognised by its address dials a trunk's technical prefix in front of the number. Null while the SIP domain (voice.sip_domain) is empty or the agent has none. Numbers: /v1/voice/addresses (changing one stops calls to the old number)."
-          },
-          "sip_calls_enabled": {
-            "type": "boolean",
-            "title": "Sip Calls Enabled",
-            "description": "Whether calls to sip_uri are answered. Off until the address is enabled (PATCH /v1/voice/addresses/{id}).",
-            "default": false,
-            "example": true
-          },
-          "tags": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Tags",
-            "description": "The agent's free labels",
-            "example": [
-              "important",
-              "customer"
-            ]
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AgentCreator"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Who created the agent; null for agents created before this was recorded"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At",
-            "description": "Created at",
-            "example": "2026-04-01T12:00:00Z"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At",
-            "description": "Updated at",
-            "example": "2026-04-01T12:30:00Z"
-          },
-          "greeting_warning": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SaveWarning"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Greeting warning"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "org_id",
-          "workspace_id",
-          "name",
-          "config",
-          "status",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "AgentCreated",
-        "description": "A new agent; ``greeting_warning`` is present when its greeting is too long to be recorded (HUMAIN)."
-      },
       "AgentCreator": {
         "properties": {
           "type": {
@@ -42577,6 +42419,17 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "greeting_warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only in a create or update answer: the greeting is too long to be recorded (HUMAIN)"
           }
         },
         "type": "object",
@@ -46099,6 +45952,17 @@
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
           },
+          "greeting_warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only in a create or update answer: the greeting is too long to be recorded (HUMAIN)"
+          },
           "publish_warning": {
             "anyOf": [
               {
@@ -46110,17 +45974,6 @@
             ],
             "title": "Publish Warning",
             "description": "Publish warning"
-          },
-          "greeting_warning": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SaveWarning"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Greeting warning"
           }
         },
         "type": "object",
@@ -51701,45 +51554,6 @@
           "meta"
         ],
         "title": "ApiListResponse[str]"
-      },
-      "ApiResponse_AgentCreated_": {
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "title": "Success",
-            "description": "Success",
-            "example": true
-          },
-          "status": {
-            "type": "integer",
-            "title": "Status",
-            "description": "Status",
-            "example": "active"
-          },
-          "message": {
-            "type": "string",
-            "title": "Message",
-            "description": "Message",
-            "example": "Hello, how can you help me?"
-          },
-          "data": {
-            "$ref": "#/components/schemas/AgentCreated",
-            "description": "Data"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ResponseMeta",
-            "description": "Meta"
-          }
-        },
-        "type": "object",
-        "required": [
-          "success",
-          "status",
-          "message",
-          "data",
-          "meta"
-        ],
-        "title": "ApiResponse[AgentCreated]"
       },
       "ApiResponse_AgentKnowledgeLinkResponse_": {
         "properties": {
@@ -104725,6 +104539,18 @@
             ],
             "title": "Dialect",
             "description": "The voice's base dialect (HUMAIN)"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar",
+            "description": "The voice's name in Arabic (HUMAIN)"
           }
         },
         "type": "object",
