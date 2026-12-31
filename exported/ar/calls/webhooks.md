@@ -16,7 +16,7 @@
 - `call.message_taken`: أخذ وكيل صوتي رسالة أثناء مكالمة ([إجراءات المكالمة](../voice/call-actions.md)): `call_id` و`call_link`، و`message` وفيه `caller_name` و`callback_number` (كاملًا افتراضيًا) و`message` و`urgency`.
 - `run.queued` و`run.started` و`run.resumed`: قُبل تشغيل في الخلفية، أو بدأ على أحد العمّال، أو استُؤنف بعد توقف مؤقت أو إعادة تشغيل.
 - `run.paused`: توقف تشغيل مؤقتًا لأن أداة تحتاج إلى شخص ([موافقات الأدوات](../agents/tool-approvals.md)).
-- `run.completed` و`run.failed` و`run.cancelled`: انتهى تشغيل في الخلفية، أو فشل بعد محاولته الأخيرة، أو أُلغي. وحقولها مذكورة [أدناه](#حقول-أحداث-التشغيل). اقرأ الإجابة وتكلفتها من عملية التشغيل نفسها.
+- `run.completed` و`run.failed` و`run.cancelled`: انتهى تشغيل في الخلفية، أو فشل بعد محاولته الأخيرة، أو أُلغي. وحقولها مذكورة [أدناه](#حقول-أحداث-التشغيل). اقرأ الإجابة من عملية التشغيل نفسها.
 - `approval.requested` و`approval.decided` و`approval.expired`: استدعاء أداة ينتظر موافقة، أو رُدّ عليه، أو انتهت صلاحيته (`reason`: `expired` أو `superseded`).
 - `request.created` و`request.answered` و`request.expired` و`request.cancelled`: أُنشئ [طلب](../agents/tool-approvals.md#كل-ما-ينتظرك-قائمة-الطلبات)، أو رُدّ عليه (`outcome` و`answered_by`)، أو انتهت صلاحيته، أو أُلغي (`reason`، مثل `run_ended`). ويتبع كلَّ حدث `approval.*` لاستدعاء أداة نظيرُه من `request.*`. ولا يحمل إلا المعرّفات والأنواع والحالات: اقرأ الطلب نفسه من خلال الواجهة البرمجية.
 - `automation.stopped`: أُوقف جدول زمني أو مشغّل أو اشتراك لأن مفتاح API الذي يعمل باسمه أُلغي (`kind` و`id` و`name` و`reason`).
@@ -38,7 +38,8 @@
 يحمل كل حدث `run.*` الحقول `run_id` و`agent_id` و`session_id`. ويختلف الباقي:
 
 - `run.queued`: لا شيء غير ذلك (لا `attempt`).
-- `run.started` و`run.resumed` و`run.completed`: الحقل `attempt`.
+- `run.started` و`run.resumed`: الحقل `attempt`.
+- `run.completed`: الحقل `attempt`، وفي الإصدار المؤرَّخ أيضًا `cost` و`usage` (‏`input_tokens` و`output_tokens` و`reasoning_tokens`). ونقاط `v1` لا تتلقى أيًّا منهما: اقرأ التكلفة من عملية التشغيل.
 - `run.failed`: الحقل `attempt`، والحقل `error` حين يُعرف السبب.
 - `run.cancelled`: الحقل `attempt`، و`cancelled_by` أو `reason` حين يُعرف.
 - `run.paused` لتشغيل في الخلفية: الحقل `attempt`؛ وعند انتظار موافقة على أداة أيضًا `reason` و`pause_reason` و`pending_approvals` و`expires_at`.

@@ -25,7 +25,7 @@ The one correction: `call.failed` with `result_unknown: true` means we do not kn
 | `call.message_taken` | A voice agent took a message on a call ([call actions](../voice/call-actions.md)): `call_id`, `call_link`, and `message` with `caller_name`, `callback_number` (full by default), `message` and `urgency`. |
 | `run.queued`, `run.started`, `run.resumed` | A background run was accepted, started on a worker, or continued after a pause or a restart. |
 | `run.paused` | A run paused because a tool needs a person ([tool approvals](../agents/tool-approvals.md)). |
-| `run.completed`, `run.failed`, `run.cancelled` | A background run finished, failed after its last attempt, or was cancelled. Their fields are listed [below](#fields-of-run-events). Read the answer and its cost from the run. |
+| `run.completed`, `run.failed`, `run.cancelled` | A background run finished, failed after its last attempt, or was cancelled. Their fields are listed [below](#fields-of-run-events). Read the answer from the run. |
 | `approval.requested`, `approval.decided`, `approval.expired` | A tool call waits for approval, was answered, or expired (`reason`: expired or superseded). |
 | `request.created`, `request.answered`, `request.expired`, `request.cancelled` | A [request](../agents/tool-approvals.md#everything-waiting-for-you-the-requests-list) was created, answered (`outcome`, `answered_by`), expired, or cancelled (`reason`, such as `run_ended`). Each `approval.*` event of a tool call is followed by its `request.*` twin. Ids, kinds and statuses only: read the request itself through the API. |
 | `automation.stopped` | A schedule, trigger or subscription was switched off because the API key it acts for was revoked (`kind`, `id`, `name`, `reason`). |
@@ -49,7 +49,8 @@ Every `run.*` event carries `run_id`, `agent_id` and `session_id`. The rest diff
 | Event | Also in `data` |
 |---|---|
 | `run.queued` | nothing else (no `attempt`) |
-| `run.started`, `run.resumed`, `run.completed` | `attempt` |
+| `run.started`, `run.resumed` | `attempt` |
+| `run.completed` | `attempt`; on a dated version also `cost` and `usage` (`input_tokens`, `output_tokens`, `reasoning_tokens`). `v1` endpoints get neither: read the cost from the run |
 | `run.failed` | `attempt`, and `error` when a reason is known |
 | `run.cancelled` | `attempt`, and `cancelled_by` or `reason` when known |
 | `run.paused` of a background run | `attempt`; for a tool approval also `reason`, `pause_reason`, `pending_approvals`, `expires_at` |

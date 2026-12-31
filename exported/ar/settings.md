@@ -40,8 +40,8 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 - `preferences.language`: يغيّره المشرف (`admin`). اللغة الافتراضية (`ar` أو `en`) لمؤسستك وشركاتها.
 - `webhooks.notify_admins`: يغيّره المشرف (`admin`). إبلاغ المالكين والمسؤولين في صندوق الوارد في الاستوديو حين تتكرر إخفاقات نقطة خطاف ويب.
 - `transcriptions.*`: يغيّرها مشغّل المنصة. حدودك وخياراتك في [التفريغ النصي](more/transcriptions.md).
-- `providers.key_source`: يغيّره المشرف (`admin`). القيمة `managed` أو `own` أو `mixed`. راجع [النماذج والمزوّدون](agents/models-and-providers.md#استخدام-مفتاحك-الخاص).
-- `providers.own_keys_allowed`: يغيّره مشغّل المنصة. يسمح لمؤسستك بإضافة مفاتيح المزوّدين الخاصة بها.
+- `providers.key_source`: يغيّره المشرف (`admin`). القيمة `managed` أو `own` أو `mixed` (وتبدأ المؤسسات الجديدة بـ `mixed`). راجع [النماذج والمزوّدون](agents/models-and-providers.md#استخدام-مفتاحك-الخاص).
+- `providers.own_keys_allowed`: يغيّره مشغّل المنصة. يسمح لمؤسستك بإضافة مفاتيح المزوّدين الخاصة بها (وهو مفعَّل للمؤسسات الجديدة).
 - `providers.allow_aurateam_backup`: يغيّره المشرف (`admin`). يسمح لحساب AuraTeam بخدمة نموذج يخدمه مفتاحك أيضًا (ويُحتسب عليك). مغلق افتراضيًا. راجع [توجيه النماذج](agents/model-routing.md#aurateam-كاحتياطي).
 - `providers.aurateam_models_allowed`: يغيّره مشغّل المنصة. نماذج AuraTeam التي يجوز لمؤسستك استخدامها، والفارغ = كلها. راجع [النماذج والمزوّدون](agents/models-and-providers.md#النماذج-التي-يمكنك-استخدامها-وإظهارها).
 - `providers.model_lists`: يغيّره المشرف (`admin`). النماذج التي يُظهرها كل مزوّد لوكلائك، والفارغ = كلها. والمزوّد الذي له قائمة لا يشغّل إلا المعرّفات الواردة فيها.

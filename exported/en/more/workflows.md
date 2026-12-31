@@ -32,8 +32,8 @@ Useful node options:
 - `on_error`: `fail`, `skip` or `pause`. The default is `fail` with `data_version` 2 and `skip` with 1.
   `max_retries` (default 3).
 - `skip_on_failure`: skip a step that failed. `on_reject`: what rejecting the step's confirmation does. `skip` (the
-  default) **leaves the step out and the run goes on**; `cancel` stops the run. The API description also lists
-  `else_branch`: don't use it, the run cannot be built with it.
+  default) **leaves the step out and the run goes on**; `cancel` stops the run. `else_branch`, which the API description
+  also lists, is refused on a step (`422`): a step has no else branch. A step saved with it earlier can still be edited: the answer warns you, and its runs fail until you choose `skip` or `cancel`.
 - Webhook nodes: `url`, `timeout_seconds` (5 to 300, default 30), `on_failure` (`fail` by default, `default` with
   `default_output`, `cancel` or `pause`).
 - `output`: `{"name", "description", "schema"}` asks an agent node for

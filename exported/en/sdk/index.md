@@ -682,6 +682,28 @@ running any version but `live` (a number, `draft`, a non-live alias, the `AuraTe
 `agents:test`, else 403 `INSUFFICIENT_SCOPE`. In manual mode, a safety save's answer carries `publish_warning`.
 Not breaking: existing calls run `live`, which is the agent as last saved.
 
+## Saves that are now refused, and new warnings
+
+| Save | Refused now (422) |
+|---|---|
+| agent `config.voice.humain_voice` | a new or changed id that is not offered (an unchanged one is still saved) |
+| agent `config.voice.transfer.targets`, transfer targets | a new or changed destination that the platform's filled allow-lists refuse |
+| agent `config.voice.elevenlabs_phone_turn_detection` | unknown keys or values (the whole key was dropped before; empty = not set) |
+| workflow node `on_reject: "else_branch"` on an agent, team, function or webhook step | a new or changed one: a step has no else branch |
+
+Saved with a warning instead: a transfer target of a kind the platform has not switched on
+(`TRANSFERS_NOT_ENABLED`) or one kept as it was (`transfer_target_warnings` on an agent, `warning` on
+`voice.transfer_targets.create` / `update`), and a workflow step that already had `else_branch` (`on_reject_warnings`).
+
+- Call control: a refused connection is accepted and then closed with its code. A client of your own restarts its
+  reconnect back-off on `hello`, not on open; repeated refusals from one address are closed more slowly.
+- `run.completed` events carry `cost` and `usage` (`input_tokens`, `output_tokens`, `reasoning_tokens`) on dated
+  webhook versions only; `v1` bodies are unchanged.
+- A streamed message that cannot start (an unavailable model, say) now ends with an `error` event instead of an empty
+  answer.
+- The agent settings `chat_message_on_paused_session` and `job_message_on_paused_session` are now kept when saved.
+- `/openapi.json` no longer lists the platform operators' routes (`/admin` and tool registration).
+
 ## Nodes and developer node keys
 
 A node runs agents outside the platform and talks to it over the node protocol: a developer's laptop, or a person's

@@ -135,7 +135,7 @@ If `config.model_id` is empty, the agent uses the platform default model chosen 
 
 ## Bring your own provider key
 
-If your platform operator has enabled own keys for your org (org setting `providers.own_keys_allowed`), an admin or owner can add a key. In the Studio, use **Providers → Add model provider**, where the API's `base_url` is the **Server address** of an OpenAI-compatible server (see [Your own model providers](../getting-started/studio.md#your-own-model-providers)); through the API:
+An admin or owner can add a key while own keys are allowed for your org (org setting `providers.own_keys_allowed`, on for new organizations; your platform operator sets it). A new organization starts on the key source `mixed`, so **a key you add is used at once** for its provider type, and AuraTeam goes on serving the types you have no key of. In the Studio, use **Providers → Add model provider**, where the API's `base_url` is the **Server address** of an OpenAI-compatible server (see [Your own model providers](../getting-started/studio.md#your-own-model-providers)); through the API:
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
@@ -158,11 +158,11 @@ Then choose how your org uses keys with the org setting `providers.key_source` (
 
 | Value | Effect |
 |---|---|
-| `managed` (default) | Only AuraTeam models and keys. |
+| `managed` | Only AuraTeam models and keys. |
 | `own` | Only your keys. `aurateam/…` model ids return `422 MODEL_NOT_AVAILABLE`. |
-| `mixed` | The model id prefix decides: `aurateam/…` or `<type>/…`. |
+| `mixed` (new organizations) | The model id prefix decides: `aurateam/…` or `<type>/…`. A type you have no key of is AuraTeam's, so an id that is also in AuraTeam's catalogue (such as `openai/gpt-4o`, served through OpenRouter) means the catalogue model until you add a key of that type. Removing your key returns such an id to AuraTeam, billed by AuraTeam; switching the key off does not. |
 
-To use an own provider's model, set the agent's `config.model_id` to `<provider type>/<model id>`, for example `openai/gpt-4o`: the model id is passed to the provider as you write it. Only one active own provider per type is used (the oldest). A key you added is used only when `providers.key_source` is `own` or `mixed`. If your org has no active key of that type, the run fails with `503 PROVIDER_NOT_CONFIGURED`.
+To use an own provider's model, set the agent's `config.model_id` to `<provider type>/<model id>`, for example `openai/gpt-4o`: the model id is passed to the provider as you write it. Only one active own provider per type is used (the oldest). A key you added is used only when `providers.key_source` is `own` or `mixed`. If your key of that type is switched off, or you have none and AuraTeam does not serve the id, the run fails with `503 PROVIDER_NOT_CONFIGURED`.
 
 Without permission for own keys you get `403 PROVIDER_OWN_KEYS_NOT_ALLOWED`.
 

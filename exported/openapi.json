@@ -34056,7 +34056,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_TransferTargetView_"
+                  "$ref": "#/components/schemas/ApiResponse_TransferTargetSaved_"
                 }
               }
             }
@@ -34080,7 +34080,7 @@
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "TransferTargetView"
+          "data_schema": "TransferTargetSaved"
         }
       }
     },
@@ -34178,7 +34178,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_TransferTargetView_"
+                  "$ref": "#/components/schemas/ApiResponse_TransferTargetSaved_"
                 }
               }
             }
@@ -34203,7 +34203,7 @@
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "TransferTargetView"
+          "data_schema": "TransferTargetSaved"
         }
       },
       "delete": {
@@ -42456,6 +42456,21 @@
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
           },
+          "transfer_target_warnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SaveWarning"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Target Warnings",
+            "description": "On a save answer: the agent's own transfer targets that calls will refuse (kept as they were)"
+          },
           "greeting_warning": {
             "anyOf": [
               {
@@ -42588,6 +42603,38 @@
             "description": "Which business rules the agent is given: all (every rule that applies), or mandatory_only (for an agent that judges others instead of serving customers): the mandatory rules and the platform rules stay, every other rule is left out and listed as ignored in the agent's effective rules. Left out of an update = kept",
             "default": "all",
             "example": "example_rules"
+          },
+          "chat_message_on_paused_session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "expire_pause",
+                  "reject"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Message On Paused Session",
+            "description": "A new chat message while the session waits for an approval: expire_pause ends the wait and answers, reject refuses the message. Empty = the platform setting runtime.chat_message_on_paused_session"
+          },
+          "job_message_on_paused_session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "queue",
+                  "expire_pause"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Message On Paused Session",
+            "description": "A background run for a session that waits for an approval: queue waits its turn, expire_pause ends the wait and runs. Empty = the platform setting runtime.job_message_on_paused_session"
           },
           "add_history_to_context": {
             "type": "boolean",
@@ -45987,6 +46034,21 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "transfer_target_warnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SaveWarning"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Target Warnings",
+            "description": "On a save answer: the agent's own transfer targets that calls will refuse (kept as they were)"
           },
           "greeting_warning": {
             "anyOf": [
@@ -58056,6 +58118,45 @@
           "meta"
         ],
         "title": "ApiResponse[TransferTargetDeleted]"
+      },
+      "ApiResponse_TransferTargetSaved_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransferTargetSaved",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[TransferTargetSaved]"
       },
       "ApiResponse_TransferTargetView_": {
         "properties": {
@@ -96822,6 +96923,125 @@
         ],
         "title": "TransferTargetDeleted"
       },
+      "TransferTargetSaved": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination",
+            "description": "Destination",
+            "example": "example_destination"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Description",
+            "example": "A helpful description"
+          },
+          "when": {
+            "type": "string",
+            "title": "When",
+            "description": "When",
+            "example": "example_when"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode",
+            "description": "Mode"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours",
+            "description": "Hours"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "On a save answer: calls will refuse a transfer to this target (kept as it was)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "destination",
+          "description",
+          "when",
+          "enabled"
+        ],
+        "title": "TransferTargetSaved"
+      },
       "TransferTargetUpdate": {
         "properties": {
           "name": {
@@ -105207,6 +105427,17 @@
             "title": "Elevenlabs Voice",
             "description": "Realtime voice name or voice_id"
           },
+          "elevenlabs_phone_turn_detection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoicePhoneTurnDetection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Eleven Realtime turn detection on phone calls; empty = the voice.elevenlabs_phone_turn_detection setting"
+          },
           "humain_voice": {
             "anyOf": [
               {
@@ -107681,6 +107912,89 @@
         "type": "object",
         "title": "VoiceOutbound",
         "description": "Whether this agent may place outbound calls (POST /v1/voice/outbound-calls). Off unless enabled."
+      },
+      "VoicePhoneTurnDetection": {
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "semantic_vad",
+                  "server_vad"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type",
+            "description": "Type"
+          },
+          "eagerness": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eagerness",
+            "description": "Eagerness"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold",
+            "description": "Threshold"
+          },
+          "silence_duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Silence Duration Ms",
+            "description": "Silence duration ms"
+          },
+          "prefix_padding_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prefix Padding Ms",
+            "description": "Prefix padding ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VoicePhoneTurnDetection",
+        "description": "Eleven Realtime's turn detection on this agent's phone calls (replaces the voice.elevenlabs_phone_turn_detection\nsetting); empty fields keep the engine's values."
       },
       "VoicePipelineCost": {
         "properties": {
@@ -113474,8 +113788,8 @@
               "else_branch"
             ],
             "title": "On Reject",
+            "description": "What a rejected step does: skip it and go on, or cancel the run. else_branch is refused on a step (422): a step has no else branch.",
             "default": "skip",
-            "description": "On reject",
             "example": "example_on_reject"
           },
           "review_timeout_seconds": {
@@ -113789,6 +114103,21 @@
             ],
             "title": "Start Points",
             "description": "What starts the workflow by itself; filled by GET /v1/workflows/{workflow_id} only"
+          },
+          "on_reject_warnings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SaveWarning"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Reject Warnings",
+            "description": "On an update's answer: stored steps whose runs fail because of their on_reject"
           }
         },
         "type": "object",
