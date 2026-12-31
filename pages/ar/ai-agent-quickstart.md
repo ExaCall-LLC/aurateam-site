@@ -4,8 +4,8 @@
 تشغيلها كما هي. لا تقرأ الصفحات الأخرى إلا حين تشير إليها خطوة.
 
 - **حزمة TypeScript:** `@aurateam.ai/sdk` على npm (Node 20.3 أو أحدث). استخدم هذه الحزمة.
-- **حزمة Python:** `aurateam-sdk` **غير منشورة على PyPI بعد**، فالأمر `pip install aurateam-sdk` لا يعمل اليوم. إلى أن
-  تُنشر، استخدم حزمة TypeScript أو استدعِ واجهة REST مباشرة.
+- **حزمة Python:** لا يمكن تثبيتها بعد (`aurateam-sdk` غير منشورة)، فلا تُضِفها إلى اعتمادياتك. من Python استدعِ واجهة
+  REST عبر HTTP.
 - **واجهة REST:** `https://api.aurateam.ai`، وكل المسارات تحت `/v1`. المواصفة المقروءة آليًا:
   [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (المسارات العامة فقط).
 
@@ -19,16 +19,20 @@ npm install @aurateam.ai/sdk
 
 ينشئ شخصٌ المفتاح مرة واحدة، ثم يقرؤه الوكيل من متغيرات البيئة.
 
-1. سجّل الدخول إلى AuraTeam Studio.
-2. افتح **Settings → API keys** وأنشئ مفتاحًا. يلزمك دور **owner** أو **admin**.
-3. اختر نوع المفتاح:
-    - **مفتاح المؤسسة:** يصل إلى المؤسسة كلها.
-    - **مفتاح مساحة العمل:** يصل إلى مساحة عمل واحدة. يُفضَّل لخدمة تعمل في مكان واحد.
-    - **مفتاح الشركة:** يصل إلى شركة عميلة واحدة فقط. استخدم مفاتيح الشركات لعملائك.
-4. اختر **النطاقات (scopes)**. النطاق بصيغة `<resource>:<action>` مثل `agents:read` و`agents:run`. النطاق `all:all`
-   يمنح كل شيء عدا النطاقات الصريحة. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE`
-   وتذكر الرسالة اسم النطاق.
-5. انسخ المفتاح (يبدأ بـ `at_`). **يظهر مرة واحدة فقط.** احفظه في مدير أسرار ثم صدِّره:
+1. سجّل الدخول إلى AuraTeam Studio واختر الشركة التي تعمل فيها. ينشئ المفتاحَ **مسؤولُ الشركة** (أو يعطيك إياه مشغّل
+   المنصة).
+2. افتح **Settings → API keys** وأنشئ مفتاحًا:
+   - **من يستخدم هذا المفتاح:** **مساحة عمل واحدة**. هذا هو مفتاح بناء الوكلاء وتشغيلهم.
+   - **الدور:** **عضو**. وهو يكفي لكل خطوة في هذه الصفحة.
+3. في النطاقات أوقف **وصول كامل** (فمسؤول الشركة لا يستطيع منحه) واختر `workspaces:read` و`agents:read`
+   و`agents:write` و`agents:run`. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE` وتذكر
+   الرسالة اسم النطاق.
+
+   **مفتاح المؤسسة** لإدارة المؤسسة فقط: كل استدعاء في هذه الصفحة يُجاب بـ `403 TENANT_GOVERNS_ONLY`. و**مفتاح
+   الشركة** لا يعمل إلا حيث فعّل مشغّل المنصة مفاتيح الشركات. ويعرض Studio الدورين «عضو» و«مسؤول». أما المفتاح الذي يجب
+   أن يؤرشف الوكلاء أيضًا فيحتاج إلى الدور `builder`، ويُنشأ مثل هذا المفتاح عبر الواجهة البرمجية
+   (`POST /v1/api-keys` مع `"role": "builder"`).
+4. انسخ المفتاح (يبدأ بـ `at_`). **يظهر مرة واحدة فقط.** احفظه في مدير أسرار ثم صدِّره:
 
 ```bash
 export AURATEAM_API_KEY="at_..."
@@ -49,21 +53,32 @@ const agents = await aurateam.agents.list({ limit: 20 }); // يحتاج النط
 for (const agent of agents.data) console.log(agent.id, agent.name);
 ```
 
-احفظه باسم `first-call.mjs` ثم شغّل `node first-call.mjs`. الرمز `401` يعني أن المفتاح مفقود أو خاطئ، و`403` يعني أن
-المفتاح ينقصه نطاق.
+احفظه باسم `first-call.mjs` ثم شغّل `node first-call.mjs`. الرمز `401` يعني أن المفتاح مفقود أو خاطئ. و`403` مع
+`INSUFFICIENT_SCOPE` يعني أن المفتاح ينقصه نطاق، و`TENANT_GOVERNS_ONLY` يعني أنك استخدمت مفتاح مؤسسة.
 
 ## ٤. إرسال رسالة إلى وكيل
 
+أضف هذا إلى الملف نفسه. يستخدم أول وكيل نشط لديك، وينشئ وكيلًا إن لم يكن لديك وكيل نشط (وهي حال الحساب الجديد).
+
 ```typescript
-const reply = await aurateam.agents.messages.send(agents.data[0].id, {
+let agent = agents.data.find((a) => a.status === "active");
+if (!agent) {
+  const workspaces = await aurateam.workspaces.list(); // يحتاج النطاق workspaces:read
+  agent = await aurateam.agents.create({
+    name: "Support agent",
+    workspace_id: workspaces.data[0].id,
+    config: { instructions: "Answer briefly." },
+  }); // يحتاج النطاق agents:write
+}
+
+const reply = await aurateam.agents.messages.send(agent.id, {
   message: "Hello! What can you do?",
 }); // يحتاج النطاق agents:run
 console.log(reply.content);
 ```
 
-لا يوجد وكيل بعد؟ ينشئ شخصٌ وكيلًا في Studio، أو أنشئه بـ `aurateam.agents.create({ name, workspace_id, config: {
-instructions } })` (يحتاج `agents:write`). يعرض [قسم البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار الكامل: إنشاء وحوار وعرض
-وأرشفة.
+يعرض [البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار كاملًا: الإنشاء ثم المحادثة ثم العرض ثم
+الأرشفة.
 
 ## الأخطاء
 

@@ -4,8 +4,8 @@ Everything an AI agent or a developer needs to install the AuraTeam SDK and make
 command or a few lines you can run as they are. Read the other pages only when a step points to them.
 
 - **TypeScript SDK:** `@aurateam.ai/sdk` on npm (Node 20.3 or newer). Use this one.
-- **Python SDK:** `aurateam-sdk` is **not on PyPI yet**, so `pip install aurateam-sdk` does not work today. Until it is
-  published, use the TypeScript SDK or call the REST API directly.
+- **Python SDK:** cannot be installed yet (`aurateam-sdk` is not published), so do not add it as a dependency. From
+  Python, call the REST API over HTTP.
 - **REST API:** `https://api.aurateam.ai`, every route under `/v1`. The machine-readable spec is
   [https://platform.aurateam.ai/openapi.json](https://platform.aurateam.ai/openapi.json) (public routes only).
 
@@ -19,16 +19,20 @@ npm install @aurateam.ai/sdk
 
 A person creates the key once; an agent then reads it from the environment.
 
-1. Sign in to the AuraTeam Studio.
-2. Open **Settings → API keys** and create a key. You need the **owner** or **admin** role.
-3. Pick the kind of key:
-    - **Organization key:** reaches the whole organization.
-    - **Workspace key:** reaches one workspace. Prefer this for a service that works in one place.
-    - **Company key:** reaches one customer company only. Use company keys for your customers.
-4. Pick the **scopes**. A scope is `<resource>:<action>`, for example `agents:read` and `agents:run`. `all:all` grants
-   everything except the explicit scopes. A call that needs a scope the key lacks answers `403 INSUFFICIENT_SCOPE`
-   and the message names the scope.
-5. Copy the key (it starts with `at_`). **It is shown once.** Store it in a secret manager and export it:
+1. Sign in to the AuraTeam Studio and pick the company you work in. A **company admin** creates the key (or your
+   platform operator gives you one).
+2. Open **Settings → API keys** and create a key:
+   - **Who can use this key:** **One workspace**. This is the key for building and running agents.
+   - **Role:** **Member**. It is enough for every step on this page.
+3. Under scopes, switch **Full access** off (a company admin cannot grant it) and pick `workspaces:read`,
+   `agents:read`, `agents:write` and `agents:run`. A call that needs a scope the key lacks answers
+   `403 INSUFFICIENT_SCOPE` and the message names the scope.
+
+   An **organization** key is for managing the organization only: every call on this page answers
+   `403 TENANT_GOVERNS_ONLY`. A **company** key works only where your platform operator has switched company keys on.
+   Studio offers the roles Member and Admin. A key that must also archive agents needs the role `builder`, and such a
+   key is made through the API (`POST /v1/api-keys` with `"role": "builder"`).
+4. Copy the key (it starts with `at_`). **It is shown once.** Store it in a secret manager and export it:
 
 ```bash
 export AURATEAM_API_KEY="at_..."
@@ -49,21 +53,32 @@ const agents = await aurateam.agents.list({ limit: 20 }); // needs the agents:re
 for (const agent of agents.data) console.log(agent.id, agent.name);
 ```
 
-Save it as `first-call.mjs` and run `node first-call.mjs`. A `401` means the key is missing or wrong; a `403` means the
-key lacks a scope.
+Save it as `first-call.mjs` and run `node first-call.mjs`. A `401` means the key is missing or wrong. A `403` with
+`INSUFFICIENT_SCOPE` means the key lacks a scope; `TENANT_GOVERNS_ONLY` means you used an organization key.
 
 ## 4. Send a message to an agent
 
+Add this to the same file. It uses your first active agent, and creates one when you have none (the case in a new
+account).
+
 ```typescript
-const reply = await aurateam.agents.messages.send(agents.data[0].id, {
+let agent = agents.data.find((a) => a.status === "active");
+if (!agent) {
+  const workspaces = await aurateam.workspaces.list(); // needs the workspaces:read scope
+  agent = await aurateam.agents.create({
+    name: "Support agent",
+    workspace_id: workspaces.data[0].id,
+    config: { instructions: "Answer briefly." },
+  }); // needs the agents:write scope
+}
+
+const reply = await aurateam.agents.messages.send(agent.id, {
   message: "Hello! What can you do?",
 }); // needs the agents:run scope
 console.log(reply.content);
 ```
 
-No agent yet? A person creates one in the Studio, or you create one with `aurateam.agents.create({ name,
-workspace_id, config: { instructions } })` (needs `agents:write`). The
-[TypeScript guide's quickstart](sdk/typescript.md#quickstart) shows the full create, talk, list and archive flow.
+The [TypeScript guide's quickstart](sdk/typescript.md#quickstart) shows the full create, talk, list and archive flow.
 
 ## Errors
 
