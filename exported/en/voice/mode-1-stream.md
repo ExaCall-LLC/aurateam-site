@@ -35,7 +35,7 @@ For a browser call you can also send `version` (a version number or `"draft"`) t
 | Parameter | Meaning |
 |---|---|
 | `ticket` | The single-use ticket. |
-| `provider` | Engine for this call: `elevenlabs`, `openai`, `openai_live` or `cascade`. Default: the agent's engine. |
+| `provider` | Engine for this call: `elevenlabs`, `openai`, `openai_live`, `humain` or `cascade`. Default: the agent's engine. |
 | `clear_event` | Name of the event sent to you when the caller interrupts, so you can flush queued audio (for example `clear`). |
 | `transcripts=1` | Send transcript events. |
 | `partials=1` | Send partial transcripts. |

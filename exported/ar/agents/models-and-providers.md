@@ -134,7 +134,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/providers" \
   -d '{"type": "anthropic", "display_name": "Our Anthropic account", "api_key": "<your provider key>"}'
 ```
 
-- `type`: واحد مما يلي: `anthropic` أو `openai` أو `google` أو `deepseek` أو `xai` أو `perplexity` أو `openrouter` أو `fireworks` أو `together` أو `deepinfra` (نماذج لغوية)، أو `elevenlabs` أو `deepgram` (صوت).
+- `type`: واحد مما يلي: `anthropic` أو `openai` أو `google` أو `deepseek` أو `xai` أو `perplexity` أو `openrouter` أو `fireworks` أو `together` أو `deepinfra` (نماذج لغوية)، أو `elevenlabs` أو `deepgram` أو `humain` (صوت).
 - `display_name`: اسم وصفي.
 - `api_key`: يُخزَّن مشفّرًا ولا يُعاد أبدًا.
 - `base_url`: اختياري، وهو عنوان `https` عام. إذا تُرك فارغًا يُستخدم العنوان الافتراضي للمزوّد. ومع خادم متوافق مع OpenAI استخدم النوع `openai` وعنوان ذلك الخادم (**عنوان الخادم** في الاستوديو).

@@ -33,7 +33,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/voice/stream-ticket" \
 ## معاملات الاستعلام
 
 - `ticket`: التذكرة أحادية الاستخدام.
-- `provider`: محرّك هذه المكالمة، وقيمه `elevenlabs` أو `openai` أو `openai_live` أو `cascade`. الافتراضي: محرّك الوكيل.
+- `provider`: محرّك هذه المكالمة، وقيمه `elevenlabs` أو `openai` أو `openai_live` أو `humain` أو `cascade`. الافتراضي: محرّك الوكيل.
 - `clear_event`: اسم الحدث الذي يصلك عندما يقاطع المتصل، لتتمكن من حذف الصوت المنتظر في الطابور (مثل `clear`).
 - `transcripts=1`: إرسال أحداث نص المحادثة.
 - `partials=1`: إرسال النصوص الجزئية للمحادثة.

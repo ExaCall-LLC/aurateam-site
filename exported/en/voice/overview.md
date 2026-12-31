@@ -11,10 +11,11 @@ Set the engine with `config.voice.provider`. If it is empty, the platform defaul
 | Eleven Realtime | `elevenlabs` | A realtime voice model from ElevenLabs talks to the caller and calls the agent for lookups. | Natural voice, many stock and custom voices. |
 | OpenAI Realtime | `openai` | A realtime voice model from OpenAI talks and calls the agent for lookups. | Fast turn-taking. |
 | GPT-Live | `openai_live` | The voice model handles speech; **every** real answer comes from your AuraTeam agent. | When the agent's full tools, skills and memory must answer every turn. |
+| HUMAIN | `humain` | HUMAIN's voice agent answers: its own speech recognition, language model and Arabic voices. It gets your agent's instructions and the call's opening. | Saudi and other Arabic voices. |
 | Pipeline | `cascade` | Speech-to-text, then your agent, then text-to-speech, each a separate step you choose. | Full control of each step, word-exact pronunciation rules. |
 | Turn-based | `turn` | One recorded utterance in, one spoken answer out, from an audio model. | Simple browser push-to-talk. |
 
-Each engine needs its provider configured on the platform (ElevenLabs for Eleven Realtime, OpenAI for OpenAI Realtime and GPT-Live, the chosen STT and TTS providers for the Pipeline). `GET /v1/voice/catalog` shows which engines are ready for your org, and their models and voices. An owner or admin acting for the whole organization (not inside one company) can read it too, for the Providers screen: it then lists the engines, models and built-in voices only, never a company's custom voices, and it cannot name an agent or a workspace.
+Each engine needs its provider configured on the platform (ElevenLabs for Eleven Realtime, OpenAI for OpenAI Realtime and GPT-Live, HUMAIN for HUMAIN, the chosen STT and TTS providers for the Pipeline). `GET /v1/voice/catalog` shows which engines are ready for your org, and their models and voices. An owner or admin acting for the whole organization (not inside one company) can read it too, for the Providers screen: it then lists the engines, models and built-in voices only, never a company's custom voices, and it cannot name an agent or a workspace.
 
 **GPT-Live, when the caller goes on talking.** GPT-Live sometimes passes a sentence to the agent before the caller has finished. On calls over the audio stream and in direct browser sessions, what the caller adds while the answer is being prepared is taken in: the agent starts again with the whole sentence, once the caller is quiet. Short words that only show they are listening ("okay", "uh huh", «ايه», «طيب») change nothing. If the agent has already started something that cannot be taken back (a booking, a message), it gives that answer and then deals with the addition. A ready answer waits briefly while the caller is still speaking. If the addition comes when the answer is already finished, the caller may hear that answer first, with the addition answered right after. A platform administrator sets the quiet time, the longest wait and the listening words under platform settings, Voice, GPT-Live. This does not apply to a voice gateway of your own ([mode 2](mode-2-sessions.md)).
 
@@ -27,6 +28,7 @@ Each engine needs its provider configured on the platform (ElevenLabs for Eleven
 | OpenAI Realtime | `model`, `voice` |
 | Eleven Realtime | `elevenlabs_model`, `elevenlabs_voice`, `temperature` (0–1.5) |
 | GPT-Live | `openai_live_model`, `openai_live_voice` |
+| HUMAIN | `humain_voice` |
 | Turn-based | `turn_model` (as `"<provider type>:<model id>"`), `transcribe_model`, `turn_voice` |
 | Pipeline | `stt_provider`, `stt_model`, `stt_language`, `tts_provider`, `tts_model`, `tts_voice` |
 
@@ -37,6 +39,16 @@ Turn detection for OpenAI Realtime and Eleven Realtime: `turn_detection` (`seman
 The voice config is checked when you save the agent; invalid values return `422`.
 
 For the Pipeline, choose `stt_provider` + `stt_model` and `tts_provider` + `tts_model` from what `GET /v1/voice/catalog` lists for you. A choice it does not list is refused with `422` when you save or publish an agent or create one from a template. A call of an already published agent that names such a choice still goes on: that step runs the platform default (or another listed option), so the caller may hear a different voice. The call record's `models` shows what ran, with `stt_note` or `tts_note` saying the chosen option was not available. To fix it, pick a listed option (or leave the fields empty), save and publish.
+
+## HUMAIN
+
+Add your HUMAIN key under providers (type `humain`), or use the platform's where your operator has added one. The key needs HUMAIN's `agent` scope. Then set `config.voice.provider` to `humain` and pick a voice in `humain_voice`; `GET /v1/voice/catalog` lists them under `providers.humain.voices` (Nourah, Sara, Abdullah and Abdulaziz speak Saudi Arabic; Fadi, Youssef and Yassin Levantine, Egyptian and Moroccan).
+
+- **Where it works.** Calls over the audio stream ([mode 1](mode-1-stream.md)): phone calls in and out, and a browser your server bridges to the stream. Not the direct browser session, the turn-based endpoint or your own voice gateway.
+- **What it can do today.** It talks by your agent's instructions, the opening, the dialect and the business rules, and it can hang up. It **cannot** use your agent's tools or knowledge, ask the agent, transfer a call, take a message, open a ticket or press keys.
+- **Dialect.** Gulf dialects (Najdi and Hijazi included) are sent as HUMAIN's Gulf Arabic, and Egyptian, Levantine and Modern Standard Arabic as their own. With the `mirror_caller` policy HUMAIN follows the caller's dialect.
+- **Price.** Per **started** minute, counted from the moment HUMAIN joins the call: a 61-second call is two minutes. The platform fee is unchanged. An outgoing call reaches HUMAIN only once it is answered.
+- **When a call cannot start** (a refused key, no credit, no free place), it goes to the engine your platform names as HUMAIN's fallback; with none, the call ends and its record says why ([error codes](../more/error-codes.md): `HUMAIN_…`). On the platform's key the record says only `HUMAIN_UNAVAILABLE` or `HUMAIN_BUSY`. A call never changes engine after it has started.
 
 ## Two ways to connect
 
