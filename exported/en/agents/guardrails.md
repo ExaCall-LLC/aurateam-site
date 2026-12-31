@@ -22,14 +22,15 @@ Only an **owner or admin** (user role or API key role) can set, change or remove
 
 ## Example
 
+`PATCH` **replaces** the whole `config`, so read the agent first and send everything back with your change, as below ([how](configure-an-agent.md#updating-an-agent)). The key needs `agents:read`, `agents:write` and the owner or admin role.
+
 ```bash
+# Read the agent, change only the guardrails, send the whole config back (needs jq)
+curl -sf "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" -H "Authorization: Bearer $AURATEAM_API_KEY" -o agent.json &&
 curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"config": {"guardrails": [
-        {"type": "pii", "action": "mask"},
-        {"type": "prompt_injection"}
-      ]}}'
+  -d "$(jq '{config: (.data.config | del(.tools) | .guardrails = [{type: "pii", action: "mask"}, {type: "prompt_injection"}]), expected_updated_at: .data.updated_at}' agent.json)"
 ```
 
 ## When a check fires

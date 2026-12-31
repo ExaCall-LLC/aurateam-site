@@ -16,8 +16,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/memory/spaces" \
 | `scope` | `per_user`, `per_agent`, `per_workspace`, `global` (default) | Whose memory it is. |
 | `inject_policy` | `always`, `index` (default), `recall`, `never` | How entries reach the agent (below). |
 | `inject_budget_tokens` | default 400 | Max tokens this space may add to a run. |
-| `access_grants` | list | Who may `read`, `write` or `review`. Org owners and admins manage every space. |
-| `settings.retention` | `permanent` (default), `session`, `30d`, `90d`, `custom` | How long entries are kept. |
+| `access_grants` | list of `{principal_type, principal_id, permissions}` | Who may `read`, `write` or `review`. `principal_type`: `role`, `user`, `agent` or `end_user`; `principal_id` `*` = any. Leave it out for the platform default; `[]` = managers only. Org owners and admins manage every space. |
+| `settings.retention` | `permanent` (default), `session`, `30d`, `90d`, `custom` | How long entries are kept. With `custom`, also send `settings.custom_retention_days`. |
+
+`workspace_id` is required unless you use a workspace key. Creating a space needs the `memory:write` scope and the owner, admin or builder role (workspace or company key); searching needs `memory:read`; attaching to an agent needs `agents:write`.
 
 Inject policies:
 

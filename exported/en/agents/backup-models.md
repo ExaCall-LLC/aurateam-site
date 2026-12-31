@@ -7,16 +7,12 @@ A backup model answers when the agent's own model fails. If the provider returns
 Add `backup_models` to the agent's `config`. It is a list of up to **5** model ids from the model catalog (`GET /v1/models`). The models are tried in the order you list them.
 
 ```bash
+# Read the agent, change only the backup models, send the whole config back (needs jq)
+curl -sf "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" -H "Authorization: Bearer $AURATEAM_API_KEY" -o agent.json &&
 curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "config": {
-      "instructions": "You are a helpful support agent.",
-      "model_id": "<primary model id>",
-      "backup_models": ["<first backup id>", "<second backup id>"]
-    }
-  }'
+  -d "$(jq '{config: (.data.config | del(.tools) | .backup_models = ["<first backup id>", "<second backup id>"]), expected_updated_at: .data.updated_at}' agent.json)"
 ```
 
 > **Send the whole config.** `PATCH /v1/agents/{agent_id}` replaces the stored `config`; it does not merge it. Read the agent first, change the fields you need, and send the complete `config` back. See [Configure an agent](configure-an-agent.md#updating-an-agent).

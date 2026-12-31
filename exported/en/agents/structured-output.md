@@ -20,6 +20,7 @@ The schema is a JSON Schema object:
 - Supported: `string`, `number`, `integer`, `boolean`, `array`, `object`; `enum`; nested objects; typed arrays (`items`); nullable types such as `["string", "null"]`; `required`. Nesting is supported up to 4 levels.
 - Not supported (ignored): `anyOf`, `oneOf`, `$ref`, `pattern`, `minimum` and similar constraints.
 - Properties that are not `required` are optional and come back as `null` when the model leaves them out.
+- A property without a `type` is treated as a string.
 
 A schema that breaks these rules is rejected with `422 VALIDATION_ERROR` on the `output_schema` (or `config.output_schema`) field. It is checked when you create or update the agent, and on each message.
 

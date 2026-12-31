@@ -6,6 +6,8 @@ Each qLink connection has its own MCP endpoint, so an agent uses it like any oth
 
 ## Add a connection
 
+Adding a connection needs the owner, admin or builder role (scope `tools:write`) and a workspace or company key.
+
 In Studio, open **Tools › MCP**, choose **Add from a qLink connection**, enter the connection id and the qLink key, and save. The connection then appears in the agent's tools picker like any MCP server: attach it to the agents that should use it. **Tools** on the connection's card shows its state and tools. The same through the API:
 
 ```bash
@@ -32,9 +34,9 @@ curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \
 
 A connection may allow only some tools in qLink: the agent gets exactly the tools qLink lists. An agent whose connection is not available still runs: the tools are left out and the run reports the warning `MCP_PROVIDER_NOT_AVAILABLE`. Add `?refresh=true` to check again at once instead of using the remembered answer.
 
-## What an operator sets
+## Which address is allowed
 
-Platform settings, category `mcp`: `qlink_base_url` (qLink's API address, default the ExaCall qLink host), `qlink_allowed_hosts` (default the same host; add another, such as a Riyadh host, here; the only hosts a qLink connection may talk to: a qLink key is never sent anywhere else, not even after a redirect), `provider_probe_ttl_seconds` and `provider_probe_timeout_seconds` (how long an availability answer is remembered and how long a check may take).
+The platform decides which qLink addresses a connection may talk to. A qLink key is never sent anywhere else, not even after a redirect.
 
 ## Calls
 

@@ -10,7 +10,7 @@
 
 - **النموذج:** `model_id` في الوكيل، ثم النموذج الافتراضي للمنصة.
 - **النماذج الاحتياطية:** `backup_models` في الوكيل، ثم القائمة الافتراضية للمنصة.
-- **المنطقة الزمنية:** `timezone` في الوكيل، ثم `preferences.timezone` في المؤسسة، ثم UTC. (أما التاريخ والوقت اللذان يراهما الوكيل في موجّهه فيتبعان المنطقة الزمنية الافتراضية للمنصة `conversations.default_timezone` لا منطقة الخادم.)
+- **المنطقة الزمنية:** `timezone` في الوكيل، ثم المنطقة الزمنية للشركة، ثم `preferences.timezone` في المؤسسة، ثم القيمة الافتراضية للمنصة. (أما التاريخ والوقت اللذان يراهما الوكيل في موجّهه فيتبعان المنطقة الزمنية الافتراضية للمنصة `conversations.default_timezone` لا منطقة الخادم.)
 - **التعامل مع المتغيرات المفقودة:** `variables_unknown` في الوكيل، ثم القيمة الافتراضية للمنصة (`empty`).
 - **سلوك الصوت:** `config.voice.*` في الوكيل، ثم القيم الافتراضية للصوت في المنصة (وتبقى الأرقام ضمن حدود المنصة).
 - **خيارات الصوت لكل مكالمة:** المكالمة أو webhook البدء، ثم الوكيل، ثم المنصة.
@@ -18,16 +18,17 @@
 ## إعدادات المؤسسة
 
 ```bash
-curl "$AURATEAM_BASE_URL/v1/settings" -H "Authorization: Bearer $AURATEAM_API_KEY"
+# AURATEAM_ORG_KEY: a tenant-wide key (see Authentication)
+curl "$AURATEAM_BASE_URL/v1/settings" -H "Authorization: Bearer $AURATEAM_ORG_KEY"
 ```
 
 يعرض كل عنصر `category` و`key` و`value` و`default` و`is_default` و`can_view` و`can_edit` و`description`. ولا تُعاد القيمة السرية أبدًا: تكون `value` هي `****` إذا كانت هناك قيمة محفوظة و`null` إذا لم تكن، وإرسال `****` كما هي يُبقي القيمة المحفوظة. ويصفّي `GET /v1/settings/{category}` النتائج حسب الفئة، ويقرأ `GET /v1/settings/{category}/{key}` إعدادًا واحدًا.
 
-لتغيير إعداد (إذا كانت قيمة `can_edit` هي true لدورك):
+تحتاج القراءة إلى مفتاح يحمل `org:read`: استخدم مفتاحًا على مستوى المؤسسة. أما التغيير فيحتاج إلى **مفتاح على مستوى المؤسسة** (`org:admin` ودور `admin`) أو مالك أو مسؤول سجّل دخوله، ويحصل مفتاح مساحة العمل أو مفتاح الشركة على `403`. لتغيير إعداد (إذا كانت قيمة `can_edit` هي true لدورك):
 
 ```bash
 curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
-  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $AURATEAM_ORG_KEY" -H "Content-Type: application/json" \
   -d '{"value": "Asia/Riyadh"}'
 ```
 
@@ -36,6 +37,9 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 ### الإعدادات التي تسري حاليًا
 
 - `preferences.timezone`: يغيّره المشرف (`admin`). المنطقة الزمنية الافتراضية لوكلاء المؤسسة (اسم IANA).
+- `preferences.language`: يغيّره المشرف (`admin`). اللغة الافتراضية (`ar` أو `en`) لمؤسستك وشركاتها.
+- `webhooks.notify_admins`: يغيّره المشرف (`admin`). إبلاغ المالكين والمسؤولين في صندوق الوارد في الاستوديو حين تتكرر إخفاقات نقطة خطاف ويب.
+- `transcriptions.*`: يغيّرها مشغّل المنصة. حدودك وخياراتك في [التفريغ النصي](more/transcriptions.md).
 - `providers.key_source`: يغيّره المشرف (`admin`). القيمة `managed` أو `own` أو `mixed`. راجع [النماذج والمزوّدون](agents/models-and-providers.md#استخدام-مفتاحك-الخاص).
 - `providers.own_keys_allowed`: يغيّره مشغّل المنصة. يسمح لمؤسستك بإضافة مفاتيح المزوّدين الخاصة بها.
 - `providers.allow_aurateam_backup`: يغيّره المشرف (`admin`). يسمح لحساب AuraTeam بخدمة نموذج يخدمه مفتاحك أيضًا (ويُحتسب عليك). مغلق افتراضيًا. راجع [توجيه النماذج](agents/model-routing.md#aurateam-كاحتياطي).
@@ -44,12 +48,17 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 - `providers.custom_model_ids_allowed`: يغيّره المشرف (`admin`). هل يقبل المزوّد الذي ليست له قائمة معرّفات نماذج تُكتب يدويًا (مفعّل افتراضيًا).
 - `features.sandbox_enabled`: يغيّره مشغّل المنصة. يفعّل [البيئات المعزولة (sandbox)](agents/sandboxes.md).
 - `tools.egress_policy` و`tools.egress_allow_hosts` و`tools.egress_allow_cidrs`: يغيّرها مشغّل المنصة. تحدد العناوين التي يمكن للأدوات و[مصادر المواقع الإلكترونية](agents/websites.md) وعناوين خوادم مزوّدي النماذج الخاصين بك الوصول إليها.
-- `tools.egress_deny_cidrs` و`tools.egress_deny_hosts`: يغيّرها مشغّل المنصة. ما لا يجوز للأدوات الوصول إليه أبدًا: نطاقات عناوين، وأسماء مضيفين تُفحص بالاسم قبل أي ترجمة. وتُحمى مضيفات المنصة نفسها بالاسم؛ و`*.x` يغطي النطاقات الفرعية لا `x` نفسه، وعناوين النطاقات هي عناوين المنصة الأصلية لا عناوين شبكات التوصيل المشتركة. وتسري القائمتان حتى حين تكون فحوص الوصول متوقفة، ولا تؤثران في تسجيل الدخول.
+- `guardrails.defaults`: يغيّره المشرف (`admin`). [حواجز الحماية](agents/guardrails.md) للوكلاء الذين لم يضبطوا حواجز خاصة بهم.
+- `providers.company_own_types`: يغيّره المشرف (`admin`). أنواع المزوّدين التي يجوز لشركاتك ربطها بمفتاحها الخاص.
+- `voice.outbound_guards`: يغيّره المالك (`owner`). حد أعلى فوق حدود المكالمات الصادرة لشركاتك.
+- `voice.stream_playout`: يغيّره المالك (`owner`). مخازن الصوت المؤقتة في مكالمات البث.
+- `auth.password_login`: يغيّره المالك (`owner`). تفعيل الدخول بكلمة المرور أو إيقافه. راجع [إيقاف كلمات المرور](getting-started/authentication.md#إيقاف-كلمات-المرور).
+- `voice.max_concurrent_calls_per_org`: يغيّره مشغّل المنصة. [المكالمات المتزامنة](limits.md#المكالمات-المتزامنة) لمؤسستك.
 - `events.retention_days`: يغيّره المشرف (`admin`). مدة احتفاظ [سجل الأحداث](more/event-log.md) بأحداثك. `0` = قيمة المنصة (30 يومًا)، ولا يمكنه إلا تقصيرها.
 - `limits.message_rate_limit_per_minute`: يغيّره مشغّل المنصة. حد رسائل الوكيل في الدقيقة لمؤسستك. القيمة الفارغة = قيمة المنصة (60).
 - `approvals.default_mode` و`approvals.expire_minutes` و`approvals.voice_policy`: يغيّرها المشرف (`admin`). القيم الافتراضية لـ[موافقات الأدوات](agents/tool-approvals.md) حين لا يضبط الربط قيمه الخاصة.
 
-المفاتيح الأخرى في القائمة مسجّلة للاطلاع فقط، ولا تغيّر سلوك المنصة بعد. وإذا احتجت إلى أحدها، فتواصل مع مشغّل المنصة.
+بعض المفاتيح الأخرى في القائمة مسجّلة فقط ولا تغيّر السلوك بعد؛ ويذكر ذلك وصفها `description` أو `ui.help` حيث ينطبق، وإلا فاسأل مشغّل المنصة.
 
 ### عرض الإعداد بالعربية
 
@@ -57,4 +66,4 @@ curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/preferences/timezone" \
 
 ## إعدادات الوكيل
 
-معظم ما تتحكم فيه موجود في الوكيل نفسه. ويحدد إعدادان للوكيل (`config.settings`) ما يحدث لرسالة جديدة بينما تنتظر موافقة: `chat_message_on_paused_session` و`job_message_on_paused_session` (راجع [موافقات الأدوات](agents/tool-approvals.md#انتهاء-الصلاحية-والرسائل-الجديدة)). راجع [إعداد الوكيل](agents/configure-an-agent.md) وصفحات الصوت، التي تسرد كل حقل مع قيمته الافتراضية في المنصة.
+معظم ما تتحكم فيه موجود في الوكيل نفسه. أما ما يحدث لرسالة جديدة بينما تنتظر موافقة فهو إعداد على مستوى المنصة لا على مستوى الوكيل (راجع [موافقات الأدوات](agents/tool-approvals.md#انتهاء-الصلاحية-والرسائل-الجديدة)). راجع [إعداد الوكيل](agents/configure-an-agent.md) وصفحات الصوت، التي تسرد كل حقل مع قيمته الافتراضية في المنصة.

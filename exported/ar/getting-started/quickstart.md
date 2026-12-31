@@ -2,7 +2,7 @@
 
 ينشئ هذا الدليل وكيلًا ثم يحاوره، أولًا بردّ واحد كامل، ثم ببث مباشر. يستغرق نحو خمس دقائق.
 
-**ستحتاج إلى:** مفتاح API (راجع [المصادقة](authentication.md)) ومعرّف مساحة عمل.
+**ستحتاج إلى:** **مفتاح مساحة عمل** يحمل النطاقات `workspaces:read` و`agents:read` و`agents:write` و`agents:run` (راجع [أنشئ أول مفتاح مساحة عمل](authentication.md#أنشئ-أول-مفتاح-مساحة-عمل)). ولا يصلح هنا المفتاح على مستوى المؤسسة، إذ يعيد `403 TENANT_GOVERNS_ONLY`.
 
 ```bash
 export AURATEAM_BASE_URL="https://<your AuraTeam API host>"

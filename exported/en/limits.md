@@ -21,7 +21,7 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 | Resource | Limit | Error |
 |---|---|---|
 | [Calls at once](#calls-at-once) (calls coming in, GPT-Live and gateway sessions) | 5 per org to start with; your operator sets your organization's value | `429 VOICE_CALL_LIMIT` (GPT-Live browser calls: `429 VOICE_CALL_CAP`); stream close code `4429` |
-| Call length | the agent's `max_duration_seconds`, else 10 min; never more than 15 min | The call ends with `ended_by: "max_duration"` |
+| Call length | the agent's `max_duration_seconds`, else 10 min; never more than 15 min. Calls you place have their own [longest call](voice/outbound-calls.md), up to 30 min | The call ends with `ended_by: "max_duration"` |
 | Live sandboxes | 10 per org | `429 SANDBOX_LIMIT_REACHED` |
 | Transcriptions: recording length, file size | 2 hours, 100 MB (platform settings, per-org overrides) | `422 AUDIO_TOO_LONG`, `413 AUDIO_TOO_LARGE` |
 | Transcriptions: running at once, waiting | 5 running, 1000 waiting per org | extra jobs wait; `429 TRANSCRIPTION_QUEUE_FULL` when the waiting limit is reached |
@@ -32,6 +32,8 @@ All return `429 RATE_LIMIT_EXCEEDED` with a `Retry-After` header.
 | Schedules | 100 per workspace; at most one fire a minute | `409 SCHEDULE_LIMIT`, `422` |
 | Triggers | 100 per workspace | `409 TRIGGER_LIMIT` |
 | Waiting background runs | 1,000 per org | `429 QUEUE_FULL` |
+| Background runs executing at once | 50 per org, 20 per agent | the rest wait their turn |
+| Attachments of one message | 10 files, 20 MB in all | refused before the run |
 | Test scenarios | 200 per agent; 30 checks and 30 caller turns each | `409 TEST_SCENARIO_LIMIT`, `422` |
 | Test runs | `repeat` up to 20; 200 conversations per run | `422` |
 | Projects | 200 per workspace; per project 50 instruction docs, 5,000 memories, 100 secrets, 100 peers | `422 PROJECT_LIMIT`, `DOC_LIMIT`, `MEMORY_LIMIT`, `SECRET_LIMIT`, `PEER_LIMIT` |

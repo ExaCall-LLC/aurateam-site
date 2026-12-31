@@ -5,9 +5,16 @@ the [quickstart](quickstart.md). Every method name follows one naming scheme (`a
 call does. A generated per-method reference comes later; until then, each method's docstring names its route, its
 auth and its scope.
 
+> **Python: the SDK cannot be installed yet** (`aurateam_sdk` is not published), so do not add it as a dependency.
+> Today, call the REST API over HTTP from Python, for example
+> `httpx.get(f"{base_url}/v1/workspaces", headers={"Authorization": f"Bearer {api_key}"}).json()["data"]`
+> (`base_url` is `https://api.aurateam.ai` unless you were given another). The Python SDK examples show what the
+> client will look like once it is published. The npm package `@aurateam.ai/sdk` can be installed today.
+
 ## The client
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(
@@ -26,7 +33,8 @@ aurateam = AuraTeam(
   `None` is left out.
 - A route whose response is typed returns a model: use attributes, for example `agent.id`, `company.name`. A route
   not typed yet still returns the envelope's `data` as a plain dict or list, for example `reply["content"]`.
-  `docs/openapi.json` shows which: a typed route names its `data` schema.
+  The
+  [OpenAPI spec](https://aurateam.ai/openapi.json) shows which: a typed route names its `data` schema.
 - `aurateam.with_options(end_user="customer-456", max_retries=0)` returns a copy that shares the connection pool.
 - `with AuraTeam() as aurateam:` closes the pool at the end. You can also call `aurateam.close()`.
 - Pass `http_client=httpx.Client(...)` to use your own proxies or transport.
@@ -46,6 +54,7 @@ Sessions of different agents in one project see each other and exchange messages
 [peer messaging](../more/peer-messaging.md)). A session is named by its token, which you send as the `X-AuraTeam-Peer` header:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 mine = aurateam.projects.sessions.register("alpha", label="Codex · laptop", app="codex", role="builder")
 as_me = {"X-AuraTeam-Peer": mine.session}
 
@@ -59,6 +68,7 @@ aurateam.projects.inbox.ack("alpha", ids=[m.id for m in inbox.messages], outcome
 Name your app's conversation to get one session per conversation, and end it when it closes:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 same = aurateam.projects.sessions.register("alpha", label="Codex · laptop", app="codex", app_session_id="01a23c8e")
 aurateam.projects.sessions.delete("alpha", extra_headers={"X-AuraTeam-Peer": same.session})
 aurateam.projects.sessions.list("alpha", include_ended=True)   # the default leaves out ended and long-silent ones
@@ -72,6 +82,7 @@ now answers 404 like an unknown address (it was 403 `MESSAGE_NOT_ACCEPTED`).
 ### A person's own inbox (signed in; no session token)
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 # aurateam = AuraTeam(...) with a person's sign-in token; API keys are refused (403)
 aurateam.me.messages.send(project="alpha", to="builder", text="Please rebase on main")
 box = aurateam.me.inbox.get()                      # undone mail across your projects; peek=True marks nothing seen
@@ -88,6 +99,7 @@ aurateam.me.messages.list(project="alpha")         # your conversations there, w
 Every HTTP error raises a subclass of `APIStatusError`. Each one carries the AuraTeam error envelope:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import ConflictError, NotFoundError, PermissionDeniedError, UnprocessableEntityError
 
 try:
@@ -142,6 +154,7 @@ A POST is never sent twice after a timeout, because the first one may have worke
 A list that pages returns a `Page`:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 page = aurateam.agents.list(limit=50, status="active")
 page.data          # this page's items
 page.meta          # the envelope's pagination block
@@ -167,6 +180,7 @@ for agent in page:  # walks every page, with the same filters and limit
 - **Ticket routes** take a short-lived ticket that another call minted, and never the API key:
 
   ```python
+  # THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
   session = aurateam.agents.realtime.sessions.create(agent_id, provider="openai_live")
   answer = aurateam.agents.realtime.live.start(agent_id, sdp=offer_sdp, auth=session.client_secret)
   ```
@@ -185,6 +199,7 @@ for agent in page:  # walks every page, with the same filters and limit
   the credentials it got, ask again for the next source (the failed session is ended and its slot released):
 
   ```python
+  # THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
   first = aurateam.voice.sessions.create(agent_id=agent_id, engine="openai_realtime")
   # ... the gateway could not connect with first.credentials ...
   second = aurateam.voice.sessions.create(
@@ -211,6 +226,7 @@ the status matters. For example, `runs.approvals.answer` answers 200 when a chat
 background run went back to a worker:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 raw = aurateam.with_raw_response.runs.approvals.answer(run_id, decisions=[{"tool_call_id": "c1", "approved": True}])
 if raw.status == 202:
     print("queued on a worker:", raw.data["status"])
@@ -221,6 +237,7 @@ if raw.status == 202:
 `AsyncAuraTeam` takes the same options. Its methods are coroutines, and its pages iterate with `async for`:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import asyncio
 
 from aurateam_sdk import AsyncAuraTeam
@@ -239,6 +256,7 @@ asyncio.run(main())
 ## A browser call on a chosen version or the draft
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 ticket = aurateam.agents.voice.tickets.create(agent_id, version="draft")  # or a version number
 assert ticket.version == "draft"  # without it the choice was not taken: do not open the call
 ```
@@ -246,6 +264,7 @@ assert ticket.version == "draft"  # without it the choice was not taken: do not 
 An agent test run takes the same choice; without `agent_version` in the answer the run is on `live`:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 run = aurateam.agents.tests.runs.create(agent_id, tags=["smoke"], version="draft")
 assert run.agent_version == "draft"
 ```
@@ -260,6 +279,7 @@ Every agent has a SIP address (`agent.sip_uri`, for example `sip:support@sip.aur
 call webhook of your phone gateway is `voice.telephony.calls.answer` (normally the gateway calls it, not your code).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 agent = aurateam.agents.get(agent_id)
 print(agent.sip_uri)  # sip:support-desk@sip.aurateam.ai, or None while no SIP domain is set  # leak-scan: ok
 
@@ -278,6 +298,7 @@ on the transport: the router listens on a different port for each one (for examp
 so read `connection.port` and never assume 5060. `connection.encrypted` is `True` only for `tls`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 trunk = aurateam.voice.trunks.get(trunk_id)
 print(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted)  # tls 5061 True
 ```
@@ -287,6 +308,7 @@ print(trunk.connection.transport, trunk.connection.port, trunk.connection.encryp
 A company's named transfer targets are data; agents use them by name (`config.voice.transfer.use_company_targets`).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 aurateam.voice.transfer_targets.create(name="Billing", kind="queue", destination="billing", when="invoice questions")
 for target in aurateam.voice.transfer_targets.list():
     print(target.name, target.kind, target.enabled)  # the destination is only ever dialled by the phone network
@@ -295,6 +317,7 @@ for target in aurateam.voice.transfer_targets.list():
 ### Outbound calls
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", caller_id="+966 11 555 0000",
                                             variables={"customer_name": "Sara"}, idempotency_key="order-7781")
 print(call.status)  # dialling; then answered / completed, or not_answered / busy / failed
@@ -306,6 +329,7 @@ A longest length for one call, in seconds from the answer (at least 30): the age
 `call.max_call_seconds` is what applies.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", max_call_seconds=180,
                                             idempotency_key="order-7783")
 ```
@@ -313,6 +337,7 @@ call = aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4
 The called person's own Organizer on this one call (needs `inbox:read` and `inbox:write`):
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", called_person_organizer=True,
                                      idempotency_key="brief-42")
 ```
@@ -320,14 +345,15 @@ aurateam.voice.outbound_calls.create(agent_id=agent_id, to="+966 50 123 4567", c
 Ask first, without dialling (the same body, plus `at` for a later time):
 
 ```python
-answer = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567", at="2026-12-24T23:30:00+03:00")
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+answer = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567", at="2027-06-24T23:30:00+03:00")
 if not answer.allowed_now:
     for problem in answer.problems:
         print(problem.code, problem.severity, problem.message)  # severity: blocks, waits or warns
 ```
 
 The caller ID must be one the organization registered for the company (`aurateam.companies.caller_ids.create(company_id, number=...)`,
-organization admin). Refusals are `AuraTeamError`s with a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
+organization admin). Refusals are `APIStatusError`s with a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALLOWED`, `OUTBOUND_DESTINATION_REFUSED`,
 `OUTBOUND_OUTSIDE_HOURS`, `OUTBOUND_DO_NOT_CALL`, `OUTBOUND_CONCURRENCY_LIMIT`, ...).
 
 **Starting limits for all your companies.** An organization owner or administrator, signed in (not an API key), sets
@@ -336,6 +362,7 @@ replaces them all. The check answers `limits`, each with the `value` that applie
 is `default` and `organization_default` is true:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 aurateam.settings.update("voice", "outbound_starting_limits", value={"max_per_minute": 4, "max_concurrent": 2}, merge=True)
 limit = aurateam.voice.outbound_calls.check(agent_id=agent_id, to="+966 50 123 4567").limits["max_per_minute"]
 ```
@@ -346,6 +373,7 @@ With the agent setting `organizer` on, `aurateam.agents.organizer` reads and cha
 notes with that agent ([guide](../agents/organizer.md)).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 topic = aurateam.agents.organizer.topics.create(agent_id, title="Launch", workspace_id=ws)
 task = aurateam.agents.organizer.tasks.create(agent_id, title="Publish the page", topic_id=topic.id, workspace_id=ws)
 aurateam.agents.organizer.tasks.history.create(agent_id, task.id, note="Draft is ready", workspace_id=ws)
@@ -362,7 +390,7 @@ These are coming in later releases:
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, `files.download` (fetching the
   bytes behind `get_download_url`) and the second step of `files.create_upload_url` and
   `projects.files.create_upload_url` (a plain `PUT` to the returned `url`).
-- **Typed results:** result models instead of dicts.
+- **Typed results** for the routes that still return dicts.
 
 ## The 0.x modules
 

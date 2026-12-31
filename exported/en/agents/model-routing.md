@@ -6,6 +6,8 @@ Routing is separate from an agent's [backup models](backup-models.md). A backup 
 
 You see routing only when a model has two or more sources. With one provider there is nothing to set.
 
+**Which key.** Changing the preference order, rules and model sources is organization management: use a tenant-wide key with `providers:write` (admin) or an organization owner or admin. A company key gets `403 TENANT_LEVEL_ONLY`.
+
 ## The preference order
 
 The simple layer is one short list of your sources, for example *My Anthropic key, then AuraTeam*. It covers every model: a model served by several sources is tried in that order, and a source that does not offer the model is skipped. A source you add later joins at the end.
@@ -68,7 +70,7 @@ A request moves to the next source only on a real failure of the source: no answ
 
 **Streaming and voice.** A request fails over only *before the first token*. Once an answer has started, nothing switches (it would show two answers); the run ends with the error. A voice call picks its source when the turn starts, with a much shorter time limit than text. Realtime speech-to-speech engines (OpenAI Realtime, GPT-Live, Eleven Realtime) follow the same sources and order; see [Routing for realtime voice](../voice/routing.md).
 
-**Time budget.** One budget covers a request across the sources of the model and its backup models, so three sources times three backup models never keeps a caller waiting. When it is spent the run stops with the last error. The limits are platform settings (category `routing`, in the admin portal), not fixed numbers.
+**Time budget.** One budget covers a request across the sources of the model and its backup models, so three sources times three backup models never keeps a caller waiting. When it is spent the run stops with the last error. The platform sets these limits.
 
 ## See what happens
 
@@ -80,7 +82,7 @@ A request moves to the next source only on a real failure of the source: no answ
 
 ## Reason codes (for your own screens)
 
-Every model view (`GET /v1/providers/routing/models`, `.../models/{model_id}`, and the platform's `/admin/routing/...`) says why its sources are in their order twice: `reason`, an English sentence for SDK users, and `reason_code` with `reason_params`, for a client that shows its own text (Arabic included). Translate the code and fill in the params.
+Every model view (`GET /v1/providers/routing/models`, `.../models/{model_id}`) says why its sources are in their order twice: `reason`, an English sentence for SDK users, and `reason_code` with `reason_params`, for a client that shows its own text (Arabic included). Translate the code and fill in the params.
 
 | `reason_code` | Params | Meaning |
 |---|---|---|
@@ -95,7 +97,7 @@ A source left out of the order (`skipped[].reason`) is also a code: `health` (co
 
 ## Two people editing at once
 
-The preference and every rule carry a `version` (also `overview.preference.version` and `overview.rules_version`, which changes whenever a rule is added, changed or removed). Send the version you read back as `expected_version`: in the body of `PUT /v1/providers/routing/preference` and `PATCH .../rules/{id}`, as a query parameter on `DELETE .../rules/{id}`. If someone changed the same thing meanwhile, the write is refused with `409 ROUTING_CHANGED` and the answer's `data.current_version` says what it is now: reload, look, apply your change again. Leave `expected_version` out to overwrite, as before. The platform's `/admin/routing/...` routes work the same way.
+The preference and every rule carry a `version` (also `overview.preference.version` and `overview.rules_version`, which changes whenever a rule is added, changed or removed). Send the version you read back as `expected_version`: in the body of `PUT /v1/providers/routing/preference` and `PATCH .../rules/{id}`, as a query parameter on `DELETE .../rules/{id}`. If someone changed the same thing meanwhile, the write is refused with `409 ROUTING_CHANGED` and the answer's `data.current_version` says what it is now: reload, look, apply your change again. Leave `expected_version` out to overwrite, as before.
 
 ## Your own servers
 
@@ -113,27 +115,6 @@ Your own server can serve a model that the catalogue does not know, or under ano
 | `422` | A source (a Test, or a simulated outage, names only `aurateam` and your own `own:<provider id>`) that is not one of your providers, an unknown failure class, or a rule without a target. |
 
 The model access lists still gate everything: a source the lists do not allow is never tried. See [Models and providers](models-and-providers.md).
-
-## Platform operators: routing for AuraTeam's own accounts
-
-Platform operators set the order of AuraTeam's upstream accounts in the admin portal under **Providers & models → Routing**. The page shows each account's health, one preference order (drag a row, or use the arrows), custom rules for a model, a hand-picked set or a family, and the order that serves each model and why. **Test** sends one tiny request through each account of a model; AuraTeam's accounts are billed, so it asks a second time before running. **Simulate outage** shows which account would serve each model if some were down, and calls nothing. Organizations never see these accounts: for them they are one source, AuraTeam.
-
-### Backup accounts for a model
-
-A model can be backed up by a second account at the same provider, and then by another provider that offers it. Nothing changes for organizations: the model stays once in their pickers and costs the same, whichever account serves it. In the admin portal, open **Providers & models**.
-
-1. **Name the first account.** On **Providers**, press **Manage** on the account that already has the model, then **Name, key & endpoint**, give it a clear **Display name** (for example `Main account`) and save. Leave it active: it is where the model is listed and priced.
-2. **Add the second account.** Press **Add provider**, choose the same **Provider type**, a clear **Display name** (`Backup account`), its **API key**, then **Register provider**. Add no models to it.
-3. **Add the other provider** the same way, with its own **Provider type**. If you already have an account there, use it. Otherwise add one, and add no models to it. A model that account already offers under its own id (for example `vendor/model-name`) stays a second entry in the pickers: leave it while agents use it.
-4. **Say what the other provider calls each model.** On **Routing**, open **Model ids by provider** and press **Add id**: **Model** is the id organizations pick, **Provider type** is the other provider, **Id at that provider** is its own name for the model. Save. Add one for each model.
-5. **Set the order for these models.** Under **Custom rules**, press **Add rule**: give it a **Name**, choose **Model family** under **Applies to** and type the family (for example `Claude`), then add the accounts under **Sources, in order**: main, backup, other provider. Press **Save rule**. An account serves a model without models of its own only when a rule or the saved order names it, and a rule changes nothing outside its family.
-
-   To back up every model instead, use **Preference order** and press **Save order** (also when nothing moved). This names **every** account on the page, so check each one's position first: an account of a provider type then serves that type's models in its place in the list, including an account you keep for something else.
-6. **Check.** **Models and who serves them** lists the three accounts for each model. **Test** sends one small, billed request through each. **Simulate outage** shows who serves when an account is down.
-
-**Do not switch the first account off**, even when it is empty: the model is listed and priced there, so switching it off removes the model from every picker and its agents stop, whatever backups exist. An empty account is skipped by itself.
-
-An account that runs out of credit is skipped before anything is sent to the reader, for whole answers, streams and an agent's spoken turns, and the operator is alerted with the account's name. When every account fails, the run says `MODEL_TEMPORARILY_UNAVAILABLE`. An account that does not have the model, or may not use it, is passed over the same way, and the operator is alerted. When a tool has already run and a later account fails, the answer stops there instead of starting over, so the tool never runs twice. This covers agent runs; the platform's own helper calls (such as summaries and call analysis) use the first account only.
 
 ## Related
 

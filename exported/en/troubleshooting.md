@@ -9,11 +9,15 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | `401 INVALID_CREDENTIALS` "Missing Authorization header" | No `Authorization: Bearer …` header. | Add the header. There is no `X-API-Key` header. |
 | `401` "API key expired" | The key's `expires_at` has passed. | Create a new key. |
 | `401` after about an hour with a user token | User tokens expire (one hour by default). | Request a new token. |
-| `403 FORBIDDEN` "A workspace API key can only act in its own workspace" | A workspace key named another workspace. | Use that workspace's key or an org-wide key. |
+| `403 FORBIDDEN` "A workspace API key can only act in its own workspace" | A workspace key named another workspace. | Use that workspace's key. |
+| `403` `TENANT_GOVERNS_ONLY` | A tenant-wide key, or a signed-in person with no company named, called a work route. | Use a workspace key, or name a company in `X-AuraTeam-Context`. See [Which credential to use](getting-started/authentication.md#which-credential-to-use). |
+| `403` `INSUFFICIENT_SCOPE` when creating a key, naming `all:all` | A signed-in company admin, or a tenant-wide key, cannot grant `all:all` (also the default). | List the scopes in `scopes`. |
+| `422` `INVALID_SCOPES` when creating a key | The key would be tenant-wide, which holds governance scopes only. | Add `workspace_id`. |
 | `404` for something you know exists | It is in another workspace than your key's. | Check `workspace_id`; another workspace's items look like they do not exist. |
-| `403` `INSUFFICIENT_SCOPE` with an API key | The key lacks the scope the route needs; the message names it. | Create a key with that scope (or `all:all`). See [Scopes](getting-started/authentication.md#scopes). |
-| `403` on voice with an API key | The key lacks `voice:write`. | Use a key with `voice:write`, `voice:*` or the default `all:all`. |
-| `403` on `/v1/voice/sessions` | Mode 2 needs the `voice_gateway` scope; `all:all` is refused. | Create a key with `scopes: ["voice_gateway"]`. |
+| `403` `INSUFFICIENT_SCOPE` with an API key | The key lacks the scope the route needs; the message names it. | Create a key that names that scope. See [Scopes](getting-started/authentication.md#scopes). |
+| `403` on voice with an API key | The key lacks `voice:write`. | Use a key with `voice:write` or `voice:*`. |
+| `403` on `/v1/voice/sessions` | Mode 2 needs the `voice_gateway` scope; `all:all` is refused. | The key needs `scopes: ["voice_gateway"]`. A signed-in company admin cannot grant it: use a key that holds `all:all`, or ask your platform operator. |
+| `403` `ORGANIZATION_CLOSED` | Your platform operator closed the organization. | Ask the operator. After a reopening, revoked API keys and devices stay revoked: create new keys and enrol the devices again. |
 
 ## Agents and messages
 
@@ -22,12 +26,13 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Instructions, memory spaces or other settings vanished after an update | `PATCH` replaces the whole `config`. | Read the agent, edit, and send the full `config`. See [Configure an agent](agents/configure-an-agent.md#updating-an-agent). |
 | `400 AGENT_PAUSED` | The agent's `status` is `paused`. | Set `status` to `active`. |
 | `409 TOOL_LOAD_FAILED` | An attached tool could not load (missing credential, provider down). | Probe the tool instance (`POST /v1/tool-instances/{instance_id}/probe`); fix or detach it. |
+| `402 CREDIT_EXHAUSTED` | Your organization's AuraTeam credit is used up. | Top it up, or use your own provider key. See [Credit](more/credit.md). |
 | `424 AGENT_RUN_FAILED` | The model failed. | Add [backup models](agents/backup-models.md); check the model id. |
 | `400 MODEL_NOT_FOUND` | The model id is wrong or not available to your org. | Pick an id from `GET /v1/models`. |
 | `422 MODEL_NOT_ALLOWED` | The agent's model is outside your org's model lists (the platform's list for your org, or your own `providers.model_lists`), or typed ids are off. | Pick a model from `GET /v1/models`; see [Models and providers](agents/models-and-providers.md#which-models-you-may-use-and-show). |
 | A backup model never seems to answer | Its id is misspelled; unknown backups are skipped silently. | Compare each id with `GET /v1/models`. |
 | `content` is a string although you set `output_schema` | The model did not return valid JSON for that run. | Check `content_type`; simplify the schema; describe the fields in the instructions. |
-| Stream returned `200` but no answer | The run failed after the stream started. | Read the `error` event in the stream. |
+| Stream returned `200` but no answer | The run failed after the stream started, or could not start (the stream is empty). | Read the `error` event. If there is none, send the message with `"stream": false` to see the error code. |
 | `429 RATE_LIMIT_EXCEEDED` | Over the org's message limit (60 per minute by default; your operator can change it per org). | Wait `Retry-After` seconds; spread the load. |
 | `409 SESSION_PAUSED` | The conversation has a tool call waiting for approval. | Answer it (`POST /v1/runs/{run_id}/approvals`), or start a new conversation. See [Tool approvals](agents/tool-approvals.md#expiry-and-new-messages). |
 | `409 SESSION_BUSY` | A message sent with `"background": true` is still queued or running in this conversation, or (for a background message) a message of it is being answered right now. | Wait for it (`GET /v1/runs/{run_id}`), or send the new message with `background: true` so it waits its turn. See [Run in the background](getting-started/send-a-message.md#run-in-the-background). |
@@ -41,7 +46,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | `409 VERSION_CONFLICT` | Someone changed it after you read it. Reload, apply your change again, and resend with `data.current_version`. |
 | `409 WORKFLOW_HAS_START_POINTS` when deleting a workflow | Switch off, delete or repoint what starts it (`data.start_points`). |
 | `409 WORKFLOW_HAS_ACTIVE_RUNS` when deleting a workflow | Cancel or finish its running or paused runs first. |
-| `409 WORKSPACE_NOT_EMPTY` when deleting a workspace | The message names what still belongs to it; remove that first. Some of it, such as run history, can't be removed through the API today, so that workspace stays. Nothing was deleted. |
+| `409 WORKSPACE_NOT_EMPTY` when deleting a workspace | The message and `data.blockers` name what still belongs to it; remove that first. Some of it, such as run history, can't be removed through the API today, so that workspace stays. Nothing was deleted. |
 | `503 RUN_STORAGE_UNAVAILABLE` when running a workflow | Run storage was unavailable, so the workflow was not started. Try again; if it persists, contact your platform operator. |
 | A project memory search result has no `body` | Search returns a `snippet`; read the full text with `GET …/memories/{name}`. |
 
@@ -56,7 +61,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | A website page is empty or `failed` | The page may need JavaScript or a sign-in (not supported), or be larger than the **Largest page** setting. |
 | `409 DOCUMENT_FROM_SOURCE` | The document is a website page: sync or delete its source. |
 | `409 KB_SOURCE_LIMIT` when adding a website | The knowledge base holds the most websites allowed (**Websites per knowledge base**); delete one first. |
-| A website sync fails with "needed more than … requests" | The site's sitemaps or dead links used up **Requests per sync** before any page was read; pages indexed before are kept. |
+| A website sync fails with "needed more than … requests" | The site's sitemaps or dead links used up **Requests per sync** before any page was read; pages indexed before are kept. Lower the source's `max_pages`, or ask your platform operator to raise the limit. |
 
 ## Sandboxes
 
@@ -112,8 +117,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | Symptom | Fix |
 |---|---|
 | `GET /health` answers `503 SERVICE_UNHEALTHY` | A dependency (database or Redis) is down; `data.dependencies` says which. |
-| `GET /ready` answers `503 DB_ROLES_STRIPPED` | The database roles of the platform lost rights they need (`data.checks.db_roles.missing` names them). Tell your operator: they re-run the runtime roles step (`apply-runtime-roles`). Requests would fail with "permission denied" until then. |
-| `GET /ready` answers `503 MIGRATIONS_PENDING` | The database has not been updated for this version yet. Your operator runs the migration step. |
+| `GET /ready` answers `503 DB_ROLES_STRIPPED` or `MIGRATIONS_PENDING` | The platform is not set up for this version yet, or lost database rights. Tell your platform operator. |
 | A response has `Deprecation` and `Sunset` headers | The route will be removed on the `Sunset` date. Follow the `Link` header. |
 
 ## Agent tests

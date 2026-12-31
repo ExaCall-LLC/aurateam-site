@@ -5,9 +5,10 @@ AuraTeam is a platform for building AI agents that chat, call, use tools and rem
 ## The building blocks
 
 - **Organization (org).** Your company's account. Users, API keys, settings and billing belong to the org. Orgs are created by your platform operator.
-- **Workspace.** An isolated area inside an org, for example one per team, product or environment. Most resources (agents, knowledge bases, memory spaces, webhooks) live in one workspace. A resource with no workspace is *org-wide* and is shared with every workspace.
-- **Users and roles.** People sign in with email and password. Each user has one role: `owner`, `admin` or `member`.
-- **API keys.** Keys for your servers. A key is either org-wide or pinned to one workspace. See [Authentication](authentication.md).
+- **Company.** A level inside the org that groups workspaces, usually one per customer of yours; every org has a default company. Work happens inside a company.
+- **Workspace.** An isolated area inside a company, for example one per team, product or environment. Most resources (agents, knowledge bases, memory spaces, webhooks) live in one workspace. A resource with no workspace is shared by the workspaces of its company.
+- **Users and roles.** People sign in with email and password or single sign-on. Each user has an organization role (`owner`, `admin` or `member`) and, in each company they belong to, a company role (`admin`, `builder` or `member`).
+- **API keys.** Keys for your servers: a workspace key (the usual one for work), a company key, a tenant-wide key (governance only) or a project key. See [Authentication](authentication.md#which-credential-to-use).
 - **Agent.** An AI assistant with instructions, a model, and the tools, skills, knowledge and memory you attach. One agent can serve chat and voice.
 - **Session.** One conversation with an agent. Messages in the same session share history.
 - **Run.** One answer from the agent: the model call, the tools it used, the tokens and the cost.
@@ -25,9 +26,9 @@ AuraTeam is a platform for building AI agents that chat, call, use tools and rem
 
 ## How isolation works
 
-- A workspace API key can only see and change its own workspace, plus read org-wide resources.
+- A workspace API key can only see and change its own workspace, plus read resources shared by its company.
 - Asking for a resource in another workspace returns `404`, as if it did not exist.
-- A resource you attach to an agent (a tool, knowledge base, memory space, style) must be in the agent's workspace or be org-wide.
+- A resource you attach to an agent (a tool, knowledge base, memory space, style) must be in the agent's workspace or be shared by the company.
 
 ## Next steps
 

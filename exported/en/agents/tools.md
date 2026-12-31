@@ -7,6 +7,8 @@ Tools let an agent act: search the web, call your systems, read files. There are
 
 Both are attached to an agent the same way.
 
+**Keys.** Use a workspace key or a company key. Creating tool instances and MCP servers needs the `tools:write` scope and the owner, admin or builder role; attaching them to an agent needs `agents:write`.
+
 ## Browse the tool catalog
 
 - `GET /v1/tools`: list tools (filters `search`, `category`, `tool_type`, `provider`, `featured`, `tags`).
@@ -17,7 +19,7 @@ The catalog is managed by your platform operator. Some tools are visible only to
 
 ## Create a tool instance
 
-An admin or owner configures a tool for a workspace:
+An owner, admin or builder configures a tool for a workspace:
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/tool-instances" \
@@ -36,9 +38,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/tool-instances" \
 | `credential` / `credentials` | Secrets, stored encrypted and never returned. |
 | `params` | Tool settings, checked against the tool's definition. |
 | `enabled_functions` | Turn on only some functions. Empty = the tool's defaults. |
-| `instructions_override` | Extra guidance for the agent on how to use this tool. |
-
-A function can also have its own description (`description_override` on the tool function): what the agent reads about that function instead of the tool's default text. It applies from the next run.
+| `instructions_override` | A list of strings: extra guidance for the agent on how to use this tool. |
 
 Check that an instance loads with `POST /v1/tool-instances/{instance_id}/probe`. It returns `ok`, and on failure an `error_code` such as `TOOL_DEP_MISSING` or `TOOL_UNAVAILABLE`.
 
@@ -46,7 +46,7 @@ Check that an instance loads with `POST /v1/tool-instances/{instance_id}/probe`.
 
 ## Add an MCP server
 
-Connect your own MCP server (admin or owner):
+Connect your own MCP server (owner, admin or builder):
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/mcp-servers" \

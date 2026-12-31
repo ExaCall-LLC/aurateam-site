@@ -4,13 +4,13 @@
 
 **Agent** — An AI assistant with instructions, a model and attached capabilities. Serves chat and voice.
 
-**API key** — A secret starting with `at_` that your servers use to call AuraTeam. Org-wide or pinned to one workspace.
+**API key** — A secret starting with `at_` that your servers use to call AuraTeam. A workspace, company, tenant-wide (governance only) or project key. See [Authentication](getting-started/authentication.md#which-credential-to-use).
 
 **Approval** — A person's yes or no to a tool call that waits before it runs. See [Tool approvals](agents/tool-approvals.md).
 
 **Audit log** — The record of who did what in your org. See [Audit log](more/audit-log.md).
 
-**Background run** — A run that waits in a queue and runs on a worker, started by a schedule or a trigger. It survives restarts and can be cancelled. See [Observability](more/observability.md#background-runs-and-cancelling).
+**Background run** — A run that waits in a queue and runs on a worker, started by a schedule, a trigger or a message sent with `background: true`. It survives restarts and can be cancelled. See [Observability](more/observability.md#background-runs-and-cancelling).
 
 **Backup model** — A model tried when the agent's own model fails. See [Backup models](agents/backup-models.md).
 

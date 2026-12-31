@@ -2,6 +2,8 @@
 
 A knowledge base holds your documents so an agent can search them while it answers (retrieval-augmented generation). Upload a file, add it to a knowledge base, and attach the knowledge base to an agent.
 
+**Keys.** Use a workspace key or a company key. Scopes: `files:write` to upload, `knowledge:write` to create a knowledge base and add documents, `knowledge:read` to search, `agents:write` to attach.
+
 ## 1. Upload a file
 
 ```bash
@@ -34,7 +36,7 @@ const res = await fetch(url, { method: "PUT", headers: { "Content-Type": file.ty
 const { data } = await res.json(); // data.file.id
 ```
 
-`data.file.id` is what step 3 and message attachments take. The answer is the same as `POST /v1/files`. A self-hosted platform sets `PUBLIC_API_URL` to the API's public address: without it, a request over plain `http` from another computer gets `503 UPLOAD_URLS_UNAVAILABLE`.
+`data.file.id` is what step 3 and message attachments take. The answer is the same as `POST /v1/files`.
 
 - The address works once and for 15 minutes by default (never more than an hour). Ask for a new one after any failed upload.
 - It is made for one file: the upload must be exactly `size_bytes` long, and its content must fit the type (`422 FILE_SIZE_MISMATCH`, `422 FILE_TYPE_MISMATCH`).
@@ -55,7 +57,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/knowledge-bases" \
 
 | Field | Default | Notes |
 |---|---|---|
-| `workspace_id` | — | Leave out (org-wide caller) for a knowledge base every workspace can use. |
+| `workspace_id` | — | Leave out (with a company key) for a knowledge base every workspace of the company can use. |
 | `chunk_strategy` | `fixed` | Or `recursive`. |
 | `chunk_size` | `512` | 64–4096. |
 | `chunk_overlap` | `50` | Must be smaller than `chunk_size`. |

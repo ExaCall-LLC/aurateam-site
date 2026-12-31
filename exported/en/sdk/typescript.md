@@ -5,6 +5,10 @@ errors, retries and pages handled for you. Method names follow the same naming s
 `aurateam.agents.knowledgeBases.attach(...)`. The user docs explain what each call does. A generated per-method
 reference comes later; until then, each method's doc comment names its route, its auth and its scope.
 
+> **Check your version.** npm has 0.6.0, which does not have everything on this page. Sections marked **needs a release
+> after 0.6.0** do not compile with it, and `aurateam.raw` does not know their routes or fields either. Until that
+> release, call the route with plain `fetch`: the `aura` helper [below the quickstart](#until-the-release-plain-fetch).
+
 ## Install
 
 Install it from npm (Node 20.3 or newer):
@@ -21,9 +25,14 @@ The package was called `@qapps/aurateam-sdk` up to 0.4.11 (the raw client); the 
 This is the SDK's quickstart example. It is run against a real API on every change to `main`, every night and on
 demand.
 
+**Use a workspace key or a company key** with role `builder` and the scopes `workspaces:read`, `agents:read`,
+`agents:write` and `agents:run`. A `member` key cannot do the last step (archiving the agent), and a tenant-wide key
+answers `403 TENANT_GOVERNS_ONLY`.
+
 ```typescript
 // AuraTeam TypeScript SDK quickstart: create an agent, talk to it, list agents, handle an error, archive the agent.
-// Run it with AURATEAM_API_KEY (an all:all org key) and, for a local API, AURATEAM_BASE_URL. AURATEAM_MODEL_ID picks
+// Run it with AURATEAM_API_KEY (a workspace or company key: role builder; scopes
+// workspaces:read, agents:read, agents:write, agents:run) and, for a local API, AURATEAM_BASE_URL. AURATEAM_MODEL_ID picks
 // the agent's model (optional).
 import { AuraTeam, NotFoundError } from "@aurateam.ai/sdk";
 
@@ -78,6 +87,23 @@ agent says: Hello! I can answer questions about ...
 agents in the org: 4
 not found: 404 RESOURCE_NOT_FOUND
 archived agent 3f6c...
+```
+
+## Until the release: plain `fetch`
+
+`aura` calls any route and returns the envelope's `data`; the notes on this page use it.
+
+```ts
+async function aura(method: string, path: string, body?: unknown) {
+  const res = await fetch(`${process.env.AURATEAM_BASE_URL}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${process.env.AURATEAM_API_KEY}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const envelope = await res.json();
+  if (!envelope.success) throw new Error(`${res.status} ${envelope.error?.code}: ${envelope.error?.message}`);
+  return envelope.data;
+}
 ```
 
 ## The client
@@ -288,28 +314,30 @@ for await (const agent of page) console.log(agent.name); // walks every page, sa
 
   ```typescript
   const session = await aurateam.agents.realtime.sessions.create(agentId, { provider: "openai_live" });
+  if (!session.client_secret) throw new Error("no ticket for this session");
   const answer = await aurateam.agents.realtime.live.start(agentId, { sdp: offerSdp }, { auth: session.client_secret });
   ```
 
 - Voice gateway routes (`aurateam.voice.sessions.*`) need a key that holds the `voice_gateway` scope by name.
   `all:all` is not enough.
 
-- **Call actions.** `aurateam.voice.call_actions.capabilities.get()` returns what the platform allows an agent to do on a call (number and SIP transfer prefixes and hosts, extension and queue transfers on or off, keypad and sound limits); any company member may read it.
-- **Agent list.** `aurateam.agents.list({ tags, has_errors, sort: "last_active_at" })` takes the server-side filters; `aurateam.agents.activity.list({ agent_ids })` returns last activity, runs, calls and errors over the activity window (7 days by default) for a page of agents; `aurateam.me.preferences.get/save/delete(key)` keeps a person's saved views (a key is not a person: `403`); `aurateam.agents.update(id, { workspace_id })` moves an agent inside its company. **No lost updates:** `aurateam.agents.update(id, { description, expected_updated_at: agent.updated_at })` saves only if the agent has not changed since you read it; otherwise it throws the `409 AGENT_CHANGED` error and the current agent is in the error's `data.agent` (reload, reapply, retry); the check covers the agent row only (not its attachments, sandbox or memory settings). Changing `status` needs the owner, admin or builder role (`403` for a member).
+- **Call actions** (needs a release after 0.6.0; `GET /v1/voice/call-actions/capabilities`). `aurateam.voice.callActions.capabilities.get()` returns what the platform allows an agent to do on a call (number and SIP transfer prefixes and hosts, extension and queue transfers on or off, keypad and sound limits); any company member may read it.
+- **Agent list** (in 0.6.0 `list` takes `sort`, but not `tags` or `has_errors`; `activity`, `me.preferences`, and `workspace_id` and `expected_updated_at` on `update` need a later release). `aurateam.agents.list({ tags, has_errors, sort: "last_active_at" })` takes the server-side filters; `aurateam.agents.activity.list({ agent_ids })` returns last activity, runs, calls and errors over the activity window (7 days by default) for a page of agents; `aurateam.me.preferences.get/save/delete(key)` keeps a person's saved views (a key is not a person: `403`); `aurateam.agents.update(id, { workspace_id })` moves an agent inside its company. **No lost updates:** `aurateam.agents.update(id, { description, expected_updated_at: agent.updated_at })` saves only if the agent has not changed since you read it; otherwise it throws the `409 AGENT_CHANGED` error and the current agent is in the error's `data.agent` (reload, reapply, retry); the check covers the agent row only (not its attachments, sandbox or memory settings). Changing `status` needs the owner, admin or builder role (`403` for a member).
 - **Voice catalog.** The voice catalog (`GET /v1/voice/catalog`) carries, for every engine under `providers`, `provider_types`, `languages`, `arabic_note`, `price_per_minute` (null when the engine is billed by tokens or by stages) and `billing`.
 
 - **Arabic text from the API.** Every API error has a stable `error.code`; `error.params` (the values of the message, by name) and `error.i18n.ar` (the message in Arabic) and, for a 422, `error.field_errors` (each field error with its `type`, `params` and `i18n.ar`) come with it when the message has a template, and a setting's `ui.i18n.ar` carries its label, help and group in Arabic. Read them from the thrown `APIStatusError`'s `body`: `(err.body as any).error.params` and `.error.i18n?.ar`; `err.code` and the English `message` are unchanged. The codes are listed in [Error codes](../more/error-codes.md).
 
-- **Realtime voice routing.** `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
+- **Realtime voice routing** (needs a release after 0.6.0; `POST /v1/voice/sessions`). `aurateam.voice.sessions.create` takes optional `failed_source` and `failed_session_id`, and
   its answer has `routing` (`source`, `price_per_minute`, `budget_seconds`). If your gateway cannot open the engine with
   the credentials it got, ask again for the next source (the failed session is ended and its slot released):
 
   ```ts
+  // NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
   const first = await aurateam.voice.sessions.create({ agent_id: agentId, engine: "openai_realtime" });
   // ... the gateway could not connect with first.credentials ...
   const second = await aurateam.voice.sessions.create({
     agent_id: agentId, engine: "openai_realtime",
-    failed_source: first.routing.source, failed_session_id: first.session_id,
+    failed_source: first.routing?.source, failed_session_id: first.session_id,
   }); // 503 VOICE_NO_SOURCE_LEFT when no source is left
   ```
 
@@ -335,11 +363,18 @@ if (raw.status === 202) console.log("queued on a worker:", raw.data.status);
 
 ## Voice addresses: phone numbers and SIP addresses
 
+> **Needs a release after 0.6.0.** `agent.sip_uri`, `voice.addresses`, `voice.trunks`, `voice.transferTargets`, `voice.outboundCalls`,
+> `voice.doNotCall` and `companies.callerIds` (this section and its subsections) are not in 0.6.0. The routes are under
+> `/v1/voice/addresses`, `/v1/voice/trunks`, `/v1/voice/transfer-targets`, `/v1/voice/outbound-calls`,
+> `/v1/voice/do-not-call` and `/v1/companies/{company_id}/caller-ids`. For example:
+> `aura("POST", "/v1/voice/outbound-calls", { agent_id: agentId, to: "+966 50 123 4567", idempotency_key: "order-7781" })`.
+
 Every agent has a SIP address (`agent.sip_uri`, for example `sip:support@sip.aurateam.ai`, once the platform's <!-- leak-scan: ok -->
 `voice.sip_domain` is set). `aurateam.voice.addresses` manages them and the phone numbers routed to agents. The call
 webhook of your phone gateway is `voice.telephony.calls.answer` (normally the gateway calls it, not your code).
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const agent = await aurateam.agents.get(agentId);
 console.log(agent.sip_uri); // sip:support-desk@sip.aurateam.ai, or null while no SIP domain is set  // leak-scan: ok
 
@@ -359,6 +394,7 @@ transport (the router listens on a separate port for each, for example TLS on 50
 `connection.port`, never a fixed 5060. `connection.encrypted` is `true` only for `tls`.
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const trunk = await aurateam.voice.trunks.get(trunkId);
 console.log(trunk.connection.transport, trunk.connection.port, trunk.connection.encrypted); // tls 5061 true
 ```
@@ -368,13 +404,15 @@ console.log(trunk.connection.transport, trunk.connection.port, trunk.connection.
 A company's named transfer targets are data; agents use them by name (`config.voice.transfer.use_company_targets`).
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 await aurateam.voice.transferTargets.create({ name: "Billing", kind: "queue", destination: "billing", when: "invoice questions" });
-for (const target of await aurateam.voice.transferTargets.list()) console.log(target.name, target.kind, target.enabled);
+for await (const target of await aurateam.voice.transferTargets.list()) console.log(target.name, target.kind, target.enabled);
 ```
 
 ### Outbound calls
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const call = await aurateam.voice.outboundCalls.create({
   agent_id: agentId, to: "+966 50 123 4567", caller_id: "+966 11 555 0000",
   variables: { customer_name: "Sara" }, idempotency_key: "order-7781",
@@ -388,6 +426,7 @@ A longest length for one call, in seconds from the answer (at least 30): the age
 `call.max_call_seconds` is what applies.
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 await aurateam.voice.outboundCalls.create({
   agent_id: agentId, to: "+966 50 123 4567", max_call_seconds: 180, idempotency_key: "order-7783",
 });
@@ -396,6 +435,7 @@ await aurateam.voice.outboundCalls.create({
 The called person's own [Organizer](../agents/organizer.md) on this one call (needs `inbox:read` and `inbox:write`):
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 await aurateam.voice.outboundCalls.create({
   agent_id: agentId, to: "+966 50 123 4567", called_person_organizer: true, idempotency_key: "brief-42",
 });
@@ -404,8 +444,9 @@ await aurateam.voice.outboundCalls.create({
 Ask first, without dialling (the same body, plus `at` for a later time):
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const answer = await aurateam.voice.outboundCalls.check({
-  agent_id: agentId, to: "+966 50 123 4567", at: "2026-12-24T23:30:00+03:00",
+  agent_id: agentId, to: "+966 50 123 4567", at: "2027-06-24T23:30:00+03:00",
 });
 if (!answer.allowed_now) {
   for (const problem of answer.problems) console.log(problem.code, problem.severity, problem.message);
@@ -418,10 +459,12 @@ organization admin). Refusals carry a stable `code` (`OUTBOUND_CALLER_ID_NOT_ALL
 
 **Starting limits for all your companies.** An organization owner or administrator, signed in (not an API key), sets
 them once. With `merge: true` only what you name changes and `null` removes a starting value; without it `value`
-replaces them all. The check answers `limits`, each with the `value` that applies and its `source`; for these `source`
+replaces them all (`merge` also needs a release after 0.6.0: `PATCH /v1/settings/voice/outbound_starting_limits`).
+The check answers `limits`, each with the `value` that applies and its `source`; for these `source`
 is `default` and `organization_default` is true:
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 await aurateam.settings.update("voice", "outbound_starting_limits", { value: { max_per_minute: 4, max_concurrent: 2 }, merge: true });
 const { limits } = await aurateam.voice.outboundCalls.check({ agent_id: agentId, to: "+966 50 123 4567" });
 ```
@@ -432,8 +475,9 @@ These come in later releases:
 - **Streaming:** `agents.messages.stream` and the other stream twins, and `agents.voice.turns.create`. Until then,
   use `aurateam.raw` (`parseAs: "stream"`) for server-sent events.
 - **Helpers:** the voice WebSocket (`agents.voice.connect`), the voice tool relays, file downloads, and the second
-  step of `files.createUploadUrl` and `projects.files.createUploadUrl` (a plain `PUT` to the returned `url`).
-- **Typed results:** result types instead of plain JSON.
+  step of `files.createUploadUrl` (needs a release after 0.6.0) and `projects.files.createUploadUrl` (a plain `PUT` to
+  the returned `url`).
+- **Typed results** for the routes that still return plain JSON.
 
 ## The 0.x client
 
@@ -451,7 +495,11 @@ These come in later releases:
 
 ## A browser call on a chosen version or the draft
 
+> **Needs a release after 0.6.0.** 0.6.0 has no `version` here. Send it to `POST /v1/agents/{agent_id}/voice/stream-ticket` or
+> `POST /v1/agents/{agent_id}/tests/runs` yourself.
+
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const ticket = await aurateam.agents.voice.tickets.create(agentId, { version: "draft" }); // or a version number
 if (ticket.version !== "draft") throw new Error("the choice was not taken: do not open the call");
 ```
@@ -459,6 +507,7 @@ if (ticket.version !== "draft") throw new Error("the choice was not taken: do no
 An agent test run takes the same choice; without `agent_version` in the answer the run is on `live`:
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const run = await aurateam.agents.tests.runs.create(agentId, { tags: ["smoke"], version: "draft" });
 if (run.agent_version !== "draft") throw new Error("the run is on live, not on the draft");
 ```
@@ -468,10 +517,14 @@ versions.
 
 ## An agent's Organizer
 
+> **Needs a release after 0.6.0.** `agents.organizer` is not in 0.6.0. The routes are under `/v1/agents/{agent_id}/organizer/`
+> (`topics`, `tasks`, `tasks/{task_id}/history`, `tasks/{task_id}/actions`, `notes`).
+
 With the agent setting `organizer` on, `aurateam.agents.organizer` reads and changes your own topics, tasks, actions and
 notes with that agent ([guide](../agents/organizer.md)).
 
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const topic = await aurateam.agents.organizer.topics.create(agentId, { title: "Launch", workspace_id: ws });
 const task = await aurateam.agents.organizer.tasks.create(agentId, { title: "Publish the page", topic_id: topic.id, workspace_id: ws });
 await aurateam.agents.organizer.tasks.history.create(agentId, task.id, { note: "Draft is ready", workspace_id: ws });

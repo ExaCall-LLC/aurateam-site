@@ -8,6 +8,8 @@
 { "settings": { "organizer": true } }
 ```
 
+يعرض هذا المثال والذي بعده حقول المنظّم وحدها. ضعها داخل `config` الكامل للوكيل: فالطلب `PATCH` [يستبدل `config` بالكامل](configure-an-agent.md#تعديل-الوكيل).
+
 ## المكالمات الواردة
 
 يُتعرَّف على من يتصل برقم المتصل الظاهر فقط، وهذا الرقم قابل للتزوير. فإن لم ترد أن تُفتح العناصر لكل من يظهر برقم معيّن، فأوقفها للمكالمات الواردة:
@@ -89,12 +91,14 @@
 يقرأ الشخص أو التطبيق عناصره ويغيّرها:
 
 ```bash
-curl -X POST "https://api.aurateam.ai/v1/agents/$AGENT_ID/organizer/tasks" \
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/organizer/tasks" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
   -d '{"title": "Send the offer", "due_at": "2027-03-01T09:00:00+03:00"}'
 ```
 
 بقية المسارات تحت `/v1/agents/{agent_id}/organizer`: ‏`topics` و`tasks` و`tasks/{task_id}/history` و`tasks/{task_id}/actions` و`actions/{action_id}/cancel` و`notes`. تستخدم صلاحيتي `inbox:read` و`inbox:write`، ويتطلب تخطيط `wake` أيضاً `agents:run`. عنصر شخص آخر يُعامل على أنه غير موجود. والوكيل الذي أوقف منظّمه يرد بـ `409 ORGANIZER_OFF`.
+
+لتخطيط إجراء: ‏`POST /v1/agents/{agent_id}/organizer/tasks/{task_id}/actions` مع `kind` (‏`wake` أو `remind` أو `call`) و`note`، وواحد بالضبط من `at` (بصيغة ISO 8601) أو `in_minutes` أو `cron` (خمسة حقول، مع `timezone` وقيمته الافتراضية `UTC`). وللإجراء المتكرر يمكن ضبط `until` و`max_times`. ويأخذ `call` أيضًا `to` (الرقم مع رمز الدولة) واختياريًا `caller_id`.
 
 ## الحدود
 
