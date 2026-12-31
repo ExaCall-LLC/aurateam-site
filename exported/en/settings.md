@@ -47,8 +47,8 @@ Values are type-checked (`422` on a mismatch). Settings cannot be created or del
 | `preferences.language` | admin | Default language (`ar` or `en`) of your organization and its companies. |
 | `webhooks.notify_admins` | admin | Tell owners and admins in their Studio inbox when a webhook endpoint keeps failing. |
 | `transcriptions.*` | platform operator | Your limits and options for [transcriptions](more/transcriptions.md). |
-| `providers.key_source` | admin | `managed`, `own` or `mixed`. See [Models and providers](agents/models-and-providers.md#bring-your-own-provider-key). |
-| `providers.own_keys_allowed` | platform operator | Allows your org to add its own provider keys. |
+| `providers.key_source` | admin | `managed`, `own` or `mixed` (new organizations start on `mixed`). See [Models and providers](agents/models-and-providers.md#bring-your-own-provider-key). |
+| `providers.own_keys_allowed` | platform operator | Allows your org to add its own provider keys (on for new organizations). |
 | `providers.allow_aurateam_backup` | admin | Lets AuraTeam's account serve a model your own key also serves (billed to you). Off by default. See [Model routing](agents/model-routing.md#aurateam-as-a-backup). |
 | `providers.aurateam_models_allowed` | platform operator | Which AuraTeam models your org may use. Empty = all. See [Models and providers](agents/models-and-providers.md#which-models-you-may-use-and-show). |
 | `providers.model_lists` | admin | Which models each provider shows to your agents. Empty = all. A provider with a list only runs the ids it lists. |

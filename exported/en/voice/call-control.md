@@ -73,19 +73,17 @@ and Python examples and SDK helpers. The published TypeScript SDK 0.6.0 does not
 Connect a WebSocket to `wss://api.aurateam.ai/v1/voice/call-control` and send the API key in the `Authorization: Bearer`
 header (never in the URL). Add `?role=observer` to join as an observer. Messages are JSON text frames.
 
-A refusal **before the connection opens** is a failed WebSocket handshake: your client gets **HTTP 403** and no close code. That is so for a missing or invalid key, a key that is not one whole company's with `voice:write`, call control switched off, connecting too often, and a passing fault on AuraTeam's side. The company's connection limit is checked **after** the connection opens: it closes with `4429`. Handle both a failed handshake and a close code for any refusal, because which of the two you get may change.
-
-After the connection opens, the close code says why AuraTeam ended it:
+A refused connection is opened and then closed with a code that says why. Treat the connection as working only once `hello` arrives. Handle a failed handshake as well (an HTTP status, for example from a proxy on the way). Restart your reconnect back-off only when `hello` arrives, not when the socket opens. An address that is refused again and again is answered more slowly (after 3 refusals, one second more each time, up to 10 seconds by default); an app with a good key never waits.
 
 | Code | Meaning |
 |---|---|
-| 4401 | The key is no longer valid |
-| 4403 | The key can no longer use the channel |
+| 4401 | The key is missing or invalid, or no longer valid |
+| 4403 | The key cannot use the channel (not a whole company's key with `voice:write`), or call control is switched off |
 | 4429 | The company already has as many connections as it may |
-| 1008 | Too many messages |
+| 1008 | Connecting too often, or too many messages |
 | 1009 | A message was too large |
 | 1011 | Server error |
-| 1013 | Your app reads too slowly |
+| 1013 | A passing fault on AuraTeam's side (try again), or your app reads too slowly |
 
 A connection that decides keeps its place by heartbeats. If the server that holds it dies, the place expires after a short time
 and another connection takes over.

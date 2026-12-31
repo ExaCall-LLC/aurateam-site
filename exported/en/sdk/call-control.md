@@ -417,4 +417,10 @@ webhook; fields you leave out stay as they are. `save` and `webhook_secret.rotat
 | `CallControlServerError` | An `error` message from the platform: `BAD_MESSAGE`, `UNKNOWN_TYPE`, `NOT_DECIDER`, `REQUEST_EXPIRED` (`serverCode` / `server_code`, `requestId` / `request_id`). Goes to `onError`. |
 | `CallControlHandlerError` | Your handler threw or returned an invalid decision (`call` and `cause`). Goes to `onError`. |
 
-Close codes: 4401 unauthorized, 4403 forbidden (also a tenant-wide key), 4429 too many connections, 1009 message too large.
+Close codes: 4401 unauthorized, 4403 forbidden (also a tenant-wide key, or call control switched off), 4429 too many
+connections, 1008 too many messages or connection attempts, 1013 try again later, 1009 message too large. The platform
+accepts the connection and then closes it with the code, so treat a connection as working only once `hello` arrives. A
+client of your own handles both a failed handshake (an HTTP status, from the platform or a proxy before it) and a close
+code: it must not retry 401, 403, 4401 or 4403, and should back off on everything else (the SDKs do). Restart the
+back-off only when `hello` arrives, not when the socket opens: a refused connection now opens first. An address refused
+again and again is closed more slowly (`voice.call_control_free_refusals`, `..._refusal_delay_max_seconds`).

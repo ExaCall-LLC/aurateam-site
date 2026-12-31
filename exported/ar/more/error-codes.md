@@ -27,6 +27,7 @@
 | `AGENT_NOT_ACTIVE` | This agent is not active | هذا الوكيل غير نشط |
 | `AGENT_PAUSED` | Agent is not active | الوكيل غير نشط |
 | `AGENT_RUN_FAILED` | Agent execution failed: {e} | فشل تنفيذ الوكيل: {e} |
+| `AGENT_RUN_FAILED` | The message could not be started | تعذّر بدء الرسالة |
 | `AGENT_RUN_FAILED` | The model stopped before the answer was finished. Try again. | توقف النموذج قبل أن تكتمل الإجابة. أعد المحاولة. |
 | `AGENT_RUN_FAILED` | This run stopped because its next approval could not be prepared. Tools that already ran stay done; nothing is waiting for approval. | توقف هذا التشغيل لأن طلب الموافقة التالي تعذّر تجهيزه. ما نُفّذ من الأدوات يبقى منفَّذًا، ولا شيء بانتظار الموافقة. |
 | `AGENT_SANDBOX_EXISTS` | This agent already has a sandbox ({existing}): use that one, or delete it first. | لدى هذا الوكيل بيئة معزولة بالفعل ({existing}): استخدمها، أو احذفها أولاً. |
@@ -188,8 +189,8 @@
 | `FORBIDDEN` | Only an owner or admin may change end_user_read (it exposes memory to end users) | لا يغيّر end_user_read إلا المالك أو المشرف (فهو يتيح للمستخدمين النهائيين الاطلاع على الذاكرة) |
 | `FORBIDDEN` | Only its owner or an admin changes this subscription | لا يغيّر هذا الاشتراك إلا مالكه أو مسؤول |
 | `FORBIDDEN` | Only the org name can be changed here; plan and status are set by a platform admin | يمكن تغيير اسم المؤسسة فقط من هنا؛ أما الخطة والحالة فيضبطهما مشرف المنصّة |
+| `FORBIDDEN` | Only the platform administrator creates organizations | لا يُنشئ المؤسسات إلا مسؤول المنصّة |
 | `FORBIDDEN` | Only the platform operator can loosen these limits: {value}. An organization may set starting values that are no looser than the platform's, and may not raise or remove a daily cost limit. | لا يوسّع هذه الحدود إلا مشغّل المنصّة: {value}. للمؤسسة أن تضع قيم بداية لا تتجاوز اتساع قيم المنصّة، وليس لها أن ترفع حدّ التكلفة اليومي أو تزيله. |
-| `FORBIDDEN` | Organizations are created by a platform admin (POST /admin/orgs) | تُنشأ المؤسسات بواسطة مشرف المنصّة (POST /admin/orgs) |
 | `FORBIDDEN` | Pinning an entry requires 'review' access to the space | تثبيت إدخال يتطلب صلاحية 'review' على المساحة |
 | `FORBIDDEN` | Platform admin tokens cannot access org routes | لا يمكن لرموز مسؤول المنصّة الوصول إلى مسارات المؤسسة |
 | `FORBIDDEN` | Platform admin tokens cannot access sandbox proxies | لا يمكن لرموز مشرف المنصّة الوصول إلى وكلاء البيئة المعزولة |
@@ -336,13 +337,13 @@
 | `MEMORY_LIMIT` | This project holds the most memories allowed (projects settings) | يضم هذا المشروع الحد الأقصى المسموح به من الذكريات (إعدادات المشاريع) |
 | `MESSAGING_DISABLED` | Peer messaging is turned off on this platform | المراسلة بين النظراء متوقفة على هذه المنصّة |
 | `METADATA_TOO_LARGE` | metadata is larger than {MAX_METADATA_BYTES} bytes | حجم metadata أكبر من {MAX_METADATA_BYTES} بايت |
-| `MISSING_SESSION` | Run has no Agno session — cannot resume (created before HITL support) | ليس لهذا التشغيل جلسة Agno، فلا يمكن استئنافه (أُنشئ قبل دعم HITL) |
+| `MISSING_SESSION` | This run cannot be resumed: it was created before runs could be resumed. Start a new run | لا يمكن استئناف هذا التشغيل: أُنشئ قبل أن يصبح استئناف التشغيل متاحًا. ابدأ تشغيلًا جديدًا |
 | `MODEL_ACCESS_CHANGED` | The organization's AuraTeam model list changed since you read it. Reload it and apply it again. | تغيّرت قائمة نماذج AuraTeam للمؤسسة منذ قراءتك لها. أعد تحميلها ثم طبّق التغيير مرة أخرى. |
 | `MODEL_ALREADY_EXISTS` | Model '{model_id}' already exists for this provider | النموذج '{model_id}' موجود بالفعل لدى هذا المزوّد |
 | `MODEL_CONTENT_REFUSED` | The model refused this content. Change the request and try again. | رفض النموذج هذا المحتوى. عدّل الطلب وأعد المحاولة. |
 | `MODEL_LISTS_CHANGED` | The model lists changed since you read them. Reload them and apply your change again. | تغيّرت قوائم النماذج منذ قراءتك لها. أعد تحميلها ثم طبّق تغييرك مرة أخرى. |
 | `MODEL_NOT_AVAILABLE` | Model '{ref}' is an AuraTeam model: this organization uses only its own provider keys (org setting providers.key_source). Use '<provider type>/<model id>' instead. | النموذج '{ref}' نموذج من AuraTeam: تستخدم هذه المؤسسة مفاتيح المزوّدين الخاصة بها فقط (إعداد المؤسسة providers.key_source). استخدم '<provider type>/<model id>' بدلًا منه. |
-| `MODEL_NOT_FOUND` | Model '{model_id}' is not available. A platform admin must register it via POST /admin/providers/{id}/models and set is_exposed=true, and the provider must be active. | النموذج '{model_id}' غير متاح. يجب على مشرف المنصّة تسجيله عبر POST /admin/providers/{id}/models وضبط is_exposed=true، ويجب أن يكون المزوّد نشطًا. |
+| `MODEL_NOT_FOUND` | Model '{model_id}' is not available. Choose another model, or ask your platform administrator to add it. | النموذج '{model_id}' غير متاح. اختر نموذجًا آخر، أو اطلب من مسؤول المنصّة إضافته. |
 | `MODEL_NOT_FOUND` | Model '{model_id}' is not available. This organization uses its own provider keys: name the provider as '<provider type>/<model id>' (e.g. 'anthropic/claude-sonnet-4-6'). | النموذج '{model_id}' غير متاح. تستخدم هذه المؤسسة مفاتيح المزوّدين الخاصة بها: اذكر المزوّد بالصيغة '<provider type>/<model id>' (مثل 'anthropic/claude-sonnet-4-6'). |
 | `MODEL_PRICE_REQUIRED` | Model '{model_id}' has no price, so it cannot be switched on for customers. Set a price above 0, or set pricing.free to true to give it away on purpose. | لا يوجد سعر للنموذج '{model_id}'، لذا لا يمكن تفعيله للعملاء. حدّد سعرًا أكبر من 0، أو اضبط pricing.free على true لإتاحته مجانًا عن قصد. |
 | `MODEL_RATE_LIMITED` | This model is receiving too many requests. Wait a moment and try again. | يتلقى هذا النموذج طلبات كثيرة جدًا. انتظر قليلًا ثم أعد المحاولة. |
@@ -509,8 +510,8 @@
 | `PROVIDER_BINDING` | This sign-in provider can't be linked to this tenant | لا يمكن ربط مزوّد تسجيل الدخول هذا بهذه المؤسسة |
 | `PROVIDER_CAPABILITY_MISMATCH` | Provider type '{provider_type}' does not support '{capability}'. | نوع المزوّد '{provider_type}' لا يدعم '{capability}'. |
 | `PROVIDER_CHECKS_OFF` | The tenant is linked under another provider: turn on identity.provider_aware_checks first, or removed people stop being noticed | المؤسسة مرتبطة بمزوّد آخر: شغّل identity.provider_aware_checks أولًا، وإلا فلن يُلاحَظ من أُزيلوا |
-| `PROVIDER_CLASS_MISSING` | Agno module '{module}' no longer exports '{cls}'. This is a platform integration bug — file an issue against the Providers & Models engine. | وحدة Agno '{module}' لم تعد تصدّر '{cls}'. هذا خلل في تكامل المنصّة؛ يُرجى فتح بلاغ على محرّك المزوّدين والنماذج. |
-| `PROVIDER_DEPENDENCY_MISSING` | Provider '{provider_type}' requires the Python package for Agno's `{cls}` class but it isn't importable: {exc}.{extra} | يتطلب المزوّد '{provider_type}' حزمة Python الخاصة بفئة `{cls}` في Agno، لكن تعذّر استيرادها: {exc}.{extra} |
+| `PROVIDER_CLASS_MISSING` | The provider '{provider_type}' cannot be loaded on this platform. Ask your platform administrator | تعذّر تحميل المزوّد '{provider_type}' على هذه المنصّة. راجع مسؤول المنصّة |
+| `PROVIDER_DEPENDENCY_MISSING` | The provider '{provider_type}' cannot be used: a component it needs is not installed on this platform. Ask your platform administrator | لا يمكن استخدام المزوّد '{provider_type}': أحد المكوّنات التي يحتاجها غير مثبّت على هذه المنصّة. راجع مسؤول المنصّة |
 | `PROVIDER_HAS_MODELS` | Provider still has {model_count} model(s). Delete the models first. | لا يزال لدى المزوّد {model_count} نموذج(نماذج). احذف النماذج أولًا. |
 | `PROVIDER_HAS_NO_MODELS` | Provider type '{type}' is not an LLM provider; it has no model catalog. | نوع المزوّد '{type}' ليس مزوّد نماذج لغوية؛ وليس له كتالوج نماذج. |
 | `PROVIDER_IS_ORG_OWNED` | This is an organization's own provider key: the model catalog lives on platform rows only. | هذا مفتاح مزوّد خاص بمؤسسة: كتالوج النماذج يوجد في صفوف المنصّة فقط. |
@@ -858,8 +859,13 @@
 | `TRANSCRIPTION_NOT_LABELLABLE` | Transcription '{transcription_id}' has no finished segments to label (status: {status}) | لا يحتوي النص المفرَّغ '{transcription_id}' على مقاطع مكتملة لوضع التسميات عليها (الحالة: {status}) |
 | `TRANSCRIPTION_NOT_QUEUED` | The transcription could not be queued; try again | تعذّر وضع النسخ النصي في الطابور؛ أعد المحاولة |
 | `TRANSCRIPTION_QUEUE_FULL` | Too many transcriptions are waiting; try again shortly | هناك عدد كبير جدًا من عمليات النسخ النصي بالانتظار؛ حاول مرة أخرى بعد قليل |
+| `TRANSFERS_NOT_ENABLED` | A transfer to '{name}' will be refused during calls: transfers to SIP addresses are not switched on for this platform yet | ستُرفض التحويلة إلى '{name}' أثناء المكالمات: التحويل إلى عناوين SIP غير مفعَّل على هذه المنصّة بعد |
+| `TRANSFERS_NOT_ENABLED` | A transfer to '{name}' will be refused during calls: transfers to extensions are not switched on for this platform yet | ستُرفض التحويلة إلى '{name}' أثناء المكالمات: التحويل إلى الأرقام الداخلية غير مفعَّل على هذه المنصّة بعد |
+| `TRANSFERS_NOT_ENABLED` | A transfer to '{name}' will be refused during calls: transfers to phone numbers are not switched on for this platform yet | ستُرفض التحويلة إلى '{name}' أثناء المكالمات: التحويل إلى أرقام الهاتف غير مفعَّل على هذه المنصّة بعد |
+| `TRANSFERS_NOT_ENABLED` | A transfer to '{name}' will be refused during calls: transfers to queues are not switched on for this platform yet | ستُرفض التحويلة إلى '{name}' أثناء المكالمات: التحويل إلى قوائم الانتظار غير مفعَّل على هذه المنصّة بعد |
 | `TRANSFER_TARGET_EXISTS` | A transfer target with this name already exists | يوجد هدف تحويل بهذا الاسم بالفعل |
 | `TRANSFER_TARGET_LIMIT` | This company has reached its limit of transfer targets | بلغت هذه الشركة حدّها من أهداف التحويل |
+| `TRANSFER_TARGET_NOT_ALLOWED` | A transfer to '{name}' will be refused during calls: the platform does not allow this destination | ستُرفض التحويلة إلى '{name}' أثناء المكالمات: المنصة لا تسمح بهذه الوجهة |
 | `TRIGGER_CHANGED` | The trigger was changed while this request arrived; send it again | تغيّر المشغّل أثناء وصول هذا الطلب؛ أرسله من جديد |
 | `TRIGGER_LIMIT` | This workspace has the most triggers it may have. | بلغت مساحة العمل هذه الحد الأقصى المسموح به من المشغّلات. |
 | `TRIGGER_REPLAYED` | This signed request was already received | سبق استلام هذا الطلب الموقَّع |
@@ -936,5 +942,6 @@
 | `WEBSITE_READ_TOO_SLOW` | Reading the website took longer than allowed. Choose a smaller part of the site, then sync again. Pages indexed before are kept. | استغرقت قراءة الموقع وقتًا أطول من المسموح. اختر جزءًا أصغر من الموقع ثم زامن من جديد. تبقى الصفحات المفهرسة سابقًا. |
 | `WEBSITE_TOO_MANY_REQUESTS` | Reading this website needed more requests than allowed before any page could be read. Choose a smaller part of the site, then sync again. Pages indexed before are kept. | تطلبت قراءة هذا الموقع طلبات أكثر من المسموح قبل قراءة أي صفحة. اختر جزءًا أصغر من الموقع ثم زامن من جديد. تبقى الصفحات المفهرسة سابقًا. |
 | `WEBSITE_UNSUPPORTED_TYPE` | This kind of content cannot be read. Only web pages, PDF and plain text are read. | لا يمكن قراءة هذا النوع من المحتوى. تُقرأ صفحات الويب وملفات PDF والنص العادي فقط. |
+| `WORKFLOW_ON_REJECT_NOT_AVAILABLE` | Step '{value}' has on_reject set to else_branch, which a step does not have, so runs fail: choose 'skip' or 'cancel' | الخطوة '{value}' ضُبط فيها on_reject على else_branch وليس للخطوة هذا الفرع، لذا يفشل تشغيلها: اختر 'skip' أو 'cancel' |
 | `WORKSPACE_NOT_FOUND` | Workspace '{workspace_id}' not found in this organization | مساحة العمل '{workspace_id}' غير موجودة في هذه المؤسسة |
 | `WORKSPACE_NOT_FOUND` | Workspace '{workspace}' not found in this organization | لم يُعثر على مساحة العمل '{workspace}' في هذه المؤسسة |

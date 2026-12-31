@@ -67,10 +67,10 @@ Two organization settings decide whether your own providers are used (see [Setti
 
 | Setting | Who sets it | Meaning |
 |---|---|---|
-| `providers.own_keys_allowed` | Your platform operator | Lets your organization add its own provider keys. While it is off, adding one fails with `403 PROVIDER_OWN_KEYS_NOT_ALLOWED`, and the page asks you to ask AuraTeam to allow own provider keys. |
-| `providers.key_source` | An org admin | Whose keys your calls use: `managed` (default, AuraTeam's only), `own` (yours only) or `mixed` (both). While it is `managed`, providers you add are not used, and the page asks you to switch the key source to Own or Mixed. |
+| `providers.own_keys_allowed` | Your platform operator | Lets your organization add its own provider keys. On for new organizations. While it is off, adding one fails with `403 PROVIDER_OWN_KEYS_NOT_ALLOWED`, and the page asks you to ask AuraTeam to allow own provider keys. |
+| `providers.key_source` | An org admin | Whose keys your calls use: `managed` (AuraTeam's only), `own` (yours only) or `mixed` (both; where a new organization starts). On `mixed`, AuraTeam serves every provider type you have no key of, and a key you add is used at once for its type. While it is `managed`, providers you add are not used, and the page asks you to switch the key source to Own or Mixed. |
 
-Adding a provider does not change `key_source` by itself. An admin changes `providers.key_source` through the API for
+Adding a provider does not change `key_source` by itself (on `mixed` it needs no change). An admin changes `providers.key_source` through the API for
 now ([Settings](../settings.md)); a Studio screen for it is planned.
 
 ### Using the model in an agent

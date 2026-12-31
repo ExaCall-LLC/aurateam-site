@@ -62,7 +62,7 @@ Notes:
 
 - Errors found **before** the stream starts (bad key, unknown agent, validation, rate limit) come back as a normal JSON error with the right HTTP status. Once the stream has started, the HTTP status is `200` even if the run fails; watch for `error` events.
 - Stream `error` codes include `AGENT_PAUSED` and `SESSION_PAUSED` (you get only this event), `TOOL_LOAD_FAILED` and `SANDBOX_LIMIT_REACHED` (followed by a short `run_end` with `status: "failed"`), `GUARDRAIL_BLOCKED`, `AGENT_RUN_FAILED`, the [model codes](#when-the-model-itself-fails) and attachment codes.
-- A stream that ends without `run_end` and without an `error` event (it can even be empty) is a failure, for example a model that is not available. Send the message again with `"stream": false` to see the error code.
+- A message that cannot start (a model that is not available, for example) sends a single `error` event with its code. A stream that ends without `run_end` and without an `error` event is a failure too: send the message again with `"stream": false` to see the error.
 - If saving the answer took too long, the stream ends with `AGENT_RUN_FAILED` saying that it is not known whether the result was stored: read the run (the id from `run_start`) before you send the message again.
 
 ## Run in the background
