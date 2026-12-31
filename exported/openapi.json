@@ -38926,7 +38926,7 @@
           "voice-calls"
         ],
         "summary": "Get Voice Call Recording",
-        "description": "A signed download URL of the call recording (stereo WAV: caller left, agent right), valid\n``voice.recording_url_ttl_seconds``. 404 ``RECORDING_NOT_FOUND`` when the call has no recording (browser\nor GPT-Live call, recording off, upload pending or failed); 410 ``RECORDING_EXPIRED`` once retention\ndeleted it.",
+        "description": "A signed download URL of the call recording (stereo WAV: caller left, agent right), valid\n``voice.recording_url_ttl_seconds``. 404 ``RECORDING_NOT_FOUND`` when the call has no recording (a direct\nbrowser session or turn-based call, recording off, upload pending or failed); 410 ``RECORDING_EXPIRED`` once\nretention deleted it.",
         "operationId": "voice_calls_recording_get_download_url",
         "security": [
           {
@@ -108016,7 +108016,7 @@
               }
             ],
             "title": "Enabled",
-            "description": "Record this agent's phone calls"
+            "description": "Record this agent's calls"
           },
           "retention_days": {
             "anyOf": [
@@ -108059,7 +108059,7 @@
         },
         "type": "object",
         "title": "VoiceRecording",
-        "description": "Call recording of one agent (phone stream calls). Empty fields = the ``voice.recording_*`` settings."
+        "description": "Call recording of one agent (calls over the audio stream, phone or browser, and mode 2 uploads). Empty fields =\nthe ``voice.recording_*`` settings."
       },
       "VoiceSampleQuality": {
         "properties": {
