@@ -80,7 +80,7 @@ Always note the `meta.request_id` (or the `X-Request-ID` header) of a failing re
 | The agent never hangs up | `end_call` is off by default. | Enable `config.voice.end_call`. |
 | `VOICE_REALISATION_MISSING` | The custom voice has no version for this engine's provider. | Create a version for that provider. |
 | `VOICE_ENGINE_INCOMPATIBLE` | The engine cannot use custom voices. | Use GPT-Live, Eleven Realtime or the Pipeline with ElevenLabs. |
-| A call has no recording (`404 RECORDING_NOT_FOUND`) | Browser and GPT-Live calls are not recorded, or recording is off. | See [Recordings](voice/recordings-and-analysis.md). |
+| A call has no recording (`404 RECORDING_NOT_FOUND`) | Recording is off, the upload is pending or failed, or the call was a direct browser session or turn-based (those are not recorded). | See [Recordings](voice/recordings-and-analysis.md). |
 | `410 RECORDING_EXPIRED` | The retention period ended. | Raise `retention_days` for future calls. |
 | Analysis `status: skipped` | The call had no transcript. | — |
 
