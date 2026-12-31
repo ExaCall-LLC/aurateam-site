@@ -21,13 +21,17 @@ A person creates the key once; an agent then reads it from the environment.
 
 1. Sign in to the AuraTeam Studio and pick the company you work in. A **company admin** creates the key (or your
    platform operator gives you one).
-2. Open **Settings → API keys** and create a **workspace key**. This is the key for building and running agents.
-   - **Company key:** reaches one company. It works only where your platform operator has switched company keys on.
-   - **Organization (tenant-wide) key:** for managing the organization only. **It cannot run the calls on this page**:
-     they answer `403 TENANT_GOVERNS_ONLY`.
-3. Pick the **scopes**. A scope is `<resource>:<action>`. For this page: `workspaces:read`, `agents:read`,
-   `agents:write` and `agents:run`. Give the key the role `builder` if it will also archive agents. A call that needs a scope the key lacks answers `403 INSUFFICIENT_SCOPE` and the
-   message names the scope.
+2. Open **Settings → API keys** and create a key:
+   - **Who can use this key:** **One workspace**. This is the key for building and running agents.
+   - **Role:** **Member**. It is enough for every step on this page.
+3. Under scopes, switch **Full access** off (a company admin cannot grant it) and pick `workspaces:read`,
+   `agents:read`, `agents:write` and `agents:run`. A call that needs a scope the key lacks answers
+   `403 INSUFFICIENT_SCOPE` and the message names the scope.
+
+   An **organization** key is for managing the organization only: every call on this page answers
+   `403 TENANT_GOVERNS_ONLY`. A **company** key works only where your platform operator has switched company keys on.
+   Studio offers the roles Member and Admin. A key that must also archive agents needs the role `builder`, and such a
+   key is made through the API (`POST /v1/api-keys` with `"role": "builder"`).
 4. Copy the key (it starts with `at_`). **It is shown once.** Store it in a secret manager and export it:
 
 ```bash
@@ -54,23 +58,24 @@ Save it as `first-call.mjs` and run `node first-call.mjs`. A `401` means the key
 
 ## 4. Send a message to an agent
 
+Add this to the same file. It uses your first active agent, and creates one when you have none (the case in a new
+account).
+
 ```typescript
-const reply = await aurateam.agents.messages.send(agents.data[0].id, {
+let agent = agents.data.find((a) => a.status === "active");
+if (!agent) {
+  const workspaces = await aurateam.workspaces.list(); // needs the workspaces:read scope
+  agent = await aurateam.agents.create({
+    name: "Support agent",
+    workspace_id: workspaces.data[0].id,
+    config: { instructions: "Answer briefly." },
+  }); // needs the agents:write scope
+}
+
+const reply = await aurateam.agents.messages.send(agent.id, {
   message: "Hello! What can you do?",
 }); // needs the agents:run scope
 console.log(reply.content);
-```
-
-No agent yet? `agents.data` is then empty. Create one in the Studio, or with the key itself (needs `workspaces:read`
-and `agents:write`):
-
-```typescript
-const workspaces = await aurateam.workspaces.list();
-const agent = await aurateam.agents.create({
-  name: "Support agent",
-  workspace_id: workspaces.data[0].id,
-  config: { instructions: "Answer briefly." },
-});
 ```
 
 The [TypeScript guide's quickstart](sdk/typescript.md#quickstart) shows the full create, talk, list and archive flow.

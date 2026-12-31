@@ -21,13 +21,17 @@ npm install @aurateam.ai/sdk
 
 1. سجّل الدخول إلى AuraTeam Studio واختر الشركة التي تعمل فيها. ينشئ المفتاحَ **مسؤولُ الشركة** (أو يعطيك إياه مشغّل
    المنصة).
-2. افتح **Settings → API keys** وأنشئ **مفتاح مساحة عمل**. هذا هو مفتاح بناء الوكلاء وتشغيلهم.
-   - **مفتاح الشركة:** يصل إلى شركة واحدة، ولا يعمل إلا حيث فعّل مشغّل المنصة مفاتيح الشركات.
-   - **مفتاح المؤسسة (على مستوى المؤسسة):** لإدارة المؤسسة فقط. **لا يمكنه تنفيذ الاستدعاءات في هذه الصفحة**: تُجاب
-     بـ `403 TENANT_GOVERNS_ONLY`.
-3. اختر **النطاقات (scopes)**. النطاق بصيغة `<resource>:<action>`. لهذه الصفحة: `workspaces:read` و`agents:read`
-   و`agents:write` و`agents:run`. وامنح المفتاح دور `builder` إن كان سيؤرشف الوكلاء أيضًا. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE` وتذكر
+2. افتح **Settings → API keys** وأنشئ مفتاحًا:
+   - **من يستخدم هذا المفتاح:** **مساحة عمل واحدة**. هذا هو مفتاح بناء الوكلاء وتشغيلهم.
+   - **الدور:** **عضو**. وهو يكفي لكل خطوة في هذه الصفحة.
+3. في النطاقات أوقف **وصول كامل** (فمسؤول الشركة لا يستطيع منحه) واختر `workspaces:read` و`agents:read`
+   و`agents:write` و`agents:run`. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE` وتذكر
    الرسالة اسم النطاق.
+
+   **مفتاح المؤسسة** لإدارة المؤسسة فقط: كل استدعاء في هذه الصفحة يُجاب بـ `403 TENANT_GOVERNS_ONLY`. و**مفتاح
+   الشركة** لا يعمل إلا حيث فعّل مشغّل المنصة مفاتيح الشركات. ويعرض Studio الدورين «عضو» و«مسؤول». أما المفتاح الذي يجب
+   أن يؤرشف الوكلاء أيضًا فيحتاج إلى الدور `builder`، ويُنشأ مثل هذا المفتاح عبر الواجهة البرمجية
+   (`POST /v1/api-keys` مع `"role": "builder"`).
 4. انسخ المفتاح (يبدأ بـ `at_`). **يظهر مرة واحدة فقط.** احفظه في مدير أسرار ثم صدِّره:
 
 ```bash
@@ -54,23 +58,23 @@ for (const agent of agents.data) console.log(agent.id, agent.name);
 
 ## ٤. إرسال رسالة إلى وكيل
 
+أضف هذا إلى الملف نفسه. يستخدم أول وكيل نشط لديك، وينشئ وكيلًا إن لم يكن لديك وكيل نشط (وهي حال الحساب الجديد).
+
 ```typescript
-const reply = await aurateam.agents.messages.send(agents.data[0].id, {
+let agent = agents.data.find((a) => a.status === "active");
+if (!agent) {
+  const workspaces = await aurateam.workspaces.list(); // يحتاج النطاق workspaces:read
+  agent = await aurateam.agents.create({
+    name: "Support agent",
+    workspace_id: workspaces.data[0].id,
+    config: { instructions: "Answer briefly." },
+  }); // يحتاج النطاق agents:write
+}
+
+const reply = await aurateam.agents.messages.send(agent.id, {
   message: "Hello! What can you do?",
 }); // يحتاج النطاق agents:run
 console.log(reply.content);
-```
-
-ليس لديك وكيل بعد؟ تكون `agents.data` فارغة عندئذ. أنشئ وكيلًا في الاستوديو، أو بالمفتاح نفسه (يحتاج `workspaces:read`
-و`agents:write`):
-
-```typescript
-const workspaces = await aurateam.workspaces.list();
-const agent = await aurateam.agents.create({
-  name: "Support agent",
-  workspace_id: workspaces.data[0].id,
-  config: { instructions: "Answer briefly." },
-});
 ```
 
 يعرض [البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار كاملًا: الإنشاء ثم المحادثة ثم العرض ثم
