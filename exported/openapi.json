@@ -4487,7 +4487,7 @@
           "agent-versions"
         ],
         "summary": "Publish Agent Version",
-        "description": "Publish the draft as a new version and point ``live`` at it (201). A draft equal to the version ``live``\npoints to publishes nothing: that version is returned (200, ``created`` false). With ``expected_content_hash``,\na draft that no longer has that hash is refused (409 ``DRAFT_CHANGED``, ``data.content_hash`` is the draft's) and\nnothing is published.",
+        "description": "Publish the draft as a new version and point ``live`` at it (201). A draft equal to the version ``live``\npoints to publishes nothing: that version is returned (200, ``created`` false). With ``expected_content_hash``,\na draft that no longer has that hash is refused (409 ``DRAFT_CHANGED``, ``data.content_hash`` is the draft's) and\nnothing is published. 422 ``HUMAIN_TOO_MANY_TOOLS``: the agent speaks with HUMAIN and the draft takes more tools\nthan a session does, and more than the live version.",
         "operationId": "agents_versions_publish",
         "security": [
           {
@@ -4887,7 +4887,7 @@
           "agent-versions"
         ],
         "summary": "Rollback Agent",
-        "description": "Point an alias (default ``live``) back at an earlier version: the next run uses it. In ``auto`` publish mode,\nrolling ``live`` back also resets the draft to that version, so the next save builds on it. 409\n``VERSION_REFERENCES_MISSING`` (with ``data.missing``) when the version uses a resource that no longer exists or\nis archived.",
+        "description": "Point an alias (default ``live``) back at an earlier version: the next run uses it. In ``auto`` publish mode,\nrolling ``live`` back also resets the draft to that version, so the next save builds on it. 409\n``VERSION_REFERENCES_MISSING`` (with ``data.missing``) when the version uses a resource that no longer exists or\nis archived. A version with more tools than a HUMAIN session takes is still made live, and ``data.warning`` says\nthat its calls will not start on HUMAIN.",
         "operationId": "agents_versions_restore",
         "security": [
           {
@@ -5135,7 +5135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_AgentResponse_"
+                  "$ref": "#/components/schemas/ApiResponse_AgentCreated_"
                 }
               }
             }
@@ -5160,7 +5160,7 @@
           "body": "json",
           "response": "json",
           "idempotent": false,
-          "data_schema": "AgentResponse"
+          "data_schema": "AgentCreated"
         }
       },
       "get": {
@@ -42037,6 +42037,164 @@
           }
         ]
       },
+      "AgentCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "Org id",
+            "example": "org_abc123def456"
+          },
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id",
+            "description": "Workspace id",
+            "example": "ws_abc123def456"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Description",
+            "example": "A helpful description"
+          },
+          "source_blueprint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Blueprint Id",
+            "description": "Source blueprint id"
+          },
+          "source_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Mode",
+            "description": "Source mode"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "description": "Config",
+            "example": {}
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "sip_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sip Uri",
+            "description": "The agent's SIP address, sip:<number>@<company host>.<SIP domain>. A phone system recognised by its address dials a trunk's technical prefix in front of the number. Null while the SIP domain (voice.sip_domain) is empty or the agent has none. Numbers: /v1/voice/addresses (changing one stops calls to the old number)."
+          },
+          "sip_calls_enabled": {
+            "type": "boolean",
+            "title": "Sip Calls Enabled",
+            "description": "Whether calls to sip_uri are answered. Off until the address is enabled (PATCH /v1/voice/addresses/{id}).",
+            "default": false,
+            "example": true
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "The agent's free labels",
+            "example": [
+              "important",
+              "customer"
+            ]
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentCreator"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who created the agent; null for agents created before this was recorded"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "greeting_warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Greeting warning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "org_id",
+          "workspace_id",
+          "name",
+          "config",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AgentCreated",
+        "description": "A new agent; ``greeting_warning`` is present when its greeting is too long to be recorded (HUMAIN)."
+      },
       "AgentCreator": {
         "properties": {
           "type": {
@@ -45952,6 +46110,17 @@
             ],
             "title": "Publish Warning",
             "description": "Publish warning"
+          },
+          "greeting_warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Greeting warning"
           }
         },
         "type": "object",
@@ -51532,6 +51701,45 @@
           "meta"
         ],
         "title": "ApiListResponse[str]"
+      },
+      "ApiResponse_AgentCreated_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AgentCreated",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[AgentCreated]"
       },
       "ApiResponse_AgentKnowledgeLinkResponse_": {
         "properties": {
@@ -62385,7 +62593,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Config",
-            "description": "late_answer_enabled (bool), late_answer_max_seconds (1 to 25), instant_greeting_enabled (bool), fallback_sound (tone | one_moment | none); anything else is dropped",
+            "description": "late_answer_enabled (bool), late_answer_max_seconds (1 to 25), instant_greeting_enabled (bool), fallback_sound (tone | one_moment | none), greeting_delay_ms (0 to 5000, HUMAIN); anything else is dropped",
             "example": {}
           }
         },
@@ -73344,6 +73552,17 @@
             "title": "Draft Reset",
             "description": "True when live moved in auto publish mode: the draft now equals this version, so the next save builds on it",
             "example": true
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoveWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The move was made, and something about the version now live needs attention (more tools than HUMAIN takes: its calls do not start on HUMAIN)"
           }
         },
         "type": "object",
@@ -73353,6 +73572,43 @@
           "draft_reset"
         ],
         "title": "MoveAliasResponse"
+      },
+      "MoveWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "The stable code of what needs attention",
+            "example": "print('Hello, World!')"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "i18n": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "I18N",
+            "description": "The message in other languages: {\"ar\": \"...\"}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "MoveWarning"
       },
       "MyInboxItemResponse": {
         "properties": {
@@ -89959,6 +90215,43 @@
         "title": "SandboxWsTicketResponse",
         "description": "A single-use connect ticket and the paths that take it."
       },
+      "SaveWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "The stable code of what needs attention",
+            "example": "print('Hello, World!')"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "i18n": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "I18N",
+            "description": "The message in other languages: {\"ar\": \"...\"}"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "SaveWarning"
+      },
       "ScheduleCreate": {
         "properties": {
           "name": {
@@ -101897,6 +102190,20 @@
             ],
             "title": "Fallback Sound",
             "description": "Sound while the agent starts when there is no greeting to play"
+          },
+          "greeting_delay_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greeting Delay Ms",
+            "description": "Quiet after the answer before the recorded greeting, in milliseconds (HUMAIN)"
           }
         },
         "type": "object",
@@ -102079,6 +102386,18 @@
             "title": "Fallback Sound",
             "description": "Fallback sound",
             "example": "example_fallback_sound"
+          },
+          "greeting_delay_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greeting Delay Ms",
+            "description": "Greeting delay ms"
           }
         },
         "type": "object",
@@ -102916,6 +103235,36 @@
             "description": "Dialect ids HUMAIN is told; others are left to its default Arabic",
             "example": []
           },
+          "max_tools": {
+            "type": "integer",
+            "title": "Max Tools",
+            "description": "Most tools a session takes, their built-in hang-up included",
+            "example": 1
+          },
+          "built_in_tools": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Built In Tools",
+            "description": "With agent_id: places the platform's built-in actions take for this agent"
+          },
+          "tools_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tools Used",
+            "description": "With agent_id: places taken in all (built-in and the agent's own), as saved"
+          },
           "label": {
             "type": "string",
             "title": "Label",
@@ -102942,6 +103291,7 @@
           "voices",
           "default_voice",
           "dialects",
+          "max_tools",
           "label",
           "short_label"
         ],
@@ -104363,6 +104713,18 @@
             ],
             "title": "Source",
             "description": "Source"
+          },
+          "dialect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dialect",
+            "description": "The voice's base dialect (HUMAIN)"
           }
         },
         "type": "object",
