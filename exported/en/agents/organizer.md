@@ -8,6 +8,8 @@ It is off unless you switch it on for the agent, with the setting `organizer`:
 { "settings": { "organizer": true } }
 ```
 
+This and the next snippet show only the fields of the Organizer. They go inside the agent's full `config`: a `PATCH` [replaces the whole `config`](configure-an-agent.md#updating-an-agent).
+
 ## Incoming phone calls
 
 Someone who phones in is identified by caller ID only, and a caller ID can be faked. If the entries should never be open to whoever shows a number, switch them off for incoming calls:
@@ -89,12 +91,14 @@ At the start of every run the agent is given a short brief: tasks overdue or due
 A person or an app reads and changes its own entries:
 
 ```bash
-curl -X POST "https://api.aurateam.ai/v1/agents/$AGENT_ID/organizer/tasks" \
+curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/organizer/tasks" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
   -d '{"title": "Send the offer", "due_at": "2027-03-01T09:00:00+03:00"}'
 ```
 
 The other routes are under `/v1/agents/{agent_id}/organizer`: `topics`, `tasks`, `tasks/{task_id}/history`, `tasks/{task_id}/actions`, `actions/{action_id}/cancel` and `notes`. They use the `inbox:read` and `inbox:write` permissions; planning a `wake` also needs `agents:run`. An entry of someone else is answered as not found. An agent with the Organizer off answers `409 ORGANIZER_OFF`.
+
+To plan an action, `POST /v1/agents/{agent_id}/organizer/tasks/{task_id}/actions` with `kind` (`wake`, `remind`, `call`), `note`, and exactly one of `at` (ISO 8601), `in_minutes` or `cron` (5 fields, with `timezone`, default `UTC`). A repeating action may set `until` and `max_times`. A `call` also takes `to` (the number with its country code) and optionally `caller_id`.
 
 ## Limits
 

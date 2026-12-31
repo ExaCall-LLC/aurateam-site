@@ -7,16 +7,12 @@
 أضف الحقل `backup_models` إلى إعدادات الوكيل `config`. وهو قائمة تضم ما يصل إلى **5** معرّفات نماذج من فهرس النماذج (`GET /v1/models`)، وتُجرَّب بالترتيب الذي تكتبها به.
 
 ```bash
+# اقرأ الوكيل، وغيّر النماذج الاحتياطية وحدها، ثم أرسل config كاملًا (يتطلب jq)
+curl -sf "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" -H "Authorization: Bearer $AURATEAM_API_KEY" -o agent.json &&
 curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "config": {
-      "instructions": "You are a helpful support agent.",
-      "model_id": "<primary model id>",
-      "backup_models": ["<first backup id>", "<second backup id>"]
-    }
-  }'
+  -d "$(jq '{config: (.data.config | del(.tools) | .backup_models = ["<first backup id>", "<second backup id>"]), expected_updated_at: .data.updated_at}' agent.json)"
 ```
 
 > **أرسل الإعدادات كاملة.** الطلب `PATCH /v1/agents/{agent_id}` يستبدل `config` المخزّن بالكامل ولا يدمجه. اقرأ الوكيل أولًا، وعدّل الحقول التي تريدها، ثم أرسل `config` كاملًا. راجع [إعداد الوكيل](configure-an-agent.md#تعديل-الوكيل).

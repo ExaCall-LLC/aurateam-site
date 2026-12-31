@@ -22,14 +22,15 @@
 
 ## مثال
 
+الطلب `PATCH` **يستبدل** `config` بالكامل، لذلك اقرأ الوكيل أولًا ثم أرسل كل شيء مع تغييرك كما يلي ([الطريقة](configure-an-agent.md#تعديل-الوكيل)). ويحتاج المفتاح إلى `agents:read` و`agents:write` ودور المالك أو المشرف.
+
 ```bash
+# اقرأ الوكيل، وغيّر حواجز الحماية وحدها، ثم أرسل config كاملًا (يتطلب jq)
+curl -sf "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" -H "Authorization: Bearer $AURATEAM_API_KEY" -o agent.json &&
 curl -X PATCH "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"config": {"guardrails": [
-        {"type": "pii", "action": "mask"},
-        {"type": "prompt_injection"}
-      ]}}'
+  -d "$(jq '{config: (.data.config | del(.tools) | .guardrails = [{type: "pii", action: "mask"}, {type: "prompt_injection"}]), expected_updated_at: .data.updated_at}' agent.json)"
 ```
 
 ## عندما يعمل الفحص

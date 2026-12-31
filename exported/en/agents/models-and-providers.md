@@ -1,5 +1,9 @@
 # Models and providers
 
+Choose the model an agent runs on, decide which models your organization may use, and add your own provider keys.
+
+**Which key.** Models and agents belong to a company's work: list models and set `config.model_id` with a workspace key or a company key (a tenant-wide key gets `403 TENANT_GOVERNS_ONLY`). Changing the model lists and adding, changing or removing providers is organization management: use a tenant-wide key or an organization owner or admin (a company key gets `403 TENANT_LEVEL_ONLY`). For keys, the settings calls need the `org:admin` scope and provider changes `providers:write`.
+
 ## Choosing a model
 
 List the models available to your org:
@@ -29,14 +33,16 @@ Two lists decide which models appear in `GET /v1/models` and which an agent may 
 
 | Setting | Who changes it | Effect |
 |---|---|---|
-| `providers.aurateam_models_allowed` | Your platform operator, per organization | The AuraTeam models (`aurateam/<id>`) your org may use. Empty = every exposed model; a list = only those; `[]` = none. Operators set it in the admin portal: **Organizations → (organization) → Models**, which shows what a change would stop allowing, and the agents affected per company, before it saves. If someone else changed the list in the meantime, the save is refused and the screen reloads it. |
+| `providers.aurateam_models_allowed` | Your platform operator, per organization | The AuraTeam models (`aurateam/<id>`) your org may use. Empty = every exposed model; a list = only those; `[]` = none. Ask your platform operator to change it. |
 | `providers.model_lists` | An org owner or admin | Per provider, the models shown to your agents: `{"aurateam": ["aurateam/claude-sonnet-4-6"], "openai": ["openai/gpt-4o"]}`. A provider without an entry shows all its models. An entry is either a **closed list** (a plain list of ids: only those work, including ids you type that are not in the catalog, for example `openai/medgemma-27b`) or, for your own providers, **all plus extras**: `{"mode": "all_plus", "extra": ["openai/medgemma-27b"]}`. All plus extras hides nothing: every catalog model of the provider works, including models added to the catalog later, and the extra names work too (even while `custom_model_ids_allowed` is off). An AuraTeam model must be on both lists, and its entry is always a closed list. |
 | `providers.custom_model_ids_allowed` | An org owner or admin | On by default: a provider with no list also takes ids you type that are not in the catalog (for example a fine-tuned model). Off: catalog models only. A provider with a list ignores it. |
+
+`"merge": true` changes only the providers you name. Without it, `value` replaces the lists of **all** providers.
 
 ```bash
 curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/providers/model_lists" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
-  -d '{"value": {"aurateam": ["aurateam/claude-sonnet-4-6", "aurateam/gpt-4.1"]}}'
+  -d '{"value": {"aurateam": ["aurateam/claude-sonnet-4-6", "aurateam/gpt-4.1"]}, "merge": true}'
 ```
 
 Write each id as `GET /v1/models` shows it: `aurateam/<id>` or `<provider type>/<id>`. An id that already starts with its provider name keeps it twice, for example OpenRouter's `openrouter/auto` is `openrouter/openrouter/auto`. An entry that does not start with the provider name gets it added. Each list holds at most 500 ids of at most 200 characters (`422` otherwise).
@@ -46,7 +52,7 @@ For your own provider, to keep every model and add one that is not in the catalo
 ```bash
 curl -X PATCH "$AURATEAM_BASE_URL/v1/settings/providers/model_lists" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
-  -d '{"value": {"openai": {"mode": "all_plus", "extra": ["openai/medgemma-27b"]}}}'
+  -d '{"value": {"openai": {"mode": "all_plus", "extra": ["openai/medgemma-27b"]}}, "merge": true}'
 ```
 
 Send `{"value": null}` to remove the lists. `GET /v1/providers/model-access` (owners and admins) shows, for each provider, its `list_mode` (`all` = no entry, `closed`, or `all_plus`), every model you can choose from and whether your list shows it. A typed id your list names that is not in the catalog comes back as a model with `custom: true`, so saving back what you see keeps it.

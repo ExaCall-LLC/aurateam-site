@@ -6,6 +6,8 @@ knowledge base.
 
 ## Add a website
 
+Adding, syncing and deleting a website needs the `knowledge:write` scope, with a workspace key or a company key.
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/knowledge-bases/$KB_ID/sources" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \

@@ -4,7 +4,7 @@
 
 ## إنشاء مهارة
 
-ينشئ المشرفون والمالكون المهارات:
+ينشئ المالكون والمشرفون والبانون المهارات (النطاق `skills:write`، بمفتاح مساحة عمل أو شركة):
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/skills" \
@@ -18,7 +18,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/skills" \
   }'
 ```
 
-لإنشاء مهارة مشتركة بين جميع مساحات العمل، احذف `workspace_id` (مع مستدعٍ ذي صلاحية على مستوى المؤسسة).
+لإنشاء مهارة مشتركة بين جميع مساحات عمل الشركة، أرسل `"workspace_id": null` بمفتاح شركة. وإغفال الحقل يعيد `422`. ومفتاح مساحة العمل ينشئ المهارة في مساحته دائمًا.
 
 ## إضافة ملفات مرجعية وسكربتات
 
@@ -33,6 +33,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/skills" \
   -H "Content-Type: application/json" \
   -d '{"skill_id": "<skill id>"}'
 ```
+
+يحتاج الربط إلى النطاق `agents:write`. ولفصل مهارة: `DELETE /v1/agents/{agent_id}/skills/{skill_id}`.
 
 يمكنك أيضًا إدراج معرّفات المهارات في `config.skills`، ويُجمع المصدران معًا وقت التشغيل.
 

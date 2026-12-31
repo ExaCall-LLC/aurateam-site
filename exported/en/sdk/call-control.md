@@ -5,27 +5,104 @@ a message and hang up, or forward it. AuraTeam holds no business rules (opening 
 What the channel is and how it looks to a non-developer is in the [user guide](../voice/call-control.md); the wire
 format is described there too. This page is the SDK side, in TypeScript and Python.
 
+> **Python: the SDK cannot be installed yet** (`aurateam_sdk` is not published), so do not add it as a dependency.
+> Today, call the REST API over HTTP from Python, for example
+> `httpx.get(f"{base_url}/v1/workspaces", headers={"Authorization": f"Bearer {api_key}"}).json()["data"]`
+> (`base_url` is `https://api.aurateam.ai` unless you were given another). The Python SDK examples show what the
+> client will look like once it is published. The npm package `@aurateam.ai/sdk` can be installed today.
+
 The app opens one WebSocket to `WS /v1/voice/call-control`. For each incoming call the platform sends a `call.incoming`
 message and waits (4 seconds by default) for a `decision`. No answer, or an answer it refuses, means the **default
 decision** applies; with no app connected the call behaves as it always did (the dialled number's agent answers).
 
 ## Install
 
-| | Install | Notes |
+> **The SDK helpers on this page are not published yet.** `npm install @aurateam.ai/sdk` gets 0.6.0, which has no
+> `CallControl`, `Decision`, webhook helpers, `voice.callControl` or `voice.calls.end`: they **need a release after
+> 0.6.0**. The Python SDK cannot be installed yet. Today, in either language, use
+> the [WebSocket and webhook directly](#without-the-sdk-works-today).
+
+| | Install (once published) | Notes |
 |---|---|---|
-| TypeScript | `npm install @aurateam.ai/sdk ws` | `ws` is an **optional** peer dependency: the global `WebSocket` cannot set the `Authorization` header, so the channel uses `ws`. You can pass your own implementation with the `WebSocket` option. |
-| Python | `pip install "aurateam-sdk[call-control]"` | The extra installs `websockets` (14 or later), imported only when the channel connects. Without it you get an error that names the extra. |
+| TypeScript | `@aurateam.ai/sdk` (a release after 0.6.0) and `ws` | `ws` is an **optional** peer dependency: the global `WebSocket` cannot set the `Authorization` header, so the channel uses `ws`. You can pass your own implementation with the `WebSocket` option. |
 
 Importing the SDK opens no connection and no socket. The webhook helpers below need neither package.
+
+## Without the SDK (works today)
+
+Open the WebSocket with your company key, read JSON messages, and answer each `call.incoming` that has
+`decision_required: true` with its `request_id`. Reconnect when the connection drops; do not retry close codes 4401 and
+4403 (the key is refused).
+
+```typescript
+// npm install ws
+import WebSocket from "ws";
+
+const url = `${process.env.AURATEAM_BASE_URL!.replace(/^http/, "ws")}/v1/voice/call-control`;
+
+function connect() {
+  const ws = new WebSocket(url, { headers: { Authorization: `Bearer ${process.env.AURATEAM_API_KEY}` } });
+  ws.on("message", (data) => {
+    const msg = JSON.parse(data.toString());
+    if (msg.type !== "call.incoming" || !msg.decision_required) return;
+    ws.send(JSON.stringify({ type: "decision", request_id: msg.request_id, decision: "connect" }));
+  });
+  ws.on("error", (err) => console.warn("call control:", err.message));
+  ws.on("close", (code) => {
+    if (code !== 4401 && code !== 4403) setTimeout(connect, 2000);
+  });
+}
+
+connect();
+```
+
+```python
+# pip install "websockets>=14"
+import asyncio
+import json
+import os
+
+from websockets.asyncio.client import connect
+from websockets.exceptions import ConnectionClosed
+
+URL = os.environ["AURATEAM_BASE_URL"].replace("http", "ws", 1) + "/v1/voice/call-control"
+
+
+async def main():
+    headers = {"Authorization": f"Bearer {os.environ['AURATEAM_API_KEY']}"}
+    async for ws in connect(URL, additional_headers=headers):  # reconnects by itself
+        try:
+            async for raw in ws:
+                msg = json.loads(raw)
+                if msg["type"] == "call.incoming" and msg["decision_required"]:
+                    await ws.send(json.dumps({"type": "decision", "request_id": msg["request_id"], "decision": "connect"}))
+        except ConnectionClosed as exc:
+            if exc.rcvd and exc.rcvd.code in (4401, 4403):
+                raise
+            await asyncio.sleep(2)
+
+
+asyncio.run(main())
+```
+
+The other decisions are the same message with `"decision": "reject"` (`reason`), `"play_and_hangup"` (`text` and
+`language`, or `audio_url`) or `"forward"` (`to`); see [The four decisions](#the-four-decisions). The REST calls on this
+page are plain HTTP too: `PUT` / `GET /v1/voice/call-control`, `POST /v1/voice/call-control/webhook-secret` and
+`POST /v1/voice/calls/{call_id}/end` with `{ "reason": "no_credit" }`. For the signed webhook, check the signature as
+described in [Signed webhook fallback](#signed-webhook-fallback), take the call from the body's `data`, and answer
+`200` with the decision as JSON, for example `{"decision": "connect"}`.
 
 The key is sent as `Authorization: Bearer` on the upgrade request, never in the URL. It must belong to a whole company (a
 company key; a key limited to a workspace is refused) and have the `voice:write` scope; a tenant-wide key is refused (close code 4403).
 
 ## Connect and decide
 
+> **The SDK helpers cannot be installed yet**, in either language (see [Install](#install)). Today, use [Without the SDK](#without-the-sdk-works-today).
+
 **TypeScript**
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 import { AuraTeam, CallControl, Decision, type IncomingCall } from "@aurateam.ai/sdk";
 
 const aurateam = new AuraTeam(); // AURATEAM_API_KEY, AURATEAM_BASE_URL
@@ -45,6 +122,7 @@ await channel.waitClosed(); // runs until you call channel.close()
 **Python**
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import asyncio
 
 from aurateam_sdk import AsyncAuraTeam
@@ -103,6 +181,7 @@ allowed, the audio URL is an allowed https host); a refused decision is audited 
 Refuse a call when the customer has no credit (`hasCredit` is yours: your own database or billing system):
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const channel = CallControl.fromClient(aurateam, {
   onIncoming: async (call) => {
     if (call.from && !(await hasCredit(call.from))) return Decision.reject("declined");
@@ -112,6 +191,7 @@ const channel = CallControl.fromClient(aurateam, {
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 async def on_incoming(call):
     if call.from_ and not await has_credit(call.from_):
         return Decision.reject("declined")
@@ -121,6 +201,7 @@ async def on_incoming(call):
 Play a message after hours (here Riyadh time, Sunday to Thursday, 9 to 17):
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 function isOpen(now = new Date()): boolean {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Riyadh", weekday: "short", hour: "numeric", hour12: false })
     .formatToParts(now);
@@ -138,6 +219,7 @@ const channel = CallControl.fromClient(aurateam, {
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -158,10 +240,14 @@ async def on_incoming(call):
 Forward to a number (the forward destination rules of your platform apply; `966500000000` is a placeholder):
 
 ```typescript
-onIncoming: () => Decision.forward("+966500000000"),
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
+const channel = CallControl.fromClient(aurateam, {
+  onIncoming: () => Decision.forward("+966500000000"),
+});
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 async def on_incoming(call):
     return Decision.forward("+966500000000")
 ```
@@ -169,13 +255,17 @@ async def on_incoming(call):
 Choose the agent yourself, for example by who is calling:
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const SALES_AGENT = "<agent id>";
 const SUPPORT_AGENT = "<agent id>";
 
-onIncoming: async (call) => ((await isCustomer(call.from)) ? Decision.connect(SUPPORT_AGENT) : Decision.connect(SALES_AGENT)),
+const channel = CallControl.fromClient(aurateam, {
+  onIncoming: async (call) => ((await isCustomer(call.from)) ? Decision.connect(SUPPORT_AGENT) : Decision.connect(SALES_AGENT)),
+});
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 SALES_AGENT = "<agent id>"
 SUPPORT_AGENT = "<agent id>"
 
@@ -205,21 +295,26 @@ async def on_incoming(call):
   `wait_closed()` returns when the channel has ended and throws if it ended because of a failure (a refused key, reconnect
   given up).
 
-Other close codes: 4429 (too many connections for the company) and 1009 (message too large) are retried like any drop.
+Other close codes: 4429 (too many connections for the company), 1009 (message too large) and 1008 (too many messages a
+second) are retried like any drop.
 
 ## Signed webhook fallback
+
+> **The SDK helpers cannot be installed yet**, in either language (see [Install](#install)). The webhook itself works today: verify the signature yourself.
 
 When no app is connected, the platform can POST the same `call.incoming` event to a URL you set, and use the HTTP answer as
 the decision. Set it once with the SDK:
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const state = await aurateam.voice.callControl.save({ webhook_url: "https://app.example.com/calls" });
 console.log(state.webhook.secret); // shown once: store it in your secret store
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 state = aurateam.voice.call_control.save(webhook_url="https://app.example.com/calls")
-print(state["webhook"]["secret"])  # shown once: store it in your secret store
+print(state.webhook.secret)  # shown once: store it in your secret store
 ```
 
 `aurateam.voice.callControl.webhookSecret.rotate()` / `aurateam.voice.call_control.webhook_secret.rotate()` replaces the
@@ -230,6 +325,7 @@ HMAC-SHA256 of `"<t>." + the raw body` with the webhook secret. Verify it **befo
 the raw bytes, not a re-serialised JSON:
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 import express from "express";
 import { Decision, parseWebhookCall, verifyWebhookSignature, webhookResponse } from "@aurateam.ai/sdk";
 
@@ -250,6 +346,7 @@ app.listen(3000);
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import os
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -283,19 +380,24 @@ JSON body; anything else (a non-2xx, a body that is not a decision, a refused de
 
 ## End a call
 
+> **The SDK helpers cannot be installed yet**, in either language (see [Install](#install)). Today: `POST /v1/voice/calls/{call_id}/end` with `{"reason": "no_credit"}`.
+
 `aurateam.voice.calls.end` stops a live call by the `call_id` from `call.incoming`. An optional `reason` (for example
 `no_credit`) is kept in the audit entry. It works while AuraTeam holds the call's audio, so after a `connect`; a call that
 was rejected, played and hung up, or forwarded answers `409 CALL_NOT_LIVE`, and another company's call answers like an
-unknown one.
+unknown one. The key must be a company key (not one limited to a workspace: `403 COMPANY_KEY_NEEDED`) with the admin
+or builder role.
 
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const result = await aurateam.voice.calls.end(callId, { reason: "no_credit" });
 console.log(result.status); // "ending": the audio is being stopped
 ```
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 result = aurateam.voice.calls.end(call_id, reason="no_credit")
-print(result["status"])  # "ending": the audio is being stopped
+print(result.status)  # "ending": the audio is being stopped
 ```
 
 ## Read the setup
@@ -305,7 +407,7 @@ print(result["status"])  # "ending": the audio is being stopped
 (`default_decision`, `default_decision_source`: `company` or `platform`), the decision timeout, and the webhook
 (`webhook.url`, `webhook.configured`, `webhook.secret_hint`). `save` sets a company default decision
 (`default_decision`: `connect`, `reject`, `play_and_hangup` or `forward`; `null` goes back to the platform's) and the
-webhook; fields you leave out stay as they are.
+webhook; fields you leave out stay as they are. `save` and `webhook_secret.rotate` need an admin key.
 
 ## Errors
 

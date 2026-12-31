@@ -1,6 +1,6 @@
 # Organize and find your agents
 
-With many agents you need to find the right one fast. These features are what the agent list in Studio uses; the API gives them to your own screens too.
+Tag, filter, sort and move agents, see what each one has been doing, and save your own list views. These are the features behind the agent list in Studio; the API gives them to your own screens too. Use a workspace key or a company key.
 
 ## Tags and who created an agent
 
@@ -35,7 +35,7 @@ Tags are lower-cased and tidied, at most 20 per agent and 40 characters each (`4
 
 ## What agents have been doing
 
-`GET /v1/agents/activity?agent_ids=a,b,c` answers for up to 100 agents in one call (`agents.activity_max_agents`), with no request per agent:
+`GET /v1/agents/activity?agent_ids=a,b,c` answers for up to 100 agents in one call (`agents.activity_max_agents`), with no request per agent. `data` is a list:
 
 ```json
 [{"agent_id": "a", "last_active_at": "2026-12-17T09:12:00Z", "runs_7d": 41, "calls_7d": 6, "errors_7d": 2}]
@@ -45,7 +45,7 @@ Tags are lower-cased and tidied, at most 20 per agent and 40 characters each (`4
 
 ## Move an agent to another workspace
 
-`PATCH /v1/agents/{id}` with `{"workspace_id": "<target>"}` moves the agent to another workspace **of its own company**. Its phone numbers, SIP address, published versions, aliases, test scenarios with their runs and results, and the webhook endpoints bound to it move with it, in the same transaction. Its conversations, runs and calls stay in the workspace where they happened. The move is audited (`agent.move`). If the agent is attached to a knowledge base, tool, MCP server or skill that belongs to its current workspace only, the move is refused with `409 AGENT_HAS_WORKSPACE_RESOURCES` and the answer's `data.resources` lists them (`{type, id, name}`): detach them first (organization-wide ones are fine). A live sandbox of the agent in its current workspace also refuses the move: stop it first. A configuration that names resources the target workspace cannot use is refused with `404`. A workspace of another company is refused with `409 COMPANY_MISMATCH` (or `404` when that company is not visible to you) and nothing changes. Moving needs the owner, admin or builder role and an organization-wide caller: a workspace key gets `403`.
+`PATCH /v1/agents/{id}` with `{"workspace_id": "<target>"}` moves the agent to another workspace **of its own company**. Its phone numbers, SIP address, published versions, aliases, test scenarios with their runs and results, and the webhook endpoints bound to it move with it, in the same transaction. Its conversations, runs and calls stay in the workspace where they happened. The move is audited (`agent.move`). If the agent is attached to a knowledge base, tool, MCP server or skill that belongs to its current workspace only, the move is refused with `409 AGENT_HAS_WORKSPACE_RESOURCES` and the answer's `data.resources` lists them (`{type, id, name}`): detach them first (organization-wide ones are fine). A live sandbox of the agent in its current workspace also refuses the move: stop it first. A configuration that names resources the target workspace cannot use is refused with `404`. A workspace of another company is refused with `409 COMPANY_MISMATCH` (or `404` when that company is not visible to you) and nothing changes. Moving needs the owner, admin or builder role and a caller that is not limited to one workspace (a company key or a person in the company): a workspace key gets `403`.
 
 ## Your own saved views
 

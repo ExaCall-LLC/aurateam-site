@@ -4,7 +4,7 @@ A skill is a written procedure the agent loads only when it needs it, for exampl
 
 ## Create a skill
 
-Admins and owners create skills:
+Owners, admins and builders create skills (scope `skills:write`, with a workspace or company key):
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/skills" \
@@ -18,7 +18,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/skills" \
   }'
 ```
 
-Leave out `workspace_id` (with an org-wide caller) for a skill shared by every workspace.
+For a skill shared by every workspace of the company, send `"workspace_id": null` with a company key. Leaving the field out is `422`. A workspace key always creates the skill in its own workspace.
 
 ## Add reference files and scripts
 
@@ -33,6 +33,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/skills" \
   -H "Content-Type: application/json" \
   -d '{"skill_id": "<skill id>"}'
 ```
+
+Attaching needs the `agents:write` scope. Detach with `DELETE /v1/agents/{agent_id}/skills/{skill_id}`.
 
 You can also list skill ids in `config.skills`. Both are combined at run time.
 

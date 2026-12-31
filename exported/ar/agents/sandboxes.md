@@ -4,6 +4,8 @@
 
 ## منح الوكيل بيئة معزولة
 
+استخدم مفتاح مساحة عمل أو مفتاح شركة بنطاق `sandboxes:write`.
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/sandbox" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \

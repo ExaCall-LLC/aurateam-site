@@ -4,6 +4,10 @@ Agent tests check that an agent still behaves as expected after you change its i
 
 Tests run real conversations. Voice scenarios are real calls: they cost what a call costs and use one of your org's concurrent-call slots.
 
+## Access
+
+Reading tests needs the `agents:read` scope; creating, changing and running them needs `agents:test` (company admins and builders hold it). Voice scenarios also need `voice:write`.
+
 ## Scenarios
 
 ```bash
@@ -33,8 +37,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/scenarios" \
 | `persona`, `goal` | For simulated callers. |
 | `max_turns` | Up to 30 (default 10). |
 | `engine` | Voice engine for this scenario. Empty = the agent's. |
-| `variables` | Call or message variables. |
-| `call_options` | Voice only: `style_id`, `style`, `voice`, `dialect_policy`, `delegate_output`, `caller_voice`, `caller_silence_seconds`, … |
+| `variables` | Call or message variables (at most 100). |
+| `call_options` | Voice only, no other keys: `dialect`, `dialect_policy`, `style_id`, `style`, `voice`, `delegate_output` (`brief` or `verbatim`), `caller_tts`, `caller_voice`, `caller_silence_seconds`. |
 | `checks` | Up to 30 checks (below). |
 | `tags`, `status` | Organise scenarios; `archived` scenarios do not run. |
 
@@ -103,7 +107,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/runs" \
   repeated and shows `error` (`the platform restarted during the conversation`).
 - Up to 10 runs per minute per org.
 
-Run `status`: `queued`, `running`, `completed`, `cancelled`.
+Run `status`: `queued`, `running`, `completed`, `failed` or `cancelled`.
 
 ### Test another version, or the draft
 

@@ -4,6 +4,10 @@
 
 تُجرى الاختبارات بمحادثات حقيقية. وسيناريوهات الصوت مكالمات حقيقية: تكلّف ما تكلّفه المكالمة، وتشغل إحدى خانات المكالمات المتزامنة في مؤسستك.
 
+## الصلاحيات
+
+قراءة الاختبارات تحتاج إلى النطاق `agents:read`، وإنشاؤها وتعديلها وتشغيلها تحتاج إلى `agents:test` (يحمله مسؤولو الشركة وبُناتها). وسيناريوهات الصوت تحتاج أيضًا إلى `voice:write`.
+
 ## السيناريوهات
 
 ```bash
@@ -31,8 +35,8 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/scenarios" \
 - `persona` و`goal`: للمتصلين المحاكين.
 - `max_turns`: حتى 30 (القيمة الافتراضية 10).
 - `engine`: محرّك الصوت لهذا السيناريو. إذا تُرك فارغًا يُستخدم محرّك الوكيل.
-- `variables`: متغيرات المكالمة أو الرسالة.
-- `call_options`: للصوت فقط: `style_id`، `style`، `voice`، `dialect_policy`، `delegate_output`، `caller_voice`، `caller_silence_seconds`، …
+- `variables`: متغيرات المكالمة أو الرسالة (100 على الأكثر).
+- `call_options`: للصوت فقط، ولا تقبل مفاتيح أخرى: `dialect`، `dialect_policy`، `style_id`، `style`، `voice`، `delegate_output` (`brief` أو `verbatim`)، `caller_tts`، `caller_voice`، `caller_silence_seconds`.
 - `checks`: حتى 30 فحصًا (موضحة أدناه).
 - `tags` و`status`: لتنظيم السيناريوهات؛ والسيناريوهات التي حالتها `archived` لا تُشغَّل.
 
@@ -102,7 +106,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/tests/runs" \
   تُعاد، وتظهر نتيجتها `error` (`the platform restarted during the conversation`).
 - الحد الأقصى 10 عمليات تشغيل في الدقيقة لكل مؤسسة.
 
-قيم `status` للتشغيل: `queued`، `running`، `completed`، `cancelled`.
+قيم `status` للتشغيل: `queued` أو `running` أو `completed` أو `failed` أو `cancelled`.
 
 ### اختبار إصدار آخر أو المسودة
 

@@ -18,9 +18,14 @@ const agent = new HttpAgent({
 });
 
 agent.addMessage({ id: crypto.randomUUID(), role: "user", content: "ماذا تستطيع أن تفعل؟" });
+let interrupts = [];
 agent.subscribe({
   onTextMessageContentEvent: ({ event }) => process.stdout.write(event.delta),
   onRunErrorEvent: ({ event }) => console.error(event.code, event.message),
+  onRunFinishedEvent: ({ event }) => {
+    // a tool waiting for approval ends the run with interrupts (see Approvals below)
+    interrupts = event.outcome?.type === "interrupt" ? event.outcome.interrupts : [];
+  },
 });
 await agent.runAgent();
 ```
@@ -41,7 +46,7 @@ await agent.runAgent();
 | `TOOL_CALL_START` و`TOOL_CALL_ARGS` و`TOOL_CALL_END` و`TOOL_CALL_RESULT` | أداة استخدمها الوكيل، مع مدخلاتها ونتيجتها (تُحجب الأسرار وما يشبه بيانات الاعتماد مثل `password=…`) |
 | `RUN_FINISHED` | انتهى التشغيل. قيمة `outcome.type` هي `success`، أو `interrupt` عندما يجب أن يجيب شخص. ويحمل `usage` لاستهلاك الرموز |
 | `RUN_ERROR` | فشل التشغيل أو حُجب (`code` و`message`) |
-| `CUSTOM` | إشعارات أخرى من المنصة، مثل أداة تعذّر تحميلها |
+| `CUSTOM` | أداة تعذّر تحميلها (`name` قيمته `tool_load_warning`) |
 
 ## الخيارات
 
@@ -53,11 +58,11 @@ await agent.runAgent();
 
 ```javascript
 await agent.runAgent({
-  resume: [{ interruptId: interrupt.id, status: "resolved", payload: { approved: true, note: "موافق" } }],
+  resume: interrupts.map((i) => ({ interruptId: i.id, status: "resolved", payload: { approved: true, note: "موافق" } })),
 });
 ```
 
-الإجابة على الموافقات تتطلب صلاحية الإجابة (`runs:write`) إضافةً إلى `agents:run`؛ وبدونها يكون الرد 403. يجب أن تكون قيمة `payload.approved` إما `true` أو `false`. والحالة `status: "cancelled"` ترفض الاستدعاء. وللأدوات التي تطلب قيمًا أو اختيارات، أضف `values` أو `selections` كما في [موافقات الأدوات](tool-approvals.md). بعدها يتابع التشغيل ويبثّ بقية الإجابة. وإذا تابع التشغيلَ عاملٌ في الخلفية ينتهي البث فورًا بـ `RUN_FINISHED` مع `result.continues_in_background = true`؛ تابعه عبر `GET /v1/runs/{run_id}/stream`.
+الإجابة على الموافقات تتطلب صلاحية الإجابة (`runs:write`) إضافةً إلى `agents:run`؛ وبدونها يكون الرد 403. يجب أن تكون قيمة `payload.approved` إما `true` أو `false`. والحالة `status: "cancelled"` ترفض الاستدعاء. وللأدوات التي تطلب قيمًا أو اختيارات، أضف `values` أو `selections` كما في [موافقات الأدوات](tool-approvals.md). بعدها يتابع التشغيل ويبثّ بقية الإجابة. وإذا تابع التشغيلَ عاملٌ في الخلفية ينتهي البث فورًا بـ `RUN_FINISHED` مع `result.continues_in_background = true`؛ تابعه عبر `GET /v1/runs/{run_id}/stream` (النطاق `runs:read`)، حيث `run_id` هو `result.platform_run_id` لا `runId` الذي أرسله عميلك.
 
 ## الأخطاء قبل بدء البث
 

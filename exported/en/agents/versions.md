@@ -21,7 +21,7 @@ Changing the publish mode, on the agent or on the workspace, needs an org **owne
 
 In `manual` mode, a save that changes a safety setting (guardrails, run traces or request recording, a tool's approval, a skill, or a detached tool) answers with a `publish_warning` field: the change is in the draft, and `live`, what runs, is unchanged until someone publishes.
 
-Publish the draft yourself (owner or admin):
+Publish the draft yourself (owner, admin or builder; scope `agents:write`):
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/versions" \
@@ -62,7 +62,7 @@ Each version has a `content_hash`. Two versions with the same definition have th
 
 ## Rolling back
 
-Point `live` back at an earlier version. The next run uses it. Rolling back, publishing, and creating, moving or removing an alias need an org **owner or admin** (an API key with the `admin` role). A member, or a member key, gets `403` whatever its scopes. Each one is written to the audit log (`agent_rollback`, `agent_alias_move`, `agent_alias_delete`, `agent_version_publish`).
+Point `live` back at an earlier version. The next run uses it. Rolling back, publishing, and creating, moving or removing an alias need the **owner, admin or builder** role (an API key with the `admin` role or a builder key), and the `agents:write` scope. A member, or a member key, gets `403` whatever its scopes. Each one is written to the audit log (`agent_rollback`, `agent_alias_move`, `agent_alias_delete`, `agent_version_publish`).
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/agents/$AGENT_ID/rollback" \

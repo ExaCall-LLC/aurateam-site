@@ -17,10 +17,15 @@ const agent = new HttpAgent({
   threadId: crypto.randomUUID(), // the conversation
 });
 
+let interrupts = [];
 agent.addMessage({ id: crypto.randomUUID(), role: "user", content: "What can you do?" });
 agent.subscribe({
   onTextMessageContentEvent: ({ event }) => process.stdout.write(event.delta),
   onRunErrorEvent: ({ event }) => console.error(event.code, event.message),
+  onRunFinishedEvent: ({ event }) => {
+    // a tool waiting for approval ends the run with interrupts (see Approvals below)
+    interrupts = event.outcome?.type === "interrupt" ? event.outcome.interrupts : [];
+  },
 });
 await agent.runAgent();
 ```
@@ -41,7 +46,7 @@ Keep your API key on your server. Do not put it in a web page.
 | `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`, `TOOL_CALL_RESULT` | A tool the agent used, with its arguments and result (secrets and credential-like text such as `password=…` are hidden) |
 | `RUN_FINISHED` | Done. `outcome.type` is `success`, or `interrupt` when a person must answer. It carries token `usage` |
 | `RUN_ERROR` | The run failed or was blocked (`code`, `message`) |
-| `CUSTOM` | Other platform notices, for example a tool that could not load |
+| `CUSTOM` | A tool that could not load (`name` is `tool_load_warning`) |
 
 ## Options
 
@@ -52,12 +57,13 @@ Keep your API key on your server. Do not put it in a web page.
 When a tool needs a person's approval, the run ends with `RUN_FINISHED` and `outcome.type = "interrupt"`. Each interrupt names the tool, its masked arguments and when it expires. Answer on the same thread:
 
 ```javascript
+// one entry for every interrupt of the run
 await agent.runAgent({
-  resume: [{ interruptId: interrupt.id, status: "resolved", payload: { approved: true, note: "ok" } }],
+  resume: interrupts.map((i) => ({ interruptId: i.id, status: "resolved", payload: { approved: true, note: "ok" } })),
 });
 ```
 
-Answering needs the permission to answer approvals (`runs:write`) as well as `agents:run`; without it the call answers 403. `payload.approved` must be `true` or `false`. `status: "cancelled"` rejects the call. For tools that ask for values or choices, add `values` or `selections` as described in [Tool approvals](tool-approvals.md). The run then continues and streams the rest of its answer. If a background worker continues the run, the stream ends at once with `RUN_FINISHED` and `result.continues_in_background = true`; follow it with `GET /v1/runs/{run_id}/stream`.
+Answering needs the permission to answer approvals (`runs:write`) as well as `agents:run`; without it the call answers 403. `payload.approved` must be `true` or `false`. `status: "cancelled"` rejects the call. For tools that ask for values or choices, add `values` or `selections` as described in [Tool approvals](tool-approvals.md). The run then continues and streams the rest of its answer. If a background worker continues the run, the stream ends at once with `RUN_FINISHED` and `result.continues_in_background = true`; follow it with `GET /v1/runs/{run_id}/stream` (scope `runs:read`), where `run_id` is `result.platform_run_id`, not the `runId` your client sent.
 
 ## Errors before the stream
 

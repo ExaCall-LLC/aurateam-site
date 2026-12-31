@@ -1,12 +1,19 @@
 # AG-UI stream
 
 `POST /v1/agents/{agent_id}/ag-ui` streams a run as [AG-UI](https://docs.ag-ui.com/introduction) events. Use the official
-`@ag-ui/client` (the platform's own TypeScript SDK does not wrap it: AG-UI clients already speak the protocol). The generated SDKs
-expose the operation as `agents.ag_ui.run` (a server-sent-events operation like `runs.stream`; the body is AG-UI `RunAgentInput`, the
-answer is the raw event stream). User guide: "Connect an AG-UI client"; example: `examples/ag-ui-client/client.mjs` in the repository.
+`@ag-ui/client` or plain HTTP: AuraTeam's own SDKs have no named method for this route (AG-UI clients already speak the
+protocol). The body is an AG-UI `RunAgentInput` and the answer is the event stream. The key needs `agents:run`. User guide:
+[Connect an AG-UI client](../agents/ag-ui.md).
 
 ```python
-import httpx, json, uuid
+import json
+import os
+import uuid
+
+import httpx
+
+base, key = os.environ["AURATEAM_BASE_URL"], os.environ["AURATEAM_API_KEY"]
+agent_id = "YOUR_AGENT_ID"
 
 body = {"threadId": str(uuid.uuid4()), "runId": str(uuid.uuid4()),
         "messages": [{"id": str(uuid.uuid4()), "role": "user", "content": "Hello"}]}

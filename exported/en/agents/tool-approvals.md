@@ -215,19 +215,18 @@ charged only if your platform administrator switched on **Charge chats left half
 A pause expires after `approvals.expire_minutes` (24 hours by default). It then shows `status: "expired"` with
 `expired_reason: "expired"`, an `approval.expired` event is sent, and answering it gets `409 APPROVAL_EXPIRED`.
 
-**A new chat message in a paused conversation** follows the agent setting `chat_message_on_paused_session`:
-
-- `expire_pause` (default): your own waiting approval expires with `expired_reason: "superseded"` and the new message
-  runs. The Studio shows such a card as "superseded", not "expired".
-- `reject`: the message is refused with `409 SESSION_PAUSED`. Answer or wait out the approval first.
+**A new chat message in a paused conversation:** by default your own waiting approval expires with
+`expired_reason: "superseded"` and the new message runs (Studio shows such a card as "superseded", not "expired"). The
+platform can be set to refuse the message with `409 SESSION_PAUSED` instead, so handle that answer too.
 
 Only your own pause (same person or key, same end user) is ever superseded. If **another person's** approval is
-waiting in the conversation, your message gets `409 SESSION_PAUSED` in both modes: ask them to answer, or start a new
+waiting in the conversation, your message gets `409 SESSION_PAUSED`: ask them to answer, or start a new
 conversation.
 
-Background runs use `job_message_on_paused_session`: `queue` (default: the new run waits until the paused one is
-answered) or `expire_pause`. Both settings go in the agent's `config.settings`; without them the platform defaults
-apply.
+A new background run in a paused conversation waits by default until the paused run is answered.
+
+These two behaviours are platform settings. There is no per-agent setting for them: keys for them in
+`config.settings` are ignored.
 
 ## Uncertain effects
 

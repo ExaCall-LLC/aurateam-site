@@ -7,7 +7,7 @@ The Studio is AuraTeam's web app. It lets product and operations people build, t
 Sign in with your AuraTeam email and password, or with **Sign in with single sign-on** when your organization uses it
 (see [Single sign-on](authentication.md#single-sign-on)). With single sign-on, the **context switcher** in the sidebar
 picks where you act: your organization, or one of its companies you belong to. Then pick the workspace you want to work
-in from the workspace switcher; lists then show that workspace's items plus org-wide ones.
+in from the workspace switcher; lists then show that workspace's items plus shared ones.
 
 When your organization has turned passwords off, the password form refuses every password (as if it were wrong, so it
 never confirms one): use the single sign-on button. Signing out of the Studio also ends its single sign-on session.

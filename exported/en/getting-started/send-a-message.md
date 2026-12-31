@@ -10,12 +10,15 @@
 | `stream` | boolean, default `true` | `true` returns Server-Sent Events; `false` returns one JSON response. |
 | `session_id` | string | Continue an existing conversation. Leave it out to start a new one. |
 | `user_id` | string | Who is speaking. Defaults to the caller (the user, or the API key). |
-| `workspace_id` | string | Act inside this workspace (user tokens and org-wide keys). |
+| `workspace_id` | string | Act inside this workspace (company keys, and people working in a company). A workspace key always uses its own. |
 | `variables` | object | Values for `{{placeholders}}` in the agent's instructions (up to 500 entries). See [Configure an agent](../agents/configure-an-agent.md#variables). |
 | `output_schema` | object | A JSON Schema for this answer only. See [Structured output](../agents/structured-output.md). |
 | `expose_thinking` | boolean | Stream the model's reasoning for this run (overrides the agent setting). |
 | `inspect` | boolean | Record the exact model requests of this run (owners and admins). See [Request inspector](../more/observability.md#request-inspector). |
 | `trace` | boolean | Store this run's trace (owners and admins). See [Tracing](../more/observability.md#tracing). |
+| `attachments` | array of file ids | Files uploaded with `POST /v1/files`, sent with this message: images, audio, video and documents go to the model as media, text files are added to the message. At most 10 files and 20 MB in all by default. |
+| `version`, `alias` | string | Run a [published version or alias](../agents/versions.md) instead of `live` (`"draft"` runs unpublished edits). Needs the `agents:test` scope (keys) or the owner or admin role. |
+| `placement` | object | Run on your own device instead of the cloud. Only a signed-in person, not an API key. See [Nodes](../more/nodes.md). |
 | `background` | boolean, default `false` | Run the message in the background: the answer is `202` at once and a worker runs it. See [Run in the background](#run-in-the-background). |
 
 Optional header: `X-AuraTeam-End-User` to tag the session and run with your own end-user id.
@@ -29,7 +32,7 @@ Optional header: `X-AuraTeam-End-User` to tag the session and run with your own 
 - `content_type`: `"json"` only for structured output
 - `tool_calls`: a list of `{tool, input, output}` (output cut to 500 characters; secrets and credential-like text such as `password=…` are hidden in both)
 - `input_tokens`, `output_tokens`, `cost`, `latency_ms`
-- `status`: `"completed"`
+- `status`: `"completed"`, or `"paused"` when a tool waits for [approval](../agents/tool-approvals.md): then there are also `pending_approvals` and `expires_at`
 - `load_warnings`: only when a tool loaded with warnings
 
 ## Response with streaming
@@ -49,13 +52,17 @@ data: <JSON>
 | `thinking_delta` | `{delta}` | A piece of the model's reasoning. Only when thinking is exposed and the model reasons. |
 | `tool_call_start` | `{tool, input}` | The agent started a tool. |
 | `tool_call_end` | `{tool, output, duration_ms}` | The tool finished (output cut to 500 characters). |
+| `tool_approval_required` | `{run_id, session_id, expires_at, tool_call_id, tool, arguments, kind}`; input and question pauses also carry the fields to answer | One per tool call that waits for [approval](../agents/tool-approvals.md). The run stops; `run_end` follows with `status: "paused"`. |
 | `error` | `{code, message}` | Something failed. More than one can arrive. |
-| `run_end` | `{run_id, input_tokens, output_tokens, cost, latency_ms, …}` | Last event. May also carry `reasoning_tokens`, `status: "failed"`, and `structured`. |
+| `run_end` | `{run_id, input_tokens, output_tokens, cost, latency_ms, …}` | Last event of a run. May also carry `reasoning_tokens`, `status` (`"failed"`, `"blocked"` or `"paused"`), `pending_approvals` and `expires_at` (paused), and `structured`. |
+
+When your agent's output guardrails check the reply before it is shown, the text arrives in one `content_delta` at the end, and `tool_call_start` / `tool_call_end` carry `redacted: true` instead of their input and output.
 
 Notes:
 
 - Errors found **before** the stream starts (bad key, unknown agent, validation, rate limit) come back as a normal JSON error with the right HTTP status. Once the stream has started, the HTTP status is `200` even if the run fails; watch for `error` events.
-- Stream `error` codes: `AGENT_PAUSED` (the agent is paused; you get only this event), `TOOL_LOAD_FAILED` (followed by a short `run_end` with `status: "failed"`), `AGENT_RUN_FAILED`.
+- Stream `error` codes include `AGENT_PAUSED` and `SESSION_PAUSED` (you get only this event), `TOOL_LOAD_FAILED` and `SANDBOX_LIMIT_REACHED` (followed by a short `run_end` with `status: "failed"`), `GUARDRAIL_BLOCKED`, `AGENT_RUN_FAILED`, the [model codes](#when-the-model-itself-fails) and attachment codes.
+- A stream that ends without `run_end` and without an `error` event (it can even be empty) is a failure, for example a model that is not available. Send the message again with `"stream": false` to see the error code.
 - If saving the answer took too long, the stream ends with `AGENT_RUN_FAILED` saying that it is not known whether the result was stored: read the run (the id from `run_start`) before you send the message again.
 
 ## Run in the background
@@ -107,6 +114,10 @@ Set `config.settings.expose_thinking` to `true` on the agent, or send `expose_th
 | 400 | `AGENT_PAUSED` | The agent's `status` is not `active`. |
 | 409 | `TOOL_LOAD_FAILED` | An attached tool could not be loaded. The run does not continue without it. |
 | 409 | `SESSION_BUSY` | A background run of this conversation is still queued or running. |
+| 409 | `SESSION_PAUSED` | A run of this conversation waits for approval that this message cannot replace. Answer it or cancel it. |
+| 402 | `CREDIT_EXHAUSTED` | Your organization's AuraTeam [credit](../more/credit.md) is used up. |
+| 422 | `GUARDRAIL_BLOCKED` | A guardrail of the agent stopped the message or the answer. |
+| 429 | `SANDBOX_LIMIT_REACHED` | Your organization has all its sandboxes in use. |
 | 424 | `AGENT_RUN_FAILED` | The model or run failed. |
 | 424 | `MODEL_RATE_LIMITED`, `MODEL_REQUEST_TOO_LONG`, `MODEL_CONTENT_REFUSED`, `MODEL_REQUEST_NOT_ACCEPTED`, `MODEL_TEMPORARILY_UNAVAILABLE` | The model provider refused or failed the request. See below. |
 | 429 | `RATE_LIMIT_EXCEEDED` | Too many messages. See [Limits](../limits.md). |

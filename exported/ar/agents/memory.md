@@ -14,8 +14,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/memory/spaces" \
 - `scope` (القيم `per_user` أو `per_agent` أو `per_workspace` أو `global`، والقيمة الافتراضية `global`): صاحب هذه الذاكرة.
 - `inject_policy` (القيم `always` أو `index` أو `recall` أو `never`، والقيمة الافتراضية `index`): سياسة الإدراج، أي طريقة وصول المُدخلات إلى الوكيل (موضّحة أدناه).
 - `inject_budget_tokens` (القيمة الافتراضية 400): الحد الأقصى للرموز التي يمكن أن تضيفها هذه المساحة إلى التشغيل.
-- `access_grants` (قائمة): من يحق له `read` أو `write` أو `review`. ويدير مالكو المؤسسة ومشرفوها جميع المساحات.
-- `settings.retention` (القيم `permanent` أو `session` أو `30d` أو `90d` أو `custom`، والقيمة الافتراضية `permanent`): مدة الاحتفاظ بالمُدخلات.
+- `access_grants` (قائمة عناصر `{principal_type, principal_id, permissions}`): من يحق له `read` أو `write` أو `review`. و`principal_type` هو `role` أو `user` أو `agent` أو `end_user`، و`principal_id` بقيمة `*` = أي أحد. اتركه للقيمة الافتراضية للمنصة؛ و`[]` = المديرون فقط. ويدير مالكو المؤسسة ومشرفوها جميع المساحات.
+- `settings.retention` (القيم `permanent` أو `session` أو `30d` أو `90d` أو `custom`، والقيمة الافتراضية `permanent`): مدة الاحتفاظ بالمُدخلات. ومع `custom` أرسل أيضًا `settings.custom_retention_days`.
+
+`workspace_id` مطلوب ما لم تستخدم مفتاح مساحة عمل. إنشاء مساحة يحتاج النطاق `memory:write` ودور المالك أو المشرف أو الباني (مفتاح مساحة عمل أو شركة)، والبحث يحتاج `memory:read`، والربط بوكيل يحتاج `agents:write`.
 
 سياسات الإدراج:
 

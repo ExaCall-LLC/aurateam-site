@@ -4,29 +4,46 @@ AuraTeam ships two SDKs, generated from the API's OpenAPI spec:
 
 | SDK | Package | What it is |
 |---|---|---|
-| Python | `aurateam_sdk` (not on PyPI yet) | **Named methods:** `AuraTeam` / `AsyncAuraTeam` (`aurateam.agents.create(...)`), with errors, retries and pages handled for you. Start with the [quickstart](quickstart.md); everything else is in the [Python guide](python.md). The 0.x per-route modules (`sync_detailed`, ...) still work; the examples below use them. |
+| Python | `aurateam_sdk` (cannot be installed yet) | **Named methods:** `AuraTeam` / `AsyncAuraTeam` (`aurateam.agents.create(...)`), with errors, retries and pages handled for you. Start with the [quickstart](quickstart.md); everything else is in the [Python guide](python.md). The 0.x per-route modules (`sync_detailed`, ...) still work; the examples below use them. |
 | TypeScript | `@aurateam.ai/sdk` (on npm) | **Named methods:** `new AuraTeam({...})` (`aurateam.agents.create({...})`), with errors, retries and pages handled for you; see the [TypeScript guide](typescript.md). The typed raw client (`aurateam.raw.GET("/v1/…")`, or the 0.x `createAuraTeamClient`) still works; the examples below use it. |
+
+> **Check your version before you copy an example.**
+> - **TypeScript:** the published package, `@aurateam.ai/sdk` 0.6.0, does not have everything shown here. Sections
+>   marked **needs a release after 0.6.0** do not compile with it (`aurateam.raw` does not know those routes or fields
+>   either). Until that release, call the REST route with `fetch` (see [Set up](#set-up)).
+
+> **Python: the SDK cannot be installed yet** (`aurateam_sdk` is not published), so do not add it as a dependency.
+> Today, call the REST API over HTTP from Python, for example
+> `httpx.get(f"{base_url}/v1/workspaces", headers={"Authorization": f"Bearer {api_key}"}).json()["data"]`
+> (`base_url` is `https://api.aurateam.ai` unless you were given another). The Python SDK examples show what the
+> client will look like once it is published. The npm package `@aurateam.ai/sdk` can be installed today.
 
 ## Method names
 
-Today's SDKs mirror the routes one to one (`create_schedule_v1_schedules_post`, `client.POST("/v1/schedules")`).
-Every operation now also has a **method name**, kept as data on the platform and written into the
-spec as `x-aura-sdk`.
+Every operation has a **method name** (`agents.create`, `agents.messages.send`), kept as data on the platform and
+written into the spec as `x-aura-sdk`.
 
 The named clients are `AuraTeam` (Python, `aurateam_sdk`) and `new AuraTeam({...})` (TypeScript,
 `@aurateam.ai/sdk`). In examples the instance is always called `aurateam`:
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+import os
+
+from aurateam_sdk import AuraTeam
+
 aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])
 aurateam.agents.messages.send(agent_id, message="Hi")
 ```
 
 ```typescript
+import { AuraTeam } from "@aurateam.ai/sdk";
+
 const aurateam = new AuraTeam({ apiKey: process.env.AURATEAM_API_KEY });
 await aurateam.agents.messages.send(agentId, { message: "Hi" });
 ```
 
-The TypeScript client is on npm as `@aurateam.ai/sdk` (from 0.5.0); the Python client is not on PyPI yet. The table maps 0.x
+The TypeScript client is on npm as `@aurateam.ai/sdk` (from 0.5.0); the Python client cannot be installed yet. The table maps 0.x
 calls (the Python module name, or the raw TypeScript call) to the named method; in TypeScript the names are
 camelCase (`aurateam.agents.knowledgeBases.attach`).
 
@@ -38,16 +55,13 @@ camelCase (`aurateam.agents.knowledgeBases.attach`).
 | `answer_run_approvals_v1_runs_run_id_approvals_post` | `aurateam.runs.approvals.answer(run_id, ...)` |
 | `list_events_v1_events_get` (cursor `after`) | `aurateam.events.list(...)`, which pages for you |
 
-**What happens to the old names.**
-- Nothing breaks: operation ids and the 0.x modules stay as they are, and the examples below keep working.
-- Next, the operation ids switch to the names, and the betas are published.
-- From that switch, every 0.x Python module path keeps working as a **deprecated alias**. It warns and names its
-  replacement. In TypeScript, the raw `client.GET`/`client.POST` calls stay permanently, and `createAuraTeamClient`
-  becomes a deprecated alias.
+**What happened to the old names.**
+- Nothing broke: since 0.5.0 the operation ids are the method names, and the 0.x code below keeps working.
+- Every 0.x Python module path is a **deprecated alias**. Importing it warns and names its replacement. In TypeScript,
+  the raw `client.GET`/`client.POST` calls stay permanently, and `createAuraTeamClient` is a deprecated alias.
 - The aliases stay for all of 1.x: at least 180 days after 1.0, as the
   deprecation policy requires.
-- All 369 0.x ids are frozen with their routes. The aliases and the migration table
-  are generated from it.
+- All 369 0.x ids are frozen with their routes. The aliases are generated from that list.
 
 What each call does, its fields and its errors are explained in the [user docs](../index.md). This guide
 shows how to make the calls from code.
@@ -60,9 +74,15 @@ To manage a tenant's phone trunks and numbers and assign them to companies and a
 
 ## Set up
 
+**Which key.** Work (agents, runs, files, voice and so on) needs a company key or a workspace key. A tenant-wide key
+only governs: the organization with its people and settings, companies and their members, API keys, providers, the audit
+log, credit, and the tenant's phone trunks and numbers. It gets `403 TENANT_GOVERNS_ONLY` elsewhere. Examples in this
+guide that need a tenant-wide key say so; every other example needs a company key or a workspace key.
+
 **Python**
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import json
 import os
 
@@ -91,10 +111,25 @@ import { createAuraTeamClient } from "@aurateam.ai/sdk";
 
 const client = createAuraTeamClient({
   baseUrl: process.env.AURATEAM_BASE_URL!,
-  apiKey: process.env.AURATEAM_API_KEY, // at_... org or workspace key
+  apiKey: process.env.AURATEAM_API_KEY, // at_... company or workspace key
 });
 
 // Every call returns { data, error, response }: `data` on 2xx, `error` (the error envelope) otherwise.
+```
+
+**Plain `fetch`**, for what 0.6.0 does not have yet. The sections below call this `aura`:
+
+```typescript
+async function aura(method: string, path: string, body?: unknown) {
+  const res = await fetch(`${process.env.AURATEAM_BASE_URL}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${process.env.AURATEAM_API_KEY}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const envelope = await res.json();
+  if (!envelope.success) throw new Error(`${res.status} ${envelope.error?.code}: ${envelope.error?.message}`);
+  return envelope.data;
+}
 ```
 
 ## Project files and project knowledge
@@ -102,6 +137,7 @@ const client = createAuraTeamClient({
 User docs: [Project files and project knowledge](../more/project-files.md).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.project_files import (
     list_project_files_v1_projects_project_files_get as list_files,
     search_project_knowledge_v1_projects_project_knowledge_search_post as search_knowledge,
@@ -128,6 +164,7 @@ User docs: [Websites as knowledge](../agents/websites.md). Adding a website and 
 sync runs in the background, so poll the source's `status`. The pages are documents with `source_id` and `url`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam()
@@ -142,6 +179,8 @@ aurateam.projects.knowledge.sources.create("my-project", url="https://docs.examp
 ```
 
 ```typescript
+import { AuraTeam } from "@aurateam.ai/sdk";
+
 const aurateam = new AuraTeam({ apiKey: process.env.AURATEAM_API_KEY });
 const source = await aurateam.knowledgeBases.sources.create(kbId, { url: "https://docs.example.com/", max_pages: 25 });
 await aurateam.knowledgeBases.sources.sync(kbId, source.id);
@@ -161,6 +200,7 @@ User docs: [Safe concurrent edits](../getting-started/api-conventions.md#safe-co
 `memory_search` results carry a `snippet`, not the `body`; read the memory for the full text.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.projects import save_memory_v1_projects_project_memories_name_put as save_memory
 from aurateam_sdk.models import MemorySave
 
@@ -188,6 +228,7 @@ User docs: [Scopes](../getting-started/authentication.md#scopes), [Audit log](..
 A key without the scope a route needs gets `403 INSUFFICIENT_SCOPE`; the message names the scope.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.api_keys import (
     create_api_key_v1_api_keys_post as create_key,
     list_api_key_scopes_v1_api_keys_scopes_get as list_scopes,
@@ -215,6 +256,7 @@ User docs: [Companies](../more/companies.md). Named methods: `aurateam.companies
 body with the same reference is `409 EXTERNAL_REF_CONFLICT`. Besides `name`, `external_ref` and `metadata`, a company takes `name_ar`, `name_en`, `default_language` (`ar` or `en`) and `time_zone` (an IANA name), all optional; left out they stay empty and follow the organization, and `effective` shows what the company uses. Results are the envelope's `data` ([Python guide](python.md)).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import os
 
 from aurateam_sdk import AuraTeam
@@ -226,23 +268,26 @@ again = aurateam.companies.create(name="Acme Clinic", external_ref="cust-1042", 
 assert again.id == company.id and again.created is False  # results are typed models
 found = aurateam.companies.list(external_ref="cust-1042")
 aurateam.companies.update(company.id, name="Acme Clinic KSA")
-ws = aurateam.workspaces.create(name="Acme support", slug="acme-support", company_id=company.id)
 ```
 
 ```typescript
+// Here `client` is made with a tenant-wide key.
 const { data: company, response } = await client.POST("/v1/companies", {
   body: { name: "Acme Clinic", external_ref: "cust-1042", metadata: { region: "riyadh" } },
 });
 // response.status: 201 (new) or 200 (the same body again: created === false)
 const { data: found } = await client.GET("/v1/companies", { params: { query: { external_ref: "cust-1042" } } });
-await client.POST("/v1/workspaces", { body: { name: "Acme support", slug: "acme-support", company_id: company.data.id } });
 ```
+
+A workspace is the company's work, so a tenant-wide key cannot create one (`403 TENANT_GOVERNS_ONLY`): create it with
+the company's key ([Company API keys](#company-api-keys)), or activate the company in one call.
 
 **Activate a customer in one call** (a tenant key with `companies:write` and `api_keys:admin`): the company, its
 workspace, an agent from your template and the company's key. The key is in the first answer only
 ([how to get a new one](../more/companies.md#activate-a-customer-in-one-request)).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 company = aurateam.companies.create(
     name="Acme Clinic",
     external_ref="cust-1042",
@@ -268,7 +313,8 @@ User docs: [Company API keys](../more/companies.md#company-api-keys). `api_keys.
 A company key reaches its company only (any other company's id is `404`), creates keys for its company only (a tenant
 key is `403`), and answers `403 COMPANY_SUSPENDED` / `409 COMPANY_NOT_READY` while its company is not active. Not a
 breaking change for company, workspace and project keys. A tenant-wide key (no company, workspace or project) holds
-governance scopes only (org, companies, api_keys, providers, audit); creating one with a work scope is `422
+governance scopes only (`org:read`, `org:admin`, `companies:read`, `companies:write`, `api_keys:read`, `api_keys:admin`,
+`providers:read`, `providers:write`, `audit:read`, `credit:read`, `numbers:read`, `numbers:write`); creating one with a work scope is `422
 INVALID_SCOPES`, and a tenant-level person naming a company, workspace or project in the key body is `403
 TENANT_GOVERNS_ONLY`. Work uses a company key, which a company admin makes for their own company, or which a
 tenant-wide API key with `api_keys:admin` makes for one of its companies (`POST /v1/api-keys` with `company_id`, role
@@ -277,6 +323,8 @@ up to its own, and an explicit list of work scopes: `all:all` and by-name scopes
 `companies.company_keys_enabled` must be on. Example (onboarding automation):
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+# tenant_client: the AuthenticatedClient of "Set up", made with a tenant-wide key that holds api_keys:admin
 key = data(create_key.sync_detailed(client=tenant_client, body=ApiKeyCreate(
     name="Acme backend", company_id=company_id, role="admin",
     scopes=["agents:write", "agents:run", "tools:write", "knowledge:write", "voice:write",
@@ -289,15 +337,27 @@ const { data: key } = await client.POST("/v1/api-keys", {
 });
 ```
 
+A tenant-wide key must list the new key's scopes: leaving them out means `all:all`, which it cannot grant.
+
 ```python
-acme_key = aurateam.api_keys.create(name="Acme backend", role="admin", company_id=company.id)
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+acme_key = aurateam.api_keys.create(
+    name="Acme backend", role="admin", company_id=company.id,
+    scopes=["agents:write", "agents:run", "workspaces:write", "members:read", "members:admin"],
+)
 acme = AuraTeam(api_key=acme_key.key)  # acts in Acme only
+ws = acme.workspaces.create(name="Acme support", slug="acme-support")
 acme_keys = aurateam.api_keys.list(company_id=company.id)
 ```
 
 ```typescript
 const { data: acmeKey } = await client.POST("/v1/api-keys", {
-  body: { name: "Acme backend", role: "admin", company_id: company.data.id },
+  body: {
+    name: "Acme backend",
+    role: "admin",
+    company_id: company.data.id,
+    scopes: ["agents:write", "agents:run", "workspaces:write", "members:read", "members:admin"],
+  },
 });
 const { data: acmeKeys } = await client.GET("/v1/api-keys", { params: { query: { company_id: company.data.id } } });
 ```
@@ -316,6 +376,7 @@ the first admin of a company with none) and `403 FIRST_ADMIN_ONLY` (a tenant-wid
 admin).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 # The tenant admin gives a new company its first admin.
 aurateam.companies.members.add(company.id, email="sara@acme.example", role="admin")
 
@@ -328,7 +389,15 @@ acme.company.members.update(member.user_id, role="member")
 acme.company.members.delete(member.user_id)
 ```
 
+> **TypeScript: needs a release after 0.6.0.** Neither `companies.members` nor `company.members` is in 0.6.0. With
+> `aura` from [Set up](#set-up): ``aura("POST", `/v1/companies/${companyId}/members`, { email, role: "admin" })`` with the
+> tenant key, and `GET` / `POST /v1/company/members`, `PATCH` / `DELETE /v1/company/members/{user_id}` with the
+> company's key.
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
+import { AuraTeam } from "@aurateam.ai/sdk";
+
 await aurateam.companies.members.add(company.data.id, { email: "sara@acme.example", role: "admin" });
 
 const acme = new AuraTeam({ apiKey: acmeKey.key });
@@ -348,6 +417,7 @@ tenant admin or tenant-wide key). People of that org then sign in to exactly tha
 `409 IDP_ORG_ALREADY_LINKED`, `409 COMPANY_ALREADY_LINKED`, `409 COMPANY_HAS_MEMBERS` (linking removes the company's local members for good: pass `remove_local_members=True` to confirm); `revoke` (retires the link) answers `409 LINK_NOT_ACTIVE` / `409 SHARED_LINK`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 link = aurateam.companies.idp_links.create(
     company.id, provider_id=provider_id, idp_org_id=customer_org_id, remove_local_members=False
 )
@@ -356,10 +426,14 @@ for item in aurateam.companies.idp_links.list(company.id, status="active"):
 aurateam.companies.idp_links.revoke(company.id, link.id, reason="customer left")
 ```
 
+> **TypeScript: needs a release after 0.6.0.** Use `GET` / `POST /v1/companies/{company_id}/idp-links` and
+> `DELETE /v1/companies/{company_id}/idp-links/{link_id}`.
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const link = await aurateam.companies.idpLinks.create(company.data.id, { provider_id, idp_org_id: customerOrgId });
 await aurateam.companies.idpLinks.list(company.data.id, { status: "active" });
-await aurateam.companies.idpLinks.revoke(company.data.id, link.data.id, { reason: "customer left" });
+await aurateam.companies.idpLinks.revoke(company.data.id, link.id, { reason: "customer left" });
 ```
 
 AuraTeam's API refuses sign-in credentials: an API key or personal access token made for sign-in (`qak_…`) answers
@@ -381,6 +455,7 @@ shows the code, sends the person to the approval page, and collects the key once
 | `auth.device.keys.revoke` | `DELETE /v1/auth/device/keys/{key_id}` | a person |
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 started = aurateam.auth.device.codes.create(host_name="build-box")
 print(started.user_code, started.verification_uri)  # the person types the code there; never print device_code
 # every started.interval seconds, until it stops answering AUTHORIZATION_PENDING / SLOW_DOWN:
@@ -404,13 +479,14 @@ computer's earlier one; past the person's allowance, approval and collection ans
 `400 INVALID_GRANT` (unknown or already used). Approval answers `403 NO_CODING_PERMISSIONS` when the person holds none
 of the key's scopes. New, additive: API keys gain `owner_user_id` (set for a person's own key); no breaking change.
 
-## People signed in with single sign-on: the context header (coming)
+## People signed in with single sign-on: the context header
 
-SDK calls with an API key (`at_…`) need nothing new. A **person's** sign-in token from AuraTeam's identity provider
-(single sign-on, `https://id.aurateam.ai`) will also name the context it acts in, in the `X-AuraTeam-Context` header:
-`platform`, a tenant (organization) id or a company id. Without it such a call answers `400 CONTEXT_REQUIRED`.
-Not switched on yet (company layer ID1, identity.md); until it is, people keep using
-AuraTeam's own tokens and no header is needed.
+SDK calls with an API key (`at_…`) need nothing new, and neither do AuraTeam's own user tokens. A **person's** token
+from AuraTeam's single sign-on (`https://id.aurateam.ai`) must also name the context it acts in, in the
+`X-AuraTeam-Context` header: a tenant (organization) id or a company id. Without it the call answers
+`400 CONTEXT_REQUIRED` (`400 INVALID_CONTEXT` for a malformed value, `403 CONTEXT_FORBIDDEN` for a context that is not
+yours). Send it with `extra_headers={"X-AuraTeam-Context": context_id}` (Python) or
+`{ headers: { "X-AuraTeam-Context": contextId } }` (the last argument in TypeScript).
 
 What a person may do comes from their permission keys for that context: a missing permission answers
 `403 INSUFFICIENT_SCOPE`, no access in the context `403 IDENTITY_NO_ACCESS`, a session that ended `401`, and the sign-in service
@@ -418,6 +494,7 @@ unreachable `503 IDENTITY_PROVIDER_UNAVAILABLE` (retry). The contexts a person m
 `auth.contexts.list` (`GET /v1/auth/contexts`, no context header needed):
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=person_access_token)  # sent as the bearer token
@@ -427,7 +504,7 @@ for context in aurateam.auth.contexts.list():
 ```
 
 ```ts
-const contexts = await aurateam.auth.contexts.list(); // [{ kind, id, name, tenant_id, default_company_id, idp_org_id, qauth_api_url, qauth_app_id }]
+const contexts = await aurateam.auth.contexts.list(); // [{ kind, id, name, tenant_id, default_company_id }]
 ```
 
 ## Workflow data between steps
@@ -452,6 +529,7 @@ A run's `step_results[]` items carry `content`, `data` (the parsed JSON), `input
 User docs: [Workflows](../more/workflows.md#delete-a-workflow).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.workflows import delete_workflow_v1_workflows_workflow_id_delete as delete_workflow
 
 response = delete_workflow.sync_detailed(workflow_id, client=client)
@@ -468,9 +546,10 @@ const { error } = await client.DELETE("/v1/workflows/{workflow_id}", {
 
 User docs: [Credit](../more/credit.md).
 
-Amounts are decimal **strings** in SAR (exact, never floats). The organization's owners and admins and tenant-wide admin keys (`credit:read`) read; a company's people and keys get 403. ExaCall's billing system tops up through the platform-admin API (`POST /admin/credit/{org_id}/top-ups`, not part of the public SDK).
+Amounts are decimal **strings** in SAR (exact, never floats). The organization's owners and admins and tenant-wide admin keys (`credit:read`) read; a company's people and keys get 403. In TypeScript, 0.6.0 has no `credit` methods (they need a release after 0.6.0): use `aura("GET", "/v1/credit")`, `/v1/credit/statement` and `/v1/credit/ledger`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 credit = aurateam.credit.get()                      # balance, credit_line, available, level (0 fine .. 3 nothing left)
 print(credit.balance, credit.credit_line, credit.available, credit.currency, credit.level)
 statement = aurateam.credit.statement.get(month="2026-12")   # used in the month, per company; current month if omitted
@@ -479,15 +558,19 @@ for entry in aurateam.credit.ledger.list(kind="deduction", limit=20):   # newest
     print(entry.amount, entry.balance_after, entry.ref_kind, entry.ref_id)
 ```
 
-When nothing is left (the balance, plus the credit line an organization billed monthly may have, is zero or less), AuraTeam-served work is refused with `402 CREDIT_EXHAUSTED` (or an own key serves it, when the platform's `credit.at_zero` is `fall_back_to_own_keys`).
+When nothing is left (the balance, plus the credit line an organization billed monthly may have, is zero or less), AuraTeam-served work is refused with `402 CREDIT_EXHAUSTED`. `at_zero` in `credit.get()` says what happens: `stop`, or `fall_back_to_own_keys` (your own provider key serves it).
 
 ## Model access lists
 
 User docs: [Models and providers](../agents/models-and-providers.md#which-models-you-may-use-and-show).
 
-A platform admin chooses which AuraTeam models a tenant may use; the tenant's admins choose which models each provider shows. `GET /v1/models` lists only allowed models, and an agent whose model is outside the lists is refused when it runs (`422 MODEL_NOT_ALLOWED`).
+AuraTeam sets which AuraTeam models an organization may use; the organization's admins choose which models each provider shows. `GET /v1/models` lists only allowed models, and an agent whose model is outside the lists is refused when it runs (`422 MODEL_NOT_ALLOWED`).
+
+> **TypeScript: needs a release after 0.6.0.** `providers.modelAccess` and `providers.previewModelAccess` are not in 0.6.0: use
+> `GET /v1/providers/model-access` and `POST /v1/providers/model-access/preview`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 # The organization (owner or admin): what can be shown or hidden, then set its lists (org setting providers.model_lists).
 access = aurateam.providers.model_access.get()
 for provider in access.providers:
@@ -509,30 +592,16 @@ for model in preview.models:
     print(model.model_id, model.reason, model.agent_count, [(c.company_name, c.agent_count) for c in model.companies])
 ```
 
-Platform admins (the admin API, not part of the public SDK) read and set a tenant's AuraTeam list:
-
-```bash
-curl "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN"
-curl -X PUT "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'
-# null = every exposed model (default), [] = none. The response lists every exposed model as allowed or not,
-# and unknown_ids for listed ids that match no exposed model, and `version`. Send that back as `expected_version` to make
-# the write a compare-and-set: 409 MODEL_ACCESS_CHANGED (data: current_version) if the list changed since. Optional;
-# without it the write is unchecked, as before. (An empty list and null are different versions.)
-curl -X PUT "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access" -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": [], "expected_version": "<version>"}'
-# Preview a change for one organization (nothing is saved); the body may also carry aurateam_models_allowed:
-curl -X POST "$AURATEAM_BASE_URL/admin/orgs/$ORG_ID/model-access/preview" -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H "Content-Type: application/json" -d '{"aurateam_models_allowed": ["aurateam/claude-sonnet-4-6"]}'
-```
-
 ## Model routing
 
 User docs: [Model routing](../agents/model-routing.md).
 
 One model can have several sources (AuraTeam's account, your own keys or servers). A preference order and custom rules (model > set > family > preference) say who serves it first; a request fails over only on a real failure of a source (timeout, 5xx, 429, rejected key, context too long), never on its own fault, and only before the first token. AuraTeam joins an organization's order only after `providers.allow_aurateam_backup`. Needs the org's admin or owner.
 
+> **TypeScript: needs a release after 0.6.0.** `providers.routing` is not in 0.6.0: use the routes listed below this code.
+
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 overview = aurateam.providers.routing.overview.get()
 print(overview.has_choice, [(s.ref, s.health.state) for s in overview.sources])
 
@@ -556,18 +625,19 @@ result = aurateam.providers.routing.test(model="aurateam/claude-sonnet-5-5", con
 what_if = aurateam.providers.routing.simulate(down=[f"own:{provider_id}"])
 ```
 
+> **TypeScript: needs a release after 0.6.0.** 0.6.0 has no `providers.routing`; call the routes listed below.
+
 ```typescript
-const overview = await client.providers.routing.overview.get();
-await client.providers.routing.preference.save({ source_order: [`own:${providerId}`, "aurateam"] });
-const rule = await client.providers.routing.rules.create({
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
+const overview = await aurateam.providers.routing.overview.get();
+await aurateam.providers.routing.preference.save({ source_order: [`own:${providerId}`, "aurateam"] });
+const rule = await aurateam.providers.routing.rules.create({
   name: "Claude on my key first", target_kind: "family", target: "Claude", sources: [`own:${providerId}`, "aurateam"],
 });
-const sim = await client.providers.routing.simulate({ down: [`own:${providerId}`] });
+const sim = await aurateam.providers.routing.simulate({ down: [`own:${providerId}`] });
 ```
 
-Routes: `GET/PUT /v1/providers/routing/preference`, `GET/POST /v1/providers/routing/rules`, `GET/PATCH/DELETE /v1/providers/routing/rules/{rule_id}`, `GET /v1/providers/routing/models[/{model_id}]`, `GET/POST /v1/providers/routing/sources` (+ `PATCH`/`DELETE` by id: what your own server calls a model), `GET /v1/providers/routing/health`, `GET /v1/providers/routing/failovers`, `POST /v1/providers/routing/test`, `POST /v1/providers/routing/simulate`. Errors: `409 ROUTING_BACKUP_NEEDS_CONSENT`, `409 ROUTING_BACKUP_NOT_ALLOWED`, `409 ROUTING_RULE_NAME_TAKEN`, `409 ROUTING_RULE_TARGET_TAKEN`. Each run records `runs.metadata.routing` (`served_by`, `failovers`).
-
-Platform admins (admin API, not part of the public SDK) order AuraTeam's own accounts with the same routes under `/admin/routing` (sources are `platform:<provider id>`), and map what each provider type calls a model with `/admin/routing/sources`. Limits (failure classes, cool-down, time budgets, families) are platform settings in category `routing`.
+Routes: `GET /v1/providers/routing/overview`, `GET/PUT /v1/providers/routing/preference`, `GET/POST /v1/providers/routing/rules`, `GET/PATCH/DELETE /v1/providers/routing/rules/{rule_id}`, `GET /v1/providers/routing/models[/{model_id}]`, `GET/POST /v1/providers/routing/sources` (+ `PATCH`/`DELETE` by id: what your own server calls a model), `GET /v1/providers/routing/health`, `GET /v1/providers/routing/failovers`, `POST /v1/providers/routing/test`, `POST /v1/providers/routing/simulate`. Errors: `409 ROUTING_BACKUP_NEEDS_CONSENT`, `409 ROUTING_BACKUP_NOT_ALLOWED`, `409 ROUTING_RULE_NAME_TAKEN`, `409 ROUTING_RULE_TARGET_TAKEN`. Each run records `runs.metadata.routing` (`served_by`, `failovers`).
 
 ## Agent versions, aliases and rollback
 
@@ -575,6 +645,7 @@ Every saved change to an agent is a new version in `auto` publish mode (the defa
 `live` alias points to. User guide: [Versions, aliases and rollback](../agents/versions.md).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 aurateam.agents.versions.list(agent_id)                          # newest first, each with its aliases
 v = aurateam.agents.versions.get(agent_id, 3)                    # one version and its snapshot
 aurateam.agents.versions.publish(agent_id, notes="Shorter greeting")  # manual mode: publish the draft
@@ -589,7 +660,11 @@ aurateam.agents.messages.send(agent_id, message="Hi", version="4")   # or alias=
 aurateam.agents.sessions.segments.list(agent_id, session_id)    # which versions a session ran on
 ```
 
+> **TypeScript: needs a release after 0.6.0.** Only `expected_content_hash` is missing from 0.6.0; to use it call
+> `POST /v1/agents/{agent_id}/versions` with `{ "expected_content_hash": ... }`.
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const draft = await aurateam.agents.drafts.get(agentId);
 await aurateam.agents.versions.publish(agentId, { expected_content_hash: draft.content_hash });
 await aurateam.agents.versions.restore(agentId, { version: 3 });
@@ -601,18 +676,19 @@ Errors: `404 VERSION_NOT_FOUND` / `ALIAS_NOT_FOUND` (no fallback to `live`), `40
 version uses a resource that no longer exists or is archived; `data.missing` lists them), `409 ALIAS_REQUIRED`
 (deleting `live`), `409 DRAFT_CHANGED` (publishing with `expected_content_hash` while the draft has another hash;
 `data.content_hash` is the current one), `422 INVALID_VERSION` / `INVALID_ALIAS` / `TOO_MANY_ALIASES`. Runs carry `agent_version_id` and
-`resolved_via`. Publishing, alias moves and rollback need an owner/admin (a member key gets 403 whatever its scopes);
+`resolved_via`. Publishing, alias moves and rollback need the owner, admin or builder role (a member key gets 403 whatever its scopes);
 running any version but `live` (a number, `draft`, a non-live alias, the `AuraTeam-Agent-Version` header) needs
 `agents:test`, else 403 `INSUFFICIENT_SCOPE`. In manual mode, a safety save's answer carries `publish_warning`.
 Not breaking: existing calls run `live`, which is the agent as last saved.
 
 ## Nodes and developer node keys
 
-A node runs agents outside the platform and talks to it over the node protocol; in this release the only kind is a
-developer's laptop. User guide: [Nodes and developer node keys](../more/nodes.md). New operations, all new
+A node runs agents outside the platform and talks to it over the node protocol: a developer's laptop, or a person's
+device (below). **Developer node keys are refused on the hosted platform** (`403 DEV_KEYS_REFUSED_IN_PRODUCTION`). User guide: [Nodes and developer node keys](../more/nodes.md). New operations, all new
 (nothing breaks):
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 created = aurateam.nodes.create(name="My laptop", workspace_id=ws_id, expires_in_days=7)  # a signed-in person only
 node_key = created.key                                       # shown once: keep it in the keychain
 aurateam.nodes.list(include_revoked=False)
@@ -638,6 +714,7 @@ production. All new operations (nothing breaks). Callable by the signed-in perso
 (`aurateam login`; it needs the `nodes:device` scope); any other API key gets `403 DEVICE_OWNER_MUST_BE_PERSON`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 enrolled = aurateam.nodes.devices.create(
     name="Salma's MacBook", install_id=install_id, os="macOS 15.2", app_version="0.1.0"
 )
@@ -646,7 +723,11 @@ aurateam.nodes.devices.list()              # MY devices only: name, online, last
 aurateam.nodes.devices.revoke(device_id)   # key and tokens stop at once, the socket closes, its runs end
 ```
 
+> **TypeScript: needs a release after 0.6.0.** `nodes.devices` is not in 0.6.0: use `POST` / `GET /v1/nodes/devices` and
+> `DELETE /v1/nodes/devices/{node_id}`.
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 const { key } = await aurateam.nodes.devices.create({ name: "Salma's MacBook", install_id: installId });
 await aurateam.nodes.devices.revoke(deviceId);
 ```
@@ -661,6 +742,7 @@ that is not yours. Users guide: [Nodes](../more/nodes.md#device-nodes-the-deskto
 User docs: [Run in the background](../getting-started/send-a-message.md#run-in-the-background). Nothing changes for existing calls (`background` defaults to `false`).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import time
 
 from aurateam_sdk.api.messages import send_message_v1_agents_agent_id_messages_post as send_message
@@ -698,6 +780,7 @@ With the named clients this is `aurateam.agents.messages.send(agent_id, message=
 User docs: [Background runs and cancelling](../more/observability.md#background-runs-and-cancelling).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.observe import cancel_run_v1_runs_run_id_cancel_post as cancel_run
 
 result = data(cancel_run.sync_detailed(run_id, client=client))  # {"run_id": ..., "status": "cancelled" | "cancelling" | ...}
@@ -712,6 +795,7 @@ const { data: cancelled } = await client.POST("/v1/runs/{run_id}/cancel", { para
 User docs: [Tool approvals and paused runs](../agents/tool-approvals.md).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.approvals import (
     answer_run_approvals_v1_runs_run_id_approvals_post as answer,
     decide_uncertain_effect_v1_runs_run_id_uncertain_effect_post as decide,
@@ -752,6 +836,9 @@ gates. It is cursor-paged (`cursor`), and the named clients walk the pages for y
 with `runs.approvals.answer` (every pending call of the run).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+import os
+
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])
@@ -774,7 +861,7 @@ for await (const req of page) console.log(req.id, req.title, req.expires_at);
 
 Filters: `kind` (repeatable), `run_id`, `workflow_run_id`, `task_id`, `workspace_id`; `status` is `open` (default),
 `answered`, `expired` or `cancelled` (any other value is a 422). A key needs `requests:read`. Ids stay the same while
-a request is open: an agent's tool calls are stored as requests with these ids (R2).
+a request is open.
 
 ### Read answered requests (`requests.list(status=...)`, `requests.get`)
 
@@ -784,6 +871,7 @@ requests (agents' tool calls) are read from the stored record: `outcome`, `respo
 status; a request the caller may not see is a 404 that names only the request. Same visibility as the open list.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 for req in aurateam.requests.list(status="answered", run_id=run_id):
     print(req.subject.tool, req.outcome, req.answered_by.id, req.answered_at)
 one = aurateam.requests.get(request_id)
@@ -806,6 +894,7 @@ the request (`200`, `run.result`). A second answer is `409 REQUEST_NOT_OPEN`. Ke
 `runs:write`); only people and applications answer an agent's request.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 for req in aurateam.requests.list(status="open", kind=["approval"]):
     out = aurateam.requests.answer(req.id, outcome="approved")
     print(out.request.status, out.run.status, out.run.continued)
@@ -822,13 +911,14 @@ if (out.run?.continued && out.run.result) console.log(out.run.result.content);
 answered through `requests.answer` may be left out or sent with the identical decision (a different one is `409
 REQUEST_NOT_OPEN`).
 
-**Workflow human gates** (stage P R3) are answered the same way. The workflow run goes on at once: `202`, with
+**Workflow human gates** are answered the same way. The workflow run goes on at once: `202`, with
 `workflow_run` (`workflow_run_id`, `workflow_id`, `status: "queued"`, `continued: true`) in place of `run`. An
 approval gate takes `approved` or `rejected`; an input gate takes `answered` with `response.values`, or `rejected`.
 Keys need `requests:answer` (`runs:write` is not enough for a gate). User docs:
 [Human in the loop](../more/workflows.md#human-in-the-loop).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 for req in aurateam.requests.list(status="open", workflow_run_id=run_id):
     out = aurateam.requests.answer(req.id, outcome="approved")
     print(out.workflow_run.status)  # queued: a worker continues the run
@@ -842,10 +932,10 @@ console.log(out.workflow_run?.status); // "queued"
 The workflow step routes (`…/steps/{step_id}/confirm|reject|input`, then `…/resume`) answer the same request:
 
 - **The same answer again** is accepted, and nothing changes.
-- **A different answer** gets `409 REQUEST_NOT_OPEN`. This changed in R3: before, the second answer was appended and
+- **A different answer** gets `409 REQUEST_NOT_OPEN`. Before, the second answer was appended and
   ignored.
-- **`…/input` with empty `data`** (`{}`), or values over `requests.max_body_chars`, gets `422` (changed in R3).
-- **An answer of the wrong kind** gets `422` (changed in R3): `…/input` on a confirmation step, `…/confirm` on an
+- **`…/input` with empty `data`** (`{}`), or values longer than the platform allows, gets `422`.
+- **An answer of the wrong kind** gets `422`: `…/input` on a confirmation step, `…/confirm` on an
   input step. `…/reject` works on both.
 - **`…/pending`** items carry their `request_id`.
 - **Workflow nodes** take two new fields, `review_timeout_seconds` and `on_timeout` (`cancel`, `skip` or `approve`).
@@ -876,11 +966,11 @@ with httpx.stream(
         elif line.startswith("event: "):
             event = line[7:]
         elif line.startswith("data: "):
-            data = json.loads(line[6:])
+            payload = json.loads(line[6:])
             if event == "run.resumed":
                 text = ""  # a new attempt: the earlier partial answer is superseded
             elif event == "content_delta":
-                text += data["delta"]
+                text += payload["delta"]
             elif event == "run_end":
                 break
 ```
@@ -892,13 +982,14 @@ const res = await fetch(`${baseUrl}/v1/runs/${runId}/stream`, {
 // read res.body as text/event-stream; on "run.resumed" clear the text shown so far; stop at "run_end"
 ```
 
-The named clients do not stream yet (its method name, `runs.stream`, is reserved in `sdk_names`); read the stream directly as above.
+The named clients do not stream yet; read the stream directly as above.
 
 ## Event log and webhook event formats
 
 User docs: [Event log](../more/event-log.md), [Event formats and versions](../calls/webhooks.md#event-formats-and-versions).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.events import list_events_v1_events_get as list_events
 from aurateam_sdk.api.webhooks import update_webhook_v1_webhooks_webhook_id_patch as update_webhook
 from aurateam_sdk.models import WebhookUpdate
@@ -929,13 +1020,17 @@ await client.PATCH("/v1/webhooks/{webhook_id}", {
 `include` adds the transcript and tool calls to an endpoint's call events (needs `voice:read`).
 
 ```python
-client.webhooks.create(
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
+from aurateam_sdk import AuraTeam
+
+aurateam = AuraTeam()
+aurateam.webhooks.create(
     url="https://hooks.example.com/calls",
     workspace_id=workspace_id,
     events=["call.completed"],
     include=["transcript", "tool_calls"],
 )
-client.webhooks.update(webhook_id, include=[])  # turn the content off
+aurateam.webhooks.update(webhook_id, include=[])  # turn the content off
 ```
 
 ```typescript
@@ -951,15 +1046,16 @@ await client.POST("/v1/webhooks", {
 
 ## Inbox tasks: runs, delegation, questions for people
 
-User docs: [Inbox](../more/blueprints-rules-inbox.md#inbox). With the
-platform master switch `inbox.run_tasks` and `settings.inbox_run_tasks` on the agent both on, creating a task starts
+User docs: [Inbox](../more/blueprints-rules-inbox.md#inbox). When the platform has inbox task runs switched on
+and the agent has `settings.inbox_run_tasks` on, creating a task starts
 its run (with an API key, only one that has `agents:run`); the response has `status: "picked_up"` and
 `run_id`. New item fields: `run_id`, `error`, `parent_item_id`, `depth`, `assignee_user_id`; `agent_id` is `null` for a
 question to a person; new status `failed`. New routes: `GET /v1/inbox`, `PATCH /v1/inbox/{item_id}`.
 
-These two routes are new in S6, after the 0.x names were frozen (SDK S4): they have only their named methods.
+These two routes have no 0.x module: in Python use the named methods.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import os
 
 from aurateam_sdk import AuraTeam
@@ -986,6 +1082,7 @@ Raw routes: `aurateam.raw.GET("/v1/inbox")` and `aurateam.raw.PATCH("/v1/inbox/{
 User docs: [Schedules](../more/schedules.md).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.schedules import (
     create_schedule_v1_schedules_post as create_schedule,
     run_schedule_now_v1_schedules_schedule_id_run_post as run_now,
@@ -1014,13 +1111,14 @@ const { data: schedule } = await client.POST("/v1/schedules", {
 });
 ```
 
-## Subscriptions (stage P W1)
+## Subscriptions
 
 User docs: [Subscriptions](../more/subscriptions.md). New in this release: `subscriptions.create`, `.list`,
 `.get`, `.update` and `.cancel`. Nothing changed for existing methods. There is no `wait` method: a subscription fires
 on the server, so nothing in your app has to stay open.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=os.environ["AURATEAM_API_KEY"])  # an admin key with subscriptions:write, events:read, agents:run
@@ -1041,7 +1139,7 @@ for row in aurateam.subscriptions.list(status="active"):
     print(row.id, row.event_types, row.fire_count, row.last_error)
 aurateam.subscriptions.cancel(sub.id)
 # A timer instead of events: fire once at a time.
-aurateam.subscriptions.create(fire_at="2026-12-01T08:00:00Z", action={"type": "start_run", "target": {"type": "agent", "agent_id": reviewer_agent_id}})
+aurateam.subscriptions.create(fire_at="2027-06-01T08:00:00Z", action={"type": "start_run", "target": {"type": "agent", "agent_id": reviewer_agent_id}})
 ```
 
 ```typescript
@@ -1073,6 +1171,7 @@ subscribe a webhook to `transcription.completed`). The key needs `transcriptions
 `transcriptions:read` to read.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import os
 import time
 
@@ -1099,7 +1198,21 @@ else:
     print(job.error.code, job.error.message)
 ```
 
+> **TypeScript: needs a release after 0.6.0.** `transcriptions` is not in 0.6.0. With `aura` from [Set up](#set-up):
+>
+> ```typescript
+> let job = await aura("POST", "/v1/transcriptions", { audio_url: audioUrl, diarize: true, workspace_id: workspaceId });
+> while (job.status === "queued" || job.status === "processing") {
+>   await new Promise((r) => setTimeout(r, 3000));
+>   job = await aura("GET", `/v1/transcriptions/${job.id}`);
+> }
+> ```
+>
+> A file goes to `POST /v1/transcriptions/uploads` (multipart); speaker roles to
+> `POST /v1/transcriptions/{transcription_id}/speaker-roles`. The code below is for the later release.
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 let job = await aurateam.transcriptions.create({
   audio_url: "https://recordings.example.com/call-1234.wav?X-Amz-Signature=...",
   language_hints: ["ar", "en"],
@@ -1125,6 +1238,7 @@ Errors: `409 TRANSCRIPTION_NOT_LABELLABLE` (not completed, or segments gone), `4
 already running), `429 SPEAKER_ROLES_QUEUE_FULL`, `422 SPEAKER_ROLES_DISABLED`, `422 SPEAKER_ROLES_MODEL_NOT_AVAILABLE`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 # at creation:
 job = aurateam.transcriptions.create(
     audio_url=url, diarize=True, speaker_roles={"roles": ["agent", "customer"], "hints": {"agent": "greets first"}}
@@ -1139,7 +1253,10 @@ for item in job.speaker_roles.items:
 print(job.speaker_roles.usage.cost)  # USD, apart from job.usage (speech-to-text)
 ```
 
+> **TypeScript: needs a release after 0.6.0.** 
+
 ```typescript
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 let job = await aurateam.transcriptions.speakerRoles.create(jobId, { roles: ["agent", "customer"] });
 while (job.speaker_roles?.status === "pending") {
   await new Promise((r) => setTimeout(r, 2000));
@@ -1148,7 +1265,7 @@ while (job.speaker_roles?.status === "pending") {
 console.log(job.speaker_roles?.items, job.speaker_roles?.usage?.cost);
 ```
 
-Pass `extra_headers={"Idempotency-Key": "rec-1234"}` (Python) or the header in the call options (TypeScript) with a retried
+Pass `extra_headers={"Idempotency-Key": "rec-1234"}` (Python) or an `Idempotency-Key` header (TypeScript) with a retried
 create to get the job you already made. Errors: `422 VALIDATION_ERROR`
 (a bad option, an unknown model, `diarize` on a model without it, a link that is not allowed), `422 AUDIO_TOO_LONG`,
 `413 AUDIO_TOO_LARGE`, `429 TRANSCRIPTION_QUEUE_FULL`, `503 PROVIDER_NOT_CONFIGURED`, `403 INSUFFICIENT_SCOPE` and
@@ -1161,6 +1278,7 @@ inbound request with plain HTTP, because the signature covers the exact body byt
 itself). The trigger page has curl, Node and Python senders.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.triggers import create_trigger_v1_triggers_post as create_trigger
 from aurateam_sdk.models import Target, TriggerCreate
 
@@ -1179,11 +1297,12 @@ workspace. A failed run's `error` and `include=tool_calls` are returned only to 
 member keys see the status and the messages.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk import AuraTeam
 
 aurateam = AuraTeam(api_key=api_key)
 for run in aurateam.triggers.runs.list(trigger_id, limit=20):
-    print(run.started_at, run.status, run.input_, "->", run.output)
+    print(run.started_at, run.status, run.input_, "->", run.output)  # Python names the `input` field `input_`
     if run.status == "completed":
         for message in aurateam.triggers.runs.messages.list(trigger_id, run.id):
             print(message.role, message.content)
@@ -1191,7 +1310,7 @@ for run in aurateam.triggers.runs.list(trigger_id, limit=20):
 
 ```typescript
 for await (const run of await aurateam.triggers.runs.list(triggerId, { limit: 20 })) {
-  console.log(run.started_at, run.status, run.input_, "->", run.output);
+  console.log(run.started_at, run.status, run.input, "->", run.output);
   if (run.status === "completed") {
     for await (const message of await aurateam.triggers.runs.messages.list(triggerId, run.id as string)) {
       console.log(message.role, message.content);
@@ -1220,6 +1339,7 @@ without re-running finished steps. Cancel answers `cancelling` for a running run
 that completes first keeps `completed`. Team steps may repeat after a restart.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 import time
 
 from aurateam_sdk.api.workflow_hitl import cancel_run_v1_workflows_workflow_id_runs_run_id_cancel_post as cancel_run
@@ -1258,6 +1378,7 @@ With the named clients these are `aurateam.workflows.runs.create(...)`, `auratea
 User docs: [API conventions](../getting-started/api-conventions.md#health-and-readiness).
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 from aurateam_sdk.api.default import ready_ready_get as ready
 
 response = ready.sync_detailed(client=client)  # 200 ready; 503 MIGRATIONS_PENDING / NOT_READY
@@ -1293,7 +1414,7 @@ finished yet"; code that waits while `status == "running"` should wait while it 
 
 ## Response timing (`Server-Timing`)
 
-Responses to signed-in admins have a `Server-Timing` header (setting `observability.server_timing`; never anonymous, never on errors or sign-in routes) (`app;dur=…, db;dur=…, dbq;desc="n statements"`), and browsers may read it (it is in `Access-Control-Expose-Headers`). The SDKs expose response headers as the HTTP client does; no SDK method changed. The platform-admin reports `GET /admin/perf/routes`, `POST /admin/perf/reset` and `GET /admin/perf/queries` are admin-portal operations and are not part of the SDKs.
+Responses to signed-in admins may have a `Server-Timing` header (`app;dur=…, db;dur=…, dbq;desc="n statements"`; never for anonymous calls, errors or sign-in routes), and browsers may read it (it is in `Access-Control-Expose-Headers`). The SDKs expose response headers as the HTTP client does; no SDK method changed.
 
 ## Start a workflow from an event, a webhook or a schedule
 
@@ -1304,6 +1425,7 @@ User docs: [Start it automatically](../more/workflows.md#start-it-automatically)
 `type` before reading `agent_id`.
 
 ```python
+# THE PYTHON SDK CANNOT BE INSTALLED YET (aurateam_sdk is not published): from Python, call the REST API.
 aurateam.subscriptions.create(
     event_types=["call.ended"],
     mode="every",
@@ -1313,7 +1435,12 @@ for point in aurateam.workflows.get(workflow_id).start_points or []:
     print(point.kind, point.name, point.enabled)
 ```
 
+> **TypeScript: needs a release after 0.6.0.** The `workflow` target and `started_by` are not typed in 0.6.0: use
+> `aura("POST", "/v1/subscriptions", {...the same body})` and
+> ``aura("GET", `/v1/workflows/${workflowId}/runs?started_by=event`)``.
+
 ```ts
+// NEEDS AN SDK RELEASE AFTER 0.6.0: this does not work with @aurateam.ai/sdk 0.6.0, the version on npm.
 await aurateam.subscriptions.create({
   event_types: ["call.ended"],
   mode: "every",

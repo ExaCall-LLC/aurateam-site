@@ -2,7 +2,7 @@
 
 This guide creates an agent and talks to it, first with a single reply and then with a live stream. It takes about five minutes.
 
-**You need:** an API key (see [Authentication](authentication.md)) and the id of a workspace.
+**You need:** a **workspace key** with the scopes `workspaces:read`, `agents:read`, `agents:write` and `agents:run` (see [Create your first workspace key](authentication.md#create-your-first-workspace-key)). A tenant-wide key does not work here: it answers `403 TENANT_GOVERNS_ONLY`.
 
 ```bash
 export AURATEAM_BASE_URL="https://<your AuraTeam API host>"

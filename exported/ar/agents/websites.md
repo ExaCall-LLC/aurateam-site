@@ -5,6 +5,8 @@
 
 ## إضافة موقع
 
+إضافة موقع ومزامنته وحذفه تحتاج النطاق `knowledge:write`، بمفتاح مساحة عمل أو مفتاح شركة.
+
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/knowledge-bases/$KB_ID/sources" \
   -H "Authorization: Bearer $AURATEAM_API_KEY" \
