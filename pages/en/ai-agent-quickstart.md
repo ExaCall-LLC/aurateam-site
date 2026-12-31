@@ -49,8 +49,8 @@ const agents = await aurateam.agents.list({ limit: 20 }); // needs the agents:re
 for (const agent of agents.data) console.log(agent.id, agent.name);
 ```
 
-Save it as `first-call.mjs` and run `node first-call.mjs`. A `401` means the key is missing or wrong; a `403` means the
-key lacks a scope.
+Save it as `first-call.mjs` and run `node first-call.mjs`. A `401` means the key is missing or wrong. A `403` with
+`INSUFFICIENT_SCOPE` means the key lacks a scope; `TENANT_GOVERNS_ONLY` means you used an organization key.
 
 ## 4. Send a message to an agent
 

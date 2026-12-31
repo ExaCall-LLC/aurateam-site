@@ -24,12 +24,19 @@
   "more/workflows.md": "Workflows: multi-step runs with agents and teams, statuses and how to run them.",
   "more/coding-apps-plugin.md": "The AuraTeam plugin for coding apps: install it and use project memory from Claude Code and others.",
   "agents/models-and-providers.md": "List the models your agents may use, choose an agent's model, and add your own provider keys.",
-  "agents/organize-and-find-agents.md": "Tags, folders, search and filters to find the right agent when you have many.",
+  "agents/organize-and-find-agents.md": "Tag, filter, sort and move agents, see what each one has been doing, and save your own list views.",
   "agents/tool-approvals.md": "Make tool calls wait for a person's approval, and answer paused runs through the API.",
   "more/company-members.md": "Who belongs to a company, their company roles, and the routes that manage them.",
   "more/schedules.md": "Start an agent run or a workflow at fixed times or once.",
   "more/triggers.md": "Let another system start an agent run or a workflow with a signed HTTP request.",
   "settings.md": "Platform, organization and agent settings: names, defaults and how to change them.",
   "glossary.md": "Plain definitions of AuraTeam's terms.",
-  "troubleshooting.md": "Common errors by code, their causes and what to do."
+  "troubleshooting.md": "Common errors by code, their causes and what to do.",
+  "more/credit.md": "Your prepaid balance: what it pays for, what happens when it runs out, and how to read it.",
+  "more/projects.md": "A project keeps your agent sessions' instructions, memory and handoff in AuraTeam instead of on one machine.",
+  "more/project-files.md": "Each project's own files and searchable knowledge.",
+  "more/peer-messaging.md": "See which agent sessions are working in a project and send messages between them.",
+  "voice/phone-numbers.md": "Phone trunks and numbers: connect them and assign numbers to companies and agents.",
+  "sdk/call-control.md": "Decide each incoming phone or SIP call from your app: WebSocket channel or signed webhook.",
+  "sdk/phone-numbers.md": "Manage phone trunks and numbers from code and assign them to companies and agents."
 }

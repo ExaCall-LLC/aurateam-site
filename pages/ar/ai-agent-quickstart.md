@@ -49,8 +49,8 @@ const agents = await aurateam.agents.list({ limit: 20 }); // يحتاج النط
 for (const agent of agents.data) console.log(agent.id, agent.name);
 ```
 
-احفظه باسم `first-call.mjs` ثم شغّل `node first-call.mjs`. الرمز `401` يعني أن المفتاح مفقود أو خاطئ، و`403` يعني أن
-المفتاح ينقصه نطاق.
+احفظه باسم `first-call.mjs` ثم شغّل `node first-call.mjs`. الرمز `401` يعني أن المفتاح مفقود أو خاطئ. و`403` مع
+`INSUFFICIENT_SCOPE` يعني أن المفتاح ينقصه نطاق، و`TENANT_GOVERNS_ONLY` يعني أنك استخدمت مفتاح مؤسسة.
 
 ## ٤. إرسال رسالة إلى وكيل
 
