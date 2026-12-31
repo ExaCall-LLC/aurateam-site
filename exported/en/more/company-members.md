@@ -1,7 +1,8 @@
 # Company members
 
-Your organization (the tenant) only governs; the work happens inside a company ([Companies](companies.md)). A person
-works in a company only when they are a **member** of it. This page explains the three company roles and how to add,
+Your organization (the tenant) governs; the work happens inside a company ([Companies](companies.md)). A person works
+in a company when they are a **member** of it, or an owner or admin of the organization (who works in every company
+without being added; see [Who can do what where](companies.md#who-can-do-what-where)). This page explains the three company roles and how to add,
 change and remove members.
 
 ## Roles
@@ -14,15 +15,15 @@ change and remove members.
 
 A `builder` passes every route that its scopes cover (skills, tools, webhooks, memory and the rest of what is built, run
 and tested), even where the route is an admin route for people with AuraTeam's own sign-in; it never manages members,
-API keys or company settings. A person's scopes come from their role, limited by the set of scopes a company may ever hold. A person can hold a
-tenant role and a company role at once (for example tenant admin and `admin` of the company ExaCall); the tenant admin
-role alone gives **no** access to a company's data.
+API keys or company settings. A person's scopes come from their role, limited by the set of scopes a company may ever hold. A person can hold an
+organization role and a company role at once; the stronger wins, so an owner or admin of the organization acts as
+`admin` in every company.
 
 ## How people become members
 
 - **Local sign-in (password).** A member row is kept by the company's admins, or by a tenant
-  admin (a governance act: it gives the tenant admin no access to the company's data). The person then names the
-  company in the `X-AuraTeam-Context` header. Naming a company without a membership answers `404 Company not found`;
+  admin. The person then names the
+  company in the `X-AuraTeam-Context` header. Naming a company you are neither a member of nor an owner or admin of the organization for answers `404 Company not found`;
   it never grants access.
 - **Single sign-on, company with its own link.** The company's own linked sign-in organization alone decides, at
   every sign-in: the person's role comes from that answer and AuraTeam writes and reads **no** member row for it. The
@@ -40,7 +41,7 @@ role alone gives **no** access to a company's data.
   The same organization may also hold the **Platform** level (the operators of the admin portal): a Platform permission opens
   the admin portal only, never the tenant view or a company, and Tenant or Company permissions never open the portal.
 - **The company switcher.** `GET /v1/auth/contexts` lists the companies the caller can enter: for a password sign-in,
-  the companies they are a member of; for single sign-on, the companies whose own sign-in organization lists them, plus
+  the companies they are a member of (plus a few more for an owner or admin of the organization); for single sign-on, the companies whose own sign-in organization lists them, plus
   the companies with no link of their own where they hold a member row. The two lists are merged without repeats. When
   the default company shares the tenant's organization, the tenant is listed if you hold a Tenant permission there, and
   the default company if you hold a Company permission, each with its own id.
@@ -48,6 +49,14 @@ role alone gives **no** access to a company's data.
   AuraTeam person, found by their sign-in identity (never by email), so their history stays together.
 - **On upgrade**, every tenant `owner` and `admin` became an `admin` of the default company (`local`), and every tenant
   person with the role `member` became a `member` of it, so nobody loses access.
+
+## People in Studio
+
+**People**, on a company's page, lists who works in the company and with which role: Admin, Builder or Member. You can
+add a person who is already in your tenant by email, change their role or remove them. "Already in your tenant" means
+they were invited to it and have signed in to it once, which needs a role in the tenant at that time; working in the
+company afterwards needs no tenant role. A company keeps at least one admin once it has one. If a company has its own
+single sign-on, manage its people in **Team** inside that company.
 
 ## A company admin manages their own company
 
@@ -94,11 +103,13 @@ organization is a follow-up. A member in a list answers `user_id`, `company_id`,
 | `DELETE /v1/companies/{company_id}/members/{user_id}` | `companies:write` |
 
 This is how a new company gets its first admin. The calls work like the ones above, except that the add takes
-`user_id` or `email` (exactly one), and they give the tenant admin no access to the company's data.
+`user_id` or `email` (exactly one).
 
-- A tenant admin **cannot add themselves** to a company: `403 SELF_ADD_REFUSED` (and an alert is raised). The one
-  exception is a company that has no admin yet: they may add themselves as its first `admin`, which is audited as
-  `company_member.self_added` with an alert.
+- Somebody who manages members with `companies:write` but is not an owner or admin of the organization can neither
+  add or change **their own** membership (`403 SELF_ADD_REFUSED`) nor make anybody a company `admin`
+  (`403 ORGANIZATION_ROLE_REQUIRED`).
+- A tenant owner or admin **may add themselves**. They don't need to: they already work in every company. A membership
+  matters if they lose the organization role later.
 - A **tenant-wide key** adds a person only as the first `admin` of a company that has no admin; anything else is
   `403 FIRST_ADMIN_ONLY`.
 - A new organization starts with no people: the first step is adding people (create them, then make the first one
@@ -125,8 +136,6 @@ to that workspace or project. You give and take these roles in Studio (the acces
   it exists. When they can read it but the role lacks what the call needs (a `member` changing a project), the answer
   is the usual `403 INSUFFICIENT_SCOPE`.
 - **Only workspace and project routes are served by these roles.** A role on a workspace or project works with that workspace or project and what lives in it: the workspace itself, its agents and sessions, its projects (docs, files, memories, secrets, pages) and its schedules. It never reaches company-wide things: company members, API keys, company settings, skills, knowledge bases, rules, voices, webhooks and blueprints, or lists across workspaces. There the answer is the usual `403`. Everything the call names (an agent, a knowledge base, a project) must belong to that workspace (or project); anything else, including a company-level item, answers `404`. A workspace role holds only workspace-level permissions, and a project role only project-level ones (projects, pages, secrets).
-  other row of that workspace). A call that names none, such as the cross-workspace `GET /v1/agents`, needs a company
-  role.
 - **Changes are live within about 30 seconds** (answers are kept that long per person and record, and dropped
   when single sign-on says the session ended).
 - **Schedules and triggers** a person creates through a workspace role keep that workspace: they act with the role the
@@ -164,7 +173,7 @@ these people:
 - A company always keeps at least one admin: removing or demoting the last one is `409 LAST_COMPANY_ADMIN`. Make
   someone else an admin first. A tenant admin can repair a company that has none.
 - Adding someone who is already a member is `409 MEMBER_EXISTS` (also when two calls race); change their role instead.
-- `403 SELF_ADD_REFUSED` and `403 FIRST_ADMIN_ONLY`: see the tenant routes above.
+- `403 FIRST_ADMIN_ONLY`: see the tenant routes above.
 - A person who is not in your organization, or a company that is not yours, is `404`. On the tenant routes, if two people share an email, add the person by `user_id` (`422`).
 
 ## From the SDK

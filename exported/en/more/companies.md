@@ -15,35 +15,38 @@ inside a company**, the default one included.
 
 ## The tenant governs, companies work
 
-The organization level (the tenant) **only governs**. Work (workspaces, agents, sessions, memory, knowledge, runs,
-calls, artifacts, tools, models) happens inside a company.
+The organization level (the tenant) **governs**. Work (workspaces, agents, sessions, memory, knowledge, runs, calls,
+artifacts, tools, models) happens inside a company. An **owner or admin of the organization works in every company of
+the organization**, without being added to it: see [Who can do what where](#who-can-do-what-where).
 
-- **What the tenant level does** (a tenant admin signed in, or a tenant-wide API key): create, suspend and delete
-  companies and see their status and usage; manage the companies' members ([Company members](company-members.md));
+- **What the tenant level does** (a tenant admin signed in, or a tenant-wide API key): create and change
+  companies and see their status; manage the companies' members ([Company members](company-members.md));
   manage the tenant's own administrators and keys; manage model and voice providers; organization settings and
-  sign-in; the [audit log](audit-log.md). These are the routes `/v1/orgs`, `/v1/settings`, `/v1/companies`,
-  `/v1/api-keys`, `/v1/audit`, `/v1/providers` and your own profile `/v1/auth/me`.
-- **What it does not do.** Every other route answers `403 TENANT_GOVERNS_ONLY` to a tenant-level caller: no agents, no
-  workspaces, no sessions, no company data at all. `/v1/workspaces` is work, so it belongs to a company too. The model
-  catalogue `/v1/models` needs `agents:read` (a company scope), not `providers:read`.
-- **Company access comes only from a membership.** A person works in a company only when they are a member of it
-  (role `admin`, `builder` or `member`; see [Company members](company-members.md)). There is no default-company
-  fallback and no tenant-wide access to company data: being a tenant admin or owner gives none.
+  sign-in; the organization's [credit](credit.md), phone trunks and numbers
+  ([Phone numbers](../voice/phone-numbers.md)) and tenant rules; the [audit log](audit-log.md). These are the routes
+  `/v1/orgs`, `/v1/settings`, `/v1/companies`, `/v1/api-keys`, `/v1/audit`, `/v1/providers`, `/v1/credit`,
+  `/v1/phone-trunks`, `/v1/phone-numbers`, `/v1/tenant-rules`, the voice catalogue `/v1/voice/catalog` and your own
+  profile `/v1/auth/me`.
+- **What it does not do.** In the organization context every other route answers `403 TENANT_GOVERNS_ONLY`: no agents,
+  no workspaces, no sessions. To work, name a company. `/v1/workspaces` is work, so it belongs to a company too. The
+  model catalogue `/v1/models` needs `agents:read` (a company scope), not `providers:read`.
+- **Who gets into a company.** Its members (role `admin`, `builder` or `member`; see
+  [Company members](company-members.md)), and the organization's owners and admins, who act there as a company admin.
+  Nobody else: not another organization, not a plain member of your organization, not a tenant API key.
 - **Signing in with a password.** The person names the company in the `X-AuraTeam-Context` header (a company id).
-  Naming a company they are not a member of answers `404 Company not found`: the header never grants access.
-- **Signing in with single sign-on.** The company's own linked sign-in organization answers, and AuraTeam
-  records the person as a member with the role from that organization.
+  Naming a company they can't enter answers `404 Company not found`: the header never grants access.
+- **Signing in with single sign-on.** For a member, the company's own linked sign-in organization answers. For an
+  owner or admin of the organization, the organization's sign-in does: they need no role in the company's.
 - **What a role may do.** An `admin` has every company scope; a `builder` everything except administration (and passes
   the builder routes: skills, tools, webhooks, memory and the like); a `member` reads and runs agents, without API keys
   and nodes. Each is also limited by the allow-list of scopes a company may ever hold.
-- **A person can be both**, for example tenant admin and admin of the company ExaCall. They switch between the tenant
-  view and the company.
+- **The stronger role wins.** An owner of the organization who is a `member` of a company acts there as its admin.
 - **The default company can use the tenant's own sign-in organization.** Your tenant's default company (for example
   ExaCall) may work in the same sign-in organization as the tenant, which then holds both levels. Which view you get
   depends on the permissions you hold there, not on the organization alone: **Tenant** permissions open the tenant view
   (governance only) and **Company** permissions open the company. Someone with Company permissions only (a company admin
   such as Hesham) sees only the company in the switcher, and the tenant view answers `403 TENANT_GOVERNS_ONLY`. Someone
-  with Tenant permissions only has no access to the company's data until an administrator gives them a company role.
+  as the organization's owner or admin also works in the company; other Tenant permissions alone open no company.
   Someone with both (a tenant admin who is also a company admin) sees both in the switcher. Only the default company can
   share the tenant's organization; every other company has an organization of its own.
 
@@ -51,8 +54,8 @@ Every call therefore acts in **one company** (or is governance):
 
 - a company key: its company, always;
 - a workspace or project key: its workspace's company, always;
-- a person: the company they name in `X-AuraTeam-Context` and belong to; with no company named, a person with no
-  company gets `403 TENANT_GOVERNS_ONLY` on work routes.
+- a person: the company they name in `X-AuraTeam-Context` and may enter; with no company named, a person in the
+  organization context gets `403 TENANT_GOVERNS_ONLY` on work routes.
 - Running an agent (messages, voice, workflows, tests, approvals, schedules, triggers, the MCP server) always acts in
   the agent's company, never across companies. A schedule or trigger made by an admin keeps running in its company,
   also after that admin's role changes.
@@ -72,6 +75,105 @@ another company named in the path also answers `404`.
 whole organization, and no company sees it until it is offered to companies (a later release). Because the tenant
 level only governs, nobody creates such a row through the work routes today: a company caller gets
 `403 TENANT_LEVEL_ONLY` and a tenant-level caller `403 TENANT_GOVERNS_ONLY`.
+
+## Who can do what where
+
+| Who | Organization (governance) | Any company of the organization | A company they are a member of |
+|---|---|---|---|
+| Organization **owner or admin** (a person) | Yes | Yes, as company admin, while the company is active | The stronger of the two roles: company admin |
+| Company `admin` | No | No | Everything in the company, its people and keys included |
+| Company `builder` | No | No | Builds and runs; no people, keys or company settings |
+| Company `member` | No | No | Reads and runs agents |
+| Other organization roles (member, operator) | What their role allows | No | Their company role |
+| **Tenant API key** | Yes (governance scopes) | No: `403 TENANT_GOVERNS_ONLY` | Not a member |
+| **Company API key** | Reads its own company only | No | Its company, with its scopes and role |
+| **Workspace or project API key** | No | No | Its workspace or project only |
+| **Your own key** from `aurateam login` | No | No | What you may do in its company |
+
+**Keep a tenant key like a tenant admin.** A tenant API key with all governance scopes is as powerful as a tenant
+admin: it can make keys that reach any company's data, and it can create an owner or admin, who then works in every
+company. Guard it accordingly. An owner or admin made or promoted by a key is written to the audit log as
+`user.admin_made_by_key`, with the key's id and name.
+
+Who is an owner or admin of the organization: with single sign-on, the holder of the organization administration
+permission in your organization; with password sign-in, a person whose organization role is `owner` or `admin`.
+Taking that role away ends the access to companies (with single sign-on, within about a minute). Companies of another
+organization are never reachable.
+
+Because they work in every company, owners and admins of the organization can see the companies' data, calls,
+recordings and memory included.
+
+**Your own key.** With single sign-on, `aurateam login` works in the default company that uses your organization's own
+sign-in, as before. In any other company that you enter only through the organization role it can't connect a computer
+yet: it answers `403 ORGANIZATION_ACCESS_NO_KEY`; use an account that is a member of the company. With password sign-in
+it works everywhere, and the key stops working, or narrows to your company role, when the
+organization role is taken away.
+
+## Work in a company of your organization
+
+**In Studio: the switcher.** Owners and admins of a tenant can work in every active company of the tenant without
+being added to it. Use **Acting in**, at the top of the menu, to change where you work. Each tenant is listed with its
+companies under it, and the companies you used recently come first. If there are many companies, search by name, your
+reference or id (at least 2 characters). After you switch, you stay in the same section where the new place has it.
+
+**Tabs.** Each browser tab stays in the company it shows, even if you switch in another tab. If you reload a tab and it
+opens a different company, you are told, and you can go back. If you can no longer work in a company, the page stops and
+asks you to choose another.
+
+**The button.** In **Companies**, or on a company's page, press **Work in this company** to go to its dashboard. If you
+can't enter a company, the reason is shown instead. While you work in a company as a tenant admin, a line at the top
+says so; press **Back to the tenant** to return.
+
+**People.** **People**, on a company's page, lists who works in the company and with which role: Admin, Builder or
+Member. You can add a person who is already in your tenant by email, change their role or remove them. "Already in your
+tenant" means they were invited to it and have signed in to it once, which needs a role in the tenant at that time;
+working in the company afterwards needs no tenant role. A company keeps at least one admin once it has one. If a company
+has its own single sign-on, manage its people in **Team** inside that company.
+
+**Through the API.**
+
+```bash
+# 1. Find the company (at least 2 characters).
+curl "$AURATEAM_BASE_URL/v1/companies?search=acme" \
+  -H "Authorization: Bearer $TOKEN" -H "X-AuraTeam-Context: <organization id>"
+
+# 2. Work in it: name it in the context header.
+curl "$AURATEAM_BASE_URL/v1/agents" \
+  -H "Authorization: Bearer $TOKEN" -H "X-AuraTeam-Context: <company id>"
+```
+
+(With password sign-in, leave the header out in step 1.) Each company in the list has `can_enter` and, when that is
+`false`, `enter_blocked_reason`:
+
+| Reason | Meaning |
+|---|---|
+| `COMPANY_NOT_READY` | It is still being set up. |
+| `COMPANY_SUSPENDED` | It is suspended. |
+| `COMPANY_NOT_ACTIVE` | It is being deleted or otherwise not active. |
+| `NOT_A_MEMBER` | You are not a member and not an owner or admin of the organization. |
+| `API_KEY_CANNOT_ENTER` | A tenant API key governs only; use a company key. |
+
+`GET /v1/auth/contexts` answers `access` on every entry (`member` or `organization`), and on your organization's entry
+`companies_total` and `companies_listed`. Any company of the organization can be named, listed or not (at most the
+platform setting `companies.contexts_organization_companies`, 20 by default, are listed through the organization role).
+
+**Notices.** When something goes wrong in a workspace of a company that has no admin of its own, the organization's
+owners and admins are told in that company's inbox. A company with its own admins tells them only.
+
+**Keys you make inside a company belong to the company.** A company API key or a node key that you create while working
+in a company is the company's, not yours: it keeps working if you lose your role or leave. Each API key shows
+`created_by` and `created_via_organization`. A key made by another key keeps the person the first one started from, and
+names that key in `created_by_key_id`. When somebody leaves, list what they made and revoke what you don't want:
+`GET /v1/api-keys?created_by=<their person id>`, and for node keys `GET /v1/audit?actor_id=<their person id>&resource_type=node`.
+
+**What stays open a little longer.** A voice or screen ticket already made lasts its short time (60 seconds by default); a
+sandbox screen that is already open lasts while it is used, up to two hours after the last request; a call that is
+running, and a live run stream that is open, continue to their end.
+
+**What is recorded.** Working in a company through the organization role writes `company.entered_by_organization` to
+the [audit log](audit-log.md): who, which company and when, once per person, company and day
+(`companies.organization_entry_audit_seconds`). The organization sees these entries in its audit log.
+What you do inside is recorded under your own name, as always.
 
 ## Links stay inside a company
 
@@ -108,7 +210,7 @@ An API key can be limited to one company. Give your customer's backend (or your 
 customer) a **company key**, and it can reach that company's data and nothing else.
 
 **Tenant keys govern only.** A key with no company, workspace or project (a **tenant-wide key**) holds governance
-scopes only (`org`, `companies`, `api_keys`, `providers`, `audit`), enforced when the key authenticates. Creating one
+scopes only (`org`, `companies`, `api_keys`, `providers`, `audit`, `credit:read`, `numbers`), enforced when the key authenticates. Creating one
 with a work scope such as `agents:run` is `422 INVALID_SCOPES`. A tenant-level caller that names a `company_id`,
 `workspace_id` or `project_id` in the key body gets `403 TENANT_GOVERNS_ONLY`: work keys are made inside the company
 (the exception is a tenant-wide API key, below).
@@ -184,13 +286,15 @@ curl -X POST "$AURATEAM_BASE_URL/v1/companies" \
 | `name` | yes | Display name, 1 to 255 printable characters. |
 | `external_ref` | no | **Your** id for this customer (from your CRM or billing system). AuraTeam never interprets it. Unique within your organization. |
 | `metadata` | no | Any JSON object you want to keep with the company. At most 16 KB and 8 levels of nesting (platform settings `companies.metadata_max_bytes` and `companies.metadata_max_depth`). |
+| `name_ar`, `name_en`, `default_language`, `time_zone` | no | See [Basic fields](#basic-fields-names-language-time-zone). |
 
-The answer is `201` with the company: `id`, `name`, `external_ref`, `status` (`active`), `is_default` (`false`),
+The answer is `201` with the company in `data`: `id`, `name`, `external_ref`, `status` (`active`), `is_default` (`false`),
 `sign_in_status` (`none`), `metadata`, `created_at`, `updated_at`, and `created: true`.
 
 **Safe to retry.** With an `external_ref`, sending the same body again returns the same company with `200` and
 `created: false`, so a timeout or a retry never makes a second company. The same `external_ref` with a different
-body (another name or metadata) is `409 EXTERNAL_REF_CONFLICT`. Without an `external_ref`, every call creates a new
+body (another name or metadata, or a `name_ar`, `name_en`, `default_language` or `time_zone` that differs from the
+company's) is `409 EXTERNAL_REF_CONFLICT`. Without an `external_ref`, every call creates a new
 company. After a `PATCH`, the same create with the company's new values is again a replay (`200`).
 
 `external_ref` is unique per organization only: another AuraTeam customer may use the same string; they get their own
@@ -213,8 +317,10 @@ curl -X POST "$AURATEAM_BASE_URL/v1/companies" \
        }}'
 ```
 
+Like every answer of the API, the result is inside `data` (for example `data.activation.api_key.key`):
+
 ```json
-{"id": "<company id>", "created": true, "status": "active",
+{"success": true, "data": {"id": "<company id>", "created": true, "status": "active",
  "activation": {
    "template_id": "<blueprint id>",
    "workspace": {"id": "<workspace id>", "created": true},
@@ -223,7 +329,7 @@ curl -X POST "$AURATEAM_BASE_URL/v1/companies" \
                "scopes": ["agents:read", "agents:write", "voice:read", "voice:write", "recordings:read"],
                "created": true, "key": "at_..."},
    "outbound_calls": {"ready": false, "missing": [
-     {"code": "NO_NUMBER", "who": "organization_admin", "message": "This company has no phone number yet. Add one of your organization's allotted numbers ..."}]}}}
+     {"code": "NO_NUMBER", "who": "organization_admin", "message": "This company has no phone number yet. Add one of your organization's allotted numbers ..."}]}}}}
 ```
 
 The other fields of the company are shown above only in part.
@@ -246,8 +352,13 @@ variable names, not contents.
 | `activation.agent.instructions` | no | Replaces the template's instructions. |
 | `activation.agent.language` | no | The caller's language (`ar`, `en`). |
 | `activation.agent.voice` | no | A voice of the template's voice engine. |
-| `activation.key.scopes` | yes | What the app needs, from the platform setting `companies.activation_key_scopes`. Each must be a scope your key may give. |
+| `activation.key.scopes` | yes | What the app needs (1 to 50), from the platform setting `companies.activation_key_scopes`; by default: `agents:read`, `agents:run`, `agents:write`, `runs:read`, `runs:write`, `requests:read`, `requests:answer`, `voice:read`, `voice:write`, `recordings:read`, `knowledge:read`, `knowledge:write`, `tools:read`, `tools:write`, `files:read`, `files:write`, `webhooks:read`, `webhooks:write`, `events:read`. Each must be a scope your key may give. |
 | `activation.key.role` | no | `builder` (default) or `member`. A `member` key can read, run and edit agents, but **can't place calls**, delete agents or manage webhooks. The scopes limit both. |
+| `activation.phone_account` | no | Which [customer of your ExaCall telephony account](../voice/phone-numbers.md#numbers-from-your-exacall-telephony-account) the company is: `{"provider": "exacall", "customer_id": "..."}` (letters, digits, `-` and `_`, at most 64). Your tenant key then also needs `numbers:write`. Another company with this id is `409 PHONE_CUSTOMER_IN_USE`; another id than the company already has is `409 ACTIVATION_CONFLICT`. The numbers are read after the answer. |
+
+The other fields of [Create a company](#create-a-company) (`metadata`, `name_ar`, `name_en`, `default_language`,
+`time_zone`) work here too. A new company starts with your organization's
+[starting call limits](../voice/outbound-calls.md#starting-values-for-all-your-companies), else the platform's.
 
 **The agent** is a copy of the template (`source_mode: forked`): changing the template later does not change agents
 already made. Its attached tools are not copied (attach tools inside the company). A template is refused with
@@ -278,6 +389,7 @@ Revoking a key also stops the automations made with it.
 |---|---|
 | The company only (made earlier without `activation`) | Makes the workspace, agent and key. |
 | Everything | Answers the same ids (`workspace` is the agent's own); `key` is `null`. |
+| No phone account yet, and the repeat sends `activation.phone_account` | Sets it. |
 | The key revoked or expired | Makes a new key. |
 | The agent archived or deleted | Makes a new one from `template_id`. |
 | Another `template_id` or `agent` values while the agent exists | `409 ACTIVATION_CONFLICT`. |
@@ -286,8 +398,11 @@ Revoking a key also stops the automations made with it.
 
 A repeat does not change the scopes or role of the key that is already there (the answer shows what it holds).
 
-**What is still missing to call out.** `activation.outbound_calls.missing` lists it: no phone number, outbound calls
-off, the agent's outbound switch off (`AGENT_OUTBOUND_OFF`), or no credit (`CREDIT_EXHAUSTED`).
+**What is still missing to call out.** `activation.outbound_calls.missing` lists it, each entry with `code`, `who`
+(`organization_admin` or `platform_operator`) and `message`: for example no phone number (`NO_NUMBER`; see
+[Add an ExaCall number](../voice/phone-numbers.md#add-an-exacall-number-one-request)), outbound calls off
+(`OUTBOUND_OFF`), the agent's outbound switch off (`AGENT_OUTBOUND_OFF`), no credit (`CREDIT_EXHAUSTED`), or a phone
+account still being read (`PHONE_ACCOUNT_PENDING`). There are other codes: handle any code and show its `message`.
 
 ## Basic fields: names, language, time zone
 
@@ -304,8 +419,8 @@ A field left out stays empty: the company follows the organization, and keeps fo
 value changes. The answer also has `effective`: what the company really uses (its own value, else the organization's;
 when a company's own field is empty, `effective` shows the organization's language and time zone, also to the company's
 own key). Forms prefill from `effective` and send only what the person changed.
-Send `null` for one of them in a `PATCH` to send it back to following the organization (the admin portal's "Use the
-organization's default"); `name` itself can't be emptied. Names are normalised (NFC, trimmed) and must be 1 to 255 characters, with no
+Send `null` for one of them in a `PATCH` to send it back to following the organization; `name` itself can't be
+emptied. Names are normalised (NFC, trimmed) and must be 1 to 255 characters, with no
 control, invisible (zero-width, byte order mark), direction-changing or line-separator characters (`422`).
 
 **What agents use.** The language of an agent is, in order: its own `voice.language` (or `stt_language`), its company's
@@ -319,8 +434,8 @@ and cannot create or change companies.
 
 ## List, read and change companies
 
-- `GET /v1/companies`: your companies, the default one included. Query parameters: `external_ref` (find a company by
-  your id), `status`, `page`, `limit` (at most 100), `order` (`asc` or `desc` by creation time).
+- `GET /v1/companies`: your companies, the default one included. Query parameters: `search` (part of the name in any
+  language, of your reference or of the id; at least 2 characters), `external_ref` (find a company by your id), `status`, `page`, `limit` (at most 100), `order` (`asc` or `desc` by creation time).
 - `GET /v1/companies/{company_id}`: one company. A company of another organization answers `404`.
 - `PATCH /v1/companies/{company_id}`: change `name`, `name_ar`, `name_en`, `default_language`, `time_zone`, `external_ref` (or `null` to clear it) or `metadata` (replaced as
   a whole; send `{}` to empty it). An `external_ref` another company already has is `409 EXTERNAL_REF_EXISTS`.
@@ -334,7 +449,7 @@ Name the company when you create the workspace:
 
 ```bash
 curl -X POST "$AURATEAM_BASE_URL/v1/workspaces" \
-  -H "Authorization: Bearer $AURATEAM_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $COMPANY_KEY" -H "Content-Type: application/json" \
   -d '{"name": "Acme support", "slug": "acme-support", "company_id": "<company id>"}'
 ```
 
@@ -392,7 +507,8 @@ of the sidebar.
 | `422 COMPANY_NOT_FOUND` | Create workspace: the company is not one of your organization's. |
 | `409 COMPANY_NOT_ACTIVE` | Create workspace: the company is not active. |
 | `409 SLUG_EXISTS` | Create workspace: the company already has a workspace with this `slug`. |
-| `409 ACTIVATION_CONFLICT` | Activate: the company was activated with another template or other agent values. |
+| `409 ACTIVATION_CONFLICT` | Activate: the company was activated with another template or other agent values, or already has another phone `customer_id`. |
+| `409 PHONE_CUSTOMER_IN_USE` | Activate: another company already has this phone `customer_id`. |
 | `409 COMPANY_NOT_ACTIVE` | Activate: the company is suspended or being deleted. |
 | `409 DEFAULT_COMPANY_NOT_ACTIVATABLE` | Activate: the reference is your own default company's. |
 | `409 AGENT_NAME_EXISTS` | Activate: the company already has another agent with this name; send another `agent.name`. |
@@ -412,7 +528,6 @@ of the sidebar.
 | `403 TENANT_GOVERNS_ONLY` | A tenant-level caller (a tenant admin acting in the organization, or a tenant-wide key) called a work route, or named a company, workspace or project when creating a key. Work inside a company you are a member of. |
 | `422 INVALID_SCOPES` | Creating a tenant-wide key with a scope that is not a governance scope. |
 | `409 MEMBER_EXISTS` | Add member: the person is already a member of the company (also when two calls race). |
-| `403 SELF_ADD_REFUSED` | A tenant admin tried to add themselves to a company. Only the first admin of a company with no admin may be added this way. |
 | `403 FIRST_ADMIN_ONLY` | A tenant-wide key added someone other than the first admin of a company that has no admin. |
 | `409 MEMBERS_MANAGED_EXTERNALLY` | Add a member to a company that signs in through its own sign-in organization: manage its people on Studio's Team page. |
 | `409 LAST_COMPANY_ADMIN` | Remove or demote the last admin of a company. |

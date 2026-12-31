@@ -1615,7 +1615,7 @@
           "api-keys"
         ],
         "summary": "List Api Keys",
-        "description": "Owner/admin. ``project_id`` lists only the keys restricted to that project, ``workspace_id`` only one\nworkspace's keys (a workspace key always sees only its own workspace), ``company_id`` only the keys limited to\none company (a caller limited to a company always sees only its company's keys, never the tenant keys). Never\nthe key or its hash: the key is shown once, by the create call.",
+        "description": "Owner/admin. ``project_id`` lists only the keys restricted to that project, ``workspace_id`` only one\nworkspace's keys (a workspace key always sees only its own workspace), ``company_id`` only the keys limited to\none company (a caller limited to a company always sees only its company's keys, never the tenant keys),\n``created_by`` only the keys one person (or key) made: what to look at when somebody leaves. Never\nthe key or its hash: the key is shown once, by the create call.",
         "operationId": "api_keys_list",
         "security": [
           {
@@ -1719,6 +1719,22 @@
                 }
               ],
               "title": "Company Id"
+            }
+          },
+          {
+            "name": "created_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Created By"
             }
           }
         ],
@@ -2360,6 +2376,26 @@
               "default": "asc",
               "title": "Order"
             }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Part of the company's name (in any language), external_ref or id",
+              "title": "Search"
+            },
+            "description": "Part of the company's name (in any language), external_ref or id"
           }
         ],
         "responses": {
@@ -2902,7 +2938,7 @@
           "companies"
         ],
         "summary": "Add Member To Company",
-        "description": "Tenant admin: make an existing person of the tenant a member of the company. This is how a new company gets its\nfirst admin. It is a governance act: it gives the tenant admin no access to the company's data.",
+        "description": "Tenant admin: make an existing person of the tenant a member of the company, yourself included. This is how a new\ncompany gets its first admin.",
         "operationId": "companies_members_add",
         "security": [
           {
@@ -46892,6 +46928,37 @@
             "title": "Owner User Id",
             "description": "Set for a person's own key (made by `aurateam login`): that person"
           },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By",
+            "description": "The person it started from: who made it, or who made the key that made it. Null for older keys"
+          },
+          "created_by_key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Key Id",
+            "description": "The key that made it, when a key did"
+          },
+          "created_via_organization": {
+            "type": "boolean",
+            "title": "Created Via Organization",
+            "description": "It started with somebody working in the company through their organization role",
+            "default": false,
+            "example": true
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -61049,6 +61116,41 @@
             "title": "Idp Org Id",
             "description": "The identity provider's organization this context is linked to (its sign-in org id), for a screen that manages that organization; a company with no link of its own gets its tenant's. Null when the person signed in with AuraTeam's own sign-in or the context has no active link."
           },
+          "access": {
+            "type": "string",
+            "enum": [
+              "member",
+              "organization"
+            ],
+            "title": "Access",
+            "description": "How the person gets in. 'organization': a company entered through the person's role as owner or admin of the organization, without being its member; only a few of these are listed (any company of the organization can be named in X-AuraTeam-Context; find one with GET /v1/companies?search=).",
+            "default": "member",
+            "example": "example_access"
+          },
+          "companies_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companies Total",
+            "description": "On the tenant entry of an owner or admin: the organization's companies not being deleted"
+          },
+          "companies_listed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companies Listed",
+            "description": "On the same entry: how many of them have their own entry in this answer"
+          },
           "qauth_api_url": {
             "anyOf": [
               {
@@ -63114,6 +63216,30 @@
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
           },
+          "can_enter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Can Enter",
+            "description": "Whether the caller can work in this company. On the list and GET /v1/companies/{id}; else null"
+          },
+          "enter_blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enter Blocked Reason",
+            "description": "When can_enter is false: COMPANY_NOT_READY, COMPANY_SUSPENDED, COMPANY_NOT_ACTIVE, NOT_A_MEMBER or API_KEY_CANNOT_ENTER"
+          },
           "created": {
             "type": "boolean",
             "title": "Created",
@@ -63758,6 +63884,30 @@
             "title": "Updated At",
             "description": "Updated at",
             "example": "2026-04-01T12:30:00Z"
+          },
+          "can_enter": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Can Enter",
+            "description": "Whether the caller can work in this company. On the list and GET /v1/companies/{id}; else null"
+          },
+          "enter_blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enter Blocked Reason",
+            "description": "When can_enter is false: COMPANY_NOT_READY, COMPANY_SUSPENDED, COMPANY_NOT_ACTIVE, NOT_A_MEMBER or API_KEY_CANNOT_ENTER"
           }
         },
         "type": "object",
