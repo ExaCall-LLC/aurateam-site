@@ -19,16 +19,16 @@ npm install @aurateam.ai/sdk
 
 ينشئ شخصٌ المفتاح مرة واحدة، ثم يقرؤه الوكيل من متغيرات البيئة.
 
-1. سجّل الدخول إلى AuraTeam Studio.
-2. افتح **Settings → API keys** وأنشئ مفتاحًا. يلزمك دور **owner** أو **admin**.
-3. اختر نوع المفتاح:
-    - **مفتاح المؤسسة:** يصل إلى المؤسسة كلها.
-    - **مفتاح مساحة العمل:** يصل إلى مساحة عمل واحدة. يُفضَّل لخدمة تعمل في مكان واحد.
-    - **مفتاح الشركة:** يصل إلى شركة عميلة واحدة فقط. استخدم مفاتيح الشركات لعملائك.
-4. اختر **النطاقات (scopes)**. النطاق بصيغة `<resource>:<action>` مثل `agents:read` و`agents:run`. النطاق `all:all`
-   يمنح كل شيء عدا النطاقات الصريحة. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE`
-   وتذكر الرسالة اسم النطاق.
-5. انسخ المفتاح (يبدأ بـ `at_`). **يظهر مرة واحدة فقط.** احفظه في مدير أسرار ثم صدِّره:
+1. سجّل الدخول إلى AuraTeam Studio واختر الشركة التي تعمل فيها. ينشئ المفتاحَ **مسؤولُ الشركة** (أو يعطيك إياه مشغّل
+   المنصة).
+2. افتح **Settings → API keys** وأنشئ **مفتاح مساحة عمل**. هذا هو مفتاح بناء الوكلاء وتشغيلهم.
+   - **مفتاح الشركة:** يصل إلى شركة واحدة، ولا يعمل إلا حيث فعّل مشغّل المنصة مفاتيح الشركات.
+   - **مفتاح المؤسسة (على مستوى المؤسسة):** لإدارة المؤسسة فقط. **لا يمكنه تنفيذ الاستدعاءات في هذه الصفحة**: تُجاب
+     بـ `403 TENANT_GOVERNS_ONLY`.
+3. اختر **النطاقات (scopes)**. النطاق بصيغة `<resource>:<action>`. لهذه الصفحة: `workspaces:read` و`agents:read`
+   و`agents:write` و`agents:run`. الاستدعاء الذي يحتاج نطاقًا لا يملكه المفتاح يُجاب بـ `403 INSUFFICIENT_SCOPE` وتذكر
+   الرسالة اسم النطاق.
+4. انسخ المفتاح (يبدأ بـ `at_`). **يظهر مرة واحدة فقط.** احفظه في مدير أسرار ثم صدِّره:
 
 ```bash
 export AURATEAM_API_KEY="at_..."
@@ -61,9 +61,20 @@ const reply = await aurateam.agents.messages.send(agents.data[0].id, {
 console.log(reply.content);
 ```
 
-لا يوجد وكيل بعد؟ ينشئ شخصٌ وكيلًا في Studio، أو أنشئه بـ `aurateam.agents.create({ name, workspace_id, config: {
-instructions } })` (يحتاج `agents:write`). يعرض [قسم البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار الكامل: إنشاء وحوار وعرض
-وأرشفة.
+ليس لديك وكيل بعد؟ تكون `agents.data` فارغة عندئذ. أنشئ وكيلًا في الاستوديو، أو بالمفتاح نفسه (يحتاج `workspaces:read`
+و`agents:write`):
+
+```typescript
+const workspaces = await aurateam.workspaces.list();
+const agent = await aurateam.agents.create({
+  name: "Support agent",
+  workspace_id: workspaces.data[0].id,
+  config: { instructions: "Answer briefly." },
+});
+```
+
+يعرض [البدء السريع في دليل TypeScript](sdk/typescript.md#quickstart) المسار كاملًا: الإنشاء ثم المحادثة ثم العرض ثم
+الأرشفة.
 
 ## الأخطاء
 

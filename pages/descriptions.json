@@ -1,12 +1,12 @@
 {
   "ai-agent-quickstart.md": "Install @aurateam.ai/sdk, create an API key, make a first call, send a message, and handle errors, retries and pagination.",
   "index.md": "The AuraTeam documentation home: agents, voice, tools, memory, knowledge and the API.",
-  "sdk/index.md": "The SDK guide: the TypeScript and Python clients, method names, and every API area with working examples.",
-  "sdk/typescript.md": "The TypeScript SDK (@aurateam.ai/sdk): client options, errors, retries, pages, auth per route and raw responses.",
+  "sdk/index.md": "The SDK guide: TypeScript and Python clients and examples per API area; says which parts need a release after 0.6.0.",
+  "sdk/typescript.md": "The TypeScript SDK (@aurateam.ai/sdk): options, errors, retries, pages and auth; says which methods are not in 0.6.0.",
   "sdk/python.md": "The Python SDK (aurateam_sdk, not on PyPI yet): sync and async clients, errors, retries, pages and auth.",
-  "sdk/quickstart.md": "Python quickstart: create an agent, talk to it, list agents, handle an error and archive the agent.",
+  "sdk/quickstart.md": "Python quickstart (the Python SDK is not on PyPI yet; it installs from a checkout): create an agent, talk to it, handle an error.",
   "getting-started/overview.md": "What AuraTeam is and how agents, tools, memory, knowledge, voice and the API fit together.",
-  "getting-started/authentication.md": "User tokens, API keys (organization, workspace and company keys), scopes and roles.",
+  "getting-started/authentication.md": "Which credential to use, API keys (workspace, company, tenant-wide), scopes, roles and single sign-on.",
   "getting-started/quickstart.md": "Create an agent and talk to it over the REST API, first with one reply and then with a live stream.",
   "getting-started/send-a-message.md": "POST /v1/agents/{agent_id}/messages: one JSON reply or a live event stream, background runs and options.",
   "getting-started/api-conventions.md": "The response envelope, error format and codes, pagination, rate limits and request ids.",
@@ -22,5 +22,14 @@
   "more/mcp-server.md": "AuraTeam as a remote MCP server: connect Claude Code or any MCP client to memory, knowledge, agents and runs.",
   "more/companies.md": "Companies: serve your customers with isolated data and company API keys.",
   "more/workflows.md": "Workflows: multi-step runs with agents and teams, statuses and how to run them.",
-  "more/coding-apps-plugin.md": "The AuraTeam plugin for coding apps: install it and use project memory from Claude Code and others."
+  "more/coding-apps-plugin.md": "The AuraTeam plugin for coding apps: install it and use project memory from Claude Code and others.",
+  "agents/models-and-providers.md": "List the models your agents may use, choose an agent's model, and add your own provider keys.",
+  "agents/organize-and-find-agents.md": "Tags, folders, search and filters to find the right agent when you have many.",
+  "agents/tool-approvals.md": "Make tool calls wait for a person's approval, and answer paused runs through the API.",
+  "more/company-members.md": "Who belongs to a company, their company roles, and the routes that manage them.",
+  "more/schedules.md": "Start an agent run or a workflow at fixed times or once.",
+  "more/triggers.md": "Let another system start an agent run or a workflow with a signed HTTP request.",
+  "settings.md": "Platform, organization and agent settings: names, defaults and how to change them.",
+  "glossary.md": "Plain definitions of AuraTeam's terms.",
+  "troubleshooting.md": "Common errors by code, their causes and what to do."
 }
