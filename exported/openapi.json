@@ -106022,6 +106022,18 @@
             "title": "Languages",
             "description": "Language codes a caller may switch between (empty = platform)"
           },
+          "early_start": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Early Start",
+            "description": "Pipeline calls: start on the caller's words before they are confirmed (voice.cascade_early_start)"
+          },
           "agent_turn": {
             "anyOf": [
               {

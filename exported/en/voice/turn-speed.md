@@ -32,6 +32,26 @@ Other ways to keep calls fast:
 
 A Pipeline call keeps its connections to the model provider and to the text-to-speech provider open from one turn to the next, so an answer does not wait for a new connection. They are opened when the call starts and when the caller starts speaking, and closed when the call ends. The platform setting `voice.cascade_connection_keep_seconds` (default 30) is how long an idle one is kept; 0 opens a new connection for every request. A kept connection that has died is noticed by the network itself (`voice.cascade_connection_unanswered_ms`, 3000, where the server system supports it), and the request is sent again on a new one. As a last resort, a request on a kept connection with no reply at all after `voice.cascade_model_resend_after_ms` (5000; voice: `voice.cascade_voice_resend_after_ms`, 1500) gets a second one beside it, and the first answer is used. A turn where that happened has `second_requests` in `turn_metrics`. If your organization uses its own model or voice key, its provider may in such rare cases bill one answer twice.
 
+## Pipeline calls: starting before the turn is confirmed
+
+The speech-to-text service gives the final text of what the caller said a little after they stop. The agent does not wait for it: it starts on the words heard so far, once they have stayed the same for a moment after the caller stops speaking. This is on for every Pipeline agent; `voice.early_start: false` on an agent (or the platform setting `voice.cascade_early_start`) turns it off.
+
+If the final text says the same, that run is the answer and it comes sooner. If it says something else, the run is thrown away and the turn runs as usual. Spacing, letter case, punctuation and Arabic diacritics are ignored in the comparison. Numbers (`1.5` is not `15`), hamza and every letter count, and so does a question mark.
+
+Until the turn is confirmed nothing happens: no tool runs, nothing is added to the conversation, the memory or the call record, nothing is charged and nothing is said.
+
+A thrown-away start is not charged. The call record counts them under `early_starts` (`started`, `used`, `dropped`); they are not part of the call's cost.
+
+No early start is made for an agent with a sandbox, while something is still being said, during a goodbye, on a phone menu, after a turn the agent failed, when the organization's credit is at its warning level or below, or for text longer than `voice.cascade_early_start_max_chars` (400). One thing the caller says starts at most `voice.cascade_early_start_max_per_turn` (2) runs.
+
+The agent's model and its backup models must both be within the price limit. A start whose final words have not come after `voice.cascade_early_start_max_wait_seconds` (10) is thrown away. Only models whose input price is at most `voice.cascade_early_start_max_input_price` (1 USD per million tokens) are asked early; a dearer model, or one without a price in the catalogue, is asked once the turn is confirmed. After `voice.cascade_early_start_max_drops_in_a_row` (5) thrown-away starts in a row the call makes no more.
+
+An agent's connected tool servers (MCP) are not contacted for a turn that is not confirmed. The early run uses the tool list the call already read on an earlier turn; until there is one, the turn waits. The server is connected to when a tool is called, after confirmation, and its list is read again then: a tool that is gone or that changed is not run. A start made before a change to the agent, its tools, their approvals, guardrails or model keys is thrown away.
+
+On an organization's own model key no early start is made, so that provider bills nothing extra; the same for a model over the price limit and for an agent whose runs are traced. The platform setting `voice.cascade_early_start_own_keys` changes that.
+
+`voice.cascade_early_start_after_end_ms` (250) is how long the words must stay the same after the end of speech. With ElevenLabs or Deepgram speech-to-text, which write while the caller speaks, a start can also be made before they finish, after `voice.cascade_early_start_stable_ms` (800) without a change (0 turns that off).
+
 ## Pipeline calls: where the time goes
 
 With `metrics=1`, and in the call record under `turn_metrics`, each turn's `latency_ms` can hold:
@@ -48,6 +68,7 @@ With `metrics=1`, and in the call record under `turn_metrics`, each turn's `late
 | `tts_connect` | Opening a connection to the voice; 0 when one was already open. |
 | `tts_first_byte` | Request to the voice until its first sound. |
 | `to_first_audio` | End of the caller's speech until the answer's first sound. |
+| `early_start_lead` | How long before the final text the agent started (turns marked `early_start`; `agent_context` and `to_model_request` are left out for them). |
 
 ## When the caller adds to a request (GPT-Live)
 
