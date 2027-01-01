@@ -99729,6 +99729,18 @@
             ],
             "title": "Provider Routing",
             "description": "OpenRouter provider routing for the agent's model on voice turns (e.g. {\"sort\": \"latency\"})"
+          },
+          "prompt_cache": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Cache",
+            "description": "Ask a Claude model to cache the fixed part of the prompt on Pipeline calls (platform accounts)"
           }
         },
         "type": "object",
