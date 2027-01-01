@@ -227,14 +227,18 @@
 | `FORBIDDEN` | Your sign-in comes from the identity provider: password and email are set there | تسجيل دخولك قادم من مزوّد الهوية؛ وتُعيَّن كلمة المرور والبريد الإلكتروني هناك |
 | `GATEWAY_IS_COMPANY_LEVEL` | The voice gateway belongs to the company: use a company key | بوابة الصوت تتبع الشركة: استخدم مفتاحًا على مستوى الشركة |
 | `HUMAIN_BUSY` | HUMAIN has no free place for another call | لا يوجد لدى HUMAIN مكان شاغر لمكالمة أخرى |
+| `HUMAIN_BUSY` | HUMAIN's limit is reached: too many requests or streams at once | بلغ حد HUMAIN: طلبات أو تدفقات كثيرة في وقت واحد |
 | `HUMAIN_GREETING_TOO_LONG` | The greeting is too long to be recorded (about {seconds} seconds, at most {limit}): the agent will say it live. Shorten it to have it played at once. | التحية أطول من أن تُسجَّل (نحو {seconds} ثانية، والحد {limit}): سيقولها الوكيل مباشرة. اختصرها لتُشغَّل فورًا. |
 | `HUMAIN_KEY_REJECTED` | The HUMAIN key was refused | رُفض مفتاح HUMAIN |
 | `HUMAIN_NO_CREDIT` | The HUMAIN account has no credit left | لم يبقَ رصيد في حساب HUMAIN |
 | `HUMAIN_PREPAID_REQUIRED` | The HUMAIN account needs prepaid credit to run voice agents | يحتاج حساب HUMAIN إلى رصيد مدفوع مسبقًا لتشغيل الوكلاء الصوتيين |
 | `HUMAIN_SCOPE_MISSING` | The HUMAIN key is not allowed to run voice agents: tick agent when you create the key, or turn it on later on the key's page | لا يُسمح لمفتاح HUMAIN بتشغيل الوكلاء الصوتيين: حدّد صلاحية agent عند إنشاء المفتاح، أو فعّلها لاحقًا من صفحة المفتاح |
+| `HUMAIN_SCOPE_MISSING` | The HUMAIN key lacks a permission: speech recognition and the voice (tts) must be allowed on the key | مفتاح HUMAIN تنقصه صلاحية: يجب أن يسمح المفتاح بالتعرّف على الكلام وبالصوت (tts) |
+| `HUMAIN_TEXT_TOO_LONG` | The text is too long for one HUMAIN voice request | النص أطول من أن يُرسل إلى صوت HUMAIN في طلب واحد |
 | `HUMAIN_TOO_MANY_TOOLS` | HUMAIN takes at most {limit} tools and this agent has {total}: {count} built in ({names}) and {own} of its own, with room for {places} of its own. Remove tools or choose another voice engine. | يقبل HUMAIN {limit} أداة على الأكثر، ولدى هذا الوكيل {total}: {count} مدمجة ({names}) و{own} خاصة به، والمتاح لأدواته {places}. احذف بعض الأدوات أو اختر محركًا صوتيًا آخر. |
 | `HUMAIN_TOO_MANY_TOOLS` | This agent has more tools than HUMAIN takes | لدى هذا الوكيل أدوات أكثر مما يقبله HUMAIN |
 | `HUMAIN_TOO_MANY_TOOLS` | This version has {total} tools and HUMAIN takes at most {limit}. Calls will not start on HUMAIN: they go to the fallback voice engine, or fail when there is none. Remove tools or choose another voice engine. | لدى هذا الإصدار {total} من الأدوات ويقبل HUMAIN {limit} على الأكثر. لن تبدأ المكالمات على HUMAIN: ستنتقل إلى محرّك الصوت البديل، أو تفشل إن لم يوجد. احذف بعض الأدوات أو اختر محركًا صوتيًا آخر. |
+| `HUMAIN_UNAVAILABLE` | HUMAIN speech is unavailable | خدمة الكلام في HUMAIN غير متاحة |
 | `HUMAIN_UNAVAILABLE` | The HUMAIN voice engine is unavailable | محرك HUMAIN الصوتي غير متاح |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message | سبق استخدام Idempotency-Key هذا لرسالة أخرى |
 | `IDEMPOTENCY_KEY_REUSED` | This Idempotency-Key was already used for another message; use a new key for a new message | استُخدم Idempotency-Key هذا بالفعل لرسالة أخرى؛ استخدم مفتاحًا جديدًا لرسالة جديدة |

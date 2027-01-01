@@ -103507,6 +103507,18 @@
             "title": "Label",
             "description": "Label",
             "example": "example_label"
+          },
+          "label_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Ar",
+            "description": "The language's name in Arabic, where it has one"
           }
         },
         "type": "object",
@@ -104339,6 +104351,18 @@
             "title": "Label",
             "description": "Label",
             "example": "example_label"
+          },
+          "label_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Ar",
+            "description": "The option's name in Arabic, where it has one"
           },
           "note": {
             "anyOf": [

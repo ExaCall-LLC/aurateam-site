@@ -25,7 +25,7 @@ How it works:
 
 ### Pipeline engine
 
-On the Pipeline, speech-to-text listens in the call language unless the chosen STT option supports automatic language detection. The STT options offered by default do not, so for multilingual Pipeline calls, test with your callers or choose a realtime engine.
+On the Pipeline, speech-to-text listens in the call language unless the chosen STT option supports automatic language detection. The STT options offered by default do not, except HUMAIN, which listens for Arabic and English together ([HUMAIN in the Pipeline](overview.md#humain-in-the-pipeline)). With the others, for multilingual Pipeline calls, test with your callers or choose a realtime engine.
 
 ## Dialects
 

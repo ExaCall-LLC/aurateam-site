@@ -40,6 +40,8 @@ The voice config is checked when you save the agent; invalid values return `422`
 
 For the Pipeline, choose `stt_provider` + `stt_model` and `tts_provider` + `tts_model` from what `GET /v1/voice/catalog` lists for you. A choice it does not list is refused with `422` when you save or publish an agent or create one from a template. A call of an already published agent that names such a choice still goes on: that step runs the platform default (or another listed option), so the caller may hear a different voice. The call record's `models` shows what ran, with `stt_note` or `tts_note` saying the chosen option was not available. To fix it, pick a listed option (or leave the fields empty), save and publish.
 
+**Arabic names.** The catalog gives `label_ar` beside `label` for its `languages` and the Pipeline's `stt` and `tts` options, where one is set; show `label` when it is absent. An option or language your operator renamed has none until they add it.
+
 ## HUMAIN
 
 Add your HUMAIN key under providers (type `humain`), or use the platform's where your operator has added one. The key needs HUMAIN's `agent` and `tts` scopes. New HUMAIN keys have `tts` by default but **not** `agent`: tick `agent` when you create the key, or turn it on later on the key's page. Without `tts` there is no recorded greeting: HUMAIN says the opening itself. Then set `config.voice.provider` to `humain` and pick a voice in `humain_voice`; `GET /v1/voice/catalog` lists them under `providers.humain.voices` (Nourah, Sara, Abdullah and Abdulaziz speak Saudi Arabic; Fadi, Youssef and Yassin Levantine, Egyptian and Moroccan). Saving a new HUMAIN voice that is not in that list answers `422` with the allowed ids. For Eleven Realtime, an agent may set how it detects the end of the caller's turn on its phone calls in `elevenlabs_phone_turn_detection` (`type`, `eagerness`, `threshold`, `silence_duration_ms`, `prefix_padding_ms`).
@@ -57,6 +59,26 @@ Add your HUMAIN key under providers (type `humain`), or use the platform's where
 - **Dialect.** Gulf dialects (Najdi and Hijazi included) are sent as HUMAIN's Gulf Arabic, and Egyptian, Levantine and Modern Standard Arabic as their own. With the `mirror_caller` policy HUMAIN follows the caller's dialect.
 - **Price.** Per **started** minute, counted from the moment HUMAIN joins the call: a 61-second call is two minutes. The platform fee is unchanged. An outgoing call reaches HUMAIN only once it is answered.
 - **When a call cannot start** (a refused key, no credit, no free place), it goes to the engine your platform names as HUMAIN's fallback; with none, the call ends and its record says why ([error codes](../more/error-codes.md): `HUMAIN_…`). On the platform's key the record says only `HUMAIN_UNAVAILABLE` or `HUMAIN_BUSY`. A call never changes engine after it has started.
+
+## HUMAIN in the Pipeline
+
+The Pipeline can use HUMAIN's speech recognition and voice with your own agent in between, separately or together. This is not [HUMAIN's voice agent](#humain): your AuraTeam agent answers every turn, with its own model, tools and memory.
+
+| Step | Set on the agent | What it is |
+|---|---|---|
+| Speech-to-text | `stt_provider: "humain"`, `stt_model: "realtime"` | HUMAIN's realtime recognition. Arabic, English and both mixed. |
+| Text-to-speech | `tts_provider: "humain"`, `tts_model: "nebula"`, `tts_voice` | HUMAIN's `nebula` with the same seven voices as their agent, spoken in Arabic or English. |
+
+- **Key.** The `humain` provider you add under Providers. A new HUMAIN key's default scopes already cover both steps; the `agent` scope is only for their voice agent.
+- **Voices.** `GET /v1/voice/catalog` lists them under `providers.cascade.tts.options` (`humain:nebula`), with Arabic names, gender and dialect. With no `tts_voice` you get the same default voice as their agent. [Custom voices](custom-voices.md) are not used.
+- **Language.** Recognition listens for Arabic and English together (`codeswitch`), whatever language the agent answers in. Set `stt_language` to `ar` or `en` to listen for one of them only.
+- **End of the caller's turn.** The earlier of two: HUMAIN says the caller paused, or the line has been quiet for a short moment (0.6 seconds by default) and every word said so far has arrived. On a noisy line only HUMAIN decides. If the caller goes on, what they add is taken as part of the same request.
+- **Interrupting.** As with other options that interrupt on first words: the caller's words stop the answer, and the voice request is cancelled.
+- **Tags.** HUMAIN's emotion and style tags (`[happy]`, `<emotion …>`) are removed from the text before it is spoken, so they are never read aloud or obeyed.
+- **Silence.** When no audio arrives (hold, mute), silence is sent in its place so that recognition stays open. It counts in the recognition time.
+- **Price.** Estimates in the platform's option list: recognition per minute of audio, voice per 1,000 characters. They are assumptions from HUMAIN's published credit prices without a plan; your HUMAIN account is what HUMAIN bills.
+- **When it fails.** The call record's `stt_errors` or `tts_errors` (and `error` when the call could not start) says why: `HUMAIN_KEY_REJECTED`, `HUMAIN_SCOPE_MISSING`, `HUMAIN_NO_CREDIT`, `HUMAIN_BUSY` (a limit of your HUMAIN plan), `HUMAIN_TEXT_TOO_LONG` or `HUMAIN_UNAVAILABLE` ([error codes](../more/error-codes.md)). On the platform's key a refused key, a missing permission or an empty account reads `HUMAIN_UNAVAILABLE`. A lost connection is opened again without losing what the caller said; when new attempts make no progress several times, the caller hears a goodbye that asks them to call again (`voice.cascade_hearing_lost_texts`, per language) and the call ends.
+- **HUMAIN's limit.** 60 new connections a minute for each key. A call uses two, each interruption one more, and each reconnect one. So one key starts at most 30 calls in a minute, fewer when callers interrupt; on the platform's key this is shared by every organization. At the limit, a call that is starting waits briefly, then uses your other HUMAIN account where you have one, else ends with `HUMAIN_BUSY`. In a running call, a sentence whose connection is refused is tried for up to 5 seconds, then not spoken (`tts_errors`, and `tts_unspoken` notes the turn, the piece's position, its length and why, not its words); the next one tries again. For more calls, use your own key or ask HUMAIN to raise the limit.
 
 ## Two ways to connect
 
