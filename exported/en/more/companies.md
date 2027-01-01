@@ -104,10 +104,27 @@ Because they work in every company, owners and admins of the organization can se
 recordings and memory included.
 
 **Your own key.** With single sign-on, `aurateam login` works in the default company that uses your organization's own
-sign-in, as before. In any other company that you enter only through the organization role it can't connect a computer
-yet: it answers `403 ORGANIZATION_ACCESS_NO_KEY`; use an account that is a member of the company. With password sign-in
-it works everywhere, and the key stops working, or narrows to your company role, when the
-organization role is taken away.
+sign-in. In any other company that you enter only through the organization role it needs **keys that follow their
+owner's rights** (below), which your platform switches on; until then it answers `403 ORGANIZATION_ACCESS_NO_KEY`. With
+password sign-in it works everywhere.
+
+**Keys that follow their owner's rights.** When this is on, a key from `aurateam login` never holds more than its owner
+may do in its company now:
+
+- the role is lowered (company admin to builder): the key holds less, and a refused call says to run `aurateam login`
+  again. The role given back restores it, never beyond what the key was made with;
+- the owner can no longer work in the company (removed, deactivated, no role): after two checks that agree (at most
+  about 30 minutes with single sign-on; at once with password sign-in) the key is suspended and answers `401` with the
+  same advice. If the rights come back, so does the key; after 7 days of checks that all say the same it is over;
+- if many people of your organization would lose their keys at once, the change is held and your platform's operator is
+  alerted, because that can mean a wrong answer; if every check says the same for 7 days, the keys are suspended. Revoke
+  a key to end it at once;
+- if a key's owner can't be checked, nothing changes at first and the operator is alerted daily; after 7 days the key is
+  suspended until a check confirms its owner;
+- the changes are in the [audit log](audit-log.md) (`api_key.to_be_ended`, `api_key.suspended`, `api_key.narrowed`,
+  `api_key.restored`, `api_key.held`, `api_key.ended`). To end a key at once, revoke it.
+
+Company and workspace keys that have no owner are not affected.
 
 ## Work in a company of your organization
 
