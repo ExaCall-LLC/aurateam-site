@@ -52,6 +52,10 @@ On an organization's own model key no early start is made, so that provider bill
 
 `voice.cascade_early_start_after_end_ms` (250) is how long the words must stay the same after the end of speech. With ElevenLabs or Deepgram speech-to-text, which write while the caller speaks, a start can also be made before they finish, after `voice.cascade_early_start_stable_ms` (800) without a change (0 turns that off).
 
+## Pipeline calls: the first answer
+
+When a Pipeline call connects, the agent's turn is prepared once while the caller hears the greeting, so that the first answer is as quick as the later ones. Nothing is written, no tool runs and nothing is sent to the model. The greeting goes first, and at most `voice.cascade_prepare_first_answer_at_once` (4) calls of one API process prepare at the same time; a call that would wait over two seconds is not prepared. The platform setting `voice.cascade_prepare_first_answer` turns this off.
+
 ## Pipeline calls: where the time goes
 
 With `metrics=1`, and in the call record under `turn_metrics`, each turn's `latency_ms` can hold:
