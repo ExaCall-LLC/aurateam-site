@@ -47,7 +47,7 @@ The answer holds `messaging_endpoint`. Keep it to yourself, although a request t
 | `allowed` | `{"email": "..."}` or `{"object_id": "..."}`, one per person |
 | `enabled` | `false` stops the connection without removing it |
 
-Guests, anonymous people and people of other tenants are never answered, whatever the list says.
+Guests, anonymous people and people of other tenants are never answered, whatever the list says. Before a delegated task or a wake-up runs for a person not checked for a day, Microsoft is asked again. Changing `tenant_id` forgets everyone the connection knew.
 
 `GET`, `PATCH` and `DELETE` work on `/v1/agents/{agent_id}/channels/msteams/{connection_id}`.
 
@@ -82,7 +82,8 @@ You can also build the package by hand: a zip of `manifest.json`, a 192×192 col
 ## How a chat behaves
 
 - The agent shows that it is typing while it works.
-- Messages sent while it is answering wait, and are answered together next (up to a size; the rest follow).
+- Messages sent within a short wait (1 second by default) are answered as one; messages sent while it is answering wait, and are answered together next (up to a size; the rest follow).
+- After 8 hours of silence (by default) the next message starts a new conversation, which begins with a summary of the last one. The agent's other chats are not changed by this. The summary is made by the summary model. Its cost is recorded on the last run and is **not** deducted from your credit; no summary is made while the credit is used up. If a summary takes too long or cannot be made, the new conversation starts with the last few messages instead.
 - A long answer arrives as several messages. A table that is split repeats its header.
 - If a tool needs approval, the person is told that somebody has to approve it, and gets the answer afterwards. Approve it as any [paused run](tool-approvals.md). As in chat, a new message from the person ends that wait: the step is not carried out, they are told so, and the new message is answered. An agent set to `chat_message_on_paused_session: reject` keeps the approval instead and asks the person to send the message again afterwards.
 - If the answer has to wait (a busy platform, the organization's message limit), they are told it will take a moment, and the answer follows.
