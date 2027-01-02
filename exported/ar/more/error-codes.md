@@ -49,6 +49,7 @@
 | `AUTHORIZATION_PENDING` | Nobody has approved this sign-in yet | لم يوافق أحد على تسجيل الدخول هذا بعد |
 | `AUTOMATION_CALL_REFUSED` | This call cannot be made as it is set up | لا يمكن إجراء هذه المكالمة بهذا الإعداد |
 | `AUTOMATION_LOOP` | The loop guard did not let this start: automations keep starting each other | منع حارس التكرار هذا البدء: الأتمتات تستمر في تشغيل بعضها |
+| `BOT_ALREADY_CONNECTED` | This bot is already connected to an agent | هذا البوت مربوط بوكيل بالفعل |
 | `BREAK_GLASS_DISABLED` | The break-glass account is not enabled | حساب الطوارئ (break-glass) غير مفعّل |
 | `BREAK_GLASS_MISSING` | There is no break-glass account | لا يوجد حساب طوارئ (break-glass) |
 | `BREAK_GLASS_WINDOW` | minutes: 1 to {limit} (identity.break_glass_max_minutes) | minutes: من 1 إلى {limit} (identity.break_glass_max_minutes) |
@@ -531,6 +532,7 @@
 | `PROVIDER_TEST_FAILED` | Docker host check failed: {e} | فشل فحص مضيف Docker: {e} |
 | `PROVIDER_TEST_FAILED` | Storage check failed for bucket '{bucket}': {detail} | فشل فحص التخزين للحاوية '{bucket}': {detail} |
 | `PROVIDER_TEST_NOT_SUPPORTED` | Provider type '{type}' has no connection test. | ليس لنوع المزوّد '{type}' اختبار اتصال. |
+| `PUBLIC_API_URL_NOT_CONFIGURED` | Microsoft cannot be given an address: the platform's public https address is not set | لا يمكن إعطاء Microsoft عنوانًا: عنوان المنصة العام (https) غير مضبوط |
 | `QUEUE_FULL` | Too many queued runs for this organization (runtime.max_queue_depth_per_org) | عدد عمليات التشغيل في الطابور كبير جدًا لهذه المؤسسة (runtime.max_queue_depth_per_org) |
 | `QUEUE_FULL` | Too many runs are waiting; try again later | هناك عدد كبير من عمليات التشغيل في الانتظار؛ أعد المحاولة لاحقًا |
 | `RATE_LIMIT_EXCEEDED` | '{to}' already has {open_count} unread messages; the sender must wait | لدى '{to}' بالفعل {open_count} رسالة غير مقروءة؛ على المرسل الانتظار |
@@ -594,6 +596,7 @@
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found | لم يُعثر على الشركة '{company_id}' |
 | `RESOURCE_NOT_FOUND` | Company '{company_id}' not found in this organization | الشركة '{company_id}' غير موجودة في هذه المؤسسة |
 | `RESOURCE_NOT_FOUND` | Company not found | الشركة غير موجودة |
+| `RESOURCE_NOT_FOUND` | Connection '{connection_id}' not found | الاتصال '{connection_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | Custom voice not found | الصوت المخصص غير موجود |
 | `RESOURCE_NOT_FOUND` | Do-not-call entry '{entry_id}' not found | الرقم '{entry_id}' غير موجود في قائمة عدم الاتصال |
 | `RESOURCE_NOT_FOUND` | Document '{document_id}' not found in knowledge base '{kb_id}' | المستند '{document_id}' غير موجود في قاعدة المعرفة '{kb_id}' |
@@ -691,6 +694,7 @@
 | `RESOURCE_NOT_FOUND` | Test template '{template_id}' not found | قالب الاختبار '{template_id}' غير موجود |
 | `RESOURCE_NOT_FOUND` | This company has no call control webhook | لا يوجد للشركة webhook للتحكم في المكالمات |
 | `RESOURCE_NOT_FOUND` | This company has no phone account | لا يوجد حساب هاتف لهذه الشركة |
+| `RESOURCE_NOT_FOUND` | This person cannot be reached through this connection | لا يمكن الوصول إلى هذا الشخص عبر هذا الاتصال |
 | `RESOURCE_NOT_FOUND` | This project has no knowledge base yet | ليس لهذا المشروع قاعدة معرفة بعد |
 | `RESOURCE_NOT_FOUND` | This project no longer exists | هذا المشروع لم يعد موجودًا |
 | `RESOURCE_NOT_FOUND` | This style has no starter template (or the template no longer exists) | ليس لهذا النمط قالب بداية (أو لم يعد القالب موجودًا) |
