@@ -56,6 +56,25 @@ On an organization's own model key no early start is made, so that provider bill
 
 When a Pipeline call connects, the agent's turn is prepared once while the caller hears the greeting, so that the first answer is as quick as the later ones. Nothing is written, no tool runs and nothing is sent to the model. The greeting goes first, and at most `voice.cascade_prepare_first_answer_at_once` (4) calls of one API process prepare at the same time; a call that would wait over two seconds is not prepared. The platform setting `voice.cascade_prepare_first_answer` turns this off.
 
+## Calls have limits of their own (the voice working profile)
+
+An agent works differently on a call than in chat: a caller waits in silence. These limits apply to calls only; chat, workflows, jobs, API messages and turn-based voice work without them.
+
+| Setting (`channels.…`) | Default | What it does in a call |
+|---|---|---|
+| `voice_recall_wait_ms` | 250 | Longest wait, from the caller's last words, for memory found by meaning. Then the search goes by words (any word of the question), and what arrives later is given to the next answer, marked as found for the earlier words. Pinned memory and rules are always there. |
+| `voice_knowledge_wait_ms` | 1000 | The same for a knowledge or memory search the agent makes. |
+| `voice_knowledge_results`, `voice_knowledge_result_tokens` | 0 (as in chat) | Fewer and shorter knowledge excerpts. |
+| `voice_waiting_line_after_ms` | 2000 | When no sound is on its way and the model has said nothing this long after the caller's words, a word or two ("One sec.") is said, at most once in five seconds. Never while the caller is talking: a sound that has not ended holds the line back, however long. A sound that ended and got no words (a cough) holds it for three times `voice.cascade_resume_after_ms` only. Nor while a call action or a transfer is under way. `voice.waiting.enabled: false` on the agent switches it off. |
+
+An agent can have its own values under `voice.profile` (the same names without `voice_`); 0 means no limit. They apply to Pipeline calls, and to the agent's work behind a voice model (`ask_agent`) during a call. Turn-based voice is not a call and runs as chat does.
+
+**A knowledge search that was cut off goes by words.** Any meaningful word of the question counts, rarer words for more; question and filler words are left out, and Arabic is read plainly (hamza forms, taa marbuta, the article, joined prefixes, harakat). It finds less than the search by meaning, above all when the caller's words are not the document's. A document written with harakat inside its words may be missed. When a cut search (of knowledge or memory) finds nothing, the agent is told the search is not finished, never that there is no such information.
+
+A call holds no database connection while it waits for the embedding service, and no number of searches or calls is turned away: each request ends by the embeddings timeout or with its call. The agent is told "no results" only after a search by meaning that ran to its end (where no embeddings provider is set up, the search by words is the whole search).
+
+Memory search starts on the caller's words while they are still speaking, at most twice a turn. The call record shows, per turn, what was left out (`left_out`), whether a waiting line was said (`waiting_line`), what the early start did (`early`), and `speech_end_to_final`, `speech_end_to_first_sound`, `first_model_call`, `tool` and `second_model_call`.
+
 ## Pipeline calls: where the time goes
 
 With `metrics=1`, and in the call record under `turn_metrics`, each turn's `latency_ms` can hold:

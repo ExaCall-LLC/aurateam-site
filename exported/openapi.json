@@ -106022,6 +106022,17 @@
             "title": "Languages",
             "description": "Language codes a caller may switch between (empty = platform)"
           },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceWorkingProfile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How this agent works in a call; empty = the platform's voice working profile"
+          },
           "early_start": {
             "anyOf": [
               {
@@ -111943,6 +111954,84 @@
         "type": "object",
         "title": "VoiceWaiting",
         "description": "Waiting speech of one agent (fillers + progress lines). Every field is optional: empty = the\nplatform default (``voice.progress_*`` settings); numbers are checked against the platform bounds\n(``voice.progress_*_min`` / ``_max``) on save and clamped to them at call time."
+      },
+      "VoiceWorkingProfile": {
+        "properties": {
+          "recall_wait_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall Wait Ms",
+            "description": "Longest wait for memory recall"
+          },
+          "knowledge_wait_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Wait Ms",
+            "description": "Longest wait for a search"
+          },
+          "knowledge_results": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Results",
+            "description": "Most knowledge excerpts"
+          },
+          "knowledge_result_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Result Tokens",
+            "description": "Most excerpt tokens"
+          },
+          "waiting_line_after_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting Line After Ms",
+            "description": "A short line when the answer is late"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VoiceWorkingProfile",
+        "description": "How the agent works in a call (the voice working profile): each empty field is the platform's\n``channels.voice_*`` setting; 0 is no limit."
       },
       "WebhookCallRefusal": {
         "properties": {
