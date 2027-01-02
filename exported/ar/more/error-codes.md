@@ -218,6 +218,8 @@
 | `FORBIDDEN` | Voice gateways need an API key with the '{GATEWAY_SCOPE}' scope | تتطلب بوابات الصوت مفتاح API بنطاق الصلاحية '{GATEWAY_SCOPE}' |
 | `FORBIDDEN` | Voice needs an admin API key or one with the voice:write scope | يتطلب الصوت مفتاح API لمشرف، أو مفتاحًا يملك نطاق الصلاحية voice:write |
 | `FORBIDDEN` | Voice needs the voice:write permission in this context | تتطلب الميزة الصوتية صلاحية voice:write في هذا السياق |
+| `FORBIDDEN` | You can no longer read project '{slug}': your access to it changed during this conversation. Carry on without it and say so. | لم يعد بإمكانك قراءة المشروع '{slug}': تغيّرت صلاحيتك عليه أثناء هذه المحادثة. تابع بدونه واذكر ذلك. |
+| `FORBIDDEN` | You can no longer write to project '{slug}': your access to it changed during this conversation. Carry on without it and say so. | لم يعد بإمكانك الكتابة في المشروع '{slug}': تغيّرت صلاحيتك عليه أثناء هذه المحادثة. تابع بدونه واذكر ذلك. |
 | `FORBIDDEN` | You cannot subscribe to this workspace's events: {why} | لا يمكنك الاشتراك في أحداث مساحة العمل هذه: {why} |
 | `FORBIDDEN` | You may not start calls with this agent | لا يُسمح لك ببدء مكالمات بهذا الوكيل |
 | `FORBIDDEN` | Your access is limited to a workspace or project, and this target is outside it | صلاحيتك محصورة في مساحة عمل أو مشروع، وهذا الهدف خارج نطاقها |

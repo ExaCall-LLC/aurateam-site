@@ -121,13 +121,19 @@ curl -X POST "$AURATEAM_BASE_URL/v1/projects/my-project/agents" -H "Authorizatio
 
 The agent must be in the project's workspace. Hiring needs an owner or admin. Its runs then get the project's instructions and memory index
 (within a fixed budget) and the tools `project_memory_search` and `project_memory_get`. With `"can_write": true` it
-also gets `project_memory_save`, for its own unpinned memories only, and never in runs for an end user. It never gets
-secret values.
+also gets `project_memory_save`, for its own unpinned memories only, and never in runs for an end user. A memory that
+somebody else edited is no longer the agent's to change. It never gets secret values.
+
+It also gets the file tools: `project_file_list`, `project_file_read` and `project_knowledge_search`, and with
+`"can_write": true` `project_file_write`, `project_file_move` and `project_file_delete`, for files it wrote itself.
+An agent with a sandbox also gets `copy_to_sandbox` and, with `can_write`, `save_from_sandbox`. Each call checks the
+hire again: a right you take away, an archived project or a closed organization holds from the agent's next call.
 
 **Runs for end users** (calls, a web widget, anything with `X-AuraTeam-End-User`, and every run of an agent whose
 `settings.serves_end_users` is on or that has a voice config) get **no** project instructions, memory or project
 tools, unless an owner or admin sets `"end_user_read": true` on the hire (the response then carries a warning in
-`data.warnings`). They never get `project_memory_save`. Hiring an agent that serves end users defaults to
+`data.warnings`). They never get `project_memory_save` or a tool that writes files. Work such a run hands on stays a
+run for an end user: a delegated task, and a wake-up or reminder it plans, whichever agent does it. Hiring an agent that serves end users defaults to
 `"can_read": false`.
 
 ## Limits
