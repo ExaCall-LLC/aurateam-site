@@ -104524,6 +104524,50 @@
         "title": "VoiceCatalogModel",
         "description": "A model an engine offers: a settings entry (``id``, ``label``, ``note``) or, for the turn-based engine, a\ncatalog model (``model_id``, ``provider``, ``provider_label`` too)."
       },
+      "VoiceCatalogNoise": {
+        "properties": {
+          "engines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Engines",
+            "description": "The engines that use it; other engines ignore a saved value",
+            "example": []
+          },
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "Where an agent sets its own values",
+            "example": "example_field"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys",
+            "description": "Keys",
+            "example": []
+          },
+          "defaults": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Defaults",
+            "description": "The platform's values in force: the switch, the numbers, and noise_first_words and noise_never_words as [{language, texts}]; an agent's words are added to these",
+            "example": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "engines",
+          "field",
+          "keys",
+          "defaults"
+        ],
+        "title": "VoiceCatalogNoise",
+        "description": "The noise rule: a noise the speech-to-text wrote as words is ignored. Pipeline calls only."
+      },
       "VoiceCatalogOpenAI": {
         "properties": {
           "provider_types": {
@@ -105033,6 +105077,10 @@
             "$ref": "#/components/schemas/VoiceCatalogRecording",
             "description": "Recording"
           },
+          "noise": {
+            "$ref": "#/components/schemas/VoiceCatalogNoise",
+            "description": "Noise"
+          },
           "providers": {
             "$ref": "#/components/schemas/VoiceCatalogProviders",
             "description": "Providers"
@@ -105051,6 +105099,7 @@
           "call_start",
           "dialects",
           "recording",
+          "noise",
           "providers"
         ],
         "title": "VoiceCatalogResponse",
@@ -108570,6 +108619,35 @@
         "type": "object",
         "title": "VoiceMadeFrom",
         "description": "The text a version was made from."
+      },
+      "VoiceNoiseWords": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "title": "Language",
+            "description": "Language",
+            "example": "example_language"
+          },
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Texts",
+            "description": "Texts",
+            "example": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language",
+          "texts"
+        ],
+        "title": "VoiceNoiseWords",
+        "description": "Words of one language (the noise rule of Pipeline calls)."
       },
       "VoiceOpenTicket": {
         "properties": {
@@ -112792,6 +112870,176 @@
             ],
             "title": "Waiting Line After Ms",
             "description": "A short line when the answer is late"
+          },
+          "tool_line_after_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Line After Ms",
+            "description": "Pipeline: a tool running this long gets the waiting line"
+          },
+          "tool_line_model_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Line Model Ms",
+            "description": "Pipeline: silence after a quick tool this long gets the line"
+          },
+          "noise_ignore": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Ignore",
+            "description": "Pipeline calls only (other engines ignore it): ignore a noise the speech-to-text wrote as words"
+          },
+          "noise_min_voiced_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Min Voiced Ms",
+            "description": "Pipeline: a sound voiced this long always counts as said"
+          },
+          "noise_window_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30000.0,
+                "minimum": 1000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Window Ms",
+            "description": "Pipeline: speech heard this long before a text keeps it"
+          },
+          "noise_usual_sounds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Usual Sounds",
+            "description": "Pipeline: sounds of the caller heard before the rule compares with them"
+          },
+          "noise_usual_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Usual Ms",
+            "description": "Pipeline: how long those sounds last together, at least"
+          },
+          "noise_quieter_than": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.5,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Quieter Than",
+            "description": "Pipeline: a short sound is a noise only below this share of the caller's usual loudness"
+          },
+          "noise_floor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Floor",
+            "description": "Pipeline: loudness under which a sound is not voiced"
+          },
+          "noise_max_words": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Max Words",
+            "description": "Pipeline: a longer text is never ignored"
+          },
+          "noise_first_words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VoiceNoiseWords"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise First Words",
+            "description": "Pipeline: per language, noise words before the caller is heard; added to the platform's"
+          },
+          "noise_never_words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VoiceNoiseWords"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noise Never Words",
+            "description": "Pipeline: per language, short answers that are never ignored; added to the platform's"
           }
         },
         "additionalProperties": false,

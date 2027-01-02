@@ -62,10 +62,10 @@ An agent works differently on a call than in chat: a caller waits in silence. Th
 
 | Setting (`channels.…`) | Default | What it does in a call |
 |---|---|---|
-| `voice_recall_wait_ms` | 250 | Longest wait, from the caller's last words, for memory found by meaning. Then the search goes by words (any word of the question), and what arrives later is given to the next answer, marked as found for the earlier words. Pinned memory and rules are always there. |
+| `voice_recall_wait_ms` | 400 | Longest wait, from the caller's last words, for memory found by meaning. Then the search goes by words (any word of the question), and what arrives later is given to the next answer, marked as found for the earlier words. Pinned memory and rules are always there. |
 | `voice_knowledge_wait_ms` | 1000 | The same for a knowledge or memory search the agent makes. |
 | `voice_knowledge_results`, `voice_knowledge_result_tokens` | 0 (as in chat) | Fewer and shorter knowledge excerpts. |
-| `voice_waiting_line_after_ms` | 2000 | When no sound is on its way and the model has said nothing this long after the caller's words, a word or two ("One sec.") is said, at most once in five seconds. Never while the caller is talking: a sound that has not ended holds the line back, however long. A sound that ended and got no words (a cough) holds it for three times `voice.cascade_resume_after_ms` only. Nor while a call action or a transfer is under way. `voice.waiting.enabled: false` on the agent switches it off. |
+| `voice_waiting_line_after_ms` | 2700 | A word or two ("One sec.") is said when the agent has asked for a tool, said nothing, and the tool still runs after `voice_tool_line_after_ms` (300) or the model is still silent `voice_tool_line_model_ms` (700) after it (both 0: never for tools); and else when no sound is on its way and the model has said nothing this long after the caller's words; at most once in five seconds, and one line for one wait, the agent's own waiting phrases counted. An agent with waiting phrases of its own, or generated ones (`voice.waiting.messages`, `mode: generated`), keeps those for its tools, at their own time, and gets no line when a tool is asked for. Never for a turn that is only a greeting (`voice.cascade_greeting_phrases`), nor for a tool that acts on the call. Never while the caller is talking: a sound that has not ended holds the line back, however long. A sound that ended and got no words (a cough) holds it for three times `voice.cascade_resume_after_ms` only. Nor while a call action or a transfer is under way. `voice.waiting.enabled: false` on the agent switches it off. |
 
 An agent can have its own values under `voice.profile` (the same names without `voice_`); 0 means no limit. They apply to Pipeline calls, and to the agent's work behind a voice model (`ask_agent`) during a call. Turn-based voice is not a call and runs as chat does.
 
@@ -73,7 +73,19 @@ An agent can have its own values under `voice.profile` (the same names without `
 
 A call holds no database connection while it waits for the embedding service, and no number of searches or calls is turned away: each request ends by the embeddings timeout or with its call. The agent is told "no results" only after a search by meaning that ran to its end (where no embeddings provider is set up, the search by words is the whole search).
 
-Memory search starts on the caller's words while they are still speaking, at most twice a turn. The call record shows, per turn, what was left out (`left_out`), whether a waiting line was said (`waiting_line`), what the early start did (`early`), and `speech_end_to_final`, `speech_end_to_first_sound`, `first_model_call`, `tool` and `second_model_call`.
+Memory search starts on the caller's words while they are still speaking, at most twice a turn, one of them kept for the moment the caller is quiet. Where the speech-to-text reports no end of speech (HUMAIN, ElevenLabs), the platform's own 250 ms of quiet is the end: the early start and that lookup begin then. The call record shows, per turn, what was left out (`left_out`), whether a waiting line was said (`waiting_line`), what the early start did (`early`), and `speech_end_to_final`, `speech_end_to_first_sound`, `first_model_call`, `tool` and `second_model_call`.
+
+## Pipeline calls: noises written as words
+
+A touch on a laptop, a knock or a click can come back from speech-to-text as a word ("Mm", "Thank you"). The platform listens to the line. One rule: a text is a noise only if **no sound at speech level** was heard in the five seconds before its words (`noise_window_ms`, at least one second). Speech level is at least a tenth of the caller's usual loudness, above the background, for at least 100 ms (`noise_quieter_than`, `noise_min_voiced_ms`). Where HUMAIN times its words, their times are the window.
+
+It is careful by design: a touch within five seconds of speech counts as words. Nothing is ignored where the caller cannot be told from the background, speaks close to the floor, or nothing says when the words were spoken (no word times and no partial). The rule compares with the caller only after three of their sounds, a second together, have carried words (`noise_usual_sounds`, `noise_usual_ms`); until then only a short list ("mm", "thank you", a lone digit). Real short answers (yes, no, ok, إيه, لا, نعم, طيب) are dropped only where there is no sound at all, and a text of more than three words never is. A paused answer goes on.
+
+**Pipeline calls only.** GPT-Live, ElevenLabs' agent and HUMAIN's agent hear the caller themselves and ignore these values, also where an agent has them saved.
+
+**Switch it off** when real words are missed: the platform's `channels.voice_noise_ignore` (Admin, group "Pipeline (STT, agent, TTS)"), or for one agent `voice.profile.noise_ignore: false` (an agent can also switch it on where the platform's is off). Off, every text counts as said and nothing is held back; the numbers are still logged. A change counts from the next call. The other values: `noise_window_ms`, `noise_min_voiced_ms`, `noise_quieter_than`, `noise_floor`, `noise_max_words`, `noise_first_words`, `noise_never_words` (empty: the platform's). An agent's own words are **added** to the platform's, per language; to change what an agent ignores more than that, use the switch and the numbers.
+
+The call record keeps each ignored text under `ignored_noise` (`text`, `why`, `speech_ms`, `loudest`, `usual`), and each turn its `sound`. A loud short knock counts as words.
 
 ## Pipeline calls: where the time goes
 
