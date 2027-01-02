@@ -33,6 +33,7 @@ AuraTeam lets you build AI agents that chat, take phone calls, use your tools an
 - [Sandboxes](agents/sandboxes.md)
 - [Versions, aliases and rollback](agents/versions.md)
 - [The Organizer: tasks and follow-ups](agents/organizer.md)
+- [Connect an agent to Microsoft Teams](agents/microsoft-teams.md)
 
 ## Voice
 

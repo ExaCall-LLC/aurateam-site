@@ -24993,6 +24993,361 @@
         }
       }
     },
+    "/v1/agents/{agent_id}/channels/msteams": {
+      "get": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "List Teams Connections",
+        "operationId": "agents_channels_msteams_list",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResponse_TeamsConnection_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "List Teams Connections",
+        "x-aura-sdk": {
+          "name": "agents.channels.msteams.list",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:read",
+          "paginate": {
+            "kind": "page",
+            "param": "page"
+          },
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "TeamsConnection",
+          "data_list": true
+        }
+      },
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Create Teams Connection",
+        "operationId": "agents_channels_msteams_create",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsConnectionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TeamsConnection_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create Teams Connection",
+        "x-aura-sdk": {
+          "name": "agents.channels.msteams.create",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "TeamsConnection"
+        }
+      }
+    },
+    "/v1/agents/{agent_id}/channels/msteams/{connection_id}": {
+      "get": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Get Teams Connection",
+        "operationId": "agents_channels_msteams_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TeamsConnection_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get Teams Connection",
+        "x-aura-sdk": {
+          "name": "agents.channels.msteams.get",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:read",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "TeamsConnection"
+        }
+      },
+      "patch": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Update Teams Connection",
+        "operationId": "agents_channels_msteams_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsConnectionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TeamsConnection_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Update Teams Connection",
+        "x-aura-sdk": {
+          "name": "agents.channels.msteams.update",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:write",
+          "body": "json",
+          "response": "json",
+          "idempotent": false,
+          "data_schema": "TeamsConnection"
+        }
+      },
+      "delete": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Delete Teams Connection",
+        "operationId": "agents_channels_msteams_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "connection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Connection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiEmptyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete Teams Connection",
+        "x-aura-sdk": {
+          "name": "agents.channels.msteams.delete",
+          "visibility": "public",
+          "auth": "bearer",
+          "scope": "agents:write",
+          "response": "json",
+          "idempotent": false
+        }
+      }
+    },
     "/v1/agents/{agent_id}/organizer/topics": {
       "get": {
         "tags": [
@@ -46624,6 +46979,39 @@
         ],
         "title": "AliasResponse"
       },
+      "AllowedPerson": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "The person's work email or sign-in name",
+            "example": "user@company.com"
+          },
+          "object_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Id",
+            "description": "The person's Microsoft object id"
+          }
+        },
+        "type": "object",
+        "title": "AllowedPerson"
+      },
       "ApiEmptyResponse": {
         "properties": {
           "success": {
@@ -50765,6 +51153,60 @@
           "meta"
         ],
         "title": "ApiListResponse[SubscriptionResponse]"
+      },
+      "ApiListResponse_TeamsConnection_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TeamsConnection"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "Data",
+            "example": []
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ListCapabilities",
+            "description": "Capabilities"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "pagination",
+          "capabilities",
+          "meta"
+        ],
+        "title": "ApiListResponse[TeamsConnection]"
       },
       "ApiListResponse_ToolFunctionResponse_": {
         "properties": {
@@ -57845,6 +58287,45 @@
           "meta"
         ],
         "title": "ApiResponse[SubscriptionResponse]"
+      },
+      "ApiResponse_TeamsConnection_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TeamsConnection",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[TeamsConnection]"
       },
       "ApiResponse_TenantGateway_": {
         "properties": {
@@ -94211,6 +94692,291 @@
         ],
         "title": "TeamStepConfig",
         "description": "A team step: an Agno Team whose leader model hands the step's work to member agents.\n\nMembers are AuraTeam agents of the workflow's workspace, each built exactly as for its own runs (tools, skills,\nmemory, knowledge, guard and egress rules). Limits: the ``workflows.team_*`` platform settings."
+      },
+      "TeamsConnection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "agent_id": {
+            "type": "string",
+            "title": "Agent Id",
+            "description": "Agent id",
+            "example": "agt_abc123def456"
+          },
+          "bot_app_id": {
+            "type": "string",
+            "title": "Bot App Id",
+            "description": "Bot app id",
+            "example": "abc123def456"
+          },
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id",
+            "description": "Tenant id",
+            "example": "abc123def456"
+          },
+          "app_tenant_id": {
+            "type": "string",
+            "title": "App Tenant Id",
+            "description": "App tenant id",
+            "example": "abc123def456"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "tenant"
+            ],
+            "title": "Audience",
+            "description": "Audience",
+            "example": "example_audience"
+          },
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/AllowedPerson"
+            },
+            "type": "array",
+            "title": "Allowed",
+            "description": "Allowed",
+            "example": []
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Enabled",
+            "example": true
+          },
+          "messaging_endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Messaging Endpoint",
+            "description": "The address to enter as the bot's endpoint in Microsoft (null: the platform's public address is not set)"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "agent_id",
+          "bot_app_id",
+          "tenant_id",
+          "app_tenant_id",
+          "audience",
+          "allowed",
+          "enabled",
+          "messaging_endpoint"
+        ],
+        "title": "TeamsConnection"
+      },
+      "TeamsConnectionCreate": {
+        "properties": {
+          "bot_app_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Bot App Id",
+            "description": "The bot's application (client) id",
+            "example": "abc123def456"
+          },
+          "tenant_id": {
+            "type": "string",
+            "maxLength": 36,
+            "title": "Tenant Id",
+            "description": "The Microsoft tenant whose people may write",
+            "example": "abc123def456"
+          },
+          "app_tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Tenant Id",
+            "description": "The tenant where the bot's application is registered (used to get its token), or botframework.com. Left out: tenant_id"
+          },
+          "client_secret": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Client Secret",
+            "description": "The bot's client secret. Never returned",
+            "example": "example_client_secret"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "tenant"
+            ],
+            "title": "Audience",
+            "description": "listed: only the people in allowed. tenant: every member of the tenant. Guests never",
+            "default": "listed",
+            "example": "example_audience"
+          },
+          "allowed": {
+            "items": {
+              "$ref": "#/components/schemas/AllowedPerson"
+            },
+            "type": "array",
+            "title": "Allowed",
+            "description": "Who may write when audience is listed",
+            "example": []
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true,
+            "description": "Enabled",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "bot_app_id",
+          "tenant_id",
+          "client_secret"
+        ],
+        "title": "TeamsConnectionCreate"
+      },
+      "TeamsConnectionUpdate": {
+        "properties": {
+          "bot_app_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bot App Id",
+            "description": "Bot app id"
+          },
+          "tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Id",
+            "description": "Tenant id"
+          },
+          "app_tenant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 36
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Tenant Id",
+            "description": "App tenant id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret",
+            "description": "Replaces the secret"
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "listed",
+                  "tenant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience",
+            "description": "Audience"
+          },
+          "allowed": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AllowedPerson"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed",
+            "description": "Allowed"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled",
+            "description": "Enabled"
+          }
+        },
+        "type": "object",
+        "title": "TeamsConnectionUpdate"
       },
       "TelephonyErrorResponse": {
         "properties": {
