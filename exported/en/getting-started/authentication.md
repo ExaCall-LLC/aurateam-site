@@ -46,6 +46,55 @@ The response `data` holds `access_token`, `token_type` (`"bearer"`), `expires_in
 
 A user token alone acts for the organization (governance only). To work inside a company, send one more header, `X-AuraTeam-Context: <company id>`. `GET /v1/auth/contexts` lists the places you can choose, each with `kind` (`tenant` or `company`), `id` and `name`. This applies to password and single sign-on tokens alike. A signed-in person in a company has the permissions of their [company role](../more/company-members.md) there.
 
+### What you are where you work
+
+`GET /v1/auth/me` also returns `context`: what you are in the context you named. `role` beside it stays your role in the
+organization.
+
+```json
+"context": {
+  "kind": "company",
+  "company_id": "…",
+  "role": "builder",
+  "access": "member",
+  "per_workspace": false,
+  "allows": { "owner": false, "admin": false, "builder": true, "organization": false },
+  "scopes": ["agents:read", "agents:write", "…"]
+}
+```
+
+- `kind` is `tenant` (the organization: only its own areas work there) or `company`.
+- `role` is `owner`, `admin`, `builder` or `member`: the role that counts here. `access` is `organization` when it comes
+  from being an owner or admin of the organization.
+- `scopes` lists every right you hold here, one by one. `allows` says which role gates you pass; `allows.organization` is
+  true for the organization's owners and admins, also while they work in a company: the organization's credit asks it (a
+  company admin alone does not have it). Read your standing from here, not from `role`.
+
+With single sign-on, a grant on one workspace or project can add rights there. `per_workspace: true` says so and that
+none was named: ask again with `GET /v1/auth/me?workspace_id=…` (or `project_id=…`) and the answer is for that place
+(404 when it is not yours to see). A screen that has a current workspace should always name it.
+
+For a screen: offer an action when `scopes` has the scope its endpoint asks for and, where the endpoint also asks for a
+role, `allows` says yes. These endpoints have a rule of their own:
+
+| Endpoint | Rule |
+|---|---|
+| `/v1/credit`, `/v1/credit/statement`, `/v1/credit/ledger` | `allows.organization` |
+| `/v1/runs/{run_id}/trace`, `/v1/runs/{run_id}/model-requests`, `/v1/runs/{run_id}/uncertain-effect` | `allows.admin` |
+| `/v1/runs/{run_id}/approvals` | your own run, else `allows.admin` |
+| `/v1/orgs/{org_id}` | `allows.admin` |
+| `/v1/orgs/{org_id}/users/{user_id}` | changing another person takes `allows.admin` |
+| `/v1/tenant-rules`, `/v1/tenant-rules/{rule_id}` | changed only at the organization (`kind: "tenant"`) |
+| `/v1/companies/{company_id}/phone-account`, `/v1/companies/{company_id}/phone-account/numbers` | only at the organization |
+| `/v1/company/limits/{area}` | changing them takes `allows.admin` |
+| `/v1/companies/{company_id}/limits/{area}` | changed only at the organization, with `allows.admin` |
+
+Some platforms narrow further by setting, and `context` does not say so: `projects.write_roles`,
+`projects.secret_write_roles`, `mcp.write_roles` and `artifacts.data_write_roles`. Show the platform's refusal there. The
+endpoint always decides; `context` only tells.
+A change of role counts at the next call with a password sign-in, and within the provider's permission cache (30 seconds
+by default) with single sign-on. API keys have no `/auth/me`.
+
 ## Create your first workspace key
 
 A **company admin** does this, or your platform operator gives you a key. Sign in, find your company and workspace ids, then create the key:

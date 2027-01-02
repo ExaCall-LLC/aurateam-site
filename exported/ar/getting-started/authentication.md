@@ -44,6 +44,53 @@ curl -X POST "$AURATEAM_BASE_URL/v1/auth/token" \
 
 رمز المستخدم وحده يعمل على مستوى المؤسسة (للإدارة فقط). وللعمل داخل شركة أرسل ترويسة إضافية هي `X-AuraTeam-Context: <معرّف الشركة>`. ويعرض `GET /v1/auth/contexts` الأماكن التي يمكنك اختيارها، ولكل منها `kind` (`tenant` أو `company`) و`id` و`name`. وهذا يسري على رموز كلمة المرور ورموز الدخول الموحّد معًا. وللشخص المسجَّل دخوله داخل شركة صلاحيات [دوره في تلك الشركة](../more/company-members.md).
 
+### صفتك حيث تعمل
+
+يعيد `GET /v1/auth/me` أيضًا الحقل `context`: صفتك في السياق الذي سمّيته. أما `role` بجانبه فيبقى دورك في المؤسسة.
+
+```json
+"context": {
+  "kind": "company",
+  "company_id": "…",
+  "role": "builder",
+  "access": "member",
+  "per_workspace": false,
+  "allows": { "owner": false, "admin": false, "builder": true, "organization": false },
+  "scopes": ["agents:read", "agents:write", "…"]
+}
+```
+
+- `kind` هو `tenant` (المؤسسة: ولا يعمل فيها إلا ما يخصّها) أو `company`.
+- `role` هو `owner` أو `admin` أو `builder` أو `member`: الدور المعتبر هنا. وتكون `access` هي `organization` إذا كان
+  مصدره أنك مالك المؤسسة أو مدير فيها.
+- `scopes` تسرد كل صلاحية تحملها هنا، واحدة واحدة. و`allows` تبيّن بوابات الأدوار التي تجتازها؛ و`allows.organization`
+  صحيحة لمالكي المؤسسة ومديريها، وإن كانوا يعملون داخل شركة: وهي ما يطلبه رصيد المؤسسة (ولا يملكها مدير الشركة
+  وحده). اعرف صفتك في المؤسسة من هنا لا من `role`.
+
+مع الدخول الموحّد قد تضيف منحة على مساحة عمل أو مشروع صلاحيات فيه. القيمة `per_workspace: true` تقول ذلك وأنك لم تسمِّ
+مكانًا: أعد السؤال بـ `GET /v1/auth/me?workspace_id=…` (أو `project_id=…`) فتكون الإجابة لذلك المكان (404 إن لم يكن لك
+أن تراه). والشاشة التي لها مساحة عمل حالية تسمّيها دائمًا.
+
+لبناء شاشة: اعرض الإجراء إذا وُجدت في `scopes` الصلاحية التي تطلبها نقطة نهايته، وأجازته `allows` حيث تطلب النقطة دورًا
+أيضًا. ولهذه النقاط قاعدة خاصة بها:
+
+| نقطة النهاية | القاعدة |
+|---|---|
+| `/v1/credit`، `/v1/credit/statement`، `/v1/credit/ledger` | `allows.organization` |
+| `/v1/runs/{run_id}/trace`، `/v1/runs/{run_id}/model-requests`، `/v1/runs/{run_id}/uncertain-effect` | `allows.admin` |
+| `/v1/runs/{run_id}/approvals` | تشغيلك أنت، وإلا `allows.admin` |
+| `/v1/orgs/{org_id}` | `allows.admin` |
+| `/v1/orgs/{org_id}/users/{user_id}` | تعديل شخص آخر يتطلب `allows.admin` |
+| `/v1/tenant-rules`، `/v1/tenant-rules/{rule_id}` | لا تُعدَّل إلا على مستوى المؤسسة (`kind: "tenant"`) |
+| `/v1/companies/{company_id}/phone-account`، `/v1/companies/{company_id}/phone-account/numbers` | على مستوى المؤسسة فقط |
+| `/v1/company/limits/{area}` | تغييرها يتطلب `allows.admin` |
+| `/v1/companies/{company_id}/limits/{area}` | تُغيَّر على مستوى المؤسسة فقط، ومع `allows.admin` |
+
+وقد تضيّق بعض المنصات أكثر بإعداد لا يذكره `context`: `projects.write_roles` و`projects.secret_write_roles` و`mcp.write_roles`
+و`artifacts.data_write_roles`. اعرض رفض المنصة هناك. والقرار دائمًا لنقطة النهاية؛ و`context` يخبر فقط. ويسري تغيير الدور من
+النداء التالي مع الدخول بكلمة المرور، وخلال مدة التخزين المؤقت لصلاحيات المزوّد (30 ثانية افتراضيًا) مع الدخول الموحّد.
+ولا يوجد `/auth/me` لمفاتيح API.
+
 ## أنشئ أول مفتاح مساحة عمل
 
 يقوم بذلك **مسؤول الشركة**، أو يعطيك مشغّل المنصة مفتاحًا. سجّل دخولك، واعرف معرّف الشركة ومساحة العمل، ثم أنشئ المفتاح:
