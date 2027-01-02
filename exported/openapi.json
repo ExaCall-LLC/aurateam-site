@@ -381,23 +381,71 @@
         ],
         "summary": "Get Me",
         "operationId": "auth_me_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Also answer for this workspace of the current company (rights can differ per place)",
+              "title": "Workspace Id"
+            },
+            "description": "Also answer for this workspace of the current company (rights can differ per place)"
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The same for a project of the current company",
+              "title": "Project Id"
+            },
+            "description": "The same for a project of the current company"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                  "$ref": "#/components/schemas/ApiResponse_MeResponse_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "description": "Get Me",
         "x-aura-sdk": {
           "name": "auth.me.get",
@@ -405,7 +453,7 @@
           "auth": "self",
           "response": "json",
           "idempotent": false,
-          "data_schema": "UserResponse"
+          "data_schema": "MeResponse"
         }
       },
       "patch": {
@@ -414,15 +462,20 @@
         ],
         "summary": "Update Me",
         "operationId": "auth_me_update",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProfileUpdate"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -446,11 +499,6 @@
             }
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "description": "Update Me",
         "x-aura-sdk": {
           "name": "auth.me.update",
@@ -54895,6 +54943,45 @@
         ],
         "title": "ApiResponse[McpServerTools]"
       },
+      "ApiResponse_MeResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Success",
+            "example": true
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Status",
+            "example": "active"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Message",
+            "example": "Hello, how can you help me?"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MeResponse",
+            "description": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta",
+            "description": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "status",
+          "message",
+          "data",
+          "meta"
+        ],
+        "title": "ApiResponse[MeResponse]"
+      },
       "ApiResponse_MemoryBootstrapContext_": {
         "properties": {
           "success": {
@@ -64684,6 +64771,43 @@
         ],
         "title": "ConsentConfirm"
       },
+      "ContextGates": {
+        "properties": {
+          "owner": {
+            "type": "boolean",
+            "title": "Owner",
+            "description": "Passes the routes only an owner of the organization may call",
+            "example": true
+          },
+          "admin": {
+            "type": "boolean",
+            "title": "Admin",
+            "description": "Passes the routes for admins (of the company, in a company)",
+            "example": true
+          },
+          "builder": {
+            "type": "boolean",
+            "title": "Builder",
+            "description": "Passes the routes for builders: admins, and a company's builders",
+            "example": true
+          },
+          "organization": {
+            "type": "boolean",
+            "title": "Organization",
+            "description": "An owner or admin of the organization, also while working in one of its companies: what the organization's own matters ask (its credit)",
+            "example": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "owner",
+          "admin",
+          "builder",
+          "organization"
+        ],
+        "title": "ContextGates",
+        "description": "The role gates of the routes, each asked for the caller in this context."
+      },
       "CreateNodeRequest": {
         "properties": {
           "name": {
@@ -65097,6 +65221,84 @@
           "at_zero"
         ],
         "title": "CreditOverview"
+      },
+      "CurrentContext": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tenant",
+              "company"
+            ],
+            "title": "Kind",
+            "description": "Kind",
+            "example": "example_kind"
+          },
+          "company_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Id",
+            "description": "The current company; null at the organization level"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "builder",
+              "member"
+            ],
+            "title": "Role",
+            "description": "The role the routes decide with here: the company role in a company, else the organization role. ``role`` beside it stays the role in the organization",
+            "example": "member"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "member",
+              "organization"
+            ],
+            "title": "Access",
+            "description": "'organization': the role here comes from being an owner or admin of the organization",
+            "example": "example_access"
+          },
+          "per_workspace": {
+            "type": "boolean",
+            "title": "Per Workspace",
+            "description": "Rights can differ per workspace and project (single sign-on grants) and none was named: this is the company's answer. Ask again with workspace_id or project_id",
+            "example": true
+          },
+          "allows": {
+            "$ref": "#/components/schemas/ContextGates",
+            "description": "Allows"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes",
+            "description": "Every scope of use here, written out one by one (no wildcard): some endpoint of this place asks for it and the caller passes that endpoint's gates",
+            "example": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "role",
+          "access",
+          "per_workspace",
+          "allows",
+          "scopes"
+        ],
+        "title": "CurrentContext",
+        "description": "What the caller is where they work now (``X-AuraTeam-Context``; none named: the organization)."
       },
       "DeletedAutomationResource": {
         "properties": {
@@ -70716,6 +70918,115 @@
           "session_id"
         ],
         "title": "McpToolRequest"
+      },
+      "MeResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Id",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id",
+            "description": "Org id",
+            "example": "org_abc123def456"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name",
+            "example": "My Resource"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Email",
+            "example": "user@company.com"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "description": "Role",
+            "example": "member"
+          },
+          "job_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Title",
+            "description": "Job title"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department",
+            "description": "Department"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio",
+            "description": "Bio"
+          },
+          "preferences": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Preferences",
+            "default": {},
+            "description": "Preferences",
+            "example": {}
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Created at",
+            "example": "2026-04-01T12:00:00Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Updated at",
+            "example": "2026-04-01T12:30:00Z"
+          },
+          "context": {
+            "$ref": "#/components/schemas/CurrentContext",
+            "description": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "org_id",
+          "name",
+          "email",
+          "role",
+          "created_at",
+          "updated_at",
+          "context"
+        ],
+        "title": "MeResponse",
+        "description": "``GET /v1/auth/me``: the person, and what they are in the current context."
       },
       "MemoryBootstrapContext": {
         "properties": {
